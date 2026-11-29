@@ -5,3 +5,9 @@ folder here, and each repository keeps only its own part's notes, linking here.
 
 Arriving with capability-repos CR025 step 2 from pp-browser's `projects/`: release-compatibility, multi-relay,
 support-chat, push-notifications, relay-blob-upload and capability-repos.
+
+## Programs
+
+| Program | Intent |
+|---------|--------|
+| [node-services](node-services/README.md) | The services a network of nodes provides, from first principles: the grid, the four layers, groups by kind, banks (design) |
