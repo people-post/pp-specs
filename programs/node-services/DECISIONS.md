@@ -251,3 +251,19 @@ kinds before a middle one. This is the rule PN node-relay
 p2p-mesh N029 (one interface, HTTP now and the chain later) already follow.  
 **Rationale:** Every stronger option costs design, code and users' understanding; paying for it before it's needed
 delays the essential services.
+
+## NS014 — Six user-facing service types, shown by type and by provider
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29: "Keep all six")  
+**Decision:** Users see services as six types, each named by its promise: **Reach**, **Keep**, **Find**, **Help**,
+**Value**, and **Host** for owners (DESIGN § 4b). Every service names the one type it belongs to (pp-node node-services
+SV008). The app shows them two ways, by type and by provider (one registration per provider, pp-browser profile-model
+PM014), answers for each who provides it, what is promised and what it costs, and says in one line what a user loses
+while a type has no provider. The same types are what a node's owner offers.  
+**Rationale:** The grid is for designing services; users need a few promises they can choose providers for. Six
+types cover the aim tiers (Reach is communication, Value is item exchange, Keep and Find serve both) and the owner's
+side (Host), without exposing cells.  
+**Alternatives rejected:** showing services one by one (too many, and they change); fewer types (Help into Keep, Host
+into Reach), which would hide what a community owner and an assistant need.
+

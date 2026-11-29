@@ -232,6 +232,30 @@ Admission cost already has its first shape: the receiver's price for strangers
 ([pricing P001](https://github.com/people-post/pp-browser/blob/main/projects/pricing/DECISIONS.md#p001--initiation-floor--media-quote-gates-no-payment-rails-yet),
 MR005), with bank deposits as the rail that MR005 waits for.
 
+## 4b. What users see: six service types
+
+Users never see cells. They see six types, each named by what it promises, each grouping several cells
+([NS014](DECISIONS.md#ns014--six-user-facing-service-types-shown-by-type-and-by-provider)):
+
+| Type | The promise | Cells underneath |
+|---|---|---|
+| **Reach** | "People can reach me, even when I'm away" | mailbox, wake, forwarders, presence |
+| **Keep** | "My things are safe, and I can share them" | personal store, account backup, files, group files, hosting |
+| **Find** | "People can find me; I can find things" | names, directory, listings and search |
+| **Help** | "Something works for me while I'm away" | assistant (AI), scheduled actions, delegates, transcoding |
+| **Value** | "I can pay, trade and prove things" | bank, exchange, the ledger, credentials, keepers, watchtowers |
+| **Host** (for owners) | "I can run a community" | sequencer, shared state, moderation |
+
+- **Two views of the same services.** By type ("My services": for each type, who serves me and how well; pp-browser's
+  "My relays" is the Reach page) and by provider ("My providers": who I'm registered with, once per provider, what each
+  gives and what I pay; pp-browser profile-model PM014).
+- **Three questions per type,** answered in the app from each service's form: who provides it (myself, a friend, the
+  org by default, a paid provider), what is promised (durability, availability, what the operator sees), what it costs.
+- **A missing type is never silent:** the app says in one line what is lost ("You get messages only while the app is
+  open"). That is how the org's services stay defaults, not dependencies.
+- **The same types, offered:** a node's owner offers "Let friends reach each other through my node" (Reach), "Keep
+  backups for my family" (Keep), "Host our community" (Host), each as one owner-signed offer.
+
 ## 5. What every service shares
 
 Every service needs the same machinery. Designed once, a new service is a one-page form, not a new design. The parts:
