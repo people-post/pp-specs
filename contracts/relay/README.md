@@ -15,7 +15,24 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009) |
 | [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) | Invites, revokes, offers and ownership (NR008, NR011) |
 
-**Where the rest still lives.** Until capability-repos CR025 step 2 moves them here, the detailed bodies and answers of
+## Names
+
+One word per thing, so "relay" is never two of them (Hongwei, 2026-11-29). Wire names never change for this: they are
+fixed under the range rule, and the words below are for docs and code.
+
+| Say | Means | On the wire |
+|-----|-------|-------------|
+| **relay** | A provider's service that speaks this protocol: its mailbox, and the cards, lockers and files it serves | `relays`, `amp_relays`, `/pp/rpc/relay/1.0.0`, relay certificates |
+| **mailbox** | The relay's store-and-forward part: `send`, `poll_inbox`, `stream_history`, `ack_inbox`, `clear_inbox`, `watch` | (the calls' names) |
+| **forwarder** | A node that carries live traffic between two others: a circuit or a media hop. Not a relay | `circuit_relay`, `media_relay` |
+| **ledger relay** | pp-ledger's full-chain gateway. Not a relay | (pp-ledger's own) |
+
+A node's code follows the same words: pp-node's `relay` capability is the relay, and its store-and-forward store is the
+mailbox (`MailboxStore`, `<profile dir>/relay/mailbox.db`).
+
+## Where the rest still lives
+
+Until capability-repos CR025 step 2 moves them here, the detailed bodies and answers of
 each call are in pp-browser's [SERVICE_ENDPOINTS](https://github.com/people-post/pp-browser/blob/main/docs/contracts/SERVICE_ENDPOINTS.md),
 the signed formats in its [release-compatibility SIGNED_FORMATS](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md),
 and the extension area and its type registry in its [SIGNED_EXTENSIONS](https://github.com/people-post/pp-browser/blob/main/docs/contracts/SIGNED_EXTENSIONS.md).
