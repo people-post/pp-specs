@@ -4,14 +4,15 @@
 
 Design only: discussed with Hongwei on 2026-11-29 and written down here, with each repository's part in its own
 project (pp-ledger ledger-services, pp-node node-services). Nothing is built for it yet. The existing services it
-places are the node relay (pp-node node-relay, the first mailbox), the forwarders (pp-browser p2p-mesh) and the ledger
+places are the node relay (pp-node node-relay, the first mailbox), the circuit and media relays (pp-browser p2p-mesh) and the ledger
 (pp-ledger).
 
 ## Settled (Accepted)
 
-NS001 the grid · NS002 notifications on Move, mailbox and forwarder · NS003 four layers · NS004 ledger first · NS005
+NS001 the grid · NS002 notifications on Move, mailbox and circuit/media relays · NS003 four layers · NS004 ledger first · NS005
 stateful services on pp-node-plus (amends pp-browser multi-device-account M023 §6) · NS006 groups by kind · NS008 banks
-custodial first, bank first and ledger final · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first.
+custodial first, bank first and ledger final · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first · NS014 six user-facing types (Reach, Keep,
+Find, Help, Value, Host).
 
 ## Proposed or open
 
