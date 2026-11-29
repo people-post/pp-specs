@@ -253,12 +253,14 @@ one.
 
 ## 7. Names
 
-"Relay" means five things across the repositories, so this program uses:
+"Relay" means several things across the repositories. **A relay** is a provider's service that speaks the relay
+protocol (its mailbox, cards, lockers and files), and that is the only thing "relay" alone names here; the rest are
+named in full ([contracts/relay § Names](../../contracts/relay/README.md#names)):
 
 | Say | For | Not |
 |---|---|---|
-| **mailbox** | store-and-forward (the message relay, NR, MR) | "relay" alone |
-| **forwarder** | circuits and media hops (`circuit_relay`, `media_relay`) | "relay" alone |
+| **mailbox** | the relay's store-and-forward part | "relay" for store-and-forward alone |
+| **forwarder** | circuits and media hops (`circuit_relay`, `media_relay` on the wire) | "relay" alone |
 | **ledger relay** | pp-ledger's full-chain gateway | "relay" alone |
 | **personal store** | Keep·self | "vault", which is the app's at-rest PIN vault |
 | **private group**, **community** | the two group kinds | "open group", which is a group-chat preset (G017) |

@@ -42,7 +42,9 @@ cover communication; services also keep, find, compute and attest).
    already split them. Files through a relay (PN node-relay
    [NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own))
    are deferred Move.
-3. This program says "mailbox", "forwarder" and "ledger relay", never "relay" alone (DESIGN § 7).
+3. This program says "mailbox" for store-and-forward, "forwarder" for circuits and media hops, and "ledger relay" for
+   pp-ledger's gateway. "Relay" alone names only a provider's relay-protocol service, of which the mailbox is one part
+   (amended 2026-11-29, Hongwei; [contracts/relay § Names](../../contracts/relay/README.md#names); DESIGN § 7).
 
 **Rationale:** Store-and-forward decouples in time, forwarding in space; one name for both hid that they cost and
 reveal different things. Treating notifications as a service would have built them for messages only.  
