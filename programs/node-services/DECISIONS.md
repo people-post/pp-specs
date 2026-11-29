@@ -1,0 +1,251 @@
+# Node services — decisions
+
+Rationale for [DESIGN.md](DESIGN.md). This program is direction, not shipped behavior: an entry is **Accepted** when
+Hongwei agreed it, **Proposed** when it waits for him, **Open** when its answer is still to be designed. Decisions in
+other projects are cited with their project, since ids repeat.
+
+PB = pp-browser `projects/`, PN = pp-node `projects/`, PL = pp-ledger `projects/` (links are absolute, on `main`).
+
+## NS001 — A service is a cell of function × who × when
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:** Every node service is described as a cell, or a composition of cells, of three dimensions: function
+(Move, Keep, Find, Compute, Attest) × who (self, pair, group, public) × when (live, deferred, durable). A design is
+checked for completeness by decomposing real products into cells ([DECOMPOSITION.md](DECOMPOSITION.md)); a feature
+that won't decompose is a missing primitive. The grid is the model for services; PB capability-repos
+[CR029](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr029--two-axes-audience-layers-and-planes-below-thin-products)
+stays the model for the app's code layers, and the two map onto each other (DESIGN § 1).  
+**Rationale:** Listing services one by one (storage, relay, notifications) misses what wasn't thought of and mixes
+different things under one name. Asking what a central server did, for whom and for how long, gives a closed space to
+check against.  
+**Alternatives rejected:** a list of services from today's code (it bakes in its gaps); CR029's two axes alone (they
+cover communication; services also keep, find, compute and attest).
+
+## NS002 — Notifications are a property of Move; "relay" is two services
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:**
+1. A notification is not a service of its own: it is *subscribe* (Find plus Move) and *wake* (a tiny signal to a
+   sleeping device), available on every Move cell. The wake stays opaque (PB push-notifications
+   [P001](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p001--opaque-wake-only),
+   [P021](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p021--the-relay-pushes-by-wakehint-and-urgent-no-message-class-is-sent));
+   the push gateway is the org's bridge to the platforms' push services and carries no content
+   ([P002](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p002--no-commercial-push-saas)).
+   PB profile-model PM014's "the push gateway is a provider's service" is read this way: a bridge the provider runs,
+   not a Move service.
+2. The **mailbox** (store-and-forward, priced as bytes × time) and the **forwarder** (circuits and media hops, priced
+   as bandwidth) are separate services with separate prices, limits and privacy statements, as PB p2p-mesh
+   [N017](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n017--split-n4-media-sfu-first-message-relay-separate-pricing-later)
+   and [N018](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)
+   already split them. Files through a relay (PN node-relay
+   [NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own))
+   are deferred Move.
+3. This program says "mailbox", "forwarder" and "ledger relay", never "relay" alone (DESIGN § 7).
+
+**Rationale:** Store-and-forward decouples in time, forwarding in space; one name for both hid that they cost and
+reveal different things. Treating notifications as a service would have built them for messages only.  
+**Alternatives rejected:** a notification service per product; one "relay" service with one price.
+
+## NS003 — Four layers; nodes are trusted for availability, never for truth or value
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:** The ledger holds shared truth (order, time, value, rules, uniqueness, proofs); banks and exchanges hold
+fast value; nodes provide data and availability (Move, Keep, Find, Compute, community sequencing, keepers,
+watchtowers, delegates); devices hold keys, private state and private groups. A node is never trusted for truth or
+value: what it could lie about is checked on the ledger (anchors, bonds) or is encrypted. A layer is a role, not a
+machine: the ledger role runs inside core pp-node (PL platform-integration
+[PI001](https://github.com/people-post/pp-ledger/blob/main/projects/platform-integration/DECISIONS.md#pi001--a-ledger-role-runs-on-the-nodes-mesh-runtime)),
+and one provider may run several roles (PB profile-model
+[PM014](https://github.com/people-post/pp-browser/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider)).  
+**Rationale:** It widens PB multi-device-account
+[M023](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m023--account-state-a-recovery-phrase-is-the-root-an-encrypted-account-locker-any-provider-can-hold)
+§1 ("trust is the account key; availability is an untrusted, encrypted locker any provider can hold") and PB
+multi-relay [MR003](https://github.com/people-post/pp-browser/blob/main/projects/multi-relay/DECISIONS.md#mr003--cross-relay-delivery-is-an-account-signed-send)
+(no trust between relays) to every service. Each layer does what its properties suit: the ledger is slow, global,
+public and final; banks are fast and accountable; nodes are many and replaceable; devices are private.  
+**Alternatives rejected:** trusted operator nodes (one bad operator breaks every user of it); everything on the ledger
+(too slow, too public, a fee per event).
+
+## NS004 — What naturally fits the ledger goes to the ledger
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29: "if any feature naturally fits in ledger, we will leave it to the ledger
+even though we don't have it today, including smart contracts or zero knowledge proof")  
+**Decision:** Custody and escrow, dispute, bonds and slashing, names, credentials and revocation, anchored
+commitments, private tallies, and the locks and timeouts payment channels need are ledger features, specified in PL
+ledger-services (LS decisions), even where pp-ledger lacks them today. Nodes do the fast, local half and anchor it
+(DESIGN § 3). Limits stated plainly:
+- bonds, slashing, smart contracts and zero-knowledge proofs are new pp-ledger work (there is no slashing today);
+- the epoch seed is not randomness for value (the beacon can predict it; it changes once per epoch) until a verifiable
+  random function or commit-reveal exists;
+- each network's ledger is chosen by its network card (PB profile-model
+  [PM013](https://github.com/people-post/pp-browser/blob/main/projects/profile-model/DECISIONS.md#pm013--the-ledger-network-is-a-choice-of-its-own-pinned-by-network-card)),
+  so no service depends on our network's ledger.
+
+**Rationale:** One place for truth and value, instead of each service inventing its own escrow, timestamp or registry
+with weaker guarantees. Names already head there (PB p2p-mesh
+[N029](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n029--name-directory-north-star-chain-later-http-now)).  
+**Alternatives rejected:** a node or the org as the trusted third party (NS003); waiting to design a feature until the
+ledger has it.
+
+## NS005 — Services that keep data or act for accounts are pp-node-plus add-ons
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:** Core pp-node stays stateless and holds nothing for anyone (PN node-relay
+[NR001](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr001--two-tiers-pp-node-and-pp-node-plus-one-build-for-every-add-on)).
+Every Keep service (a personal store, group files, public hosting), the community sequencer, keepers, watchtowers and
+delegates are pp-node-plus add-ons: each its own capability, off by default, offered by its owner under the
+per-service contract (PN node-services). **This amends PB multi-device-account M023 §6's 2026-10-30 amendment ("pp-node
+holds no lockers") for pp-node-plus:** a plus node may offer Keep, account lockers included. Core pp-node still holds no
+lockers. M023 §6's reasons become requirements of every Keep service: a stated durability (and what happens when the
+operator stops), quotas, abuse handling, and redundancy across providers so losing one node never loses an account.  
+**Rationale:** Keep is a whole row of the grid; leaving all of it to the org's relay makes the org a dependency
+(post-release-1 direction: org services are defaults, not dependencies). NR001 already puts "a service that keeps data
+or acts for accounts" in pp-node-plus. The duties M023 §6 named are real; they belong to the operator who chose to
+offer the service, not to every node.  
+**Alternatives rejected:** keep M023 §6 for every node (Keep would stay the org's alone); Keep in core pp-node (every
+node would take on durability duties unasked).
+
+## NS006 — Groups by kind: private groups and communities
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:** A group's kind is chosen at creation and never changes silently.
+- A **private group** is today's group: pairwise ciphertexts (PB e2e
+  [E022](https://github.com/people-post/pp-browser/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
+  the owner-signed roster (PB group-chat
+  [G012](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it),
+  [G018](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g018--members-and-admins-sign-roster-changes-on-top-of-the-owners-statement)),
+  per-sender order (`sender_seq`, PB group-chat
+  [G006](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g006--membership-authority-vs-message-sync)),
+  no sequencer, no anchor, and
+  [G014](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g014--group-size-limit-50-and-refused-accept)'s
+  limit of 50 (Kenneth's; a change is his). Causal order across senders is later work.
+- A **community** is sequenced by a node (NS005) from the start, its log anchored on the ledger; its membership and
+  activity may be visible or public, and it may have a public directory and public join. For communities only, this
+  lifts PB group-chat
+  [G017](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g017--open-groups-roles-and-two-presets)'s
+  "no group directory or public join, for now" and G006's rejection of a sync authority.
+- Growing past the limit is explicit: the owner proposes turning the group into a community, the app says what
+  changes (the node will see who's in it), and members consent or leave. Until then, G014's refusal stands.
+- Later, not at launch: a private group on a sequencer that sees only ciphertext.
+
+**Rationale:** Small groups keep their privacy by having no server that knows them; large groups need an orderer and
+can afford to be less private, or are public by nature. A group that turned into the other kind without asking would
+break what its members agreed to.  
+**Alternatives rejected:** one kind for all sizes (either private groups lose privacy or large groups can't scale);
+converting automatically at a size.
+
+## NS007 — A community's encryption is its own decision
+
+**Date:** 2026-11-29  
+**Status:** Open (Hongwei agreed on 2026-11-29 that it is a decision of its own, still to be designed)  
+**Decision:** PB e2e E022 (pairwise sender keys; no single group key; no plaintext group relay) and PB chat-storage
+[D090](https://github.com/people-post/pp-browser/blob/main/projects/chat-storage-and-memory/DECISIONS.md#d090--no-publicrelay--plaintext-direct-wire)
+stay as they are, for private groups and direct chats. A community gets its own encryption decision before it is
+built. Candidates: sender keys rotated on membership change; MLS (which E022 deferred); plaintext for communities that
+are public by nature.  
+**Rationale:** N pairwise copies don't scale to a community, and a community's sequencer sees membership anyway; but
+choosing here would decide too early.
+
+## NS008 — Banks are the fast value tier, custodial first
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:**
+1. Banks and exchanges hold everyday balances off the ledger and settle on it. They start **custodial**, with proof of
+   reserves anchored on the ledger (each customer can check their balance is included), a bond slashed if the proof
+   fails, and small default limits. The ledger's locks and timeouts are designed so non-custodial payment channels,
+   with watchtowers as a node service, can come later.
+2. **Settlement is bank first, ledger final.** Metering of node services and admission deposits bill bank accounts,
+   never a ledger transaction per event; a bank lets a deposit leave its books only at finality (PL finality). This
+   replaces the settlement wording of PB p2p-mesh
+   [N022](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n022--libp2p-investment-http-settle-preferred-chain-backup)
+   ("HTTP settle preferred; chain backup") and
+   [N010](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n010--monetization-per-capability-pricing-primary-paid-jobs-secondary)
+   item 1 ("on-chain settlement"), and rules out relay escrow (PB pricing P001 item 9, P002 item 5).
+3. **Custody is a bank hold first,** as the exchange's orders already hold funds at the bank; ledger escrow later, for
+   uses that must not rely on trust in the bank.
+4. Billing relay bytes never becomes a per-message charge to contacts (PB pricing
+   [P001](https://github.com/people-post/pp-browser/blob/main/projects/pricing/DECISIONS.md#p001--initiation-floor--media-quote-gates-no-payment-rails-yet)).
+
+**Rationale:** The ledger's fee and finality make it wrong for per-event payments; a custodial bank is the simplest
+fast tier, and proof of reserves plus a bond make it accountable. Channels remove the custody risk but cost a design
+and watchtowers; they can wait.  
+**Alternatives rejected:** channels first; per-event ledger payments; relays holding escrow.
+
+## NS009 — Credits price and hold balances; the ledger token settles
+
+**Date:** 2026-11-29  
+**Status:** Proposed (until Hongwei settles it)  
+**Decision:** `pp_credit` (fixed for good as the currency's protocol id, PB release-compatibility
+[RC017](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1)
+item 2) is the unit service prices (PN node-relay NR011) and bank balances are in. The ledger token is what banks
+settle in. Open: the rate between them (fixed or floating), and whether tokens issued on the ledger can price
+services.  
+**Rationale:** Prices and balances need one stable unit apps can show; settlement needs the ledger's token. Keeping
+them apart lets the bank tier absorb the ledger's fees and finality.
+
+## NS010 — Deadlines in layers, lazy first
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:**
+1. **Lazy:** a condition such as an expiry or a validity is evaluated against ledger time when read, with no
+   transaction. A read that moves value uses the finalized height (PL finality
+   [FN007](https://github.com/people-post/pp-ledger/blob/main/projects/finality/DECISIONS.md#fn007--each-blocks-header-carries-when-it-is-final)).
+2. **Claimable after T:** a value-moving contract is claimed by its beneficiary.
+3. **Bounty keepers:** where the beneficiary can't be expected to act (a delegate's work, a refund to someone
+   offline), the contract carries a small fee for anyone who triggers it after the deadline. Keeping is a pp-node-plus
+   service (NS005).
+4. **Ledger timers,** applied by block producers, for a short list of system actions. The ledger already runs some
+   (account renewals, each paying for the period after it; recovery takeovers, PL account-recovery
+   [AR005](https://github.com/people-post/pp-ledger/blob/main/projects/account-recovery/DECISIONS.md#ar005--applied-at-an-epochs-first-block-after-its-records);
+   removing miners that miss their slots). New ones are paid when created.
+
+**Rationale:** A ledger contract is passive. Most deadlines need no action at all if read lazily; the rest are cheapest
+when whoever benefits acts. Automatic timers cost every block producer work, so they stay few.  
+**Alternatives rejected:** ledger timers for every deadline; a trusted scheduler node.
+
+## NS011 — Reputation stays each user's own view; the ledger holds attested facts
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:** No shared reputation score. PB p2p-mesh
+[N032](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n032--node-versions-claims-only-exclude-verification-promotes)
+item 8 stands: scores are local. What's shared are facts others vouched for: signed receipts, anchored tallies that
+name their log (PB social-posts
+[S009](https://github.com/people-post/pp-browser/blob/main/projects/social-posts/DECISIONS.md#s009--counts-are-always-as-seen-by)),
+credentials. Each client scores them itself; standing as an admission proof is the receiver's own view.  
+**Rationale:** A shared score is a target for fake ratings; attested facts can be checked, and each client can weigh
+them its own way.  
+**Alternatives rejected:** a global reputation on the ledger.
+
+## NS012 — Tiers by aim: group ordering and admission cost first
+
+**Date:** 2026-11-29  
+**Status:** Proposed  
+**Decision:** Services are built in aim tiers: 1 communication (mailbox and forwarder for pairs and groups, wake,
+names and presence to an audience, personal store, group membership and ordering, admission cost); 2 item exchange
+(rich queries, public listings, settlement, custody, standing, dispute); 3 richer apps; later, streaming at scale,
+games and bridges (DESIGN § 4). Group membership and ordering is designed first (the most shared primitive, seven of
+fourteen products), and admission cost is tier 1, not a pricing add-on.  
+**Rationale:** Hongwei's aim is essential services, communication then item exchange. Without admission cost every
+open Move cell attracts spam; item exchange needs custody and dispute, which communication doesn't.
+
+## NS013 — The simplest option first, room for the stronger one later
+
+**Date:** 2026-11-29  
+**Status:** Accepted (Hongwei, 2026-11-29)  
+**Decision:** Each choice starts with the simplest option that works and keeps the door open for the stronger one:
+lazy deadlines before ledger timers, custodial banks before channels, bank holds before ledger escrow, two clear group
+kinds before a middle one. This is the rule PN node-relay
+[NR011](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr011--ownership-and-offers-ready-for-org-accounts)
+("keep the door open at no cost"), PB pricing P001 (gates and wire exist so the free and paid paths don't fork) and PB
+p2p-mesh N029 (one interface, HTTP now and the chain later) already follow.  
+**Rationale:** Every stronger option costs design, code and users' understanding; paying for it before it's needed
+delays the essential services.
