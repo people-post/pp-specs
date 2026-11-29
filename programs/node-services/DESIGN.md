@@ -47,7 +47,7 @@ known members; *public* is the open audience. *Self* is the account writing to i
 ([multi-device-account M022](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m022--one-relay-record-per-account-carries-every-devices-copy-an-account-writes-to-itself)).
 CR029 stays the model for code layers in the app; this grid is the model for services.
 
-Three consequences of the grid ([NS002](DECISIONS.md#ns002--notifications-are-a-property-of-move-relay-is-two-services)):
+Three consequences of the grid ([NS002](DECISIONS.md#ns002--notifications-are-a-property-of-move-the-mailbox-and-the-live-relays-are-separate-services)):
 
 - **Notifications are not a service.** They are a property of Move with two parts: *subscribe* (tell me when this
   topic changes: Find plus Move) and *wake* (get a tiny signal through to a sleeping, OS-gated device). They apply to
@@ -57,9 +57,9 @@ Three consequences of the grid ([NS002](DECISIONS.md#ns002--notifications-are-a-
   alerts are not sync ([P005](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p005--alerts--sync)),
   and the push gateway is the org's bridge to the platforms' push services, carrying no content
   ([P002](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p002--no-commercial-push-saas)).
-- **"Relay" names two services.** The **mailbox** (store-and-forward) decouples sender and receiver in time and is
-  priced as bytes × time. The **forwarder** (circuits, media hops) decouples them in space and is priced as bandwidth,
-  in real time. The split is already in the mesh's decisions
+- **What was once all called "relay" is two kinds of service.** The **mailbox** (store-and-forward) decouples sender
+  and receiver in time and is priced as bytes × time. The **circuit and media relays** (live hops) decouple them in
+  space and are priced as bandwidth, in real time. The split is already in the mesh's decisions
   ([p2p-mesh N017](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n017--split-n4-media-sfu-first-message-relay-separate-pricing-later),
   [N018](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on))
   and the node relay's limits
@@ -239,7 +239,7 @@ Users never see cells. They see six types, each named by what it promises, each 
 
 | Type | The promise | Cells underneath |
 |---|---|---|
-| **Reach** | "People can reach me, even when I'm away" | mailbox, wake, forwarders, presence |
+| **Reach** | "People can reach me, even when I'm away" | mailbox, wake, circuit and media relays, presence |
 | **Keep** | "My things are safe, and I can share them" | personal store, account backup, files, group files, hosting |
 | **Find** | "People can find me; I can find things" | names, directory, listings and search |
 | **Help** | "Something works for me while I'm away" | assistant (AI), scheduled actions, delegates, transcoding |
@@ -277,14 +277,15 @@ one.
 
 ## 7. Names
 
-"Relay" means several things across the repositories. **A relay** is a provider's service that speaks the relay
-protocol (its mailbox, cards, lockers and files), and that is the only thing "relay" alone names here; the rest are
-named in full ([contracts/relay § Names](../../contracts/relay/README.md#names)):
+"Relay" has had several meanings across the repositories; this program uses them as
+[contracts/relay § Names](../../contracts/relay/README.md#names) defines them: a **provider** (an operator's authority)
+owns **relays** (its serving endpoints, which accounts register with and the app lists as "My relays"); each relay
+serves **services** (the mailbox first). The rest are written in full:
 
 | Say | For | Not |
 |---|---|---|
-| **mailbox** | the relay's store-and-forward part | "relay" for store-and-forward alone |
-| **forwarder** | circuits and media hops (`circuit_relay`, `media_relay` on the wire) | "relay" alone |
+| **mailbox** | a relay's store-and-forward service | "message relay", retired |
+| **circuit relay**, **media relay** | live hops (`circuit_relay`, `media_relay` on the wire) | "relay" alone |
 | **ledger relay** | pp-ledger's full-chain gateway | "relay" alone |
 | **personal store** | Keep·self | "vault", which is the app's at-rest PIN vault |
 | **private group**, **community** | the two group kinds | "open group", which is a group-chat preset (G017) |

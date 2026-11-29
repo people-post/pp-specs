@@ -22,7 +22,7 @@ check against.
 **Alternatives rejected:** a list of services from today's code (it bakes in its gaps); CR029's two axes alone (they
 cover communication; services also keep, find, compute and attest).
 
-## NS002 — Notifications are a property of Move; "relay" is two services
+## NS002 — Notifications are a property of Move; the mailbox and the live relays are separate services
 
 **Date:** 2026-11-29  
 **Status:** Accepted (Hongwei, 2026-11-29)  
@@ -35,16 +35,17 @@ cover communication; services also keep, find, compute and attest).
    ([P002](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p002--no-commercial-push-saas)).
    PB profile-model PM014's "the push gateway is a provider's service" is read this way: a bridge the provider runs,
    not a Move service.
-2. The **mailbox** (store-and-forward, priced as bytes × time) and the **forwarder** (circuits and media hops, priced
+2. The **mailbox** (store-and-forward, priced as bytes × time) and the **circuit and media relays** (live hops, priced
    as bandwidth) are separate services with separate prices, limits and privacy statements, as PB p2p-mesh
    [N017](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n017--split-n4-media-sfu-first-message-relay-separate-pricing-later)
    and [N018](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)
    already split them. Files through a relay (PN node-relay
    [NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own))
    are deferred Move.
-3. This program says "mailbox" for store-and-forward, "forwarder" for circuits and media hops, and "ledger relay" for
-   pp-ledger's gateway. "Relay" alone names only a provider's relay-protocol service, of which the mailbox is one part
-   (amended 2026-11-29, Hongwei; [contracts/relay § Names](../../contracts/relay/README.md#names); DESIGN § 7).
+3. Names (amended 2026-11-29, Hongwei; [contracts/relay § Names](../../contracts/relay/README.md#names); DESIGN § 7):
+   a **relay** is a provider's serving endpoint that accounts register with; the **mailbox** is one of its services
+   (store-and-forward; "message relay" is retired); **circuit relay**, **media relay** and **ledger relay** are always
+   written in full.
 
 **Rationale:** Store-and-forward decouples in time, forwarding in space; one name for both hid that they cost and
 reveal different things. Treating notifications as a service would have built them for messages only.  
@@ -231,7 +232,7 @@ them its own way.
 
 **Date:** 2026-11-29  
 **Status:** Proposed  
-**Decision:** Services are built in aim tiers: 1 communication (mailbox and forwarder for pairs and groups, wake,
+**Decision:** Services are built in aim tiers: 1 communication (mailbox, circuit and media relays for pairs and groups, wake,
 names and presence to an audience, personal store, group membership and ordering, admission cost); 2 item exchange
 (rich queries, public listings, settlement, custody, standing, dispute); 3 richer apps; later, streaming at scale,
 games and bridges (DESIGN § 4). Group membership and ordering is designed first (the most shared primitive, seven of

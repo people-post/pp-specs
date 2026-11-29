@@ -17,18 +17,21 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 
 ## Names
 
-One word per thing, so "relay" is never two of them (Hongwei, 2026-11-29). Wire names never change for this: they are
-fixed under the range rule, and the words below are for docs and code.
+One word per thing (Hongwei, 2026-11-29). Wire names never change for this: they are fixed under the range rule, and
+the words below are for docs and code.
 
 | Say | Means | On the wire |
 |-----|-------|-------------|
-| **relay** | A provider's service that speaks this protocol: its mailbox, and the cards, lockers and files it serves | `relays`, `amp_relays`, `/pp/rpc/relay/1.0.0`, relay certificates |
-| **mailbox** | The relay's store-and-forward part: `send`, `poll_inbox`, `stream_history`, `ack_inbox`, `clear_inbox`, `watch` | (the calls' names) |
-| **forwarder** | A node that carries live traffic between two others: a circuit or a media hop. Not a relay | `circuit_relay`, `media_relay` |
-| **ledger relay** | pp-ledger's full-chain gateway. Not a relay | (pp-ledger's own) |
+| **provider** | An operator's authority: a person's account, or an org's key set. It owns relays and signs their invites and offers. Users have no page for it | (named by id in the node relay records) |
+| **relay** | A provider's serving endpoint that accounts register with: a `pp-node-plus` with its relay role on, or the org's HTTPS backend. It has a relay id and a certificate, speaks this protocol, and serves services. A core pp-node that only helps the mesh is not a relay. What the app's "My relays" lists | `relays`, `amp_relays`, `owned_relays`, relay ids, relay certificates, `relay_identity` |
+| **relay protocol** | What a relay speaks: its calls over the HTTPS or the Amp binding | `/pp/rpc/relay/1.0.0`, `pp-browser:relay-*` domains |
+| **service** | One thing a relay serves, switched on by its operator: the **mailbox** (store-and-forward: `send`, `poll_inbox`, `stream_history`, `ack_inbox`, `clear_inbox`, `watch`), later lockers, cards and files | (the calls' names) |
+| **circuit relay**, **media relay** | A node carrying live traffic between two others: a 1:1 circuit, a call's media. Always named in full: bare "relay" never means them | `circuit_relay`, `media_relay` and their protocol ids |
+| **ledger relay** | pp-ledger's full-chain gateway. Always in full outside pp-ledger | (pp-ledger's own) |
 
-A node's code follows the same words: pp-node's `relay` capability is the relay, and its store-and-forward store is the
-mailbox (`MailboxStore`, `<profile dir>/relay/mailbox.db`).
+"Message relay" is retired: what it named is a relay's mailbox. A node's code follows the same words: pp-node's
+`relay` capability is the relay role (the endpoint, its certificate, registration, invites, offers), and each service
+is a capability of its own (`mailbox`: `MailboxStore`, `<profile dir>/mailbox/mailbox.db`).
 
 ## Where the rest still lives
 
