@@ -1,8 +1,9 @@
 # Relay certificate version 2
 
-**Status:** Draft (pp-browser node-relay NR005). Version 1 is pp-browser's release-compatibility SIGNED_FORMATS § 3.1,
-frozen in [`relay_certificate_vectors.json`](../../vectors/relay_certificate_vectors.json); version 2 gets its own
-cases with its first implementation.
+**Status:** Draft (pp-browser node-relay NR005), implemented in pp-cpp-core (net). Version 1 is pp-browser's
+release-compatibility SIGNED_FORMATS § 3.1, frozen in [`relay_certificate_vectors.json`](../../vectors/relay_certificate_vectors.json);
+version 2's cases are their own file, [`relay_certificate_v2_vectors.json`](../../vectors/relay_certificate_v2_vectors.json),
+each with the highest version its reader knows.
 
 Version 2 lets a relay with no `https://` address, a node relay at home (the message relay of `pp-node-plus`), have
 a certificate: it may list no origin when it declares the Amp binding.
@@ -45,7 +46,9 @@ Every release-1 app reads version 1 only, and reads version 2 as "update needed"
 - **A relay with both** keeps its version 1 for HTTPS and issues its version 2 at a **higher** sequence, served over
   Amp only. A newer app keeps the highest it sees (version 2); an older app never asks over Amp, so never sees it.
 
-A reader that knows version 2 accepts both versions, under the same relay id and the same sequence rule.
+A reader that knows version 2 accepts both versions, under the same relay id and the same sequence rule. A reader says
+which it knows: release 1's reads version 2 as "update needed" (version 1's frozen case `version_2` says so), and one
+that knows the Amp binding (a relay, the app's Amp client) asks for version 2.
 
 ## Where the owner is named
 
