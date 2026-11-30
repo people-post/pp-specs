@@ -14,6 +14,7 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [CERTIFICATE_V2.md](CERTIFICATE_V2.md) | Relay certificate version 2: a relay with no `https://` origin (NR005) |
 | [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009) |
 | [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) | Invites, revokes, offers and ownership (NR008, NR011) |
+| [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
 
 ## Names
 
