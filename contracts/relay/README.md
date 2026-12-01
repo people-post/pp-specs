@@ -1,6 +1,6 @@
 # The relay protocol
 
-**Status:** Draft (pp-browser [node-relay](https://github.com/people-post/pp-browser/blob/main/projects/node-relay/DESIGN.md)
+**Status:** Draft (pp-browser [node-relay](https://github.com/people-post/pp-dude/blob/main/projects/node-relay/DESIGN.md)
 NR1). The calls and their bytes are today's; the Amp binding, certificate version 2 and the node-relay records are new
 and get their vectors with their first implementation (node-relay NR3, NR4).
 
@@ -38,9 +38,9 @@ is a capability of its own (`mailbox`: `MailboxStore`, `<profile dir>/mailbox/ma
 ## Where the rest still lives
 
 Until capability-repos CR025 step 2 moves them here, the detailed bodies and answers of
-each call are in pp-browser's [SERVICE_ENDPOINTS](https://github.com/people-post/pp-browser/blob/main/docs/contracts/SERVICE_ENDPOINTS.md),
-the signed formats in its [release-compatibility SIGNED_FORMATS](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md),
-and the extension area and its type registry in its [SIGNED_EXTENSIONS](https://github.com/people-post/pp-browser/blob/main/docs/contracts/SIGNED_EXTENSIONS.md).
+each call are in pp-browser's [SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md),
+the signed formats in its [release-compatibility SIGNED_FORMATS](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md),
+and the extension area and its type registry in its [SIGNED_EXTENSIONS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SIGNED_EXTENSIONS.md).
 This folder names them where it relies on them, and adds only what is new.
 
 **Vectors:** today's calls are frozen in [`relay_sign_vectors.json`](../../vectors/relay_sign_vectors.json) and the

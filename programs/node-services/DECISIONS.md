@@ -14,7 +14,7 @@ PB = pp-browser `projects/`, PN = pp-node `projects/`, PL = pp-ledger `projects/
 (Move, Keep, Find, Compute, Attest) × who (self, pair, group, public) × when (live, deferred, durable). A design is
 checked for completeness by decomposing real products into cells ([DECOMPOSITION.md](DECOMPOSITION.md)); a feature
 that won't decompose is a missing primitive. The grid is the model for services; PB capability-repos
-[CR029](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr029--two-axes-audience-layers-and-planes-below-thin-products)
+[CR029](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr029--two-axes-audience-layers-and-planes-below-thin-products)
 stays the model for the app's code layers, and the two map onto each other (DESIGN § 1).  
 **Rationale:** Listing services one by one (storage, relay, notifications) misses what wasn't thought of and mixes
 different things under one name. Asking what a central server did, for whom and for how long, gives a closed space to
@@ -29,16 +29,16 @@ cover communication; services also keep, find, compute and attest).
 **Decision:**
 1. A notification is not a service of its own: it is *subscribe* (Find plus Move) and *wake* (a tiny signal to a
    sleeping device), available on every Move cell. The wake stays opaque (PB push-notifications
-   [P001](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p001--opaque-wake-only),
-   [P021](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p021--the-relay-pushes-by-wakehint-and-urgent-no-message-class-is-sent));
+   [P001](https://github.com/people-post/pp-dude/blob/main/projects/push-notifications/DECISIONS.md#p001--opaque-wake-only),
+   [P021](https://github.com/people-post/pp-dude/blob/main/projects/push-notifications/DECISIONS.md#p021--the-relay-pushes-by-wakehint-and-urgent-no-message-class-is-sent));
    the push gateway is the org's bridge to the platforms' push services and carries no content
-   ([P002](https://github.com/people-post/pp-browser/blob/main/projects/push-notifications/DECISIONS.md#p002--no-commercial-push-saas)).
+   ([P002](https://github.com/people-post/pp-dude/blob/main/projects/push-notifications/DECISIONS.md#p002--no-commercial-push-saas)).
    PB profile-model PM014's "the push gateway is a provider's service" is read this way: a bridge the provider runs,
    not a Move service.
 2. The **mailbox** (store-and-forward, priced as bytes × time) and the **circuit and media relays** (live hops, priced
    as bandwidth) are separate services with separate prices, limits and privacy statements, as PB p2p-mesh
-   [N017](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n017--split-n4-media-sfu-first-message-relay-separate-pricing-later)
-   and [N018](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)
+   [N017](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n017--split-n4-media-sfu-first-message-relay-separate-pricing-later)
+   and [N018](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)
    already split them. Files through a relay (PN node-relay
    [NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own))
    are deferred Move.
@@ -62,11 +62,11 @@ value: what it could lie about is checked on the ledger (anchors, bonds) or is e
 machine: the ledger role runs inside core pp-node (PL platform-integration
 [PI001](https://github.com/people-post/pp-ledger/blob/main/projects/platform-integration/DECISIONS.md#pi001--a-ledger-role-runs-on-the-nodes-mesh-runtime)),
 and one provider may run several roles (PB profile-model
-[PM014](https://github.com/people-post/pp-browser/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider)).  
+[PM014](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider)).  
 **Rationale:** It widens PB multi-device-account
-[M023](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m023--account-state-a-recovery-phrase-is-the-root-an-encrypted-account-locker-any-provider-can-hold)
+[M023](https://github.com/people-post/pp-dude/blob/main/projects/multi-device-account/DECISIONS.md#m023--account-state-a-recovery-phrase-is-the-root-an-encrypted-account-locker-any-provider-can-hold)
 §1 ("trust is the account key; availability is an untrusted, encrypted locker any provider can hold") and PB
-multi-relay [MR003](https://github.com/people-post/pp-browser/blob/main/projects/multi-relay/DECISIONS.md#mr003--cross-relay-delivery-is-an-account-signed-send)
+multi-relay [MR003](https://github.com/people-post/pp-dude/blob/main/projects/multi-relay/DECISIONS.md#mr003--cross-relay-delivery-is-an-account-signed-send)
 (no trust between relays) to every service. Each layer does what its properties suit: the ledger is slow, global,
 public and final; banks are fast and accountable; nodes are many and replaceable; devices are private.  
 **Alternatives rejected:** trusted operator nodes (one bad operator breaks every user of it); everything on the ledger
@@ -85,12 +85,12 @@ ledger-services (LS decisions), even where pp-ledger lacks them today. Nodes do 
 - the epoch seed is not randomness for value (the beacon can predict it; it changes once per epoch) until a verifiable
   random function or commit-reveal exists;
 - each network's ledger is chosen by its network card (PB profile-model
-  [PM013](https://github.com/people-post/pp-browser/blob/main/projects/profile-model/DECISIONS.md#pm013--the-ledger-network-is-a-choice-of-its-own-pinned-by-network-card)),
+  [PM013](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm013--the-ledger-network-is-a-choice-of-its-own-pinned-by-network-card)),
   so no service depends on our network's ledger.
 
 **Rationale:** One place for truth and value, instead of each service inventing its own escrow, timestamp or registry
 with weaker guarantees. Names already head there (PB p2p-mesh
-[N029](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n029--name-directory-north-star-chain-later-http-now)).  
+[N029](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n029--name-directory-north-star-chain-later-http-now)).  
 **Alternatives rejected:** a node or the org as the trusted third party (NS003); waiting to design a feature until the
 ledger has it.
 
@@ -119,19 +119,19 @@ node would take on durability duties unasked).
 **Status:** Accepted (Hongwei, 2026-11-29)  
 **Decision:** A group's kind is chosen at creation and never changes silently.
 - A **private group** is today's group: pairwise ciphertexts (PB e2e
-  [E022](https://github.com/people-post/pp-browser/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
+  [E022](https://github.com/people-post/pp-dude/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
   the owner-signed roster (PB group-chat
-  [G012](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it),
-  [G018](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g018--members-and-admins-sign-roster-changes-on-top-of-the-owners-statement)),
+  [G012](https://github.com/people-post/pp-dude/blob/main/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it),
+  [G018](https://github.com/people-post/pp-dude/blob/main/projects/group-chat/DECISIONS.md#g018--members-and-admins-sign-roster-changes-on-top-of-the-owners-statement)),
   per-sender order (`sender_seq`, PB group-chat
-  [G006](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g006--membership-authority-vs-message-sync)),
+  [G006](https://github.com/people-post/pp-dude/blob/main/projects/group-chat/DECISIONS.md#g006--membership-authority-vs-message-sync)),
   no sequencer, no anchor, and
-  [G014](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g014--group-size-limit-50-and-refused-accept)'s
+  [G014](https://github.com/people-post/pp-dude/blob/main/projects/group-chat/DECISIONS.md#g014--group-size-limit-50-and-refused-accept)'s
   limit of 50 (Kenneth's; a change is his). Causal order across senders is later work.
 - A **community** is sequenced by a node (NS005) from the start, its log anchored on the ledger; its membership and
   activity may be visible or public, and it may have a public directory and public join. For communities only, this
   lifts PB group-chat
-  [G017](https://github.com/people-post/pp-browser/blob/main/projects/group-chat/DECISIONS.md#g017--open-groups-roles-and-two-presets)'s
+  [G017](https://github.com/people-post/pp-dude/blob/main/projects/group-chat/DECISIONS.md#g017--open-groups-roles-and-two-presets)'s
   "no group directory or public join, for now" and G006's rejection of a sync authority.
 - Growing past the limit is explicit: the owner proposes turning the group into a community, the app says what
   changes (the node will see who's in it), and members consent or leave. Until then, G014's refusal stands.
@@ -148,7 +148,7 @@ converting automatically at a size.
 **Date:** 2026-11-29  
 **Status:** Open (Hongwei agreed on 2026-11-29 that it is a decision of its own, still to be designed)  
 **Decision:** PB e2e E022 (pairwise sender keys; no single group key; no plaintext group relay) and PB chat-storage
-[D090](https://github.com/people-post/pp-browser/blob/main/projects/chat-storage-and-memory/DECISIONS.md#d090--no-publicrelay--plaintext-direct-wire)
+[D090](https://github.com/people-post/pp-dude/blob/main/projects/chat-storage-and-memory/DECISIONS.md#d090--no-publicrelay--plaintext-direct-wire)
 stay as they are, for private groups and direct chats. A community gets its own encryption decision before it is
 built. Candidates: sender keys rotated on membership change; MLS (which E022 deferred); plaintext for communities that
 are public by nature.  
@@ -167,14 +167,14 @@ choosing here would decide too early.
 2. **Settlement is bank first, ledger final.** Metering of node services and admission deposits bill bank accounts,
    never a ledger transaction per event; a bank lets a deposit leave its books only at finality (PL finality). This
    replaces the settlement wording of PB p2p-mesh
-   [N022](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n022--libp2p-investment-http-settle-preferred-chain-backup)
+   [N022](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n022--libp2p-investment-http-settle-preferred-chain-backup)
    ("HTTP settle preferred; chain backup") and
-   [N010](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n010--monetization-per-capability-pricing-primary-paid-jobs-secondary)
+   [N010](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n010--monetization-per-capability-pricing-primary-paid-jobs-secondary)
    item 1 ("on-chain settlement"), and rules out relay escrow (PB pricing P001 item 9, P002 item 5).
 3. **Custody is a bank hold first,** as the exchange's orders already hold funds at the bank; ledger escrow later, for
    uses that must not rely on trust in the bank.
 4. Billing relay bytes never becomes a per-message charge to contacts (PB pricing
-   [P001](https://github.com/people-post/pp-browser/blob/main/projects/pricing/DECISIONS.md#p001--initiation-floor--media-quote-gates-no-payment-rails-yet)).
+   [P001](https://github.com/people-post/pp-dude/blob/main/projects/pricing/DECISIONS.md#p001--initiation-floor--media-quote-gates-no-payment-rails-yet)).
 
 **Rationale:** The ledger's fee and finality make it wrong for per-event payments; a custodial bank is the simplest
 fast tier, and proof of reserves plus a bond make it accountable. Channels remove the custody risk but cost a design
@@ -187,7 +187,7 @@ and watchtowers; they can wait.
 **Status:** Accepted (Hongwei, 2026-11-30)  
 **Decision:**
 1. **One unit.** `pp_credit` (fixed for good as the currency's protocol id, PB release-compatibility
-   [RC017](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1)
+   [RC017](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1)
    item 2) is what service prices (PN node-relay NR011), offers and the balances users see are in.
 2. **Fixed at 1:1 with the ledger token,** minor unit for minor unit: one `pp_credit` minor unit is the ledger token's
    smallest unit, so the peg needs no rounding. A bank's credits are its liability, backed 1:1 by tokens it holds
@@ -233,10 +233,10 @@ when whoever benefits acts. Automatic timers cost every block producer work, so 
 **Date:** 2026-11-29  
 **Status:** Accepted (Hongwei, 2026-11-29)  
 **Decision:** No shared reputation score. PB p2p-mesh
-[N032](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n032--node-versions-claims-only-exclude-verification-promotes)
+[N032](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n032--node-versions-claims-only-exclude-verification-promotes)
 item 8 stands: scores are local. What's shared are facts others vouched for: signed receipts, anchored tallies that
 name their log (PB social-posts
-[S009](https://github.com/people-post/pp-browser/blob/main/projects/social-posts/DECISIONS.md#s009--counts-are-always-as-seen-by)),
+[S009](https://github.com/people-post/pp-dude/blob/main/projects/social-posts/DECISIONS.md#s009--counts-are-always-as-seen-by)),
 credentials. Each client scores them itself; standing as an admission proof is the receiver's own view.  
 **Rationale:** A shared score is a target for fake ratings; attested facts can be checked, and each client can weigh
 them its own way.  
@@ -289,8 +289,8 @@ into Reach), which would hide what a community owner and an assistant need.
 **Status:** Accepted (Hongwei, 2026-11-30): the defaults for a later second app; nothing is built  
 **Decision:** A later second app may be a **VPN on Amp and the mesh**: a device's traffic carried over Amp to a node
 that sends it on to the internet. PB capability-repos
-[CR005](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr005--move-a-capability-only-when-a-second-app-needs-it)
-and [CR020](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr020--secure-delivery-below-messaging-and-realtime)
+[CR005](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr005--move-a-capability-only-when-a-second-app-needs-it)
+and [CR020](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr020--secure-delivery-below-messaging-and-realtime)
 already anticipate its "VPN client". Its defaults:
 1. **The exit is a pp-node-plus add-on named `egress`,** off by default, offered by its owner like every add-on
    (NS005; PN node-services
@@ -312,7 +312,7 @@ already anticipate its "VPN client". Its defaults:
    then paid (an offer with a price, [NR011](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr011--ownership-and-offers-ready-for-org-accounts),
    billed as NS008). The egress admits by the provider's receipt naming `egress` (NS016).
 4. **The VPN client is a new repository from day one,** pinning pp-cpp-core and pp-cpp-mesh (PB capability-repos
-   [CR027](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr027--layered-repos-each-born-on-demand-instead-of-one-capabilities-repo):
+   [CR027](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr027--layered-repos-each-born-on-demand-instead-of-one-capabilities-repo):
    repositories born on demand); not a target of pp-browser.
 5. **Egress is type Reach** (NS014), its promise widened to reaching out ("People can reach me, even when I'm away,
    and I can reach the internet through a node I trust"), not a seventh type. Its cell is Move·self·live, and it is
@@ -331,8 +331,8 @@ already anticipate its "VPN client". Its defaults:
   use it.
 - **Volunteer circuit relays' bandwidth:** an egress the client can't dial directly is reached through circuit relays,
   whose volunteer default scopes are `link`, `site` and `social`, `public` only paid and opted in (PB p2p-mesh
-  [N023](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n023--relay-scope-and-domain-bridging-not-geography-tiers),
-  [N018](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)'s
+  [N023](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n023--relay-scope-and-domain-bridging-not-geography-tiers),
+  [N018](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)'s
   budgets). A VPN's bulk traffic would use them up; it needs its own budget, or a direct or paid path.
 
 **Rationale:** The exit keeps data for no one, but it acts for accounts and carries their traffic under its owner's

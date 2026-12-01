@@ -3,7 +3,7 @@
 **Status:** Design, in discussion; nothing here is built yet ([CURRENT_STATE.md](CURRENT_STATE.md)).  
 **Owner:** Hongwei + agents  
 **Home:** here, as a program that spans repositories (pp-browser
-[capability-repos CR025](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
+[capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
 **Parts:** pp-ledger [projects/ledger-services](https://github.com/people-post/pp-ledger/tree/main/projects/ledger-services)
 (what the ledger provides, LS) · pp-node [projects/node-services](https://github.com/people-post/pp-node/tree/main/projects/node-services)
 (the nodes' catalogue and the per-service contract, SV)
