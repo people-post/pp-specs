@@ -57,7 +57,7 @@ a feature that didn't fit a cell cleanly.
 | Credentials | sign-in, tickets, paid access |
 | Dispute | marketplace |
 | Rich queries | marketplace by price and place, matchmaking |
-| Bridges | email, fiat, SMS |
+| Bridges | email, fiat, SMS, a VPN's egress to the internet (NS015) |
 
 ## What this tells us
 

@@ -90,7 +90,8 @@ forums, documents, calendar, games).
 7. **Credentials:** others attesting facts about someone, shown selectively.
 8. **Dispute:** a third party deciding a disagreement over a settlement or custody.
 9. **Rich queries:** Find by attribute or by proximity, not only by name.
-10. **Bridges:** crossing to systems outside the network (email, fiat, SMS).
+10. **Bridges:** crossing to systems outside the network (email, fiat, SMS, the internet: a VPN's egress,
+    [NS015](DECISIONS.md#ns015--egress-a-reach-service-for-a-vpn-on-amp)).
 
 ## 3. Four layers
 
@@ -239,7 +240,7 @@ Users never see cells. They see six types, each named by what it promises, each 
 
 | Type | The promise | Cells underneath |
 |---|---|---|
-| **Reach** | "People can reach me, even when I'm away" | mailbox, wake, circuit and media relays, presence |
+| **Reach** | "People can reach me, even when I'm away, and I can reach out" | mailbox, wake, circuit and media relays, presence; egress, the exit of a VPN on Amp ([NS015](DECISIONS.md#ns015--egress-a-reach-service-for-a-vpn-on-amp)) |
 | **Keep** | "My things are safe, and I can share them" | personal store, account backup, files, group files, hosting |
 | **Find** | "People can find me; I can find things" | names, directory, listings and search |
 | **Help** | "Something works for me while I'm away" | assistant (AI), scheduled actions, delegates, transcoding |
@@ -259,7 +260,9 @@ Users never see cells. They see six types, each named by what it promises, each 
 ## 5. What every service shares
 
 Every service needs the same machinery. Designed once, a new service is a one-page form, not a new design. The parts:
-admission; offers and a price in `pp_credit`; limits as settings; metering and signed receipts; retention and expiry; a
+admission (one registration per provider, the provider receipt:
+[contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md),
+[NS016](DECISIONS.md#ns016--the-provider-receipt-one-registration-every-service-of-the-provider-accepts)); offers and a price in `pp_credit`; limits as settings; metering and signed receipts; retention and expiry; a
 privacy statement (what the operator sees); redundancy (one provider, several, or a threshold); exit and portability;
 abuse handling and revocation; how the service is advertised (the `features` a node lists, N032, and its load level,
 [N033](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n033--nodes-say-how-busy-they-are-per-service-clients-act-on-the-level));
