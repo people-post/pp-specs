@@ -32,5 +32,5 @@ an answer is JSON with the refusal's status as the HTTP status and `{ error, cod
 | `receipt-revoke` (new, provider receipt) | `POST /v1/receipts/revoke` |
 
 The bodies, answers and per-call rules: pp-browser
-[SERVICE_ENDPOINTS](https://github.com/people-post/pp-browser/blob/main/docs/contracts/SERVICE_ENDPOINTS.md), until
+[SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md), until
 capability-repos CR025 step 2 moves them here.

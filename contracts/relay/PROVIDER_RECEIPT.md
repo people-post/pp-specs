@@ -1,10 +1,10 @@
 # The provider receipt
 
-**Status:** Proposed, not frozen (pp-browser [profile-model PM014](https://github.com/people-post/pp-browser/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider);
+**Status:** Proposed, not frozen (pp-browser [profile-model PM014](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider);
 [node-services](../../programs/node-services/README.md) NS016).
 A new signed format at version 1. Its first implementation is pp-cpp-core, which wrote its vector file
 ([§ Vector cases](#vector-cases)); its bytes freeze when that file is published here, and change after that only by a
-version 2 (pp-browser [SIGNED_FORMATS § 1.1](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#11-version-outside-and-inside-the-receivers-order),
+version 2 (pp-browser [SIGNED_FORMATS § 1.1](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#11-version-outside-and-inside-the-receivers-order),
 [README § Rules](../../README.md#rules) rule 4).
 
 ## Purpose
@@ -16,7 +16,7 @@ provider's keys; no service asks another at runtime.
 
 - **Account-level:** the receipt names the account, never a device. The account's devices use it through the
   account's card ([§ The account and its devices](#the-account-and-its-devices)), as multi-device-account
-  [M006](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m006--brief-register-binding-one-relay-id-per-account-id-per-server)
+  [M006](https://github.com/people-post/pp-dude/blob/main/projects/multi-device-account/DECISIONS.md#m006--brief-register-binding-one-relay-id-per-account-id-per-server)
   binds one registration per Account ID, now per provider.
 - **Not a bearer credential:** a receipt grants nothing alone. A request is the account's (or a listed device's)
   signed call, and the receipt says the provider admits that account.
@@ -53,7 +53,7 @@ Unknown JSON keys are ignored. A receipt is kept and passed on as received.
 
 ### Signed bytes
 
-The repository's signed-record shape (SIGNED_FORMATS [§ 1.4](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#14-signed-bytes)),
+The repository's signed-record shape (SIGNED_FORMATS [§ 1.4](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#14-signed-bytes)),
 with the primitives of the invite and the offer: `LenUtf8` is `u64 BE length ‖ UTF-8`, integers big-endian, a relay
 id its 32 raw bytes, the extension area last ([`ext_area_vectors.json`](../../vectors/ext_area_vectors.json)).
 
@@ -75,7 +75,7 @@ signed = "pp-browser:provider-receipt" 00 ‖ u8 1
 - `provider` and `account_id` are each 1 to 256 bytes with no control character (no byte below `0x20`, nor `0x7F`),
   as every provider record's ids ([NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md)). A receipt naming the provider as its
   own account is valid (the owner's devices use the owner's services by it).
-- The signature is ML-DSA-65 today (algorithm registry, SIGNED_FORMATS [§ 1.3](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#13-algorithm-names-one-registry-typed-blobs)).
+- The signature is ML-DSA-65 today (algorithm registry, SIGNED_FORMATS [§ 1.3](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#13-algorithm-names-one-registry-typed-blobs)).
 
 ### Who signs
 
@@ -87,7 +87,7 @@ the authority is one of two keys, named in the signed bytes so a verifier tries 
    card, or its configuration) and checks the hash.
 2. **`relay:…`: the signing key of a relay the provider owns.** The relay's certificate already certifies a hot
    signing key, "so that items the relay issues later need no certificate change" (SIGNED_FORMATS
-   [§ 3.2](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#32-who-signs-and-the-rules)).
+   [§ 3.2](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#32-who-signs-and-the-rules)).
    It signs for the provider when ownership is proven both ways ([NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership)):
    the provider's card lists the relay id in `owned_relays`, and the relay's newest certificate (version 1 or
    [2](CERTIFICATE_V2.md)) names the provider in its `owner` entry. The key is that certificate's signing key.
@@ -165,11 +165,11 @@ The receipt is the account's; the request proves who sends it. The request is on
 `account_id` must equal the receipt's, signed by either:
 
 - **The account key.** Its BLAKE2b-256 hash is the receipt's `account_id` (M002). Every device holds it today
-  (multi-device-account [M021](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m021--per-device-sessions-a-master-device-keeps-the-device-list-stated-limits)
-  limit 4, [M026](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m026--the-main-device-keeps-the-list-keeping-the-card-signed-is-every-listed-devices)
+  (multi-device-account [M021](https://github.com/people-post/pp-dude/blob/main/projects/multi-device-account/DECISIONS.md#m021--per-device-sessions-a-master-device-keeps-the-device-list-stated-limits)
+  limit 4, [M026](https://github.com/people-post/pp-dude/blob/main/projects/multi-device-account/DECISIONS.md#m026--the-main-device-keeps-the-list-keeping-the-card-signed-is-every-listed-devices)
   § 4), so this is how every request is signed now, as every relay call is.
 - **A device key on the account's card.** For when only the main device holds the account key
-  ([M022](https://github.com/people-post/pp-browser/blob/main/projects/multi-device-account/DECISIONS.md#m022--one-relay-record-per-account-carries-every-devices-copy-an-account-writes-to-itself)'s
+  ([M022](https://github.com/people-post/pp-dude/blob/main/projects/multi-device-account/DECISIONS.md#m022--one-relay-record-per-account-carries-every-devices-copy-an-account-writes-to-itself)'s
   "later"): the service holds the account's card (account card v5, signed by the account key, its account the
   receipt's), the newest by `issued_at` it has seen, taken from the request (`account_card`, as register/finish
   carries it) or kept from before. The signing key must be a device entry's signing key on that card, and over Amp
