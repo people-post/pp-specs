@@ -45,4 +45,5 @@ This folder names them where it relies on them, and adds only what is new.
 
 **Vectors:** today's calls are frozen in [`relay_sign_vectors.json`](../../vectors/relay_sign_vectors.json) and the
 certificate in [`relay_certificate_vectors.json`](../../vectors/relay_certificate_vectors.json). The new formats here
-get files of their own, written by their first implementation and brought here by pull request.
+get files of their own, written by their first implementation and brought here by pull request: the provider receipt's
+is [`provider_receipt_vectors.json`](../../vectors/provider_receipt_vectors.json).

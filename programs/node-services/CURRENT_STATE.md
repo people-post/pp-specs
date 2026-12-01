@@ -35,6 +35,6 @@ repository) · NS016 the provider receipt (as pp-browser PM014; its format is pr
    then NS007.
 2. Admission cost on bank deposits (the rail multi-relay MR005 waits for).
 3. Fill in the per-service form (pp-node node-services) for each tier-1 service.
-4. The provider receipt: pp-cpp-core implements it and writes its vectors; then the relay role issues it
+4. The provider receipt: pp-cpp-core implements it; its vectors are in pp-specs; then the relay role issues it
    (pp-node), the app keeps and renews it (pp-browser), and the LLM gateway takes it (PM014's transition ends).
 5. Later, with a second app: the egress's form (NS015), then the VPN client's repository.

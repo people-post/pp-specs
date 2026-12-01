@@ -38,10 +38,17 @@ signed = "pp-browser:relay-invite" 00 ‖ u8 1 ‖ 32 bytes relay id ‖ LenUtf8
          ‖ i64 issued_at ‖ i64 expires_at ‖ ext area
 ```
 
-- `expires_at − issued_at` is at most 90 days; renewed with 30 days left by the owner's app (the relay-grant sweep).
-- The relay accepts a registration with an invite whose relay id is its own, whose provider is its `owner`, signed by
-  the provider's key, not expired and not revoked. The owner's own account needs no invite.
-- A relay answers a registration without a usable invite `invite_required` (403, new).
+- `provider` and `invitee_account_id` are each 1 to 256 bytes with no control character (no byte below `0x20`, nor
+  `0x7F`), as every provider record's ids.
+- `0 < expires_at − issued_at ≤ 90 days`; renewed with 30 days left by the owner's app (the relay-grant sweep).
+- The relay accepts a registration with an invite whose relay id is its own, whose provider is its `owner`, for the
+  registering account, signed by the provider's key, with `issued_at` at most 5 minutes ahead of the relay's clock
+  (the clock skew allowed, as for [provider receipts](PROVIDER_RECEIPT.md#how-a-service-verifies-a-receipt)), not
+  expired (`now < expires_at`) and not revoked (`issued_at` after the revoke). The owner's own account needs no invite.
+- A newer `invite_version`, an unknown signature algorithm or an unknown critical extension entry →
+  `relay_upgrade_required` (the receiver's order, SIGNED_FORMATS § 1.1). pp-node answers `invite_required` for these
+  today, and moves to `relay_upgrade_required` when it adopts pp-cpp-core's record codec.
+- A relay answers a registration without a usable invite (any other refusal of it) `invite_required` (403, new).
 
 ## Revoke
 
@@ -74,7 +81,15 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
          ‖ u64 price_minor ‖ LenUtf8 currency ‖ u8 period (0 none, 1 month) ‖ i64 issued_at ‖ ext area
 ```
 
+- JSON names of the coded fields: `who` `"friends"` (1) or `"anyone"` (2); `period` `"none"` (0) or `"month"` (1).
+  Any other name is refused.
 - `who` is `friends` for now; `anyone` is defined but not offered until offers to strangers are designed.
+- `currency` (`price.currency` in JSON) is 1 to 256 bytes with no control character (no byte below `0x20`, nor
+  `0x7F`), as the provider id; `pp_credit` is the only one offered for now, but a reader takes any within those bounds.
+- The integers: `retention_days` 0 to 2³² − 1; `max_records`, `max_bytes` and `price.amount_minor` (`price_minor`) are
+  u64 in the signed bytes and JSON integers in the record, so 0 to 2⁶³ − 1 (the JSON form's integers are i64: a larger
+  value is not written, and is refused when read). They are plain JSON numbers, never strings, fractions or exponents,
+  and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
 - `price_minor` is 0 for now. A later paid offer is settled by the pricing project's payment promise, whose
   `service_ref` names the offer (`offer:<relay id>:<issued_at>`); settling it gets the payer an invite.
 - The limits are the relay's NR007 settings, so a recipient's app can say how long its relay keeps mail.
