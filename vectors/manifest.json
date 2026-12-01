@@ -67,6 +67,10 @@
       "imported_from": "pp-browser:capabilities/social/src/lib/posts/tests/data/post_vectors.json"
     },
     {
+      "file": "provider_receipt_vectors.json",
+      "sha256": "04fa6477413583bfadfab06acf7daa63039fddad11abf03a097c71be0b42be58"
+    },
+    {
       "file": "relay_certificate_vectors.json",
       "sha256": "b1a4936fdbb0b8610222e3e7c6b8278ac3e9ae6b8aef5da83a00b0f0a54ae44a",
       "imported_from": "pp-browser:capabilities/net/src/lib/net/tests/data/relay_certificate_vectors.json"
