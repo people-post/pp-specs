@@ -89,15 +89,18 @@ the authority is one of two keys, named in the signed bytes so a verifier tries 
    signing key, "so that items the relay issues later need no certificate change" (SIGNED_FORMATS
    [§ 3.2](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#32-who-signs-and-the-rules)).
    It signs for the provider when ownership is proven both ways ([NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership)):
-   the provider's card lists the relay id in `owned_relays`, and the relay's highest valid certificate (version 1 or
+   the provider's card lists the relay id in `owned_relays`, and the relay's newest certificate (version 1 or
    [2](CERTIFICATE_V2.md)) names the provider in its `owner` entry. The key is that certificate's signing key.
-   **Highest valid certificate:** of the relay's certificates the verifier holds and has accepted, the one with the
-   highest `sequence` that has not expired (`expires_at` 0, or after now); with none, the signer does not resolve.
+   **Newest certificate:** of the relay's certificates the verifier holds and has accepted, the one with the highest
+   `sequence`, as a relay's reader keeps it (SIGNED_FORMATS § 3.2: the highest seen, never a lower one). Only it
+   counts: if it has expired (`expires_at` not 0 and not after now), the relay signs nothing, and an older certificate
+   never takes its place, even unexpired. With no certificate held, or the newest expired, the signer does not resolve.
 
 The second is how a registrar that never holds the provider's key issues receipts: a pp-node-plus relay does not hold
 its owner's account key (NR008), and renewing every few days cannot wait for the owner's app. A stolen relay signing
 key is ended by the operator set's next certificate (a new signing key at a higher sequence): receipts signed by the
-old key then fail and apps renew.
+old key then fail and apps renew. It stays ended when that certificate expires: the relay then signs nothing until a
+newer one comes, so an expiry never brings back a key that was rotated out.
 
 **Later, an organisation's key set and its delegates** (NR011 rule 2) come in the reserved `authority` entry
 ([NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership), type `0x0005`), defined with organisation
@@ -138,7 +141,8 @@ In this order (SIGNED_FORMATS § 1.1's, then the receipt's own rules); the first
 4. **Provider:** `provider` is this service's provider (a pp-node-plus: its relay certificate's `owner`) → else
    `invalid_receipt`.
 5. **Signer:** resolve the key ([§ Who signs](#who-signs)): the provider's key, or the signing key of a relay this
-   provider owns both ways, from its highest valid (unexpired) certificate → else `invalid_receipt`.
+   provider owns both ways, from its newest certificate (the highest `sequence` held), which must not have expired;
+   never from an older one → else `invalid_receipt`.
 6. **Signature** over the rebuilt signed bytes, extension area included → else `invalid_receipt`.
 7. **Extensions:** an unknown critical entry → `relay_upgrade_required`; unknown non-critical entries are ignored and
    kept.
