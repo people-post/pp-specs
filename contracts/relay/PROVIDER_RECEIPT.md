@@ -227,8 +227,12 @@ New calls of the relay protocol, at a relay that is its provider's registrar (bo
 | Call | Kind | HTTPS | Amp `op` | Answers |
 |------|------|-------|----------|---------|
 | register/finish | signed (`relay-register`), unchanged | `POST /v1/register/finish` | `register` | as today, and `receipt` (the account's receipt) |
-| `relay-receipt` | signed: account_id, timestamp | `POST /v1/receipts/renew` | `receipt` | `{ receipt }`: a fresh receipt, or `receipt_revoked`, `not_registered`, `invite_required` |
-| `receipt-revoke` | unsigned (the record signs itself) | `POST /v1/receipts/revoke` | `receipt-revoke` | `{}`, or `invalid_revoke`, `client_upgrade_required`, `relay_upgrade_required` |
+| `relay-receipt` | signed: account_id, timestamp | `POST /v1/receipts/renew` | `receipt` | `{ receipt }`: a fresh receipt, or `receipt_revoked`, `not_registered`, `registrar_unavailable` |
+| `receipt-revoke` | unsigned (the record signs itself; the body is the record, as in [§ Revoke](#revoke)) | `POST /v1/receipts/revoke` | `receipt-revoke` | `{}`, or `invalid_revoke`, `client_upgrade_required`, `relay_upgrade_required` |
+
+A renewal also extends the registration the receipt admitted (Hongwei, 2026-12-01): the app does not register again
+after each renewal, and a registration admitted by a receipt ends when its last receipt expires unrenewed. A revoke
+still ends it at once.
 
 A service presents the receipt where its own calls say: the relay protocol takes `receipt` in register/finish's body,
 in place of `invite` when the account is already admitted by its provider; another service (the LLM gateway, an
@@ -246,6 +250,7 @@ Beside [PROTOCOL.md § Refusals](PROTOCOL.md#refusals) (`client_upgrade_required
 | `invalid_receipt` | 401 | Another provider's, another account's, an unknown signer, a bad signature or bounds: drop it, renew, retry once |
 | `receipt_revoked` | 403 | The provider revoked this account: stop renewing; the app drops the provider's services (as an ended invite) |
 | `invalid_revoke` | 400 | (receipt-revoke) The record does not parse or verify, is more than 5 minutes ahead, or revokes the provider's own account (an unknown version, algorithm or critical entry answers the upgrade codes instead) |
+| `registrar_unavailable` | 503 | (renew) The registrar cannot sign a receipt now: it holds no key its newest certificate certifies, or that certificate has expired. Keep the current receipt while it lasts and retry later; the answer may carry `retry_after_s` |
 | `invalid_account_card` | 400 | (PROTOCOL.md's code) A request signed by a device key, with an account card that does not verify: send the account's newest card, or sign with the account key |
 | `account_card_mismatch` | 400 | (PROTOCOL.md's code) A request signed by a device key the service cannot place: no card of the account held, a card of another account, the key not a device on the account's newest card, or over Amp from another PeerId than that device's. Send the account's newest card (`account_card`), or sign with the account key |
 
