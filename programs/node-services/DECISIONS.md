@@ -332,8 +332,8 @@ security surface are of another order); "exit" as its name; a seventh type; the 
 ## NS016 — The provider receipt: one registration every service of the provider accepts
 
 **Date:** 2026-11-30  
-**Status:** Accepted as PB profile-model PM014 (Hongwei, 2026-11-29); this entry is its format, which is proposed
-and not frozen until its vectors  
+**Status:** Accepted as PB profile-model PM014 (Hongwei, 2026-11-29); this entry is its format (Hongwei, 2026-11-30),
+not frozen until its vectors  
 **Decision:** The receipt PM014 chose (option A) is [contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md):
 - **The record:** provider, signer, account, services (`all` or a list), a receipt id, `issued_at`, `expires_at`, the
   extension area; signed as `"pp-browser:provider-receipt" 00 ‖ u8 1 ‖ …`. Account-level: the request's own
@@ -342,7 +342,7 @@ and not frozen until its vectors
 - **Who signs:** the provider's own key, or the certified signing key of a relay the provider owns (proven both ways,
   NR011), so a registrar that never holds the owner's account key can issue receipts. An organisation's key set and
   delegates come later in the reserved `authority` entry, with no format change.
-- **Short-lived:** 7 days recommended, renewed by the app with 2 left; at most 30.
+- **Short-lived:** 7 days, renewed by the app with 2 left; at most 30.
 - **Revoke:** a signed record (`provider-receipt-revoke`) that every service of the provider honours: receipts of
   that account issued at or before `revoked_at` are refused. Not NR008's revoke, which is a call to one relay signed
   by the owner's key; a relay that takes that call issues the receipt revoke to the provider's other services.
@@ -353,8 +353,9 @@ and not frozen until its vectors
 - **Vectors:** pp-cpp-core writes `provider_receipt_vectors.json` with its first implementation; the contract lists
   the cases.
 
-Proposed for Hongwei: the relay's signing key as the provider's day-to-day signer (the alternative, every receipt
-signed by the owner's account key, makes renewal wait for the owner's app); the 7-day lifetime.  
+Settled (Hongwei, 2026-11-30): the relay's signing key is the provider's day-to-day signer (the alternative, every
+receipt signed by the owner's account key, makes renewal wait for the owner's app); the lifetime is 7 days; the org
+stays on the transition (the relay as registrar) until organisation ids exist.  
 **Rationale:** One record checked in-process gives a fleet of servers and one node the same answer with nothing
 shared at runtime (PM014). Reusing the relay certificate's signing key and the two-way ownership adds no key and no
 format to certify it.  
