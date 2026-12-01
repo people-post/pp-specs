@@ -268,3 +268,96 @@ side (Host), without exposing cells.
 **Alternatives rejected:** showing services one by one (too many, and they change); fewer types (Help into Keep, Host
 into Reach), which would hide what a community owner and an assistant need.
 
+
+## NS015 — Egress: a Reach service for a VPN on Amp
+
+**Date:** 2026-11-30  
+**Status:** Accepted (Hongwei, 2026-11-30): the defaults for a later second app; nothing is built  
+**Decision:** A later second app may be a **VPN on Amp and the mesh**: a device's traffic carried over Amp to a node
+that sends it on to the internet. PB capability-repos
+[CR005](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr005--move-a-capability-only-when-a-second-app-needs-it)
+and [CR020](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr020--secure-delivery-below-messaging-and-realtime)
+already anticipate its "VPN client". Its defaults:
+1. **The exit is a pp-node-plus add-on named `egress`,** off by default, offered by its owner like every add-on
+   (NS005; PN node-services
+   [SV001](https://github.com/people-post/pp-node/blob/main/projects/node-services/DECISIONS.md#sv001--core-holds-nothing-for-anyone-every-stateful-service-is-a-plus-add-on)),
+   filling in the per-service form
+   ([SV002](https://github.com/people-post/pp-node/blob/main/projects/node-services/DECISIONS.md#sv002--every-service-fills-in-one-form))
+   in its own folder ([SV007](https://github.com/people-post/pp-node/blob/main/projects/node-services/DECISIONS.md#sv007--the-relay-role-lives-in-capabilitiesrelay-each-service-in-a-folder-of-its-own)).
+   Not "exit": that word is already a part of SV002's form (how a user leaves with their data). PN node-relay
+   [NR001](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr001--two-tiers-pp-node-and-pp-node-plus-one-build-for-every-add-on)'s
+   third-build rule holds (Hongwei: "the exit's legal exposure may qualify later; an add-on for now").
+2. **An L4 proxy, not an L3 tunnel.** Each TCP connection is its own Amp stream and each UDP flow its own datagrams;
+   the egress opens plain sockets for them. Amp's datagram is at most 1 232 B of UDP payload, and a direct link
+   carries 1 203 B of payload, a nested link less (1 168 B; pp-cpp-amp
+   [A029](https://github.com/people-post/pp-cpp-amp/blob/main/docs/DECISIONS.md#a029--a-smaller-packet-one-sealed-header-derived-nonces-no-second-tag)):
+   below IPv6's 1 280 B minimum, so IP packets would not fit whole. L4 carries byte streams and needs no root on the
+   egress (no TUN device, no raw sockets).
+3. **Who may use an egress:** the owner's own account first; then friends, by invite (PN node-relay
+   [NR008](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr008--admission-by-invite));
+   then paid (an offer with a price, [NR011](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr011--ownership-and-offers-ready-for-org-accounts),
+   billed as NS008). The egress admits by the provider's receipt naming `egress` (NS016).
+4. **The VPN client is a new repository from day one,** pinning pp-cpp-core and pp-cpp-mesh (PB capability-repos
+   [CR027](https://github.com/people-post/pp-browser/blob/main/projects/capability-repos/DECISIONS.md#cr027--layered-repos-each-born-on-demand-instead-of-one-capabilities-repo):
+   repositories born on demand); not a target of pp-browser.
+5. **Egress is type Reach** (NS014), its promise widened to reaching out ("People can reach me, even when I'm away,
+   and I can reach the internet through a node I trust"), not a seventh type. Its cell is Move·self·live, and it is
+   the first **bridge** (DESIGN § 2, primitive 10): to the internet outside the network.
+
+**Open risks** (not decided; each needs an answer in the egress's form before it ships):
+- **Exit operators' legal and abuse exposure:** traffic leaves from the owner's address, and complaints land on the
+  owner. The owner-and-friends default limits it; paid or wider use needs an abuse policy, a privacy statement on
+  logs, and limits as settings.
+- **iOS:** a system-wide VPN needs a Network Extension (packet tunnel) entitlement and App Store guideline 5.4 (VPN
+  apps). The packet tunnel hands the client IP packets, so the client turns them into L4 flows itself (a userspace
+  TCP/IP stack); the egress stays L4.
+- **Android:** `VpnService` hands the client IP packets from a TUN descriptor (one VPN at a time); the same userspace
+  stack.
+- **Desktop:** a TUN device needs administrator rights; a local SOCKS proxy needs none, but covers only the apps that
+  use it.
+- **Volunteer circuit relays' bandwidth:** an egress the client can't dial directly is reached through circuit relays,
+  whose volunteer default scopes are `link`, `site` and `social`, `public` only paid and opted in (PB p2p-mesh
+  [N023](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n023--relay-scope-and-domain-bridging-not-geography-tiers),
+  [N018](https://github.com/people-post/pp-browser/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)'s
+  budgets). A VPN's bulk traffic would use them up; it needs its own budget, or a direct or paid path.
+
+**Rationale:** The exit keeps data for no one, but it acts for accounts and carries their traffic under its owner's
+address: an add-on its owner chooses, never core. An L4 proxy fits Amp's datagram as it is and runs as a plain
+process; the device side, which gets IP packets on mobile anyway, does the conversion. Reach already promises getting
+bytes between people; reaching out is the same promise from the other side, so users get no new type to learn.  
+**Alternatives rejected:** an L3 tunnel (packets above Amp's datagram, root on the egress); egress in core pp-node
+(core holds nothing and acts for no one, NS005); a third build now (NR001: not until its dependencies, size or
+security surface are of another order); "exit" as its name; a seventh type; the VPN client inside pp-browser.
+
+## NS016 — The provider receipt: one registration every service of the provider accepts
+
+**Date:** 2026-11-30  
+**Status:** Accepted as PB profile-model PM014 (Hongwei, 2026-11-29); this entry is its format, which is proposed
+and not frozen until its vectors  
+**Decision:** The receipt PM014 chose (option A) is [contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md):
+- **The record:** provider, signer, account, services (`all` or a list), a receipt id, `issued_at`, `expires_at`, the
+  extension area; signed as `"pp-browser:provider-receipt" 00 ‖ u8 1 ‖ …`. Account-level: the request's own
+  signature proves the account (its key) or a device on its card (a device key, the card listing it), as
+  multi-device-account M006, now per provider.
+- **Who signs:** the provider's own key, or the certified signing key of a relay the provider owns (proven both ways,
+  NR011), so a registrar that never holds the owner's account key can issue receipts. An organisation's key set and
+  delegates come later in the reserved `authority` entry, with no format change.
+- **Short-lived:** 7 days recommended, renewed by the app with 2 left; at most 30.
+- **Revoke:** a signed record (`provider-receipt-revoke`) that every service of the provider honours: receipts of
+  that account issued at or before `revoked_at` are refused. Not NR008's revoke, which is a call to one relay signed
+  by the owner's key; a relay that takes that call issues the receipt revoke to the provider's other services.
+- **The transition** (PM014's option C, the relay as registrar and the relay-minted LLM token) stays per provider
+  until its registrar answers register/finish with a receipt.
+- Every service that needs registration checks it in-process: the relay protocol (`relay`), the LLM gateway (`llm`),
+  an egress (`egress`, NS015). It answers the form's **admission** part (SV002) for services after the mailbox.
+- **Vectors:** pp-cpp-core writes `provider_receipt_vectors.json` with its first implementation; the contract lists
+  the cases.
+
+Proposed for Hongwei: the relay's signing key as the provider's day-to-day signer (the alternative, every receipt
+signed by the owner's account key, makes renewal wait for the owner's app); the 7-day lifetime.  
+**Rationale:** One record checked in-process gives a fleet of servers and one node the same answer with nothing
+shared at runtime (PM014). Reusing the relay certificate's signing key and the two-way ownership adds no key and no
+format to certify it.  
+**Alternatives rejected:** an invite-length receipt (90 days: a revoke that misses a service would last months);
+NR008's revoke call for every service (it names one relay); a new delegation record now (the certificate already
+certifies a hot key; organisations get theirs in the `authority` entry).

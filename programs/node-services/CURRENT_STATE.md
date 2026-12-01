@@ -1,6 +1,6 @@
 # Node services — current state
 
-**As of:** 2026-11-29
+**As of:** 2026-11-30
 
 Design only: discussed with Hongwei on 2026-11-29 and written down here, with each repository's part in its own
 project (pp-ledger ledger-services, pp-node node-services). Nothing is built for it yet. The existing services it
@@ -12,12 +12,17 @@ places are the node relay (pp-node node-relay, the first mailbox), the circuit a
 NS001 the grid · NS002 notifications on Move, mailbox and circuit/media relays · NS003 four layers · NS004 ledger first · NS005
 stateful services on pp-node-plus (amends pp-browser multi-device-account M023 §6) · NS006 groups by kind · NS008 banks
 custodial first, bank first and ledger final · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first · NS014 six user-facing types (Reach, Keep,
-Find, Help, Value, Host).
+Find, Help, Value, Host) · NS015 egress, a Reach add-on for a later VPN on Amp (L4, owner first, its own
+repository) · NS016 the provider receipt (as pp-browser PM014; its format is proposed).
 
 ## Proposed or open
 
 - **NS009** the unit (`pp_credit` prices and balances, the ledger token settles): proposed; the rate and issued tokens
   are open.
+- **NS016**'s format ([contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md)): proposed,
+  not frozen; its signer (the relay's signing key for the provider) and 7-day lifetime wait for Hongwei.
+- **NS015**'s open risks: exit operators' legal and abuse exposure, iOS and Android VPN rules, desktop TUN, circuit
+  relays' bandwidth.
 - **NS007** a community's encryption: open.
 - **NS012** aim tiers, with group ordering and admission cost first: proposed.
 - The ledger's new work (bonds and slashing, smart contracts, zero-knowledge proofs, randomness for value): listed in
@@ -30,3 +35,6 @@ Find, Help, Value, Host).
    then NS007.
 2. Admission cost on bank deposits (the rail multi-relay MR005 waits for).
 3. Fill in the per-service form (pp-node node-services) for each tier-1 service.
+4. The provider receipt: pp-cpp-core implements it and writes its vectors; then the relay role issues it
+   (pp-node), the app keeps and renews it (pp-browser), and the LLM gateway takes it (PM014's transition ends).
+5. Later, with a second app: the egress's form (NS015), then the VPN client's repository.

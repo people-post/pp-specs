@@ -19,5 +19,5 @@ value, banks for fast value, nodes for data and availability, devices for keys a
 |---|---|
 | [DESIGN.md](DESIGN.md) | The function × who × when grid, the primitives outside it, the four layers, aim tiers, the shared contract, names |
 | [DECOMPOSITION.md](DECOMPOSITION.md) | Fourteen products broken into cells: the check that the grid is complete |
-| [DECISIONS.md](DECISIONS.md) | NS001–NS014: accepted, proposed and open |
+| [DECISIONS.md](DECISIONS.md) | NS001–NS016: accepted, proposed and open |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, what comes next |
