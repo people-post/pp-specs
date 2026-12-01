@@ -10,4 +10,4 @@ bindings ([node-relay](https://github.com/people-post/pp-browser/blob/main/proje
 
 | Contract | Status |
 |----------|--------|
-| [`relay/`](relay/README.md): the relay protocol (calls, HTTPS and Amp bindings, certificate v2, card entries, node-relay records) | Draft |
+| [`relay/`](relay/README.md): the relay protocol (calls, HTTPS and Amp bindings, certificate v2, card entries, node-relay records, the provider receipt) | Draft (the provider receipt: proposed) |

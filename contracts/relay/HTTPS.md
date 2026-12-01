@@ -28,6 +28,8 @@ an answer is JSON with the refusal's status as the HTTP status and `{ error, cod
 | `mesh_nodes` | `GET /v1/mesh/nodes` |
 | `relay-invite-revoke` (new, node relays) | `POST /v1/invites/revoke` |
 | `offers` (new, node relays) | `GET /v1/offers` |
+| `relay-receipt` (new, [provider receipt](PROVIDER_RECEIPT.md)) | `POST /v1/receipts/renew` |
+| `receipt-revoke` (new, provider receipt) | `POST /v1/receipts/revoke` |
 
 The bodies, answers and per-call rules: pp-browser
 [SERVICE_ENDPOINTS](https://github.com/people-post/pp-browser/blob/main/docs/contracts/SERVICE_ENDPOINTS.md), until

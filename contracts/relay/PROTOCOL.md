@@ -2,7 +2,8 @@
 
 **Status:** Draft. Every byte here is today's relay calls (release 1, sign version 4), except what is marked **new**:
 the `busy` and `invite_required` refusals and the node relay's `relay-invite-revoke` and `offers` calls
-([NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md)).
+([NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md)), and the provider receipt's calls and refusals
+([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md), proposed).
 
 A relay call is a request a client (the app, pp-node) makes to a relay, and the relay's answer. A call is the same
 whatever carries it: its signed bytes, its fields, the order the relay checks them in and its refusals are defined
@@ -45,6 +46,7 @@ All prefixed `pp-browser:`. The fields after the audience, in signing order:
 | `relay-file-list` | account_id, status_filter (`""`, `pending`, `complete`), timestamp |
 | `relay-api` | u8 op, timestamp, the op's fields (below) |
 | **`relay-invite-revoke`** (new, node relays) | account_id (the owner), invitee_account_id, u8 delete_mail, timestamp |
+| **`relay-receipt`** (new, a provider's registrar) | account_id, timestamp: renews the account's [provider receipt](PROVIDER_RECEIPT.md) |
 
 ### `relay-api` ops
 
@@ -72,6 +74,7 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 | `mesh_nodes` | the mesh directory's node list |
 | `locker_get` (by locker id) | a stored locker record |
 | **`offers`** (new, node relays) | the owner's signed offers for this relay |
+| **`receipt-revoke`** (new) | takes a provider's signed receipt revoke ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)) |
 
 ## The order a relay checks a signed call
 
@@ -103,6 +106,7 @@ the code; the status says only its class.
 | `rate_limited` | 429 | Wait and try again |
 | `registration_mismatch`, `binding_mismatch` | 409 | The scope does not match |
 | `relay_identity_unavailable` | 503 | The relay cannot prove its identity now |
+| **`receipt_required`**, **`receipt_expired`**, **`invalid_receipt`**, **`receipt_revoked`**, **`invalid_revoke`** (new) | 403, 401, 401, 403, 400 | The provider receipt's: [PROVIDER_RECEIPT.md § Refusals](PROVIDER_RECEIPT.md#refusals) |
 | **`busy`** (new) | 503 | The relay is full (a node relay past its limits, pp-browser node-relay NR007): take nothing new there for a while; an answer may carry `retry_after_s` |
 
 The blob and file calls answer with their own codes (`FILE_TOO_LARGE`, `QUOTA_FILE_BYTES`, …): pp-browser
