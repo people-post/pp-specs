@@ -184,14 +184,28 @@ and watchtowers; they can wait.
 ## NS009 — Credits price and hold balances; the ledger token settles
 
 **Date:** 2026-11-29  
-**Status:** Proposed (until Hongwei settles it)  
-**Decision:** `pp_credit` (fixed for good as the currency's protocol id, PB release-compatibility
-[RC017](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1)
-item 2) is the unit service prices (PN node-relay NR011) and bank balances are in. The ledger token is what banks
-settle in. Open: the rate between them (fixed or floating), and whether tokens issued on the ledger can price
-services.  
+**Status:** Accepted (Hongwei, 2026-11-30)  
+**Decision:**
+1. **One unit.** `pp_credit` (fixed for good as the currency's protocol id, PB release-compatibility
+   [RC017](https://github.com/people-post/pp-browser/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1)
+   item 2) is what service prices (PN node-relay NR011), offers and the balances users see are in.
+2. **Fixed at 1:1 with the ledger token,** minor unit for minor unit: one `pp_credit` minor unit is the ledger token's
+   smallest unit, so the peg needs no rounding. A bank's credits are its liability, backed 1:1 by tokens it holds
+   (NS008's proof of reserves); the ledger token keeps its own `tokenId` on the ledger.
+3. **Who owes it is named on the payment, not in the unit.** A payment says how it settles: at a bank (the bank's id)
+   or on the ledger. A second bank is the same unit with another issuer, not a new currency. A payee accepts by a list
+   of issuers it trusts (default: the default bank and the ledger), without changing its prices.
+4. **Services price only in `pp_credit`.** Other tokens (issued on the ledger or elsewhere) do not price services. When
+   they matter, the payer's side converts through an exchange (NS008) and the payee still receives `pp_credit`.
+
+**Consequence:** pp-browser's payment promise (pricing P002) carries `currency` but no issuer: it needs a settlement
+field (the bank's id, or the ledger) before real payments ship, a signed-format change.  
 **Rationale:** Prices and balances need one stable unit apps can show; settlement needs the ledger's token. Keeping
-them apart lets the bank tier absorb the ledger's fees and finality.
+them apart lets the bank tier absorb the ledger's fees and finality. A credit at one bank is a claim on that bank, so
+the issuer must be visible where risk is decided (the payee's acceptance), while the unit stays one.  
+**Alternatives rejected:** one currency id per bank (prices would change with the issuer); a floating rate between
+credits and the token (users would see value move); pricing services in any token (exchange rates and volatility in
+the app).
 
 ## NS010 — Deadlines in layers, lazy first
 
