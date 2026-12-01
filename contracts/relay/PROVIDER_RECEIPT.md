@@ -103,7 +103,7 @@ so it never accepts what it cannot check.
 
 ### Lifetime and renewal
 
-- **Recommended:** 7 days, renewed by the app when 2 days are left, by the sweep that renews relay grants and invites
+- **Default:** 7 days (Hongwei, 2026-11-30), renewed by the app when 2 days are left, by the sweep that renews relay grants and invites
   (on messaging ready, on a change of the account's providers, every six hours). A registrar may issue shorter.
 - **Bound:** at most 30 days; a verifier refuses a longer one. The bound also bounds how long a service keeps a revoke
   ([§ Revoke](#revoke)).
