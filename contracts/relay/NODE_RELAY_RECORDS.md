@@ -18,7 +18,7 @@ Proven both ways; both halves must agree:
 | Type | Critical | Name | Objects | Value |
 |------|----------|------|---------|-------|
 | `0x0004` | no | `owner` | relay certificate | `LenUtf8 provider id` (`account:…`) |
-| `0x0005` | — | `authority` | invite, offer, revoke (reserved) | reserved for an organisation's chain of authority; defined with organisation accounts |
+| `0x0005` | — | `authority` | invite, offer, revoke, [provider receipt and its revoke](PROVIDER_RECEIPT.md#who-signs) (reserved) | reserved for an organisation's chain of authority; defined with organisation accounts |
 
 The operator set signs the certificate; the owner's account signs its card: a relay's operator key is never the
 owner's account key.

@@ -26,7 +26,8 @@ request id is needed. `watch` (below) is the one exchange that stays open.
   `stream_history`, `device_register`, `device_unregister`), another signed domain by its name without the
   `pp-browser:relay-` prefix (`register`, `revoke`, `profile`, `locker-put`, …), or an unsigned call
   (`register_start`, `relay_identity`, `client_compat`, `account_card`, `locker_get`, `offers`), and `watch`. A node
-  relay also takes `invite-revoke` from its owner.
+  relay also takes `invite-revoke` from its owner; a provider's registrar takes `receipt` and `receipt-revoke`
+  ([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md)).
 - `body` is exactly the HTTPS request's JSON body for that call: the same fields, the same signed envelope fields
   (`sign_version`, `audience`, `timestamp`, `ext_b64`, `signature`). The same bytes are signed and checked.
 - A call that takes a path parameter over HTTPS (`account_card`, `locker_get`) puts it in `body`

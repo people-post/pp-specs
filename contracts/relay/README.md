@@ -15,6 +15,7 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009) |
 | [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) | Invites, revokes, offers and ownership (NR008, NR011) |
 | [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
+| [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-browser profile-model PM014; proposed) |
 
 ## Names
 
