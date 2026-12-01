@@ -181,7 +181,7 @@ bond slashed if the proof fails, and small default limits. The ledger's lock and
 - **Custody: a bank hold first,** as the exchange already does; ledger escrow later, for uses that must not rely on
   trust in the bank.
 - **The unit:** `pp_credit` is the unit that prices and bank balances are in; the ledger token is what banks settle
-  in (proposed: [NS009](DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)).
+  in, 1:1, the issuer named on each payment ([NS009](DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)).
 
 ### Groups
 

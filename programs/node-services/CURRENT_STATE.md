@@ -11,16 +11,14 @@ places are the node relay (pp-node node-relay, the first mailbox), the circuit a
 
 NS001 the grid · NS002 notifications on Move, mailbox and circuit/media relays · NS003 four layers · NS004 ledger first · NS005
 stateful services on pp-node-plus (amends pp-browser multi-device-account M023 §6) · NS006 groups by kind · NS008 banks
-custodial first, bank first and ledger final · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first · NS014 six user-facing types (Reach, Keep,
+custodial first, bank first and ledger final · NS009 one unit, `pp_credit`, 1:1 with the ledger token, the issuer on the payment · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first · NS014 six user-facing types (Reach, Keep,
 Find, Help, Value, Host) · NS015 egress, a Reach add-on for a later VPN on Amp (L4, owner first, its own
-repository) · NS016 the provider receipt (as pp-browser PM014; its format is proposed).
+repository) · NS016 the provider receipt (as pp-browser PM014; signer and 7-day lifetime settled, format not frozen until vectors).
 
 ## Proposed or open
 
-- **NS009** the unit (`pp_credit` prices and balances, the ledger token settles): proposed; the rate and issued tokens
-  are open.
-- **NS016**'s format ([contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md)): proposed,
-  not frozen; its signer (the relay's signing key for the provider) and 7-day lifetime wait for Hongwei.
+- **NS016**'s format ([contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md)): not frozen until
+  pp-specs carries its vectors at a release tag.
 - **NS015**'s open risks: exit operators' legal and abuse exposure, iOS and Android VPN rules, desktop TUN, circuit
   relays' bandwidth.
 - **NS007** a community's encryption: open.
