@@ -63,6 +63,9 @@ A held exchange so a connected device need not poll:
 - It sends `{ "op": "mail" }` when mail arrives for the account, and `{ "op": "ping" }` every 30 s with nothing to say.
 - The client polls (`poll_inbox`) on `mail`, and on (re)opening the watch. The channel is opened without a read timeout
   (pings keep it alive); the client re-opens it, with a fresh signature, after a close or 90 s without a frame.
+- The client's watch channel keeps its link warm while it is open (Amp's keepalive tier `Warm`, set on the channel's
+  policy): Amp evicts a cold link that is silent for 5 s, and a watch is silent between pings. The relay need not ask
+  for a tier itself; the client's applies to the link at both ends.
 - A refused watch is answered like any call, and closed.
 
 ## Limits and timeouts
