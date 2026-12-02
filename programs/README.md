@@ -10,4 +10,5 @@ support-chat, push-notifications, relay-blob-upload and capability-repos.
 
 | Program | Intent |
 |---------|--------|
+| [cpp-source-layout](cpp-source-layout/README.md) | Native bottom-up C++ source layout convention across all `people-post` repositories and migration order (proposed) |
 | [node-services](node-services/README.md) | The services a network of nodes provides, from first principles: the grid, the four layers, groups by kind, banks (design) |
