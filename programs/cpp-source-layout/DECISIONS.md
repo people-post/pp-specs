@@ -1,14 +1,14 @@
 # C++ source layout — decisions
 
-Rationale for [README.md](README.md). An entry is **Accepted** when Hongwei agreed it, **Proposed** while the program
-is in review. Decisions in other projects are cited with their project, since ids repeat.
+Rationale for [README.md](README.md). An entry is **Accepted** when Hongwei agreed it, **Proposed** while it waits for
+him. Decisions in other projects are cited with their project, since ids repeat.
 
 PB = pp-dude (formerly pp-browser) `projects/` and `docs/` (links are absolute, on `main`).
 
 ## CS001 — Organize by module under one include prefix per repository
 
 **Date:** 2026-12-02  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-02)  
 **Decision:** Every C++ repository owns one include prefix (`common/`, `crypto/`, `amp/`, `mesh/`, `ui/`, `ledger/`,
 `core/`, `node/`) and organizes its code by module (`people/`, `net/`, `delivery/`, `live/`), not by horizontal tier
 (`common/`, `foundation/`, `lib/`, `domain/`, `feature/`). The order between modules is a checked DAG
@@ -28,7 +28,7 @@ the modules and nothing below includes it.
 ## CS002 — Namespaces: `pp::<ns>` per repository or module; `pbr` retired
 
 **Date:** 2026-12-02  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-02)  
 **Decision:** Each library and module uses `pp::<ns>` matching its include prefix (`pp::core`, `pp::node`,
 `pp::crypto`, `pp::ledger`, `pp::<module>` in pp-dude's `modules/`, `pp::dude` for its `src/`). Two exceptions stay:
 pp-cpp-common in `pp` (the base vocabulary every file uses) and pp-cpp-ui in `ui`. `pbr`, `PbrCompat.h` and
@@ -41,7 +41,7 @@ stay forever).
 ## CS003 — Inside a module, `hub/` holds the lifecycle owners; `types/` stays pure
 
 **Date:** 2026-12-02  
-**Status:** Proposed (Hongwei chose this option, 2026-12-02)  
+**Status:** Accepted (Hongwei, 2026-12-02)  
 **Decision:** Dropping the tiers keeps the two rules they carried inside a capability:
 - What owns a runtime, thread, timer, hub or session (today's `feature/`) lives in `<module>/hub/`. Nothing else in the
   module, and no lower module, includes it. Engines, stores, clients and workflows (today's `lib/` and `domain/`) own no
@@ -81,7 +81,7 @@ operator app, which links people and net without it (PB CR027).
 ## CS005 — A migrating library moves paths and namespace first, the public header split after
 
 **Date:** 2026-12-02  
-**Status:** Proposed (Hongwei chose this option, 2026-12-02)  
+**Status:** Accepted (Hongwei, 2026-12-02)  
 **Decision:** A library leaving the capabilities layout (pp-cpp-core, pp-node) first moves every file to its final
 `<ns>/<module>/` path with its headers beside its sources under one include root, and adopts its namespace. It then
 moves public headers to `include/<ns>/<module>/` module by module.  
@@ -93,7 +93,7 @@ in one review).
 ## CS006 — pp-dude moves one module at a time, storage behind ports first
 
 **Date:** 2026-12-02  
-**Status:** Proposed (Hongwei chose this option, 2026-12-02)  
+**Status:** Accepted (Hongwei, 2026-12-02)  
 **Decision:**
 - A capability moves into `modules/` only once it reaches storage through ports (`IThreadStore`, `IObjectIndex`). The
   SQLite implementations stay in the app's `src/storage/`. Delivery's sessions, envelopes and relay client, and parts of

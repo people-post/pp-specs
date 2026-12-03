@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Proposed (in review); the choices and what they supersede are [DECISIONS.md](DECISIONS.md) CS001–CS006  
+**Status:** Accepted (Hongwei, 2026-12-02); the choices and what they supersede are [DECISIONS.md](DECISIONS.md) CS001–CS006  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -340,7 +340,7 @@ src/* (Dude app) may depend on modules/*; modules/* never include src/*.
 
 Migrate bottom-up, never as a single cross-repo rewrite:
 
-1. **Agree on this convention** (this PR in `pp-specs`).
+1. **Agree on this convention:** done (Hongwei, 2026-12-02; pp-specs #17).
 2. **`pp-cpp-common` and `pp-cpp-crypto`:** minor polish (`src/metrics/` in `pp-cpp-common`; `namespace pp::crypto` on `pp-cpp-crypto`'s next major version).
 3. **`pp-cpp-core` (major release, e.g. `v1.0.0`):** move `capabilities/*/src/{common,foundation,lib,domain}/*` to their `core/<mod>/` paths (headers beside their sources at first, CS005; the public `include/core/` split module by module after), adopt `namespace pp::core`, replace `pp_browser_*` with `pp_core_*`, add `scripts/check/check_module_deps.py`. Only three consumers (`pp-node`, `pp-dude`, `pp-ledger-apps`) need an include/namespace update when bumping the pin.
 4. **`pp-node`:** bump to `pp-cpp-core` `v1.0.0`, adopt `namespace pp::node`, and move `capabilities/{ledger,mailbox,relay}/src/domain/*/` into `include/node/<service>/` + `src/<service>/` and `apps/node/src/app/node/` into `src/app/` in one PR.
