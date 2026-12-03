@@ -108,3 +108,78 @@ reviewable by its script and repeatable on a rebase, and an announced time keeps
 hand.  
 **Alternatives rejected:** moving every capability in one PR (no review, and every open PR conflicts); hand-edited moves
 (a rename and a behavior change mixed in one diff).
+
+## CS007 — A repository loads its CMake helpers once, at its entry point
+
+**Date:** 2026-12-03  
+**Status:** Accepted (Hongwei, 2026-12-03)  
+**Decision:** A repository's entry module (pp-cpp-core's `PpCore.cmake` / its root `CMakeLists.txt`, pp-node's and
+pp-dude's root) includes every module that defines its `pp_<repo>_*` functions, unconditionally and before any folder.
+A folder's `CMakeLists.txt` may include a module for readability, never to make a helper exist.  
+**Rationale:** pp-cpp-core v1.0.0 defined `pp_core_add_foundation_library` only when a test folder had included
+`PpCoreBase` first, so a configure with the tests off failed (pp-node's packaging; fixed in v1.0.1). pp-dude's
+standalone capability build hit the same with `pp_browser_add_gtest` (pp-dude #928). Correctness depended on the order
+folders happen to be added in.  
+**Alternatives rejected:** an `include()` in every folder that calls a helper (each new call site can forget it,
+which is how both failures happened).
+
+## CS008 — Test folders come in through one function that asks whether tests are on
+
+**Date:** 2026-12-03  
+**Status:** Accepted (Hongwei, 2026-12-03)  
+**Decision:** `pp_add_test_subdirectory(<dir>)` adds a test folder only with the tests on (`PP_BUILD_TESTS`, CS011); it
+is the only way a repository adds one. A lint check refuses `add_subdirectory(…tests…)` anywhere else.  
+**Rationale:** pp-cpp-core v1.0.1 added `people/peers/tests` for every non-headless configure, tests on or off; the
+apps' iOS and Android builds, which turn the tests off, failed (fixed in v1.0.2). Before v1.0 the guard was there,
+written by hand, and the move lost it.  
+**Alternatives rejected:** a guard written by hand around each test folder (the one the move lost).
+
+## CS009 — The test helper makes a capability's test target
+
+**Date:** 2026-12-03  
+**Status:** Accepted (Hongwei, 2026-12-03)  
+**Decision:** The first `pp_<repo>_add_gtest` in a capability creates `pp_capability_<name>_tests`, and each later one
+adds its executable to it. No root module makes these targets from a list collected so far.  
+**Rationale:** pp-cpp-core's root made `pp_capability_<name>_tests` for every capability before pp-dude added its own,
+so `pp_capability_calls_tests` built nothing and the capabilities CI job would have passed running no test (found on
+pp-dude #928; fixed there by joining the tests afterwards). A target owned by the helper cannot miss a test added
+later.  
+**Alternatives rejected:** a "finalize" call the app must make after its capabilities (one more step to forget).
+
+## CS010 — CI configures every supported mode before a tag
+
+**Date:** 2026-12-03  
+**Status:** Accepted (Hongwei, 2026-12-03)  
+**Decision:** Each C++ repository's CI has a configure-only job (no build) per mode it supports: the full build,
+headless, tests off, a single capability alone (`-DPP_CAPABILITIES=<one>`), and for pp-cpp-core also non-headless.
+Building stays where it is today.  
+**Rationale:** All four failures of 2026-12-03 were configure errors in a mode the repository's own CI never ran, found
+by a consumer's CI after a tag (pp-node's packaging, pp-dude's phones and its capabilities job). A configure takes a
+minute or two; none of the four needed a build to show.  
+**Alternatives rejected:** building every mode (the cost of a full matrix to find configure errors); relying on the
+consumers' CI (each failure then costs a tag and a release).
+
+## CS011 — Neutral option names, the old ones read for one release
+
+**Date:** 2026-12-03  
+**Status:** Accepted (Hongwei, 2026-12-03)  
+**Decision:** The build options the repositories share get names without the old product name: `PP_BUILD_TESTS`,
+`PP_HEADLESS`, `PP_VERSION`, `PP_RELEASE_VERSION`, `PP_COMPILER_CACHE`, `PP_WARNINGS_AS_ERRORS`, … in place of
+`PP_BROWSER_*`. For one release each repository also reads the old name, warns when it is set, and copies it to the new
+one; pp-cpp-core first, then pp-node, then pp-dude (their pin order).  
+**Rationale:** `PP_BROWSER_*` is pp-dude's old name in every repository's build, and an option is an interface between
+repositories: renaming it in one breaks the next one's configure. A release of overlap lets each move in its own PR.  
+**Alternatives rejected:** renaming everywhere at once (three repositories' PRs that must land together); keeping the
+old names (CS002 retired the product name everywhere else).
+
+## CS012 — The shared CMake modules have one source
+
+**Date:** 2026-12-03  
+**Status:** Accepted (Hongwei, 2026-12-03)  
+**Decision:** For the repositories built on pp-cpp-core (pp-node, pp-dude, pp-ledger-apps), the CMake modules they
+share (`PpFetchPin`, `CompilerCache`, `HostCores`, the warning flags) live in pp-cpp-core's `cmake/`, which they already
+add to their module path, and their copies go. The libraries below pp-cpp-core keep their own small build. Until a
+module moves, a CI check in each repository fails when its copy differs from pp-cpp-core's at the pin.  
+**Rationale:** Each repository carries its own copy today, and a fix in one does not reach the others.  
+**Alternatives rejected:** a repository for CMake modules alone (a repository is born only when a second user needs it,
+pp-dude capability-repos CR027, and pp-cpp-core already is the shared base); keeping the copies unchecked.

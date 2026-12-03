@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted (Hongwei, 2026-12-02); the choices and what they supersede are [DECISIONS.md](DECISIONS.md) CS001–CS006  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -348,3 +348,39 @@ Migrate bottom-up, never as a single cross-repo rewrite:
 6. **`pp-dude`:** bump to `pp-cpp-core` `v1.0.0`, then flatten one capability at a time into `modules/<name>/` with `namespace pp::<name>` (smallest first: `pricing`, `social`, `content`, `media`, `broadcast`, `account`, `live`, `conversation`, `delivery`, `calls`, `messaging`), each once its storage is behind ports, and finally remove the `lib/` / `domain/` / `feature/` wrappers inside `src/` under `namespace pp::dude`. The `src/gui/` and `src/ui/` part is agreed with their owner (Kenneth) before it starts.
 
 **How each move lands** ([CS006](DECISIONS.md#cs006--pp-dude-moves-one-module-at-a-time-storage-behind-ports-first)): one PR per module, made by a script (`git mv` plus an include and namespace rewrite) that is committed with it, with no hand edits mixed in; its commit goes into `.git-blame-ignore-revs`; it lands at an announced time, after the open PRs that touch the module are merged or rebased, so nobody resolves a rename by hand.
+
+---
+
+## 7. Build (CMake)
+
+**Status:** accepted, 2026-12-03 ([CS007–CS012](DECISIONS.md#cs007--a-repository-loads-its-cmake-helpers-once-at-its-entry-point)).
+
+Four configure failures on 2026-12-03 had one cause: a repository's build was correct only in the configuration its
+own CI ran. pp-cpp-core v1.0.0 defined a helper only when a test folder had loaded its module, so a build with tests
+off failed. v1.0.1 added a test folder without asking whether tests were on, which broke the phones. pp-dude's
+standalone capability build called a test helper nothing had loaded. And a capability's test target was made before
+the app added that capability, so its CI job would have run no test at all and passed. Each was found by a
+consumer's CI, after a tag. The rules:
+
+1. **Helpers are loaded once, at the entry point** ([CS007](DECISIONS.md#cs007--a-repository-loads-its-cmake-helpers-once-at-its-entry-point)).
+   A repository's entry module (`PpCore.cmake`, pp-node's and pp-dude's root) includes every module that defines its
+   `pp_<repo>_*` functions, unconditionally. A folder never depends on another folder having loaded a module.
+2. **Test folders come in through one function** ([CS008](DECISIONS.md#cs008--test-folders-come-in-through-one-function-that-asks-whether-tests-are-on)):
+   `pp_add_test_subdirectory(<dir>)`, a no-op with the tests off. A lint check refuses a bare
+   `add_subdirectory(… tests)`.
+3. **A capability's test target belongs to its test helper** ([CS009](DECISIONS.md#cs009--the-test-helper-makes-a-capabilitys-test-target)):
+   the first `…_add_gtest` in a capability makes `pp_capability_<name>_tests`, the next ones join it. The order in which
+   a repository and its app add capabilities no longer matters.
+4. **Each repository configures every mode it supports, in CI** ([CS010](DECISIONS.md#cs010--ci-configures-every-supported-mode-before-a-tag)):
+   a configure-only job (no build) for the full build, headless, tests off, one capability alone, and for pp-cpp-core
+   non-headless, so a broken mode fails the PR, not a consumer's pin bump.
+5. **Options have neutral names** ([CS011](DECISIONS.md#cs011--neutral-option-names-the-old-ones-read-for-one-release)):
+   `PP_BUILD_TESTS`, `PP_HEADLESS`, `PP_VERSION`, … replace `PP_BROWSER_*`. For one release each repository reads the
+   old name too, with a warning, so pp-cpp-core, pp-node and pp-dude move one at a time, in their pin order.
+6. **The shared CMake modules have one source** ([CS012](DECISIONS.md#cs012--the-shared-cmake-modules-have-one-source)):
+   for the repositories built on pp-cpp-core (pp-node, pp-dude, pp-ledger-apps), `PpFetchPin`, `CompilerCache`,
+   `HostCores` and the warning flags live in pp-cpp-core's `cmake/`, which they already add to their module path. The
+   libraries below it keep their own small build. Until a module moves, a CI check keeps the copies identical.
+
+**Order:** 1, 2 and 4 together in pp-cpp-core (mechanical, and 4 would have caught all four failures before a tag),
+then in pp-node and pp-dude; then 3 and 5, across the three in pin order; 6 when convenient.
