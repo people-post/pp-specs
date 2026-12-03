@@ -26,7 +26,7 @@ This document defines one native, bottom-up layout and namespace convention for 
 
 ## 2. Core rules
 
-1. **One library repository, one include prefix (`include/<ns>/`).** A library repository installs and exposes its public headers under `include/<ns>/` (`"common/..."`, `"crypto/..."`, `"amp/..."`, `"mesh/..."`, `"ui/..."`, `"ledger/..."`, `"core/..."`) with no extra `pp/` path layer, and owns `<ns>/` exclusively. Never split an include prefix (`common/`, `foundation/`, etc.) across two repositories.
+1. **One library repository, one include prefix (`include/<ns>/`).** A library repository installs and exposes its public headers under `include/<ns>/` (`"common/..."`, `"crypto/..."`, `"amp/..."`, `"mesh/..."`, `"ui/..."`, `"ledger/..."`, `"core/..."`, `"node/..."`) with no extra `pp/` path layer, and owns `<ns>/` exclusively. Never split an include prefix (`common/`, `foundation/`, etc.) across two repositories.
 2. **Organize by module, not by abstract horizontal tier.** Drop `common/`, `foundation/`, `lib/`, `domain/` and `feature/` as folder layers. Folder names describe what the code is (`people/`, `net/`, `delivery/`, `live/`, `calls/`, `storage/`).
 3. **Enforce dependency order with a checked module DAG.** Acyclic layering is enforced mechanically by a repo-local dependency check (modeled on [pp-cpp-ui `scripts/check_module_deps.py`](https://github.com/people-post/pp-cpp-ui/blob/main/scripts/check_module_deps.py)) and CMake target link edges, rather than by folder prefixes. Allowlists may only shrink; target state is an empty allowlist.
 4. **Expose shared seams via `<module>/types/` (not a separate `common/` layer).** When lower or peer modules need a module's DTOs, IDs or virtual ports without linking its implementation, put those headers in `<module>/types/` and export a lightweight `<target>_types` library (modeled on [pp-cpp-mesh](https://github.com/people-post/pp-cpp-mesh) `mesh/types/`).
@@ -38,7 +38,8 @@ This document defines one native, bottom-up layout and namespace convention for 
    - `tests/` — module unit tests
 6. **Libraries split `include/` and `src/`; applications use `src/` (plus `modules/` for future repos).**
    - A **library** repository exposes a clean public API under `include/<ns>/<module>/` and keeps private headers, `.cpp` files and unit tests under `src/<module>/`.
-   - An **application** repository keeps its app-specific subsystems directly under `src/<module>/` (headers beside `.cpp` files, tests in `src/<module>/tests/`). When an application incubates reusable, headless, database-agnostic modules intended to move into new library repositories later, those live in a sibling `modules/<module>/` root.
+   - A **hybrid library + app** repository (`pp-ledger`, `pp-node`) uses the library layout (`include/<ns>/<module>/` + `src/<module>/`) for everything consumers link, and places its executables under `src/app/` gated by `PP_<REPO>_BUILD_APPS`.
+   - A pure **application** repository keeps its app-specific subsystems directly under `src/<module>/` (headers beside `.cpp` files, tests in `src/<module>/tests/`). When an application incubates reusable, headless, database-agnostic modules intended to move into new library repositories later, those live in a sibling `modules/<module>/` root.
 7. **Target and helper naming follows the repository.** CMake targets follow `pp_<ns>_<module>` with `pp::<ns>_<module>` aliases (e.g. `pp::core_net`, `pp::core_net_cert`). CMake helper functions use the repository's own prefix (`pp_core_*`, `pp_node_*`, `pp_dude_*`), never another repository's.
 8. **Cross-module integration tests live in top-level `tests/`.** Pure unit tests live beside the code they test in `<module>/tests/`; multi-module harnesses, fixtures, visual tests, benchmarks and smokes live in top-level `tests/`.
 
@@ -76,7 +77,7 @@ Namespace renames happen incrementally alongside each repository's layout migrat
 
 ## 4. Canonical repository shapes
 
-### Library repository
+### Library repository (and hybrid library + app)
 
 ```text
 <repo>/
@@ -92,6 +93,7 @@ Namespace renames happen incrementally alongside each repository's layout migrat
       serve/          # optional: protocol server end
       client/         # optional: protocol client end
       tests/
+    app/              # hybrid repos only (pp-ledger, pp-node): binaries gated by PP_<REPO>_BUILD_APPS
   tests/              # cross-module integration tests, harnesses, fixtures
   cmake/
   scripts/
@@ -164,7 +166,7 @@ pp-cpp-common/
 **Current state:** Already native (`include/ui/<module>/`, `src/<module>/tests/`, `tests/`, strict DAG via `scripts/check_module_deps.py`).  
 **Target convention:** Keep as-is — reference example of flat module layout and automated DAG enforcement.
 
-### 5.6 `pp-ledger` (`include/ledger/`, `namespace pp::ledger`)
+### 5.6 `pp-ledger` (`include/ledger/`, `namespace pp::ledger` — hybrid library + app)
 
 **Current state:** Mostly native (`include/ledger/{chain,consensus,ledger,network,operation,client,server}/`, `src/<mod>/`, `src/app/`). Both `cli` and `http` are **fully owned** by `pp-ledger` (not `third_party/`).  
 **Target cleanup (when convenient):**
@@ -228,29 +230,35 @@ types → {error, runtime, diagnostics, sockets, tls, crypto} → env → people
 
 Every module remains an independently linkable CMake target (`pp::core_net_cert`, `pp::core_people`, `pp::core_net`, `pp::core_node`, etc.), preserving narrow link closures for `pp-ledger-apps` and `pp-node`.
 
-### 5.8 `pp-node` (application repo, `namespace pp::node`)
+### 5.8 `pp-node` (`include/node/`, `namespace pp::node` — hybrid library + app)
 
-**Current state:** `apps/node/src/app/node/` and `capabilities/{ledger,mailbox,relay}/src/domain/<name>/`.
+**Current state:** `apps/node/src/app/node/` and `capabilities/{ledger,mailbox,relay}/src/domain/<name>/`. Because `pp-dude` links `pp-node`'s service libraries (and builds `pp-node` for desktop/labs) while `pp-node` also ships standalone node binaries, it follows the same **hybrid library + app** shape as `pp-ledger`.
 
 **Target layout:**
 
 ```text
 pp-node/
+  include/node/
+    ledger/           # public headers: #include "node/ledger/..."  (pp::node_ledger)
+    mailbox/          # public headers: #include "node/mailbox/..." (pp::node_mailbox)
+    relay/            # public headers: #include "node/relay/..."   (pp::node_relay)
   src/
-    node/             # main.cpp, NodeBootstrap, NodeConfig, NodeHeartbeat,
-                      # NodeMetrics, StatusHttpServer, tests/
-    services/
-      ledger/         # ledger role service + tests/
-      mailbox/        # mailbox service + tests/
-      relay/          # pp-node-plus add-on service + tests/
-    tools/            # pp-node-probe, pp-node-load
+    ledger/           # ledger role service implementation + tests/
+    mailbox/          # mailbox service implementation + tests/
+    relay/            # pp-node-plus add-on service implementation + tests/
+    app/              # binaries gated by PP_NODE_BUILD_APPS: main.cpp, NodeBootstrap, NodeConfig,
+                      # NodeHeartbeat, NodeMetrics, StatusHttpServer, tests/
+      tools/          # pp-node-probe, pp-node-load
   config/
   packaging/
+  cmake/              # pp_node_* helpers
   scripts/
   docs/
 ```
 
-`pp-node` and `pp-node-plus` share `src/node/` and differ only in which `src/services/*` targets are enabled at configure time.
+- Embedders (`pp-dude` or future node hosts) include public service headers via `#include "node/<service>/..."` and link selectable targets (`pp::node_ledger`, `pp::node_mailbox`, `pp::node_relay`) with `PP_NODE_BUILD_APPS=OFF` (or `ON` when also building node binaries for labs).
+- `pp-node` and `pp-node-plus` share `src/app/` and differ only in which service targets are enabled at configure time.
+- Keeping the include prefix `node/` cleanly separates `pp-node`'s concrete node services from `pp-cpp-core`'s shared mesh-node host layer (`core/node/`).
 
 ### 5.9 `pp-ledger-apps` (application repo, `namespace apps`)
 
@@ -321,6 +329,6 @@ Migrate bottom-up, never as a single cross-repo rewrite:
 1. **Agree on this convention** (this PR in `pp-specs`).
 2. **`pp-cpp-common` and `pp-cpp-crypto`:** minor polish (`src/metrics/` in `pp-cpp-common`; `namespace pp::crypto` on `pp-cpp-crypto`'s next major version).
 3. **`pp-cpp-core` (major release, e.g. `v1.0.0`):** collapse `capabilities/*/src/{common,foundation,lib,domain}/*` into `include/core/<mod>/` + `src/<mod>/`, adopt `namespace pp::core`, replace `pp_browser_*` with `pp_core_*`, add `scripts/check/check_module_deps.py`. Only three consumers (`pp-node`, `pp-dude`, `pp-ledger-apps`) need an include/namespace update when bumping the pin.
-4. **`pp-node`:** bump to `pp-cpp-core` `v1.0.0`, adopt `namespace pp::node`, and flatten `apps/node/src/app/node/` + `capabilities/*/src/domain/*/` into `src/{node,services,tools}/` in one PR.
+4. **`pp-node`:** bump to `pp-cpp-core` `v1.0.0`, adopt `namespace pp::node`, and move `capabilities/{ledger,mailbox,relay}/src/domain/*/` into `include/node/<service>/` + `src/<service>/` and `apps/node/src/app/node/` into `src/app/` in one PR.
 5. **`pp-ledger` (when convenient):** drop the `lib/` wrapper (`common/`, `cli/`, `http/`) and adopt `namespace pp::ledger` on a major release.
 6. **`pp-dude`:** bump to `pp-cpp-core` `v1.0.0`, then flatten one capability at a time into `modules/<name>/` with `namespace pp::<name>` (smallest first: `pricing`, `social`, `content`, `media`, `broadcast`, `account`, `live`, `conversation`, `delivery`, `calls`, `messaging`), and finally remove the `lib/` / `domain/` / `feature/` wrappers inside `src/` under `namespace pp::dude`.
