@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Sections 1–6 accepted (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006); section 7, the build, proposed (CS007–CS012)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -353,7 +353,7 @@ Migrate bottom-up, never as a single cross-repo rewrite:
 
 ## 7. Build (CMake)
 
-**Status:** proposed ([CS007–CS012](DECISIONS.md#cs007--a-repository-loads-its-cmake-helpers-once-at-its-entry-point)).
+**Status:** accepted, 2026-12-03 ([CS007–CS012](DECISIONS.md#cs007--a-repository-loads-its-cmake-helpers-once-at-its-entry-point)).
 
 Four configure failures on 2026-12-03 had one cause: a repository's build was correct only in the configuration its
 own CI ran. pp-cpp-core v1.0.0 defined a helper only when a test folder had loaded its module, so a build with tests

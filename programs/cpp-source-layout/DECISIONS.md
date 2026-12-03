@@ -112,7 +112,7 @@ hand.
 ## CS007 — A repository loads its CMake helpers once, at its entry point
 
 **Date:** 2026-12-03  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-03)  
 **Decision:** A repository's entry module (pp-cpp-core's `PpCore.cmake` / its root `CMakeLists.txt`, pp-node's and
 pp-dude's root) includes every module that defines its `pp_<repo>_*` functions, unconditionally and before any folder.
 A folder's `CMakeLists.txt` may include a module for readability, never to make a helper exist.  
@@ -126,7 +126,7 @@ which is how both failures happened).
 ## CS008 — Test folders come in through one function that asks whether tests are on
 
 **Date:** 2026-12-03  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-03)  
 **Decision:** `pp_add_test_subdirectory(<dir>)` adds a test folder only with the tests on (`PP_BUILD_TESTS`, CS011); it
 is the only way a repository adds one. A lint check refuses `add_subdirectory(…tests…)` anywhere else.  
 **Rationale:** pp-cpp-core v1.0.1 added `people/peers/tests` for every non-headless configure, tests on or off; the
@@ -137,7 +137,7 @@ written by hand, and the move lost it.
 ## CS009 — The test helper makes a capability's test target
 
 **Date:** 2026-12-03  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-03)  
 **Decision:** The first `pp_<repo>_add_gtest` in a capability creates `pp_capability_<name>_tests`, and each later one
 adds its executable to it. No root module makes these targets from a list collected so far.  
 **Rationale:** pp-cpp-core's root made `pp_capability_<name>_tests` for every capability before pp-dude added its own,
@@ -149,7 +149,7 @@ later.
 ## CS010 — CI configures every supported mode before a tag
 
 **Date:** 2026-12-03  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-03)  
 **Decision:** Each C++ repository's CI has a configure-only job (no build) per mode it supports: the full build,
 headless, tests off, a single capability alone (`-DPP_CAPABILITIES=<one>`), and for pp-cpp-core also non-headless.
 Building stays where it is today.  
@@ -162,7 +162,7 @@ consumers' CI (each failure then costs a tag and a release).
 ## CS011 — Neutral option names, the old ones read for one release
 
 **Date:** 2026-12-03  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-03)  
 **Decision:** The build options the repositories share get names without the old product name: `PP_BUILD_TESTS`,
 `PP_HEADLESS`, `PP_VERSION`, `PP_RELEASE_VERSION`, `PP_COMPILER_CACHE`, `PP_WARNINGS_AS_ERRORS`, … in place of
 `PP_BROWSER_*`. For one release each repository also reads the old name, warns when it is set, and copies it to the new
@@ -175,7 +175,7 @@ old names (CS002 retired the product name everywhere else).
 ## CS012 — The shared CMake modules have one source
 
 **Date:** 2026-12-03  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-03)  
 **Decision:** For the repositories built on pp-cpp-core (pp-node, pp-dude, pp-ledger-apps), the CMake modules they
 share (`PpFetchPin`, `CompilerCache`, `HostCores`, the warning flags) live in pp-cpp-core's `cmake/`, which they already
 add to their module path, and their copies go. The libraries below pp-cpp-core keep their own small build. Until a
