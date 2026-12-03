@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Proposed (in review)  
+**Status:** Proposed (in review); the choices and what they supersede are [DECISIONS.md](DECISIONS.md) CS001–CS006  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -36,12 +36,21 @@ This document defines one native, bottom-up layout and namespace convention for 
    - `serve/` and `client/` — answering side vs dialing/calling side of a protocol
    - `testing/` — reusable in-memory stores, fakes and test harnesses exported for consumers
    - `tests/` — module unit tests
-6. **Libraries split `include/` and `src/`; applications use `src/` (plus `modules/` for future repos).**
+   - `hub/` — the module's lifecycle owners (below)
+6. **Lifecycle owners stay apart inside a module.** What owns a runtime, thread, timer, hub or session (today's
+   `feature/` layer: `ConversationsHub`, `CallStack`, `BroadcastHub`) lives in `<module>/hub/`. Nothing else in the module,
+   and nothing in a lower module, includes `hub/`; engines, stores, clients and workflows (today's `lib/` and `domain/`)
+   are the rest of the module and own no lifecycle. `<module>/types/` includes only `types/` headers (its own and lower
+   modules') and the libraries' vocabulary (`pp-cpp-common`, `pp-cpp-crypto`, `mesh/types/`), as `common/` does today.
+   The repo-local `check_module_deps.py` checks all three with the module DAG, and replaces `check_base_includes.sh`,
+   `check_domain_includes.sh` and `check_feature_includes.sh` ([CS003](DECISIONS.md#cs003--inside-a-module-hub-holds-the-lifecycle-owners-types-stays-pure)).
+7. **Libraries split `include/` and `src/`; applications use `src/` (plus `modules/` for future repos).**
    - A **library** repository exposes a clean public API under `include/<ns>/<module>/` and keeps private headers, `.cpp` files and unit tests under `src/<module>/`.
    - A **hybrid library + app** repository (`pp-ledger`, `pp-node`) uses the library layout (`include/<ns>/<module>/` + `src/<module>/`) for everything consumers link, and places its executables under `src/app/` gated by `PP_<REPO>_BUILD_APPS`.
-   - A pure **application** repository keeps its app-specific subsystems directly under `src/<module>/` (headers beside `.cpp` files, tests in `src/<module>/tests/`). When an application incubates reusable, headless, database-agnostic modules intended to move into new library repositories later, those live in a sibling `modules/<module>/` root.
-7. **Target and helper naming follows the repository.** CMake targets follow `pp_<ns>_<module>` with `pp::<ns>_<module>` aliases (e.g. `pp::core_net`, `pp::core_net_cert`). CMake helper functions use the repository's own prefix (`pp_core_*`, `pp_node_*`, `pp_dude_*`), never another repository's.
-8. **Cross-module integration tests live in top-level `tests/`.** Pure unit tests live beside the code they test in `<module>/tests/`; multi-module harnesses, fixtures, visual tests, benchmarks and smokes live in top-level `tests/`.
+   - A pure **application** repository keeps its app-specific subsystems directly under `src/<module>/` (headers beside `.cpp` files, tests in `src/<module>/tests/`). When an application incubates reusable, headless modules intended to move into new library repositories later, those live in a sibling `modules/<module>/` root; they reach storage only through ports (`IThreadStore`, `IObjectIndex`), and the SQLite implementations stay in the app's `src/storage/`.
+   - A library **migrating** from the capabilities layout may first keep its headers beside their sources under one include root, already at their final paths (`"core/<module>/Foo.h"`), and move public headers to `include/<ns>/` module by module afterwards: consumers include the same paths either way ([CS005](DECISIONS.md#cs005--a-migrating-library-moves-paths-and-namespace-first-the-public-header-split-after)).
+8. **Target and helper naming follows the repository.** CMake targets follow `pp_<ns>_<module>` with `pp::<ns>_<module>` aliases (e.g. `pp::core_net`, `pp::core_net_cert`). CMake helper functions use the repository's own prefix (`pp_core_*`, `pp_node_*`, `pp_dude_*`), never another repository's.
+9. **Cross-module integration tests live in top-level `tests/`.** Pure unit tests live beside the code they test in `<module>/tests/`; multi-module harnesses, fixtures, visual tests, benchmarks and smokes live in top-level `tests/`.
 
 ---
 
@@ -55,7 +64,7 @@ Every `people-post` library and module uses a dedicated namespace under `pp::` m
 Putting every other repository under `pp::<ns>` gives two immediate wins:
 
 1. **Zero bridge headers:** inside `namespace pp::core`, `namespace pp::node`, `namespace pp::dude`, or `namespace pp::<module>`, normal C++ enclosing-namespace lookup resolves `pp-cpp-common` types unqualified (`Value`, `Logger`, `AppRuntime`) and sibling libraries with a single short qualifier (`crypto::`, `amp::`, `mesh::`, `core::`, `ledger::`, `delivery::`). Compatibility shims (`PbrCompat.h`, `MeshAlias.h`) and the retired `pbr` namespace disappear completely.
-2. **Zero namespace churn on extraction:** `pp-dude/modules/<mod>/` already lives in `pp::<mod>` (e.g. `pp::media`, `pp::live`, `pp::delivery`), so graduating a module into its own repository later requires no namespace rewrite.
+2. **Zero namespace churn on extraction:** once `pp-dude`'s capabilities move to `modules/<mod>/` in `pp::<mod>` (`pp::media`, `pp::live`, `pp::delivery`; today they are all `pbr`), graduating a module into its own repository later needs no namespace rewrite.
 
 | Repository | Current namespace(s) | Target namespace | Notes |
 |------------|----------------------|------------------|-------|
@@ -180,16 +189,17 @@ pp-cpp-common/
 
 **Current state:** Carries `capabilities/{base,product,people,net,node}/src/{common,foundation,lib,domain}/*`, collides with `common/` and `foundation/`, uses `namespace pbr`, and retains `pp_browser_*` CMake helpers.
 
-Utilities currently in `pp-cpp-core` (`BoundedRead`, `ByteRateLimiter`, `Iso8601`, `LengthPrefixedCodec`, `PathUtf8`, `Secret`, `HybridKem`, `FileCipher`, `Bip39`, etc.) **stay in `pp-cpp-core`** under `core/types/` and `core/crypto/`.
+Utilities currently in `pp-cpp-core` (`BoundedRead`, `ByteRateLimiter`, `Iso8601`, `LengthPrefixedCodec`, `PathUtf8`, `Secret`, `HybridKem`, `FileCipher`, `Bip39`, etc.) **stay in `pp-cpp-core`**, under `core/base/` and `core/crypto/`. `core/types/` keeps rule 4's meaning: shared vocabulary and ports only, never helpers ([CS004](DECISIONS.md#cs004--pp-cpp-core-base-for-helpers-types-for-vocabulary-product-beside-people)).
 
 **Target layout:**
 
 ```text
 pp-cpp-core/
   include/core/
-    types/          # ProtocolIds, SchemaVersion, ServiceEndpoints, Localized, Diag, Metrics,
-                    # SecureBlobStore, MeshConfig, NetworkChange, MultiaddrPeerId,
-                    # BoundedRead, ByteRateLimiter, Iso8601, LengthPrefixedCodec, PathUtf8, Secret
+    types/          # vocabulary and ports: ProtocolIds, SchemaVersion, ServiceEndpoints, MeshConfig,
+                    # NetworkChange, MultiaddrPeerId, Localized, SecureBlobStore, IPushDeviceRegistrar, limits
+    base/           # helpers: BoundedRead, ByteRateLimiter, Iso8601, LengthPrefixedCodec, PathUtf8, Secret,
+                    # Diag and Metrics log channels, ArgsText, DeviceName, ImageMetadata, ShareableLine
     error/          # AppError, CurlNetworkError
     runtime/        # AppLifecycle, AppRuntimeMeshExecutors, BackgroundSyncScheduler, BackgroundActivity
     diagnostics/    # CrashDump, CrashBreadcrumbs, LogFile, RunLogBundle, OsMemory
@@ -197,8 +207,8 @@ pp-cpp-core/
     tls/            # CurlSsl, OsTls*, ContentSha256Policy, RelayClientHeader
     crypto/         # DataKeyVault, EncryptedPayload, FileCipher, HybridKem, Bip39,
                     # AttachmentContentHash, BiometricUnlock, GraceUnlock
-    env/            # AppPaths, BackendTable, DeploymentProfile, ProfileRegistry,
-                    # ProfileManifest, BuildInfo, AppVersion, MeshRole, Platform
+    product/        # what a running app is: AppPaths, BackendTable, DeploymentProfile, ProfileRegistry,
+                    # ProfileManifest, BuildInfo, AppVersion, MeshRole, Platform (apps link it; people does not)
     people/         # Identity, Contacts, AccountCard, AccountLocker, LinkDevice, PeerCards
       types/        # DirectoryTypes, peer key/card ports
     net/            # HTTP backend clients, registration, directory, blobs, push, client-compat
@@ -214,10 +224,10 @@ pp-cpp-core/
 
 | Current path | Target path |
 |--------------|-------------|
-| `capabilities/base/src/common/*` | `include/core/types/` + `src/types/` (`PbrCompat.h` and `MeshAlias.h` retired with `pp::core`) |
+| `capabilities/base/src/common/*` | vocabulary and ports to `core/types/`, helpers to `core/base/` (`PbrCompat.h` and `MeshAlias.h` retired with `pp::core`) |
 | `capabilities/base/src/foundation/{error,runtime,diagnostics,sockets,tls,crypto}/*` | `include/core/{error,runtime,diagnostics,sockets,tls,crypto}/` + `src/.../` |
 | `capabilities/base/src/foundation/identity/` | retired (consumers link `pp::crypto` directly; `MultiaddrPeerId` in `core/types/`) |
-| `capabilities/product/src/foundation/{data,platform,product}/*` | `include/core/env/` + `src/env/` |
+| `capabilities/product/src/foundation/{data,platform,product}/*` | `include/core/product/` + `src/product/` |
 | `capabilities/people/src/{common/directory,lib/people,domain/peers}/*` | `include/core/people/` (`types/` for shared directory/peer DTOs) + `src/people/` |
 | `capabilities/net/src/{lib/net,domain/registration}/*` | `include/core/net/` (`certificate/` subtarget) + `src/net/` |
 | `capabilities/node/src/domain/node/*` | `include/core/node/` + `src/node/` |
@@ -225,8 +235,12 @@ pp-cpp-core/
 **Module DAG:**
 
 ```text
-types → {error, runtime, diagnostics, sockets, tls, crypto} → env → people → net → node
+types → base → {error, runtime, diagnostics, sockets, tls, crypto} ─┬─► people → net → node
+                                                                    └─► product
 ```
+
+`product` sits beside `people`, not below it, as the `product` capability does today: people, net and node never
+depend on it, so `pp-ledger-apps`' operator app links people and net without the app's product base (pp-dude CR027).
 
 Every module remains an independently linkable CMake target (`pp::core_net_cert`, `pp::core_people`, `pp::core_net`, `pp::core_node`, etc.), preserving narrow link closures for `pp-ledger-apps` and `pp-node`.
 
@@ -271,11 +285,11 @@ pp-node/
 
 **Target layout (`modules/` + `src/`):**
 
-`modules/` holds reusable, headless, database-agnostic modules that will move into new library repositories later; `src/` holds Dude-only application code.
+`modules/` holds reusable, headless modules that will move into new library repositories later; `src/` holds Dude-only application code. A module reaches storage only through ports; the SQLite implementations live in `src/storage/`. That is not true of every capability yet: delivery's sessions, envelopes and relay client keep their state in the profile's SQLite (so headless configures skip them), and messaging and conversation lean on storage too. Each moves behind ports before it moves into `modules/` ([CS006](DECISIONS.md#cs006--pp-dude-moves-one-module-at-a-time-storage-behind-ports-first)).
 
 ```text
 pp-dude/
-  modules/                 # reusable, headless, DB-agnostic; strict DAG; moves to new repos later
+  modules/                 # reusable, headless, storage through ports; strict DAG; moves to new repos later
     content/               # types/, CasStore, CasLibrary, PrivateContent, testing/, tests/
     social/                # PostEntry, PostAuthor, IPostStore, testing/, tests/
     media/                 # types/, MediaDeviceArbiter, codecs/, MediaEngine, tests/
@@ -307,11 +321,11 @@ pp-dude/
 **Module DAG** (matches `pp-dude`'s `PpBrowserCapabilities.cmake`, with flatter paths):
 
 ```text
-pp-cpp-core (types, env, people, net, node)
+pp-cpp-core (types, base, product, people, net, node)
   ├─► media ─► live (+ people, net)
   ├─► social (+ people)
   └─► content (+ people, net) ─► delivery ─┬─► account
-                                           ├─► pricing ─► conversation ─┬─► messaging (+ account, media, social)
+                                           ├─► pricing ─► conversation ─┬─► messaging (+ account, media)
                                            │                            └─► calls (+ media, live)
                                            └─► broadcast (+ media, live)
 
@@ -328,7 +342,9 @@ Migrate bottom-up, never as a single cross-repo rewrite:
 
 1. **Agree on this convention** (this PR in `pp-specs`).
 2. **`pp-cpp-common` and `pp-cpp-crypto`:** minor polish (`src/metrics/` in `pp-cpp-common`; `namespace pp::crypto` on `pp-cpp-crypto`'s next major version).
-3. **`pp-cpp-core` (major release, e.g. `v1.0.0`):** collapse `capabilities/*/src/{common,foundation,lib,domain}/*` into `include/core/<mod>/` + `src/<mod>/`, adopt `namespace pp::core`, replace `pp_browser_*` with `pp_core_*`, add `scripts/check/check_module_deps.py`. Only three consumers (`pp-node`, `pp-dude`, `pp-ledger-apps`) need an include/namespace update when bumping the pin.
+3. **`pp-cpp-core` (major release, e.g. `v1.0.0`):** move `capabilities/*/src/{common,foundation,lib,domain}/*` to their `core/<mod>/` paths (headers beside their sources at first, CS005; the public `include/core/` split module by module after), adopt `namespace pp::core`, replace `pp_browser_*` with `pp_core_*`, add `scripts/check/check_module_deps.py`. Only three consumers (`pp-node`, `pp-dude`, `pp-ledger-apps`) need an include/namespace update when bumping the pin.
 4. **`pp-node`:** bump to `pp-cpp-core` `v1.0.0`, adopt `namespace pp::node`, and move `capabilities/{ledger,mailbox,relay}/src/domain/*/` into `include/node/<service>/` + `src/<service>/` and `apps/node/src/app/node/` into `src/app/` in one PR.
 5. **`pp-ledger` (when convenient):** drop the `lib/` wrapper (`common/`, `cli/`, `http/`) and adopt `namespace pp::ledger` on a major release.
-6. **`pp-dude`:** bump to `pp-cpp-core` `v1.0.0`, then flatten one capability at a time into `modules/<name>/` with `namespace pp::<name>` (smallest first: `pricing`, `social`, `content`, `media`, `broadcast`, `account`, `live`, `conversation`, `delivery`, `calls`, `messaging`), and finally remove the `lib/` / `domain/` / `feature/` wrappers inside `src/` under `namespace pp::dude`.
+6. **`pp-dude`:** bump to `pp-cpp-core` `v1.0.0`, then flatten one capability at a time into `modules/<name>/` with `namespace pp::<name>` (smallest first: `pricing`, `social`, `content`, `media`, `broadcast`, `account`, `live`, `conversation`, `delivery`, `calls`, `messaging`), each once its storage is behind ports, and finally remove the `lib/` / `domain/` / `feature/` wrappers inside `src/` under `namespace pp::dude`. The `src/gui/` and `src/ui/` part is agreed with their owner (Kenneth) before it starts.
+
+**How each move lands** ([CS006](DECISIONS.md#cs006--pp-dude-moves-one-module-at-a-time-storage-behind-ports-first)): one PR per module, made by a script (`git mv` plus an include and namespace rewrite) that is committed with it, with no hand edits mixed in; its commit goes into `.git-blame-ignore-revs`; it lands at an announced time, after the open PRs that touch the module are merged or rebased, so nobody resolves a rename by hand.
