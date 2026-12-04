@@ -11,3 +11,4 @@ bindings ([node-relay](https://github.com/people-post/pp-dude/blob/main/projects
 | Contract | Status |
 |----------|--------|
 | [`relay/`](relay/README.md): the relay protocol (calls, HTTPS and Amp bindings, certificate v2, card entries, node-relay records, the provider receipt) | Draft (the provider receipt: proposed) |
+| [`sharing/`](sharing/README.md): the card (`.ppcard`, `pp-card-v1:`) and the shared files (`.ppop`, `.ppcert`) | Draft |
