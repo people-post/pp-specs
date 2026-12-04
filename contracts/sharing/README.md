@@ -1,7 +1,7 @@
 # Sharing: cards and shared files
 
-**Status:** Draft ([cards](../../programs/cards/README.md)). Nothing implements it yet; vectors come with the first
-implementation.
+**Status:** Draft ([cards](../../programs/cards/README.md)). Implemented by pp-cpp-core's card target; its vectors are
+[`card_vectors.json`](../../vectors/card_vectors.json).
 
 What people hand each other, the same in every app: who someone is (a card) and the files that carry operations and
 certificates between them.

@@ -35,7 +35,9 @@ these types, with `.json`, is still read by its format.
 None of the three ever holds a secret, so a `.ppcard`, `.ppop` or `.ppcert` is safe to send by any channel, and an
 app that receives one never asks where it came from. Secret files (a key, a key backup `pp-ledger-key-backup`, an
 operator key `pp-relay-operator-key`) keep their own names and extensions, are never registered to open with a tap,
-and a reader refuses a shared type that holds a field a secret format has (`seed_b64`, a private key).
+and a reader refuses a shared type that holds a field a secret format has, at any depth: `seed_b64`, `seed_hex`,
+`secret_key`, `secret_key_b64`, `secretKey`, `privateKey`, `private_key`, `private_key_b64`, `private_key_hex`, or a
+`format` or `kind` naming a secret format.
 
 ## The certificate file (`.ppcert`)
 
@@ -54,7 +56,7 @@ and a reader refuses a shared type that holds a field a secret format has (`seed
 | `relay-certificate` | A relay certificate, version 1 or 2 ([CERTIFICATE_V2.md](../relay/CERTIFICATE_V2.md)) | Its relay id and operator set, as clients read it |
 | `beacon-certificate` | pp-ledger's packed `T_BEACON_CERT` record (pp-ledger BEACON_AUTHORITY § Certificates out of band) | A node, against its genesis and admin set; `pp-client submit-tx` hands it to one |
 
-- `note` is for people and is not read.
+- At most 128 KiB, as a card file. `note` is for people and is not read.
 - A `kind` the reader does not know is refused as "a certificate this app does not know". New kinds (a node's, a
   ledger relay's: operator-app OP007) are added here when their owner defines the bytes and their vectors exist.
 - A certificate is self-verifying, so it may arrive by any channel: the reader verifies it against its root before
