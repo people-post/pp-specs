@@ -380,7 +380,9 @@ consumer's CI, after a tag. The rules:
 6. **The shared CMake modules have one source** ([CS012](DECISIONS.md#cs012--the-shared-cmake-modules-have-one-source)):
    for the repositories built on pp-cpp-core (pp-node, pp-dude, pp-ledger-apps), `PpFetchPin`, `CompilerCache`,
    `HostCores` and the warning flags live in pp-cpp-core's `cmake/`, which they already add to their module path. The
-   libraries below it keep their own small build. Until a module moves, a CI check keeps the copies identical.
+   libraries below it keep their own small build. A module a root loads before it fetches pp-cpp-core (`PpFetchPin`,
+   `CompilerCache`, `HostCores`) stays a copy, and a CI check keeps each copy identical to pp-cpp-core's at the pin
+   (amended 2026-12-04); the others move.
 
 **Order:** 1, 2 and 4 together in pp-cpp-core (mechanical, and 4 would have caught all four failures before a tag),
 then in pp-node and pp-dude; then 3 and 5, across the three in pin order; 6 when convenient.
