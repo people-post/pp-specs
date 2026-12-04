@@ -23,7 +23,7 @@
     },
     {
       "file": "card_vectors.json",
-      "sha256": "cbc29194e5c42dba963c0a0879f56886412020488eb3d3024a248630878ced9a"
+      "sha256": "8a2fcb47e62d432342d6c4556cd1a5d703a79506bd1dc4aa62913a7f46ad574a"
     },
     {
       "file": "dht_record_vectors.json",
