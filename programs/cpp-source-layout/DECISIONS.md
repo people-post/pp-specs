@@ -175,7 +175,7 @@ old names (CS002 retired the product name everywhere else).
 ## CS012 — The shared CMake modules have one source
 
 **Date:** 2026-12-03  
-**Status:** Accepted (Hongwei, 2026-12-03); amendment below proposed 2026-12-04  
+**Status:** Accepted (Hongwei, 2026-12-03); amended (Hongwei, 2026-12-04)  
 **Decision:** For the repositories built on pp-cpp-core (pp-node, pp-dude, pp-ledger-apps), the CMake modules they
 share (`PpFetchPin`, `CompilerCache`, `HostCores`, the warning flags) live in pp-cpp-core's `cmake/`, which they already
 add to their module path, and their copies go. The libraries below pp-cpp-core keep their own small build. Until a
@@ -183,7 +183,7 @@ module moves, a CI check in each repository fails when its copy differs from pp-
 **Rationale:** Each repository carries its own copy today, and a fix in one does not reach the others.  
 **Alternatives rejected:** a repository for CMake modules alone (a repository is born only when a second user needs it,
 pp-dude capability-repos CR027, and pp-cpp-core already is the shared base); keeping the copies unchecked.  
-**Amendment (proposed 2026-12-04):** `PpFetchPin`, `CompilerCache` and `HostCores` cannot come from pp-cpp-core: a
+**Amendment (accepted, Hongwei, 2026-12-04):** `PpFetchPin`, `CompilerCache` and `HostCores` cannot come from pp-cpp-core: a
 root loads them before it fetches pp-cpp-core (`PpFetchPin` does the fetch, `CompilerCache` must run before
 `project()`, and CI runs `HostCores` on its own with `cmake -P`). They stay copies in pp-node and pp-dude, byte for byte
 pp-cpp-core's at the pin, which each repository's lint checks (`scripts/check/check_core_cmake_copies.sh`); a fix goes
