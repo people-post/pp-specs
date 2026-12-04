@@ -22,6 +22,10 @@
       "imported_from": "pp-browser:capabilities/broadcast/src/lib/broadcast/tests/data/broadcast_join_ticket_vectors.json"
     },
     {
+      "file": "card_vectors.json",
+      "sha256": "cbc29194e5c42dba963c0a0879f56886412020488eb3d3024a248630878ced9a"
+    },
+    {
       "file": "dht_record_vectors.json",
       "sha256": "12a3fb6de5da1afccfb969a25087db71c14c1486f6a3a735ed87b730dccbb36c",
       "imported_from": "pp-cpp-mesh:src/dht/tests/data/dht_record_vectors.json"

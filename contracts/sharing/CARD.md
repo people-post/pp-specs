@@ -1,8 +1,8 @@
 # The card (`.ppcard`, `pp-card-v1:`)
 
 **Status:** Draft ([cards](../../programs/cards/README.md) SC001–SC004, SC009, SC010). Written by the app, the
-ledger's apps and pp-node; nothing implements it yet. Its vectors (`card_vectors.json`) come with the first
-implementation, pp-cpp-core's card target (SC010).
+ledger's apps and pp-node. Implemented by pp-cpp-core's card target (`pp_core_people_card`, SC010); its vectors are
+[`card_vectors.json`](../../vectors/card_vectors.json) ([§ Vector cases](#vector-cases)).
 
 Who someone is, in one format for every app: a person's or an organisation's name and a list of typed entries, one per
 thing they hand out (where to message them, a key they hold, an account to pay, a relay host's keys). It replaces the
@@ -217,7 +217,7 @@ An account on a ledger network, to pay or to look up. Text and file form.
 | Field | Required | What |
 |-------|----------|------|
 | `network_id` | yes | The network's id, 1 to 64 characters of `A–Z a–z 0–9 . _ -` |
-| `account` | yes | The account number: a 64-bit unsigned integer, in decimal |
+| `account` | yes | The account number: a 64-bit unsigned integer, in decimal, one spelling (no sign, no leading zero) |
 
 - **Check:** none from the card. Before sending, the wallet looks the account up on that network (it exists and has not
   ended) and shows what it found. When the same card has an `owner` key, it also shows whether that key is one of the
@@ -247,9 +247,16 @@ The hash is the Account ID's, so a `messaging` entry's fingerprint is the first 
 - **`pp-ledger-apps-keycard` v1:** the ledger's apps had not shipped when this was written, so they may stop reading
   it. One read is shown as a key its holder did not sign, usable only after the fingerprint is compared.
 
-## Vector cases (to come)
+A card read from an earlier format may have no name (a request file has none, a locator may have no nickname): the
+reader shows the fingerprint, or the verified account card's nickname. An entry its holder did not sign is never
+written into a `pp-card`.
 
-`card_vectors.json`, written by the first implementation's tests, frozen here:
+## Vector cases
+
+[`card_vectors.json`](../../vectors/card_vectors.json), written by pp-cpp-core's people tests
+(`PP_WRITE_CARD_VECTORS`), frozen here. Each case has the verdict a reader reaches (`accepted`, `refused`,
+`update_needed`), each entry's outcome (`accepted`, `skipped`, or `unsigned` for an earlier format's key) and the
+entries dropped, by their index as written. The cases:
 
 - Text form: encode and decode, the 1536-byte bound, a card inside a line of words, an entry type the text form does
   not carry.
