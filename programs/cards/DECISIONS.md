@@ -21,7 +21,7 @@ the account card (it is about 13–33 KB, signed by the account only, and the le
 ## SC002 — Two forms: the text points, the file carries
 
 **Date:** 2026-12-04  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-04)  
 **Decision:** The text form `pp-card-v1:<base64url JSON>` (at most 1536 bytes) carries pointers only (an Account ID
 and reach hints, a ledger account), for QR codes, links and paste; the reader fetches the rest. The file form carries
 everything, keys and signed account cards, at most 128 KiB.  
@@ -45,7 +45,7 @@ a threshold counts holders: an admin or recovery set of keys one person really h
 ## SC004 — One fingerprint everywhere
 
 **Date:** 2026-12-04  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-04)  
 **Decision:** People compare `fingerprint(key)`: the first 8 bytes of BLAKE2b-256 of the raw public key, lowercase hex
 in four groups (`1a2b-3c4d-5e6f-7a8b`). It is the Account ID's hash, so a contact's fingerprint comes from its Account
 ID. pp-ledger's SHA-256 fingerprint (`operation::fingerprint`, display only) moves to it before pp-ledger's first
@@ -83,7 +83,7 @@ editor).
 ## SC007 — A shared file never holds a secret
 
 **Date:** 2026-12-04  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-04)  
 **Decision:** `.ppcard`, `.ppop` and `.ppcert` never hold a secret, and a reader refuses one that holds a secret
 format's field. Secret files (keys, key backups, operator keys) keep their own names and are never registered to open
 with a tap.  
@@ -92,7 +92,7 @@ with a tap.
 ## SC008 — Places keep their own links
 
 **Date:** 2026-12-04  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-04)  
 **Decision:** A card is about a party, never a place: a relay keeps its link (`pp-relay-v1:`), a ledger node its
 multiaddr, the wallet its network card. They share the card's text rules: a versioned prefix, base64url JSON, unknown
 keys ignored, a size bound.  

@@ -9,17 +9,17 @@ files.
 
 ## Settled (Accepted)
 
-SC001 one card, `.ppcard` · SC003 ledger keys signed by themselves · SC005 certificates are their own files · SC006
-`.ppcard`, `.ppop`, `.ppcert`.
+SC001 one card, `.ppcard` · SC002 the text form points, the file carries (`pp-card-v1:`) · SC003 ledger keys signed by
+themselves · SC004 one fingerprint · SC005 certificates are their own files · SC006 `.ppcard`, `.ppop`, `.ppcert` ·
+SC007 never a secret · SC008 places keep their links.
 
 ## Proposed or open
 
-- **SC002** the two forms and the prefix `pp-card-v1:`; **SC004** the fingerprint; **SC007** never a secret; **SC008**
-  places keep their links: proposed.
 - **SC009** the relay host's request: open.
-- **Where the codec lives:** the app links pp-cpp-core, the ledger's apps pp-ledger and pp-cpp-crypto. The card codec
-  (JSON, the text form, signing bytes, the fingerprint) needs a library both link; checking a `messaging` entry's
-  account card stays in pp-cpp-core.
+- **Where the codec lives:** the app and the ledger's apps both link pp-cpp-core already (the ledger's apps for the
+  relay certificate, pp-ledger-apps operator-app OP008); pp-ledger (`pp-client keygen`) links neither. Proposed: a
+  narrow target in pp-cpp-core needing only pp-cpp-common and pp-cpp-crypto, which pp-ledger can link alone, as
+  pp-ledger-apps links `pp_core_net_cert`.
 
 ## Steps
 
