@@ -3,8 +3,9 @@
 **As of:** 2026-12-04
 
 Design: discussed with Hongwei on 2026-12-04 and drafted in [contracts/sharing](../../contracts/sharing/README.md).
-Step 2 is in review: the codec in pp-cpp-core (`pp_core_people_card`, `core/people/card/`) and
-[`card_vectors.json`](../../vectors/card_vectors.json). Before it, what existed: the app's contact locator, QR code, scanner and share sheet (pp-browser
+Step 2 is done except pp-cpp-core's release: [`card_vectors.json`](../../vectors/card_vectors.json) is frozen at
+v1.3.0; the codec (`pp_core_people_card`, `core/people/card/`) is on pp-cpp-core's main, and its release v2.2.0, which
+pins v1.3.0, is in review (pp-cpp-core#29). Step 4's fingerprint (SC004) is in review (pp-ledger#194). Before it, what existed: the app's contact locator, QR code, scanner and share sheet (pp-browser
 ACCOUNT_CARD § Locator), the ledger apps' key card, operation and certificate operation files, and the relay operator
 files.
 
@@ -17,8 +18,7 @@ entry · SC010 the code in a narrow pp-cpp-core target.
 
 ## Proposed or open
 
-Nothing: every decision is accepted. The formats are frozen once `card_vectors.json` is here at a release tag and
-pp-cpp-core's release pins that tag.
+Nothing: every decision is accepted. The formats are frozen: `card_vectors.json` is at v1.3.0.
 
 ## Steps
 
