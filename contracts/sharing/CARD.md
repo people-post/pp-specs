@@ -4,10 +4,10 @@
 ledger's apps and pp-node; nothing implements it yet. Its vectors (`card_vectors.json`) come with the first
 implementation, pp-cpp-core's card target (SC010).
 
-Who someone is, in one format for every app: a person's or an organisation's name and a list of typed entries, one
-per thing they hand out (where to message them, a key they hold, an account to pay, a relay host's keys). It replaces the app's contact
-locator (`pp-browser-contact-v1:`) and the ledger apps' key card (`pp-ledger-apps-keycard`), which stay readable
-([§ Earlier formats](#earlier-formats)).
+Who someone is, in one format for every app: a person's or an organisation's name and a list of typed entries, one per
+thing they hand out (where to message them, a key they hold, an account to pay, a relay host's keys). It replaces the
+app's contact locator (`pp-browser-contact-v1:`) and the ledger apps' key card (`pp-ledger-apps-keycard`), which stay
+readable ([§ Earlier formats](#earlier-formats)).
 
 A card is a hint until each entry's own check passes: `name` is the holder's word, never an identity. What a reader
 trusts is the entry: an account card's signature against its Account ID, a key's signature by itself and its
