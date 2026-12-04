@@ -35,9 +35,10 @@ pp-card-v1:<base64url, unpadded, of the JSON below>
   fits a QR code a phone reads easily (the same bound as the [node relay link](../relay/LINK.md)).
 - Reading: the first `pp-card-v1:` in the text, then every base64url character that follows (`A–Z a–z 0–9 - _`); the
   card ends at the first other character, so a line of words may wrap it.
-- A writer puts only `messaging` (without `account_card`) and `ledger-account` entries in it; a reader skips any other
-  entry found there.
-- Refused: it does not decode, is not a JSON object, or is over the bound.
+- A writer puts only `messaging` (without `account_card`) and `ledger-account` entries in it; a reader drops any other
+  entry found there, an unknown type too (a text is never saved again, so nothing is kept).
+- Refused: it is over the bound (its base64url over 2048 characters, refused before decoding), does not decode, or is
+  not a JSON object.
 - The prefix is also a URI scheme the apps register, so a tap or a phone camera opens the app with it. Opening a card
   never adds or uses anything unasked: the app shows what the card says and asks.
 
@@ -69,8 +70,11 @@ pp-card-v1:<base64url, unpadded, of the JSON below>
 - Unknown keys are ignored. An app that saves a card again writes the entries it did not read back unchanged.
 - **Each entry is checked on its own.** One that fails its check is dropped and the reader is told why; the others
   stay. A card with no entry left is refused.
-- **An entry type the reader does not know, or cannot check, is skipped** (and kept on saving): the ledger's apps skip
-  `messaging`, an app without a ledger skips `ledger-key`.
+- **An entry type the reader does not know, or cannot check, is skipped** (and kept on saving): an app without a
+  ledger skips `ledger-key`; a reader without the account card's code (`pp-client`, pp-node) skips a `messaging` entry
+  that carries an account card, and never shows it as checked.
+- **A writer refuses a signed entry whose signature is not over the card's `name`**: a card renamed after its keys
+  signed is written only once they sign again, never for every reader to drop them.
 
 ## Entries
 
@@ -97,7 +101,7 @@ Where to reach the account in the app ([ACCOUNT_CARD](https://github.com/people-
   MR004, MR008); one outside them is dropped.
 - `node_relay`: a relay without an `https://` address, with the fields of the [node relay link](../relay/LINK.md) and
   at most 2 `addrs`.
-- `device`: a PeerId of one of the account's devices.
+- `device`: a PeerId of one of the account's devices; a hint that does not have a PeerId's form is dropped.
 - **Check.** With `account_card`: it verifies as ACCOUNT_CARD says and its Account ID is `account_id`, else the entry
   is refused. Without it: the reader fetches the card for `account_id` (from the listed devices, then the relays, then
   the directory) and accepts only that account's. Hints are hints: the card decides.
@@ -259,12 +263,17 @@ written into a `pp-card`.
 entries dropped, by their index as written. The cases:
 
 - Text form: encode and decode, the 1536-byte bound, a card inside a line of words, an entry type the text form does
-  not carry.
-- File form: every entry type, an unknown entry type kept on saving, `version` 2 refused.
+  not carry, an unknown entry type (both dropped).
+- File form: every entry type, an unknown entry type kept on saving, `version` 2 refused, `version` 0 refused, nine
+  entries refused, a name empty, of 65 code points, or holding a control character refused.
 - `ledger-key`: signing bytes and signature from a seeded key ([seeded_keygen_vectors.json](../../vectors/seeded_keygen_vectors.json)),
-  and refused: a bad signature, a name changed after signing, a fingerprint that differs, `issued_at` ahead of the clock.
+  and refused: a bad signature, a name changed after signing, a fingerprint that differs, `issued_at` ahead of the
+  clock; a role the reader does not know skipped.
 - `relay-host`: signing bytes and signature from seeded keys, and refused: a `peer_id` not the transport key's, a
-  transport key swapped after signing, an unknown binding.
-- `messaging`: an `account_card` for another account refused; hints out of bounds dropped.
-- `pp-browser-contact-v1:` read as a card.
+  transport key swapped after signing, an unknown binding, a binding twice.
+- `messaging`: an `account_card` for another account refused; hints out of bounds, and a device hint that is not a
+  PeerId, dropped.
+- `ledger-account`: an account with a leading zero, one of 2^64, and a network id with a space dropped; 2^64 − 1 holds.
+- The earlier formats: `pp-browser-contact-v1:`, `pp-relay-operator-request` v1 and `pp-ledger-apps-keycard` v1 read
+  as cards.
 - Fingerprints of seeded keys and of Account IDs.

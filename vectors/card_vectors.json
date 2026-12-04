@@ -175,6 +175,25 @@
         }
       ],
       "dropped": []
+    },
+    {
+      "name": "text_unknown_entry_type",
+      "description": "an entry type the reader does not know, in the text form: dropped (a text is never saved again)",
+      "text": "pp-card-v1:eyJuYW1lIjoiQWxpY2UgQ2hlbiIsImVudHJpZXMiOlt7InR5cGUiOiJmdXR1cmUtZW50cnkiLCJ4IjoxfSx7InR5cGUiOiJsZWRnZXItYWNjb3VudCIsIm5ldHdvcmtfaWQiOiJwcC10ZXN0bmV0LTEiLCJhY2NvdW50IjoiMTA0ODU3NiJ9XX0",
+      "verdict": "accepted",
+      "card_name": "Alice Chen",
+      "entries": [
+        {
+          "type": "ledger-account",
+          "outcome": "accepted"
+        }
+      ],
+      "dropped": [
+        {
+          "index": 0,
+          "type": "future-entry"
+        }
+      ]
     }
   ],
   "file_cases": [
@@ -720,7 +739,7 @@
     },
     {
       "name": "messaging_hints_out_of_bounds",
-      "description": "6 device hints, an http:// relay and a relay with no relay id: 5 devices kept",
+      "description": "a device hint that is not a PeerId, 6 device hints, an http:// relay and a relay with no relay id: 5 devices kept",
       "file": {
         "format": "pp-card",
         "version": 1,
@@ -731,22 +750,25 @@
             "account_id": "account:9d3EU8gt4eIIZlWbS00RBjumgCZGW2N941KXcEg_J-0",
             "reach": [
               {
-                "device": "QmDevice0"
+                "device": "QmNotAPeerId"
               },
               {
-                "device": "QmDevice1"
+                "device": "QmPsRZA6PpDt3w1JoddVRLRnJYad5QaCkYv6iLNAfT56Qe"
               },
               {
-                "device": "QmDevice2"
+                "device": "QmeKYz9h9AozszFqAkRzwxx4xGheEMYRVrLHuh7EMG7Bie"
               },
               {
-                "device": "QmDevice3"
+                "device": "QmPghZbC7qGY7R2BWDz9ADiqaTWrBmRGV2XVUNNSodasuN"
               },
               {
-                "device": "QmDevice4"
+                "device": "QmbSD2vbEJTdL9PW5w5mr3pak9EYyoiYfiqCPJJ6AxJBig"
               },
               {
-                "device": "QmDevice5"
+                "device": "QmQpwCEJNX9scS8qFUgzEjFSHismUjT4C9a9Crc7PzKNMq"
+              },
+              {
+                "device": "QmdHansDMFXNX63u96aRYM6b6Zj5LPceMwUPXxXe5uNZmp"
               },
               {
                 "relay": {
@@ -816,6 +838,285 @@
         }
       ],
       "dropped": []
+    },
+    {
+      "name": "ledger_key_unknown_role",
+      "description": "a signed ledger-key of role auditor, which the reader does not know: skipped (kept on saving)",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "Alice Chen",
+        "entries": [
+          {
+            "type": "ledger-key",
+            "role": "auditor",
+            "public_key_b64": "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",
+            "issued_at": 1796256000000,
+            "signature_b64": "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",
+            "fingerprint": "f5dd-c453-c82d-e1e2"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "accepted",
+      "card_name": "Alice Chen",
+      "entries": [
+        {
+          "type": "ledger-key",
+          "outcome": "skipped"
+        },
+        {
+          "type": "ledger-account",
+          "outcome": "accepted"
+        }
+      ],
+      "dropped": []
+    },
+    {
+      "name": "ledger_apps_keycard_v1",
+      "description": "pp-ledger-apps-keycard v1: one ledger-key entry its holder did not sign; its SHA-256 fingerprint is not read",
+      "file": {
+        "format": "pp-ledger-apps-keycard",
+        "version": 1,
+        "name": "Kim",
+        "role": "admin",
+        "publicKey": "d0d763fe55311a963e4fa8ac05ab7f3a8637cbcdcdb74d596ce8e4abe6b25953c52aac976fcae0aacf9e750d2de553e661f087ca3db15d4ce959630c9e057ed713d325fa084fcc482b7a177d111c73f5c3682cab6d944375d605910f26037244d5a5aad8f56c2f8b9d414c5cf7294820fe7e2e602dd7dc4e402914ad54d321adccdd370b2bb13218a1cc69fd44134bebc794e536d1e60c898f36e1edefa526029950b7ee0a44525902d7e1d49d97bb8b26bb705e8313c0d0e0b820b3b6c8f1ba7cb7b5f32ba20d681aacc8a0488090517cc9d33a8306592e84362d84897890b82a0fe96283ff4e3e92e5ba7fc4c7ef84e1308c18f0eee961c526aaa268ac8b12a3680a94477baf3ba905bdf2c34a152c3b7fa6a9855a4703fa344d5ffe59b1541aa35c2cca3113f100a9c12c5c54bf4f4b4051793718dd64f03f37ffb1bdcc48103a65b6e2259ffa42255177f96bf4e6d971d1356ce54698a6f05c8b5b44c5cc1824b7bf072b8725280169ae629905a0c96386f09f6cdcfd7e6c4ad50528494f31c646f7b9169d51a0435fa2e48a7559ff31e98818ddf85ea3d5133a846b46a28420fdf6166b8b16c3b45f9b23087c293512b04dc50fd7ebadfa84b6de94e49dc54584694d431fae9a7899642d3f8940fb889cff6cfd6fbd5f0279a074e9ba563e063db9554fc72f59eb9e646cd3c913899fa52da01ecba98923483e4cb25863ee195a0936205e7a333132b13232ee5194d526efcb4a3f95cfe51a53b27fde7512b100fc306b9902f6633957ab8d78e4fa07078e229c97eb95d1a9a6df376b623be7949faa9aa258d79e591e1e052be46045c793f57466e4d8541e39dfb190c3466bd7c0f5a61a2c7fb44fa7bc572a9c97657fc063181f2ffa6caeccdbb87e00129a13e027243bc4f445c1df199502b5e77d97c8cf508bff79a5188d448cba574dad733c972acb8dd60266993206fb49b073b78bcf75c5b8dff85b4bea6c1f5aacefff7052a3227b2366da00a725d17ada05f4577bc9d2e759d5ffef89c5da255e4c4b210100e25aacca686fafce5ae53c6224f64f17bd86ffae4dc47bce1e6e677e3b2972025aee2e0710d1174cb25e10a134df1674d8e985d1e3ebd781f8f25bf834a88fd0a73e2b6f75f416a0c58ee5b75df765fc711afe5a018d684b0906109a7b2ba889d6f6582badc0804d701299edb93f92514550d5e7d74dee82ce1385042cb47b10e48939a4e807ac496286674515e8e49ee59d937dc9552b391f15ec8a5c3a8d9ef9d21dfbf8bc21d80992fadd8ca41d4fd8a0de141238b3b523d4ac98593289b845fd6028066ce8f827286e085999008ff8529b446a85001f868164edcfd0a9160638c6a25f77297f08a3a7e37a5e375b5043b735f675bf8ce059f428238f7b0c632c47f4621ffc7907f5cd5059bf51921966573ddffa349904c309c369de70e6f820e6dadb35bdff06e34a96d17a5023a3acf77ad6ca53575776385f98b1c1a86a6e653f2a34415a1cab6b138eee818fc8847fa54c8defdb7618528050083575c957ae80bd975fb4218b46fe54e015a66b8201255fec57f26d86ae541f6924448fa27527a7da3e6a666cf574dc85ff6ac3fcaa8c86e35e63315f9b6f01b96efa41098e44d82f973af8baad2418fd117d99fa9a52a2cd6c1ec01f92309c9f932c9f31a461ee315d088979b80c682dfcd91da20a2d1598fb5a6f6d2a35d15bb76a3257aed2e4ba08b327cb2d9bfb12ba7401eb6f42c1cbb462b175e4c9116535de82ae7d136b2b6c11984b1247086debccfb886b2f9dde8e523d0a9455496f3cf57816708706c715c1ea2c5dfb770b34dc3b4f1972ea201cbe0e4ad53d911595dadc6b2a3bcd110e08be63be5e92b8efd5f7346eed2a2bb51c66a3584fca840b53d7b6c0fc8a9d3e02bbe4ffe2f53610013aaea57e231de4444a68edf7096ecf57247dd91cddf917ebad345fce945c5eb3a0ca9257cd22e3238e92cf4da94b6b1dfe4e61ab26999d5e3d78e79e39d1ca8cdf1fd091a8b806386ecedc4b2c3ce096976f793668fda450a742413807e5b85565280582baf84a348d33c86f40359e6563562856c38f5cc5f4212d0282e7143e233ac5a9e500e5a91932ac73527bd53a0c929577a6e3e21c7bdd5f713319a31a45fbb96e59ccada1e067abe7d77207030b0e5c6b66084bb56dfb4c69eb6ad8ca1d6fedc65f107b245a6504c83087321d8b957459e20cd93427e2d906e30eb29373e7c081e2b342a0300852ef1c8e15905f62d76cb37cf7e9ff6736d8783943e3cc48f113b4df08d24956abf678be9563f84856996bdb4fb973972a0c19b2fb811e094cfbcf161358e2f3ef69ec7dd9a2665b8ad34834af75f799f750abe3e45e0bad873247d0e658ec634647e3c08f18123458e083cb68317daa39081d561db85c694430dd63071914a3424f7b48a13de8f3ee4c050a6507bf3e2f156eae31936fbca0c85fecd6768663f8b39a397022d0970d65cb4e0498203811a62da3b1a222cae644518364c8de69c8061fa84ffb407abaf504ac584bfc4ce1d82f25406324aa0ec676b01cc3d4e353eb4434e804cfe8d45b31e6f7ea352764d6652deb749836dcac0147318e0632a892c023c142a71ffcbd1ba9227328950fc1421ca421dc83acc626e0853faa0234cc5a2b4a982908d66563e7709d5a68104f697702097623e7d2e9146bbee023e61bcdfb74010d6026407458da610a621f4f9269ba487a6ccfa72e614c01711c",
+        "fingerprint": "7b7b-3c4d-a475-e114"
+      },
+      "verdict": "accepted",
+      "card_name": "Kim",
+      "entries": [
+        {
+          "type": "ledger-key",
+          "outcome": "unsigned"
+        }
+      ],
+      "dropped": []
+    },
+    {
+      "name": "name_empty",
+      "description": "a card with an empty name: refused",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "",
+        "entries": [
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "refused"
+    },
+    {
+      "name": "name_65_code_points",
+      "description": "a name of 65 code points (64 of them two-byte): refused",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "entries": [
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "refused"
+    },
+    {
+      "name": "name_control_character",
+      "description": "a name holding a line feed: refused",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "Alice\nChen",
+        "entries": [
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "refused"
+    },
+    {
+      "name": "nine_entries",
+      "description": "nine entries: refused",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "Alice Chen",
+        "entries": [
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "refused"
+    },
+    {
+      "name": "version_0",
+      "description": "version 0: refused",
+      "file": {
+        "format": "pp-card",
+        "version": 0,
+        "name": "Alice Chen",
+        "entries": [
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "refused"
+    },
+    {
+      "name": "ledger_account_spellings",
+      "description": "account 01 (a leading zero), 2^64 (out of range) and network id \"pp testnet\" are dropped; 2^64 - 1 holds",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "Alice Chen",
+        "entries": [
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "01"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "18446744073709551616"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp testnet",
+            "account": "1"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "18446744073709551615"
+          }
+        ]
+      },
+      "verdict": "accepted",
+      "card_name": "Alice Chen",
+      "entries": [
+        {
+          "type": "ledger-account",
+          "outcome": "accepted"
+        }
+      ],
+      "dropped": [
+        {
+          "index": 0,
+          "type": "ledger-account"
+        },
+        {
+          "index": 1,
+          "type": "ledger-account"
+        },
+        {
+          "index": 2,
+          "type": "ledger-account"
+        }
+      ]
+    },
+    {
+      "name": "relay_host_binding_twice",
+      "description": "bindings [\"amp\", \"amp\"], signed: dropped",
+      "file": {
+        "format": "pp-card",
+        "version": 1,
+        "name": "Alice Chen",
+        "entries": [
+          {
+            "type": "relay-host",
+            "peer_id": "QmVo1k2KyX2huY2NJyAgsmY1qW7SiZ1SjdqcTKXiPx4pT7",
+            "transport_public_key_b64": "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",
+            "signing_public_key_b64": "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",
+            "bindings": [
+              "amp",
+              "amp"
+            ],
+            "issued_at": 1796256000000,
+            "signature_b64": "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",
+            "fingerprint": "c80a-d67c-071a-8f61"
+          },
+          {
+            "type": "ledger-account",
+            "network_id": "pp-testnet-1",
+            "account": "1048576"
+          }
+        ]
+      },
+      "verdict": "accepted",
+      "card_name": "Alice Chen",
+      "entries": [
+        {
+          "type": "ledger-account",
+          "outcome": "accepted"
+        }
+      ],
+      "dropped": [
+        {
+          "index": 0,
+          "type": "relay-host"
+        }
+      ]
     }
   ]
 }
