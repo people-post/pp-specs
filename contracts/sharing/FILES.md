@@ -1,6 +1,6 @@
 # Shared files: three types, one envelope
 
-**Status:** Draft ([cards](../../programs/cards/README.md) SC005–SC007).
+**Status:** Draft ([cards](../../programs/cards/README.md) SC005–SC007, SC009).
 
 What people hand each other as files across the apps (the app, the ledger's apps, `pp-client`, `pp-node`): who someone
 is, something waiting for signatures, a finished certificate. Each type has its own extension, so a tap or a shared
@@ -79,8 +79,8 @@ A permission travels in three steps, each a file of its own type:
 | Start a network | `admin`, `recovery`, `beacon`, `miner` and other keys | The genesis plan, signed by its keys | Block 0, written by the beacon |
 | A beacon's new signing key | `beacon` key | A beacon certificate operation, signed by the admins | `.ppcert` `beacon-certificate`, also committed |
 | A miner host's producer key | `producer` key | `T_MINER_PRODUCER_KEY`, signed by the miner's account | A transaction |
-| A relay's certificate | The host's request (OPERATOR_FILES.md) | A `pp-service-certificate-operation`, signed by the operator set | `.ppcert` `relay-certificate` |
+| A relay's certificate | `relay-host` (the host's keys, signed by its signing key) | A `pp-service-certificate-operation`, signed by the operator set | `.ppcert` `relay-certificate` |
 | A new account | `owner` key | A registrar's operation | A transaction |
 
-A relay host's request stays its own file for now: it carries a transport key and bindings a card does not
-([cards SC009](../../programs/cards/DECISIONS.md#sc009--open-the-relay-hosts-request-as-a-card-entry)).
+A host asks like a person does: a miner host hands over its `producer` key and a relay host its `relay-host` entry,
+each in a `.ppcard` made on the host (cards SC009).

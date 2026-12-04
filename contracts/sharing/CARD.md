@@ -1,16 +1,18 @@
 # The card (`.ppcard`, `pp-card-v1:`)
 
-**Status:** Draft ([cards](../../programs/cards/README.md) SC001–SC004). Written by the app and the ledger's apps;
-nothing implements it yet. Its vectors (`card_vectors.json`) come with the first implementation.
+**Status:** Draft ([cards](../../programs/cards/README.md) SC001–SC004, SC009, SC010). Written by the app, the
+ledger's apps and pp-node; nothing implements it yet. Its vectors (`card_vectors.json`) come with the first
+implementation, pp-cpp-core's card target (SC010).
 
 Who someone is, in one format for every app: a person's or an organisation's name and a list of typed entries, one
-per thing they hand out (where to message them, a key they hold, an account to pay). It replaces the app's contact
+per thing they hand out (where to message them, a key they hold, an account to pay, a relay host's keys). It replaces the app's contact
 locator (`pp-browser-contact-v1:`) and the ledger apps' key card (`pp-ledger-apps-keycard`), which stay readable
 ([§ Earlier formats](#earlier-formats)).
 
 A card is a hint until each entry's own check passes: `name` is the holder's word, never an identity. What a reader
 trusts is the entry: an account card's signature against its Account ID, a key's signature by itself and its
-fingerprint compared with its holder, an account looked up on its network.
+fingerprint compared with its holder, an account looked up on its network. A host is a holder too: a miner host
+hands out its producer key, a relay host its keys, each in a card.
 
 ## Two forms
 
@@ -160,6 +162,50 @@ Signing bytes, in the pp binary wire profile (pp-browser WIRE_SCHEMAS, D088):
 
 New roles are added here (a minor release); a reader skips an entry whose role it does not know.
 
+### `relay-host`
+
+A relay host's keys, for its operators to certify: the request of
+[OPERATOR_FILES.md](../relay/OPERATOR_FILES.md#the-request-public), signed by the host's signing key (SC009). File form
+only.
+
+```json
+{ "type": "relay-host",
+  "peer_id": "Qm…",
+  "transport_public_key_b64": "…typed…",
+  "signing_public_key_b64": "…typed…",
+  "bindings": ["amp"],
+  "issued_at": 1796342400000,
+  "signature_b64": "…typed signature by the signing key…",
+  "fingerprint": "1a2b-3c4d-5e6f-7a8b" }
+```
+
+| Field | Required | What |
+|-------|----------|------|
+| `peer_id` | yes | The relay's PeerId: the audience of every signed call, and what Amp dials |
+| `transport_public_key_b64` | yes | The key its Amp sessions prove, typed; `peer_id` is its PeerId |
+| `signing_public_key_b64` | yes | The relay's signing key, typed: a hot key of the host, never one of the operator set's |
+| `bindings` | yes | What it serves: 1 or 2 of `"amp"`, `"https"` (the operators add the `https://` origins) |
+| `issued_at` | yes | When the host signed the entry: milliseconds since the Unix epoch |
+| `signature_b64` | yes | The signing key's signature over the signing bytes below, typed |
+| `fingerprint` | no | The signing key's ([§ Fingerprint](#fingerprint)), for people; a reader recomputes it and refuses an entry where it differs |
+
+Signing bytes, in the pp binary wire profile:
+
+```
+"pp-card:relay-host" 00 ‖ u8 1 ‖ LenUtf8 name ‖ LenUtf8 peer_id ‖ LenBytes transport key (typed)
+  ‖ LenBytes signing key (typed) ‖ u64 b ‖ b × LenUtf8 binding ‖ i64 issued_at
+```
+
+- **Check:** the signature verifies with the signing key; `peer_id` is the transport key's PeerId; the bindings are
+  known and distinct; `issued_at` as for `ledger-key`.
+- **What it proves:** the holder of the signing key asked for exactly these keys and bindings, under this name. An
+  edited or mixed request (another transport key beside the host's signing key) is refused. It does not prove whose
+  host it is: before signing a certificate, an operator compares the fingerprint with the host's operator, as for any
+  key. The relay's place (how to dial it) stays its [link](../relay/LINK.md) (SC008).
+- **Who makes it:** `pp-node operator request`, on the host, writing `<name>.ppcard`. The operator app reads it and
+  makes the certificate operation (`.ppop`); the result is a `.ppcert` the host installs
+  ([FILES.md § Requests and grants](FILES.md#requests-and-grants)).
+
 ### `ledger-account`
 
 An account on a ledger network, to pay or to look up. Text and file form.
@@ -188,7 +234,7 @@ fingerprint(key) = the first 8 bytes of BLAKE2b-256(the raw public key), lowerca
 ```
 
 The hash is the Account ID's, so a `messaging` entry's fingerprint is the first 8 bytes the Account ID encodes, and a
-`ledger-key` entry's is its key's. It is display only, in no signed bytes; it replaces pp-ledger's SHA-256 fingerprint
+`ledger-key` entry's is its key's, a `relay-host` entry's its signing key's. It is display only, in no signed bytes; it replaces pp-ledger's SHA-256 fingerprint
 (SC004).
 
 ## Earlier formats
@@ -196,6 +242,8 @@ The hash is the Account ID's, so a `messaging` entry's fingerprint is the first 
 - **`pp-browser-contact-v1:`** (ACCOUNT_CARD § Locator): read as a card with one `messaging` entry: `nickname` as
   `name`, `devices` as `device` hints, `relay` as a `relay` hint. Once an app writes `pp-card-v1:`, it no longer writes
   it.
+- **`pp-relay-operator-request` v1** (OPERATOR_FILES.md): read as a card with one `relay-host` entry that its host
+  did not sign, usable only after the fingerprint is compared; pp-node writes the card once it implements this.
 - **`pp-ledger-apps-keycard` v1:** the ledger's apps had not shipped when this was written, so they may stop reading
   it. One read is shown as a key its holder did not sign, usable only after the fingerprint is compared.
 
@@ -208,6 +256,8 @@ The hash is the Account ID's, so a `messaging` entry's fingerprint is the first 
 - File form: every entry type, an unknown entry type kept on saving, `version` 2 refused.
 - `ledger-key`: signing bytes and signature from a seeded key ([seeded_keygen_vectors.json](../../vectors/seeded_keygen_vectors.json)),
   and refused: a bad signature, a name changed after signing, a fingerprint that differs, `issued_at` ahead of the clock.
+- `relay-host`: signing bytes and signature from seeded keys, and refused: a `peer_id` not the transport key's, a
+  transport key swapped after signing, an unknown binding.
 - `messaging`: an `account_card` for another account refused; hints out of bounds dropped.
 - `pp-browser-contact-v1:` read as a card.
 - Fingerprints of seeded keys and of Account IDs.

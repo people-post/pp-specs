@@ -30,6 +30,10 @@ folder.
 
 A relay host's public keys, for its operators to certify. It carries no secret.
 
+Moving to a card: the same fields, signed by the host's signing key, as a `.ppcard` `relay-host` entry
+([sharing/CARD.md](../sharing/CARD.md#relay-host), cards SC009). `pp-node operator request` writes the card once it
+implements it; readers keep reading this file, as a request its host did not sign.
+
 ```json
 {
   "kind": "pp-relay-operator-request",

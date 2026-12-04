@@ -17,6 +17,6 @@ themselves.
 
 | File | What's in it |
 |---|---|
-| [DECISIONS.md](DECISIONS.md) | SC001–SC009: accepted, proposed and open |
+| [DECISIONS.md](DECISIONS.md) | SC001–SC010 |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, the steps |
 | [contracts/sharing](../../contracts/sharing/README.md) | The contract: the card and the shared files |

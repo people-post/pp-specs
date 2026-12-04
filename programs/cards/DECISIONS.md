@@ -99,10 +99,34 @@ keys ignored, a size bound.
 **Rationale:** A place has no fingerprint to compare and no holder to sign; its own check (a relay's certificate, a
 node's peer id) is already in its link.
 
-## SC009 — Open: the relay host's request as a card entry
+## SC009 — A relay host's request is a card entry, `relay-host`
 
 **Date:** 2026-12-04  
-**Status:** Open  
-**Question:** A relay host's request (pp-specs OPERATOR_FILES) is a request in SC005's sense, but carries a transport
-key and bindings a card does not. Does it become a `.ppcard` entry signed by the host's signing key, or stay its own
-file? Until decided it stays as it is.
+**Status:** Accepted (Hongwei, 2026-12-04)  
+**Decision:** The request a relay host hands its operators (pp-specs OPERATOR_FILES: its PeerId, transport key,
+signing key and bindings) becomes a `.ppcard` entry `relay-host`, signed by the host's signing key over the card's
+name, the keys, the bindings and `issued_at` (domain `pp-card:relay-host`). `pp-node operator request` writes it; the
+operator app reads it and makes the certificate operation. The unsigned request file stays readable, as a request its
+host did not sign.  
+**Rationale:** Before a certificate there is always a request: the operators never hold the host's keys and the host
+cannot certify itself. Unsigned, an edited or swapped request gets the wrong keys certified under the operators'
+relay id. A miner host's producer key is already a self-signed card entry (SC003); a relay host is the same case, so
+every request is a `.ppcard` and every grantor compares one fingerprint. The relay's place stays its link (SC008).  
+**Alternatives rejected:** the request as its own unsigned file (a second kind of request, no binding of its parts).
+
+## SC010 — The card code lives in pp-cpp-core, in a narrow target
+
+**Date:** 2026-12-04  
+**Status:** Accepted (Hongwei, 2026-12-04)  
+**Decision:** The card codec (the JSON, the text form, the signing bytes of `ledger-key` and `relay-host`, the
+fingerprint, the earlier formats) is a target of its own in pp-cpp-core's `people` module, beside the account card,
+needing only pp-cpp-common and pp-cpp-crypto. The app and the ledger's apps link it as they link pp-cpp-core;
+pp-ledger (`pp-client keygen`) and pp-node link that target alone, as the ledger's apps link `pp_core_net_cert`.
+Checking a `messaging` entry's account card stays in pp-cpp-core's account card code. Its tests write
+`card_vectors.json`, brought here.  
+**Rationale:** pp-cpp-core is already the library the app and the ledger's apps share (pp-ledger-apps operator-app
+OP008), and holds the account card. pp-specs holds contracts and vectors any implementation pins, the JavaScript relay
+included; code here would tie the spec to one implementation and need its builds and releases. A new repository is
+made only when no existing one fits (pp-browser capability-repos CR027).  
+**Alternatives rejected:** code in pp-specs; a new `pp-cpp-cards` repository; a copy per repository kept equal by the
+vectors.
