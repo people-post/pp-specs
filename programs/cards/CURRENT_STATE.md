@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-05
 
-Steps 1 to 4 are done; the app (5) and pp-node (6) are next. Before the cards, what existed: the app's contact
+Steps 1 to 4 and 6 are done; the app (5) is next. Before the cards, what existed: the app's contact
 locator, QR code, scanner and share sheet (pp-browser ACCOUNT_CARD § Locator), the ledger apps' key card, operation and
 certificate operation files, and the relay operator files.
 
@@ -18,6 +18,9 @@ certificate operation files, and the relay operator files.
 - **pp-ledger:** the fingerprint is the card's (SC004, pp-ledger#194, in lib-v1.1.0); `pp-client keygen --card-name
   --role`, `card make`, `card show`, `beacon-cert-file` (a `.ppcert` that `submit-tx` takes) and `.ppop`'s checks
   (pp-ledger#195, pp-cpp-core v2.3.0). They ship with pp-ledger's next release.
+- **pp-node:** `pp-node operator request` writes a `relay-host` card signed by the relay's signing key and says its
+  fingerprint, to a new file or stdout; `operator install` also takes a `.ppcert` (`relay-certificate`; pp-node#44,
+  pinning pp-cpp-core v2.3.0, pp-specs v1.3.0).
 
 ## Settled (Accepted)
 
@@ -41,4 +44,5 @@ Nothing: every decision is accepted. The formats are frozen: `card_vectors.json`
    written.~~ Done (pp-ledger#194, #195).
 5. pp-dude: *Share my card* (QR code, link, file), adding from a `.ppcard`, the verified name and fingerprint shown;
    `pp-browser-contact-v1:` still read.
-6. pp-node: `operator request` writes a `relay-host` card (SC009); its operator files under the envelope (SC006).
+6. ~~pp-node: `operator request` writes a `relay-host` card (SC009); its operator files under the envelope (SC006).~~
+   Done (pp-node#44).
