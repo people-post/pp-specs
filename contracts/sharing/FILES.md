@@ -17,6 +17,19 @@ file opens the app that reads it, and every file says its format inside.
 The formats stay their owners' (pp-ledger-apps operator-app OP007): a type groups them for people and the platform, and
 a reader dispatches on `format`.
 
+### Platform type identifiers
+
+So that a tap or a shared file opens an app that reads it, each type has one identifier on the platforms that name
+file types (Apple's uniform type identifiers; other platforms go by the extension). One app declares it (exports it,
+conforming to `public.json`); every other app that opens the type imports the same identifier, never one of its own,
+so the platform sees one type with several apps that open it.
+
+| Extension | Identifier | Declared by |
+|-----------|------------|-------------|
+| `.ppcard` | `org.ppdude.ppcard` | The app (pp-dude, `packaging/{macos,ios}/Info.plist`); pp-ledger-apps imports it |
+| `.ppop` | To come, with the first app that registers it | |
+| `.ppcert` | To come, with the first app that registers it | |
+
 ## The envelope
 
 Every file of the three is a UTF-8 JSON object that starts with:
