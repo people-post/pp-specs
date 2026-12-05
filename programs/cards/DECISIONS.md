@@ -130,3 +130,8 @@ included; code here would tie the spec to one implementation and need its builds
 made only when no existing one fits (pp-browser capability-repos CR027).  
 **Alternatives rejected:** code in pp-specs; a new `pp-cpp-cards` repository; a copy per repository kept equal by the
 vectors.
+**Note (2026-12-05, Hongwei):** the target's code needed only pp-cpp-common and pp-cpp-crypto, but its closure reached
+pp-cpp-mesh (`pp_core_types`) and needed curl's target at configure, so linking it alone was not yet possible.
+Rather than pp-ledger taking all of pp-cpp-core's dependencies, or a copy of the codec (the alternative rejected
+above), pp-cpp-core v2.3.0 adds `cmake/PpCoreCard.cmake`: the card and the modules it links, without those parts.
+pp-ledger's pp-client links it that way (pp-ledger#195).

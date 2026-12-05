@@ -30,9 +30,10 @@ folder.
 
 A relay host's public keys, for its operators to certify. It carries no secret.
 
-Moving to a card: the same fields, signed by the host's signing key, as a `.ppcard` `relay-host` entry
-([sharing/CARD.md](../sharing/CARD.md#relay-host), cards SC009). `pp-node operator request` writes the card once it
-implements it; readers keep reading this file, as a request its host did not sign.
+Now a card: the same fields, signed by the host's signing key, as a `.ppcard` `relay-host` entry
+([sharing/CARD.md](../sharing/CARD.md#relay-host), cards SC009), which `pp-node operator request` writes (pp-node#44)
+with the signing key's fingerprint for the operators to compare. Readers keep reading this file, as a request its host
+did not sign.
 
 ```json
 {
@@ -64,6 +65,7 @@ certificate's standard base64. pp-browser's `config/relay-certs/*.cert` have the
 AQAA…
 ```
 
-A host installs one only after reading it as its clients will (version 2 for the Amp binding, its own transport key),
+It may also travel as a `.ppcert` (kind `relay-certificate`, [sharing/FILES.md](../sharing/FILES.md#the-certificate-file-ppcert)),
+the same bytes, which `pp-node operator install` takes too. A host installs one only after reading it as its clients will (version 2 for the Amp binding, its own transport key),
 never below the sequence it holds nor another certificate at that sequence, and another relay id only when its
 operator asks (clients that pinned the old id refuse the new one).
