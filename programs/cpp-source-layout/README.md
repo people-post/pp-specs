@@ -26,7 +26,7 @@ This document defines one native, bottom-up layout and namespace convention for 
 
 ## 2. Core rules
 
-1. **One library repository, one include prefix (`include/<ns>/`).** A library repository installs and exposes its public headers under `include/<ns>/` (`"common/..."`, `"crypto/..."`, `"amp/..."`, `"mesh/..."`, `"ui/..."`, `"ledger/..."`, `"core/..."`, `"node/..."`) with no extra `pp/` path layer, and owns `<ns>/` exclusively. Never split an include prefix (`common/`, `foundation/`, etc.) across two repositories.
+1. **Every include prefix has one owning repository (`include/<ns>/`).** A library repository installs and exposes its public headers under `include/<ns>/` with no extra `pp/` path layer, and owns `<ns>/` exclusively. Never split an include prefix (`common/`, `foundation/`, etc.) across two repositories. A prefix belongs to a module: most library repositories are one umbrella prefix (`"common/..."`, `"crypto/..."`, `"amp/..."`, `"mesh/..."`, `"ui/..."`, `"ledger/..."`, `"core/..."`, `"node/..."`), while a repository that takes a bundle of pp-dude's modules owns one prefix per module (`"delivery/..."`, `"live/..."`), each kept with its namespace whichever repository holds it ([CS001](DECISIONS.md#cs001--organize-by-module-under-one-include-prefix-per-repository), amended). A new module's prefix is none of the repository prefixes above, none already taken by a module (listed here as each moves into `modules/`; none yet), and no top-level include folder of a library we build with.
 2. **Organize by module, not by abstract horizontal tier.** Drop `common/`, `foundation/`, `lib/`, `domain/` and `feature/` as folder layers. Folder names describe what the code is (`people/`, `net/`, `delivery/`, `live/`, `calls/`, `storage/`).
 3. **Enforce dependency order with a checked module DAG.** Acyclic layering is enforced mechanically by a repo-local dependency check (modeled on [pp-cpp-ui `scripts/check_module_deps.py`](https://github.com/people-post/pp-cpp-ui/blob/main/scripts/check_module_deps.py)) and CMake target link edges, rather than by folder prefixes. Allowlists may only shrink; target state is an empty allowlist.
 4. **Expose shared seams via `<module>/types/` (not a separate `common/` layer).** When lower or peer modules need a module's DTOs, IDs or virtual ports without linking its implementation, put those headers in `<module>/types/` and export a lightweight `<target>_types` library (modeled on [pp-cpp-mesh](https://github.com/people-post/pp-cpp-mesh) `mesh/types/`).
@@ -49,7 +49,7 @@ This document defines one native, bottom-up layout and namespace convention for 
    - A **hybrid library + app** repository (`pp-ledger`, `pp-node`) uses the library layout (`include/<ns>/<module>/` + `src/<module>/`) for everything consumers link, and places its executables under `src/app/` gated by `PP_<REPO>_BUILD_APPS`.
    - A pure **application** repository keeps its app-specific subsystems directly under `src/<module>/` (headers beside `.cpp` files, tests in `src/<module>/tests/`). When an application incubates reusable, headless modules intended to move into new library repositories later, those live in a sibling `modules/<module>/` root; they reach storage only through ports (`IThreadStore`, `IObjectIndex`), and the SQLite implementations stay in the app's `src/storage/`.
    - A library **migrating** from the capabilities layout may first keep its headers beside their sources under one include root, already at their final paths (`"core/<module>/Foo.h"`), and move public headers to `include/<ns>/` module by module afterwards: consumers include the same paths either way ([CS005](DECISIONS.md#cs005--a-migrating-library-moves-paths-and-namespace-first-the-public-header-split-after)).
-8. **Target and helper naming follows the repository.** CMake targets follow `pp_<ns>_<module>` with `pp::<ns>_<module>` aliases (e.g. `pp::core_net`, `pp::core_net_cert`). CMake helper functions use the repository's own prefix (`pp_core_*`, `pp_node_*`, `pp_dude_*`), never another repository's.
+8. **Target and helper naming follows the repository.** CMake targets follow `pp_<ns>_<module>` with `pp::<ns>_<module>` aliases (e.g. `pp::core_net`, `pp::core_net_cert`); a module with its own prefix is its own `<ns>` (`pp_delivery`, `pp_delivery_wire`), so its targets keep their names when it moves too. CMake helper functions use the repository's own prefix (`pp_core_*`, `pp_node_*`, `pp_dude_*`), never another repository's.
 9. **Cross-module integration tests live in top-level `tests/`.** Pure unit tests live beside the code they test in `<module>/tests/`; multi-module harnesses, fixtures, visual tests, benchmarks and smokes live in top-level `tests/`.
 
 ---
@@ -64,7 +64,7 @@ Every `people-post` library and module uses a dedicated namespace under `pp::` m
 Putting every other repository under `pp::<ns>` gives two immediate wins:
 
 1. **Zero bridge headers:** inside `namespace pp::core`, `namespace pp::node`, `namespace pp::dude`, or `namespace pp::<module>`, normal C++ enclosing-namespace lookup resolves `pp-cpp-common` types unqualified (`Value`, `Logger`, `AppRuntime`) and sibling libraries with a single short qualifier (`crypto::`, `amp::`, `mesh::`, `core::`, `ledger::`, `delivery::`). Compatibility shims (`PbrCompat.h`, `MeshAlias.h`) and the retired `pbr` namespace disappear completely.
-2. **Zero namespace churn on extraction:** once `pp-dude`'s capabilities move to `modules/<mod>/` in `pp::<mod>` (`pp::media`, `pp::live`, `pp::delivery`; today they are all `pbr`), graduating a module into its own repository later needs no namespace rewrite.
+2. **Zero namespace churn on extraction:** once `pp-dude`'s capabilities move to `modules/<mod>/` in `pp::<mod>` (`pp::media`, `pp::live`, `pp::delivery`; today they are all `pbr`), graduating a module into another repository later needs no namespace or include rewrite, whether that repository holds the module alone or a bundle of modules that leave together. Only code that goes into an umbrella repository (`pp-cpp-core`) takes that repository's `pp::<ns>`, in its one move.
 
 | Repository | Current namespace(s) | Target namespace | Notes |
 |------------|----------------------|------------------|-------|
@@ -77,7 +77,7 @@ Putting every other repository under `pp::<ns>` gives two immediate wins:
 | `pp-cpp-core` | `pbr` | `pp::core` | Retires `pbr` and `PbrCompat.h` |
 | `pp-node` | `pbr`, `pbr::{ledger,mailbox,relay}` | `pp::node`, `pp::node::{ledger,mailbox,relay}` | Retires `pbr` |
 | `pp-ledger-apps` | `apps`, `apps::*`, `op` | `apps` (keep as-is) | App-private; nothing links `pp-ledger-apps` |
-| `pp-dude` (`modules/`) | `pbr` | `pp::<module>` | Matches future standalone repos (`pp::media`, `pp::live`, `pp::delivery`, ...) |
+| `pp-dude` (`modules/`) | `pbr` | `pp::<module>` | Kept in whichever repository the module moves to, alone or in a bundle (`pp::media`, `pp::live`, `pp::delivery`, ...) |
 | `pp-dude` (`src/`) | `pbr` | `pp::dude` | Retires `pbr` |
 
 Namespace renames happen incrementally alongside each repository's layout migration (or on a repo's next major release) rather than all at once.
@@ -94,6 +94,8 @@ Namespace renames happen incrementally alongside each repository's layout migrat
     types/            # optional: narrow shared vocabulary / ports
     <module_a>/       # public headers only: #include "<ns>/<module_a>/Foo.h"
     <module_b>/
+                      # a bundle of modules instead has one folder per module under include/
+                      # (include/delivery/, include/live/): #include "delivery/Foo.h"
   src/
     <module_a>/       # private headers + .cpp
       testing/        # optional: fakes / in-memory doubles for consumers

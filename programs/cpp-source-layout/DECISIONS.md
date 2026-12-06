@@ -8,7 +8,7 @@ PB = pp-dude (formerly pp-browser) `projects/` and `docs/` (links are absolute, 
 ## CS001 — Organize by module under one include prefix per repository
 
 **Date:** 2026-12-02  
-**Status:** Accepted (Hongwei, 2026-12-02)  
+**Status:** Accepted (Hongwei, 2026-12-02); amended (Hongwei, 2026-12-05)  
 **Decision:** Every C++ repository owns one include prefix (`common/`, `crypto/`, `amp/`, `mesh/`, `ui/`, `ledger/`,
 `core/`, `node/`) and organizes its code by module (`people/`, `net/`, `delivery/`, `live/`), not by horizontal tier
 (`common/`, `foundation/`, `lib/`, `domain/`, `feature/`). The order between modules is a checked DAG
@@ -23,7 +23,21 @@ the modules and nothing below includes it.
 (`capabilities/net/src/lib/net/`), split one concept across four folders, and let two repositories claim one prefix
 (`common/` is pp-cpp-common's and pp-cpp-core's; `foundation/` is pp-cpp-core's and pp-dude's).  
 **Alternatives rejected:** keeping the tiers inside each repository (the collisions and the repeated paths stay); one
-`pp/` prefix for every repository (an extra path level, and still no owner per prefix).
+`pp/` prefix for every repository (an extra path level, and still no owner per prefix).  
+**Amendment (accepted, Hongwei, 2026-12-05):** a prefix belongs to a module, not to a repository. A library repository
+holds one or more modules: one, under its own prefix, as today (`core/`, `node/`, `mesh/`), or a bundle of modules
+that leave pp-dude together, each keeping its own prefix and namespace (`delivery/` and `pp::delivery`, `live/` and
+`pp::live`). What stays from the rule: every prefix has exactly one owning repository, and a prefix is never split
+across two. A module therefore takes its final prefix and namespace once, when it moves into pp-dude's `modules/`
+(CS006), and keeps them whichever repository it lands in and however that repository later splits (pp-dude
+capability-repos CR027: a repository is born when a second app needs it and splits where its users stop overlapping,
+so a module's repository is the fact most likely to change). The repositories' prefixes are listed in the README's
+§ 2 rule 1, and a module's joins that list when it moves into `modules/`; a new module takes one not on it, never a
+repository's (`common`, `crypto`, `amp`, `mesh`, `ui`, `ledger`, `core`, `node`) nor a top-level include folder of a
+library we build with. Code that goes into an existing
+umbrella repository (pp-cpp-core's `core/`) takes that repository's prefix and namespace in the same single move,
+without passing through `modules/` first. Found while placing the capabilities in repositories: a bundle repository
+under one umbrella prefix (`comms/`, `pp::comms`) would rename every module twice.  
 
 ## CS002 — Namespaces: `pp::<ns>` per repository or module; `pbr` retired
 
@@ -36,7 +50,10 @@ pp-cpp-common in `pp` (the base vocabulary every file uses) and pp-cpp-ui in `ui
 **Rationale:** Inside `pp::<ns>`, pp-cpp-common's names resolve unqualified and a sibling takes one short qualifier, so
 no bridge header is needed; pp-ledger and pp-cpp-crypto stop colliding with pp-cpp-common when embedded.  
 **Alternatives rejected:** `pp::common` for pp-cpp-common (a qualifier in nearly every line); keeping `pbr` (the bridges
-stay forever).
+stay forever).  
+**Note (2026-12-05):** with CS001's amendment, `pp::<module>` is the module's namespace in any repository that holds
+it, a bundle of modules included; `pp::<ns>` per repository applies to the umbrella repositories (`pp::core`,
+`pp::node`, ...).
 
 ## CS003 — Inside a module, `hub/` holds the lifecycle owners; `types/` stays pure
 
