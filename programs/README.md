@@ -13,3 +13,4 @@ support-chat, push-notifications, relay-blob-upload and capability-repos.
 | [cards](cards/README.md) | One card for people and keys (`.ppcard`), and the shared files for what people sign and certify (design, 2026-12-04) |
 | [cpp-source-layout](cpp-source-layout/README.md) | Native bottom-up C++ source layout convention across all `people-post` repositories and migration order (accepted 2026-12-02) |
 | [node-services](node-services/README.md) | The services a network of nodes provides, from first principles: the grid, the four layers, groups by kind, banks (design) |
+| [live-data](live-data/README.md) | Small application data in a live session: a bounded-reliable class between control and media, relay repair (proposed) |
