@@ -70,7 +70,8 @@ through the relay to the sender, and each resend out to everyone. Instead:
 - It still never opens a payload: frames stay sealed end to end under the session key.
 - If the relay no longer holds the frame, the request goes on to the sender, as on a direct pair path.
 
-The relay agrees to carry the data kind in the attach, as it agrees to video levels today, and prices it by bitrate
+The relay logic is pp-cpp-mesh's media relay library; pp-node is the relay as it runs, so the window's budget is a
+setting of the node and its repairs show in the node's metrics. The relay agrees to carry the data kind in the attach, as it agrees to video levels today, and prices it by bitrate
 like any channel.
 
 ## 5. In the live session
@@ -86,5 +87,7 @@ like any channel.
 1. Amp: the bounded-reliable class, with fault cases for loss, reordering and lifetime expiry.
 2. The contract: the data track kind and its frame rules (moves to pp-specs `contracts/` with the media-channel
    contract, or is added there).
-3. pp-cpp-mesh: the relay carries the data kind and repairs from its window.
-4. pp-cpp-comms: the session's data path; a first product use (in-call chat or reactions) to prove it.
+3. pp-cpp-mesh: the media relay library carries the data kind and repairs from its window.
+4. pp-node: the relay node picks up that library version, sets the window's per-seat budget in its configuration,
+   and reports repairs (answered, passed on to the sender, too late) in its metrics.
+5. pp-cpp-comms: the session's data path; a first product use (in-call chat or reactions) to prove it.

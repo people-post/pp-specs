@@ -2,8 +2,9 @@
 
 **Status:** Proposed, waiting for Hongwei; nothing here is built yet.  
 **Owner:** Hongwei + agents  
-**Home:** here, as a program that spans repositories: pp-cpp-amp (the channel class), pp-cpp-mesh (the relay's
-channel kind and repair), pp-cpp-comms (the live session's data path), and the media-channel contract that pp-dude
+**Home:** here, as a program that spans repositories: pp-cpp-amp (the channel class), pp-cpp-mesh (the media relay
+library: the channel kind and repair), pp-node (the relay as run: hosting the repair window, its budget in the node's
+configuration, its metrics), pp-cpp-comms (the live session's data path), and the media-channel contract that pp-dude
 holds today.
 
 ## One-line goal

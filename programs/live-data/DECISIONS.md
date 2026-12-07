@@ -30,7 +30,8 @@ would double them.
 **Date:** 2026-12-07  
 **Status:** Proposed  
 **Decision:** For bounded-reliable streams the relay keeps recent sealed frames, within the stream's lifetime and a
-byte budget per seat, and answers gap requests itself; requests it cannot answer go on to the sender.  
+byte budget per seat, and answers gap requests itself; requests it cannot answer go on to the sender. The logic is in
+pp-cpp-mesh's media relay library; the budget is a pp-node setting, and the node reports repairs in its metrics.  
 **Rationale:** Repair from the relay is one hop instead of a round trip through it to the sender, and a resend goes
 only to the subscriber that missed it, not to everyone. Payloads stay sealed end to end.
 
