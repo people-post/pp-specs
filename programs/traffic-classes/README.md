@@ -6,8 +6,8 @@ proposed ([CURRENT_STATE.md](CURRENT_STATE.md)). Nothing is built yet.
 **Home:** here, as a program that spans repositories: pp-cpp-amp (delivery, scheduling, the wire), pp-cpp-mesh (relays,
 circuits, the media relay), pp-cpp-comms (what asks for which class: delivery, messaging, content, live sessions),
 pp-node (relays' budgets and metrics) and the apps.  
-**Takes over:** the live-data proposal (LD001–LD005, pp-specs PR #27, never merged): its bounded-reliable class is one
-of the delivery modes here (TC005) and its data track the interactive class in live sessions (TC009).
+**Takes over:** the live-data proposal (LD001–LD005, pp-specs PR #27, closed in favour of this program): its
+bounded-reliable class and data track are the live session's data track here (TC009).
 
 ## One-line goal
 

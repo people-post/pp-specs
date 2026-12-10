@@ -41,41 +41,53 @@ Where kinds meet, nothing decides:
 
 ## 2. Classes and tiers
 
-A class says how urgent bytes are and how they must arrive. Seven classes in three tiers, and forwarded traffic with a
-budget of its own (TC001):
+A class says how urgent bytes are and how they must arrive. It is a **preset** of a stream's scheduling attributes,
+named so products can ask for it (TC001):
 
-| Tier | Class | Examples | Delivery (default) | Deadline |
+| Attribute | Meaning |
+|---|---|
+| tier | 1 never waits, 2 shares by weight, 3 leftovers only |
+| delivery | reliable, or unreliable with a deadline (§ 3) |
+| deadline | how long a message is worth sending (unreliable), or how urgent it is (reliable, for ordering in tier 1) |
+| weight | its share within tier 2 |
+| rate cap | the most it may take, so no stream starves the rest of its tier |
+
+Seven presets in three tiers, and forwarded traffic with a budget of its own:
+
+| Tier | Class | Examples | Delivery | Deadline / weight |
 |---|---|---|---|---|
-| 1 — never waits (strict, each capped) | **Control** | handshakes, keepalives, acks, path probes, session and call signalling, ringing, relay attach and quotes | reliable, its own stream | at once |
-| | **Audio** | calls, voice in any live session | unreliable, dropped past its deadline | ~150 ms |
-| | **Interactive** | in-session chat and reactions, captions, remote input, shared boards, game and app state kept in step | bounded-reliable | the stream's lifetime, 0.1–2 s |
-| 2 — shares by weight | **Live video** | camera; screen sharing, which wins over camera | unreliable, keyframe-aware, paced | a frame interval |
-| | **Messages** | chat, receipts, payments and quotes, card exchange | reliable, its own stream | seconds |
-| | **Foreground transfer** | a file someone is waiting for: an opened attachment, a send in progress; a broadcast viewer's buffer | reliable, chunked, resumable | none, but someone waits |
-| 3 — leftovers only | **Background** | history sync, prefetch, backups, card refresh, directory and DHT upkeep, metrics, crash reports | reliable, chunked, resumable | none |
-| own budget | **Forwarded** | what a device or node relays for others: circuits, hops, the media relay | as the traffic's own class | as its own |
+| 1 — never waits | **Control** | handshakes, keepalives, acks, path probes, session and call signalling, ringing, relay attach and quotes | reliable | ~0 (first) |
+| | **Audio** | calls, voice in any live session | unreliable with a deadline | ~150 ms |
+| | **Interactive** | in-session chat and reactions, captions, remote input, shared boards, app state kept in step | unreliable with a deadline; the live session's data track adds repair (§ 11) | the stream's lifetime, 0.1–2 s |
+| 2 — shares by weight | **Live video** | camera; screen sharing, which wins over camera | unreliable with a deadline, keyframe-aware, paced | a frame interval; weight 4 (screen share more than camera) |
+| | **Messages** | chat, receipts, payments and quotes, card exchange | reliable | weight 2 |
+| | **Foreground transfer** | a file someone is waiting for: an opened attachment, a send in progress; a broadcast viewer's buffer | reliable, chunked, resumable | weight 2 |
+| 3 — leftovers only | **Background** | history sync, prefetch, backups, card refresh, directory and DHT upkeep, metrics, crash reports | reliable, chunked, resumable | — |
+| own budget | **Forwarded** | what a device or node relays for others: circuits, hops, the media relay | as its own preset | as its own |
 
-- **Within tier 1**, Control first, then Audio, then Interactive. Each has a rate cap (a token bucket), so a busy DHT
-  or a flood of reactions cannot starve a call, and none can starve tier 2 entirely.
-- **Tier 2** shares what tier 1 leaves by weight (defaults: live video 4, messages 2, foreground transfer 2), so a
-  call's video and a file someone waits for both progress.
+- **Tier 1** is served earliest deadline first, each stream within its rate cap, so a busy DHT or a flood of reactions
+  cannot starve a call, and tier 1 together cannot starve tier 2 entirely.
+- **Tier 2** shares what tier 1 leaves by weight, so a call's video and a file someone waits for both progress.
 - **Tier 3** gets only what tiers 1 and 2 don't use, and yields first when the path slows.
 - **Network upkeep** (keepalives, probes, DHT and directory messages) is Control or Background by urgency: a keepalive
   is Control, a routing-table refresh is Background.
+- The same model runs on devices and on relays (§ 5, § 7): tiers, deadlines, weights and caps; the class names are for
+  products, the schedulers see only the attributes.
 
 ## 3. Delivery modes
 
-Each class has a default; a stream may choose another where its product needs it (TC005):
+Amp has two (TC005):
 
 | Mode | Behaviour | Used by |
 |---|---|---|
-| **Reliable** | every message arrives; acknowledged; resent until it does; ordered within its stream only | Control, Messages, transfers |
-| **Bounded-reliable** | sequence numbers per stream, gaps asked for (negative acknowledgements), each message kept for resend until its lifetime ends, then reported lost; handed over as it arrives, ordering the application's | Interactive |
-| **Unreliable with a deadline** | sent once; dropped at the sender's queue once older than its deadline; no resend | Audio, Live video |
+| **Reliable** | every message arrives; acknowledged; resent until it does; ordered within its stream only (TC004) | Control, Messages, transfers |
+| **Unreliable with a deadline** | sent once; dropped in the queue once older than its deadline; no resend | Audio, Live video, Interactive |
 
-Applications may add redundancy above (repeating the last few small messages in each packet), so most losses need no
-repair. A bounded-reliable stream's lifetime is the application's: captions about a second, a shared board longer, a
-lockstep simulation about its input delay.
+Bounded-reliable delivery (every message within a bound, gaps repaired, no head-of-line wait) is not a third Amp mode:
+it is the live session's data track, which asks for its own gaps end to end and uses the media relay's cache as a
+shortcut (§ 11, TC009). Every case that needs it lives in a live session, and one owner keeps the mechanism in one
+place. Applications may add redundancy above (repeating the last few small messages in each packet), so most losses
+need no repair.
 
 ## 4. A request carries its class
 
@@ -86,8 +98,8 @@ message or starting a transfer names a class; a request may be **raised** or **l
 - a send in progress drops to background when its screen is left;
 - a call's video is lowered to nothing when the call goes audio-only.
 
-Products choose classes (calls, messaging, content, live sessions); the transport only honours them. Today's channel
-policies keep working: each maps to a default class (Control and RealtimeControl → Control, Transactional → Messages,
+Products choose classes (calls, messaging, content, live sessions); the transport only honours the attributes they
+stand for. Today's channel policies keep working: each maps to a default class (Control and RealtimeControl → Control, Transactional → Messages,
 Bulk → Foreground transfer, Realtime → by the track: audio or video).
 
 ## 5. One scheduler per device
@@ -95,13 +107,15 @@ Bulk → Foreground transfer, Realtime → by the track: audio or video).
 Priority is decided once per device, across all peers and paths, where the scarce resource is: the uplink
 (TC003).
 
-1. **Queues by class**, and within a class by stream, each stream belonging to a peer.
-2. **Each send opportunity** (from the pacer, §6) goes to the highest tier with something ready: tier 1 strictly in
-   class order within its caps; tier 2 by deficit round-robin over the weights; tier 3 only when tiers 1 and 2 have
-   nothing ready.
-3. **Within a class**, streams are served fairly (round-robin by bytes), so one peer cannot take a class's whole share.
-4. **Deadlines are enforced in the queue:** an audio frame or a video frame past its deadline is dropped before it is
-   sent, never after it took the link; a video frame's loss marks its dependants as droppable until the next keyframe.
+1. **Queues by tier**, and within a tier by stream, each stream belonging to a peer and carrying its preset's
+   attributes.
+2. **Each send opportunity** (from the pacer, § 6) goes to the highest tier with something ready: tier 1 earliest
+   deadline first within each stream's rate cap; tier 2 by deficit round-robin over the weights; tier 3 only when
+   tiers 1 and 2 have nothing ready.
+3. **Within a tier**, streams of equal deadline or weight are served fairly (round-robin by bytes), so one peer cannot
+   take a tier's whole share.
+4. **Deadlines are enforced in the queue:** an audio or video frame past its deadline is dropped before it is sent,
+   never after it took the link; a video frame's loss marks its dependants as droppable until the next keyframe.
 5. **Fragments of one message stay together** in its stream, but streams interleave at fragment boundaries, so a 4 MiB
    file never holds the socket for the time it takes to send.
 
@@ -118,43 +132,43 @@ scheduler's choices (TC006):
   causes the queueing that hurts tier 1.
 - **Feedback:** reliable streams' acknowledgements carry timing; unreliable streams need receiver reports (arrival
   times of recent packets), a small addition sent as Control.
-- **Budgets upward:** the scheduler tells producers what their class can have: the call's adaptation reads the audio
-  and video budget instead of guessing from the jitter buffer; a transfer reads its rate; a relay's budget for a
-  subscriber is the subscriber's path estimate.
+- **It budgets; it doesn't judge.** The estimate says how much to send, never whether a path is failing: deciding that
+  a link is lost stays with pp-cpp-mesh's path set (pp-cpp-comms LS009's single Recovering trigger). A falling estimate
+  lowers budgets; it starts no recovery.
+- **One controller per bitrate.** The scheduler tells producers what their streams can have: the call's adaptation
+  takes its audio and video budget from it and no longer estimates from the jitter buffer (which goes back to timing
+  playout only); a transfer reads its rate; the media relay sends each subscriber what that subscriber's estimate
+  allows.
 - **Paths share one uplink:** when several paths (direct to one peer, relayed to another, HTTPS to a relay) leave
-  through the same access link, the device's total is the sum the uplink allows; the scheduler splits it by class first
+  through the same access link, the device's total is the sum the uplink allows; the scheduler splits it by tier first
   and by path second.
 
 ## 7. Relays and forwarded traffic
 
-A relay is a scheduler too (TC008):
+A relay schedules with the same model as a device: tiers, deadlines, weights and caps (TC008).
 
-- **The media relay** schedules each subscriber's outgoing queue by class: audio before interactive before video; it
-  drops stale video for a subscriber whose path is slow (as today), and with the subscriber's estimate it can choose
-  the video layer to send.
-- **Circuits** carry the nested link in **lanes** instead of one BestEffort carrier: one per tier (urgent, normal,
-  background), so the relay can forward urgent traffic first without reading it (§8).
+- **The media relay** schedules each subscriber's queue by tier and, within it, by deadline and weight (it knows
+  audio from video and from the data track by track kind); it drops stale video for a subscriber whose path is slow
+  (as today), and with the subscriber's estimate it chooses the video layer to send.
+- **Circuits** carry the nested link in one carrier per tier instead of one BestEffort carrier, so the relay can
+  forward tier 1 first without reading it (§ 8); within a tier it forwards in order, the sender's scheduler having
+  ordered it already.
 - **Forwarded traffic** has its own budget on the relaying device or node. On a user's device its own traffic comes
   first and forwarding takes a bounded share; a node whose service is relaying sets its share by its terms. Forwarded
-  bytes keep their own class inside the forwarding budget, so a relayed call still beats a relayed file.
-- **Repair at the relay:** for bounded-reliable streams the media relay keeps a short window of sealed frames per seat
-  (within the stream's lifetime and a byte budget) and answers gap requests itself; misses go on to the sender (LD003,
-  now TC009). pp-node sets the budget and reports repairs in its metrics.
+  bytes keep their own attributes inside the forwarding budget, so a relayed call still beats a relayed file.
+- **The media relay's cache** for the live session's data track is in § 11.
 
 ## 8. What a hop can see
 
 A class on the wire tells an observer what kind of thing is happening — a call, a file, someone typing — even with
 every payload sealed end to end, as all of them are. So (TC007):
 
-1. **No per-packet class in the clear.** Amp's class and stream fields are inside the sealed part of a packet; a
-   network observer sees sizes and timing only, as today.
-2. **A relay learns a coarse lane per stream, once.** What a relay needs to schedule (urgent, normal or background) is
-   told when the stream is set up on that hop, never per packet; the media relay already knows audio from video by its
-   track kinds.
+1. **Nothing per packet in the clear.** Amp's stream fields are inside the sealed part of a packet; a network observer
+   sees sizes and timing only, as today.
+2. **A hop learns, per stream and once, only what it schedules with.** A circuit relay learns a stream's tier, by the
+   carrier it comes on, and nothing else. The media relay, which already knows audio, video and the data track by
+   track kind, is also told a stream's deadline or weight at attach.
 3. **Padding and timing cover are not part of this program;** if needed later they are a policy above it.
-
-The cost: a relay schedules in three lanes, not seven classes. Within a lane the sender's own scheduler has already
-put things in order.
 
 ## 9. Transfers outside the transport
 
@@ -179,22 +193,31 @@ it in order (TC014):
 - sending media moves off the lane where it can: the scheduler's queues are the hand-off point, safe to fill from a
   media thread.
 
-## 11. Live sessions
+## 11. Live sessions: the data track
 
-A live session (pp-cpp-comms `live`) gets an **interactive track kind** beside audio and video, defined in the
-media-channel contract, with bounded-reliable delivery; the session sends and receives it outside the media engine,
-and the media relay carries and repairs it (TC009, from LD001–LD004). The relay agrees to carry it in the attach and
-prices it by bitrate like any track (LD005).
+A live session (pp-cpp-comms `live`) gets a **data track kind** beside audio and video, defined in the media-channel
+contract, and owns bounded-reliable delivery for it (TC009, from LD001–LD005):
+
+- **Over Amp's unreliable mode, with the track's lifetime as the deadline.** Messages carry a sequence number per
+  stream; the receiver asks for gaps (negative acknowledgements); the sender keeps each message for resend until its
+  lifetime passes, then the receiver reports it lost; messages are handed over as they arrive, ordering the
+  application's. A repair travels as the track's own class.
+- **End to end on a direct link; the media relay's cache as a shortcut on a relayed one.** The media relay keeps the
+  track's recent sealed frames, within the stream's lifetime and a byte budget per seat, and answers gap requests
+  itself; what it doesn't hold goes on to the sender. pp-node sets the budget and reports repairs in its metrics.
+- **Priced like any track:** the relay agrees to carry it in the attach and prices it by bitrate.
+- The session sends and receives the track outside the media engine; its paths carry it as one more track kind.
 
 ## 12. The wire and the rollout
 
-Per-stream ordering, bounded-reliable delivery, receiver reports and circuit lanes change Amp's wire (TC011):
+Per-stream ordering, receiver reports and circuit carriers per tier change Amp's wire (TC011); bounded-reliable
+delivery does not, being the live session's (§ 11):
 
 - a link negotiates the new behaviour in its handshake; a peer that doesn't offer it gets today's behaviour, and the
   local scheduler still orders what this device sends;
 - the change ships as a new major version of pp-cpp-amp, and pp-cpp-mesh, pp-node and the apps move together
   (release-compatibility's usual path), the old wire kept as long as peers in use speak only it;
-- much of the gain needs no wire change at all (§14, phase 1): the scheduler, deadline drops, separate media queues
+- much of the gain needs no wire change at all (§ 14, phase 1): the scheduler, deadline drops, separate media queues
   and the HTTPS budget work against today's peers.
 
 ## 13. Metrics
@@ -207,11 +230,11 @@ can tell whether priorities work; the nightly lab runs report them.
 
 | Phase | What | Wire change |
 |---|---|---|
-| 1 | Metrics; class on requests (defaults from channel policies); the device scheduler over today's links (class queues, tier order, caps, weights, fair streams); deadline drops; separate audio and video queues; tier-1 first on the io lane; HTTPS transfers budgeted | none |
-| 2 | Congestion control and pacing: delay-based estimate from reliable acknowledgements and receiver reports; budgets to the call's adaptation and to transfers | receiver reports (negotiated, additive) |
-| 3 | Per-stream ordering and bounded-reliable delivery | new major version |
-| 4 | Relays: circuit lanes, the media relay scheduling by class, repair windows; forwarded budgets | with phase 3 |
-| 5 | Live sessions' interactive track | contract addition |
+| 1 | Metrics; presets on requests (defaults from channel policies); the device scheduler over today's links (tier queues, deadlines, caps, weights, fair streams); deadline drops; separate audio and video queues; tier-1 first on the io lane; HTTPS transfers budgeted | none |
+| 2 | Congestion control and pacing: delay-based estimate from reliable acknowledgements and receiver reports; budgets to the call's adaptation (its jitter-buffer estimate goes) and to transfers | receiver reports (negotiated, additive) |
+| 3 | Per-stream ordering | new major version |
+| 4 | Relays: circuit carriers per tier, the media relay scheduling by tier; forwarded budgets | with phase 3 |
+| 5 | Live sessions' data track: gap requests end to end, the media relay's cache | contract addition |
 | 6 | Policies above: metered networks, battery, background limits on phones; several paths shaped together | none |
 
 ## 15. Later policies
