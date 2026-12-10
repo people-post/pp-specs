@@ -243,6 +243,13 @@ queue and deadline drops come with the pacer (Hongwei, 2026-12-10).
 | 5 | Live sessions' data track: gap requests end to end, the media relay's cache | contract addition |
 | 6 | Policies above: metered networks, battery, background limits on phones; several paths shaped together | none |
 
+**Delivery: batches, so pins move up once** (Hongwei, 2026-12-10). Phases 2–4 live almost wholly in pp-cpp-amp and
+pp-cpp-mesh, so they land there as one batch: Amp's steps first, a PR and a tag each; then the mesh moves its Amp pin
+once and does its parts. pp-cpp-comms, pp-node and pp-dude do not move during the batch. At its end the pins move up
+once: comms (the call's adaptation takes its budget; phase 5's data track if it is ready), then pp-node and its
+library tag, then one pp-dude pins PR. Each lower-level PR is still built and tested locally against comms, pp-node and
+pp-dude from source, and phase 3's new wire runs against the released app and node before it lands.
+
 ## 15. Later policies
 
 On phones a policy layer sits above the scheduler (TC013): on a metered network background waits for an unmetered
