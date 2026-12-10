@@ -235,14 +235,14 @@ can tell whether priorities work; the nightly lab runs report them.
 |---|---|---|
 | 1 | Metrics; presets on requests and messages (defaults from channel policies); the scheduler over each link's waiting frames (tier queues, deadlines, work-conserving caps, weights, fair streams); separate audio and video queues; tier-1 first on the io lane; background HTTPS transfers held while tier 1 is active | none |
 | 2 | Congestion control and pacing: delay-based estimate from reliable acknowledgements and receiver reports; the pacer's one budget per device, and the scheduler lifted to it (across links, best-effort frames queued, deadline drops); budgets to the call's adaptation (its jitter-buffer estimate goes) and to transfers | receiver reports (negotiated, additive) |
-
-Phase 1 schedules per link: without a pacer a link sends whenever its own window allows, so nothing waits across links
-for a device-wide queue to order, and best-effort frames never queue, so none can pass a deadline in one. The device-wide
-queue and deadline drops come with the pacer (Hongwei, 2026-12-10).
 | 3 | Per-stream ordering | none (a major version for hosts) |
 | 4 | Relays: circuit carriers per tier, the media relay scheduling by tier; forwarded budgets | carriers per tier (offered) |
 | 5 | Live sessions' data track: gap requests end to end, the media relay's cache | contract addition |
 | 6 | Policies above: metered networks, battery, background limits on phones; several paths shaped together | none |
+
+Phase 1 schedules per link: without a pacer a link sends whenever its own window allows, so nothing waits across links
+for a device-wide queue to order, and best-effort frames never queue, so none can pass a deadline in one. The device-wide
+queue and deadline drops come with the pacer (Hongwei, 2026-12-10).
 
 **Delivery: batches, so pins move up once** (Hongwei, 2026-12-10). Phases 2–4 live almost wholly in pp-cpp-amp and
 pp-cpp-mesh, so they land there as one batch: Amp's steps first, a PR and a tag each; then the mesh moves its Amp pin

@@ -1,8 +1,8 @@
 # Traffic classes — current state
 
-**As of:** 2026-12-10 (phase 1 in review)
+**As of:** 2026-12-10 (phases 1–3 built and pinned up once; phase 4 in review)
 
-Design only, discussed with Hongwei on 2026-12-10. Nothing is built.
+Designed with Hongwei on 2026-12-10, and built in batches (DESIGN § 14, *Delivery*).
 
 ## Settled (Accepted)
 
@@ -36,16 +36,30 @@ No wire change; a peer on any release reads the same frames.
 | 2a | One pacer per device: a rate shared by every link; best-effort frames queued past it, dropped past their deadline | v8.2.0 |
 | 2b | Receiver reports (channel 0, leading byte 5), offered in `amp_features` | v8.3.0 |
 | 2c | A delay-based controller per path, acting only on congestion; tier 3 a scavenger; `congestion_control` | v8.4.0 |
-| 2d | Send budgets to producers (`SendBudget(link)`) | v8.5.0 ([#99](https://github.com/people-post/pp-cpp-amp/pull/99), in review) |
-| 3 | Each channel keeps its own order, receiver-side, no wire change | v9.0.0 ([#100](https://github.com/people-post/pp-cpp-amp/pull/100), in review) |
+| 2d | Send budgets to producers (`SendBudget(link)`) | v8.5.0 |
+| 3 | Each channel keeps its own order, receiver-side, no wire change | v9.0.0 |
+
+The first batch's pins moved up once: pp-cpp-mesh v13.0.0 (live paths' and the media relay's send budgets), pp-cpp-comms
+v0.8.0 (the call's adaptation takes the relay's budget), pp-node lib-v2.3.0, then pp-dude.
 
 Per-stream ordering drops order across a link's channels. An audit of pp-cpp-mesh and pp-cpp-comms found four places
 that leaned on it, each fixed before a consumer takes Amp v9: in comms, a 1:1 call's glare refusal overtaking the
 offerer's hello, and a redial's hello overtaking the old set's close; in the mesh, a live path's `path_add`/`migrate`
 overtaking an old standby's close, and a media-relay data lane's open overtaking the old attach's close.
 
-Next: the mesh's parts (its Amp pin once; the two fixes above; live paths' and the media relay's budgets; phase 4's
-relays), then the one pin move up (comms' adaptation takes its budget, with its two fixes; pp-node; pp-dude).
+## Phase 4: relays (the second lower-level batch, from 2026-12-10)
+
+| Step | What | Where |
+|---|---|---|
+| 4a | Forwarded traffic keeps its class; at a tier this side's own goes first; forwarded bytes within `forwarded_share` of a limited uplink | pp-cpp-amp v9.1.0 |
+| 4b | The media relay sends each frame in its class, marked forwarded when relayed for another; a congested subscriber gets the lowest video level it asked for | pp-cpp-mesh v13.1.0 ([#55](https://github.com/people-post/pp-cpp-mesh/pull/55)) |
+| 4c | Circuit carriers per tier: a nested link adds a tier-1 and a tier-3 carrier through its hop, each joined with a sealed Join and with its own lane and packet spaces; offered on the nested link's channel 0; lanes hand frames over as they arrive. The relay forwards each carrier in its tier's class (the request's `tier`, acked `tiers`), and every bridge as forwarded | pp-cpp-amp v9.2.0 (A031); pp-cpp-mesh v13.1.0 ([#55](https://github.com/people-post/pp-cpp-mesh/pull/55)) |
+
+How 4c joins carriers was ours to choose (pp-cpp-amp A031): a Join whose tag only the link's two ends can make, so the
+hop learns a carrier's tier and nothing that names the circuit (TC007); no tier mark per packet. A peer or relay on an
+earlier release gets today's one carrier.
+
+Next: the pins move up once more (pp-cpp-comms, pp-node, pp-dude); then phase 5, the live session's data track.
 
 **Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
 § 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and
