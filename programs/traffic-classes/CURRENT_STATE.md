@@ -1,6 +1,6 @@
 # Traffic classes — current state
 
-**As of:** 2026-12-10
+**As of:** 2026-12-10 (phase 1 in review)
 
 Design only, discussed with Hongwei on 2026-12-10. Nothing is built.
 
@@ -18,9 +18,24 @@ scheduling model for devices and relays; bounded-reliable delivery owned by the 
 the congestion controller budgets but never decides that a link is lost, and the call's adaptation takes its budget
 instead of estimating beside it.
 
+## Phase 1 (in review from 2026-12-10)
+
+No wire change; a peer on any release reads the same frames.
+
+| Repository | What | Version |
+|---|---|---|
+| pp-cpp-amp ([#93](https://github.com/people-post/pp-cpp-amp/pull/93)) | `TrafficClass` presets; `ChannelPolicy::traffic`, `ChannelSession::SetTrafficClass` and a class per message; the `SendScheduler` in place of each link's round-robin queue (tier 1 earliest deadline first, tier 2 by weight, tier 3 last, work-conserving rate caps); per-class counts (`TrafficByClass`); `TransferBudget` (Background paused while audio or interactive frames flow); tier-1 posts first on the io lane | 8.1.0 |
+| pp-cpp-mesh | Audio and video posted to the lane apart, each capped, audio as tier 1; each media frame sent as its class (Audio, LiveVideo; Forwarded at the relay); the operator snapshot's per-class traffic | 12.1.0 |
+| pp-cpp-comms | Direct chat and account cards are Messages, history sync Background | — |
+| pp-node | `/metrics` by class (frames, bytes, queue delay p50/p95); a dashboard row | — |
+
+**Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
+§ 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and
+a tapped file goes first (TC010 amended).
+
 ## Next
 
-1. Phase 1 (DESIGN § 14), with no wire change: metrics, classes on requests, the device scheduler over today's links,
-   deadline drops, separate audio and video queues, tier 1 first on the io lane, HTTPS transfers budgeted. Each
-   repository keeps its part's notes in its own project, linking here. (The live-data proposal, PR #27, is closed in
+1. Phase 1's PRs in order: pp-cpp-amp (tag v8.1.0), pp-cpp-mesh (v12.1.0), then pp-cpp-comms (with the background
+   HTTPS hold) and pp-node, then pp-dude's pins and NODE_METRICS rows.
+   Each repository keeps its part's notes in its own project, linking here. (The live-data proposal, PR #27, is closed in
    favour of this program.)

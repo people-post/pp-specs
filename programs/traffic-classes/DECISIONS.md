@@ -33,7 +33,8 @@ transport honours them. Today's channel policies map to default classes until pr
 ## TC003 — One scheduler per device, across all peers and paths
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (scheduling by the presets' attributes)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (scheduling by the presets' attributes; per link
+until the pacer, DESIGN § 14)  
 **Decision:** pp-cpp-amp gets one scheduler per device beneath the links: queues by tier and stream; tier 1 earliest
 deadline first within each stream's rate cap, tier 2 by weighted deficit round-robin, tier 3 when nothing else is
 ready; fair between streams; deadlines enforced in the queue; streams interleaved at fragment boundaries (DESIGN § 5).  
@@ -123,10 +124,11 @@ without special cases, so the data track adds no path state.
 ## TC010 — Transfers outside the transport obey the scheduler's budget
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (background held at its start)  
 **Decision:** HTTPS transfers ask the scheduler for their class's budget and pace to it (uploads by chunk rate,
 downloads pulled chunk by chunk); while tier 1 is active, background transfers stop and foreground transfers take only
-what tier 2 leaves. Moving large transfers onto Amp is left for later (DESIGN § 9).  
+what tier 2 leaves. A background transfer is held at its start, never mid-transfer: one already running finishes, and
+one a person asked for goes first. Moving large transfers onto Amp is left for later (DESIGN § 9).  
 **Rationale:** Today they share the uplink with calls and nothing coordinates them.
 
 ## TC011 — Negotiated per link; a new major version of Amp's wire
