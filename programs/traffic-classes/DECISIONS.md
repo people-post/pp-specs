@@ -1,7 +1,7 @@
 # Traffic classes — decisions
 
 Rationale for [DESIGN.md](DESIGN.md). An entry is **Accepted** when Hongwei agreed it, **Proposed** when it waits for
-him. LD = the live-data proposal (pp-specs PR #27, closed in favour of this program). LS = pp-cpp-comms
+him; all are accepted. LD = the live-data proposal (pp-specs PR #27, closed in favour of this program). LS = pp-cpp-comms
 live-sessions.
 
 ## TC001 — Seven classes in three tiers, each a preset of stream attributes; forwarded traffic with its own budget
@@ -44,7 +44,7 @@ one peer harm a call with another.
 ## TC004 — Ordering per stream, never per link
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** A reliable stream's messages are delivered in order within that stream; streams, and so classes, never
 wait for each other's losses. Replaces today's single reliable sequence per link.  
 **Rationale:** One lost fragment of a file now holds back every control message, chat and heartbeat on its link
@@ -55,7 +55,7 @@ wait for each other's losses. Replaces today's single reliable sequence per link
 ## TC005 — Amp has two delivery modes: reliable per stream, unreliable with a deadline
 
 **Date:** 2026-12-10  
-**Status:** Proposed; amended 2026-12-10 after review on PR #28 (bounded-reliable moved to TC009)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 after review on PR #28 (bounded-reliable moved to TC009)  
 **Decision:** Reliable (acknowledged, resent, ordered within its stream) and unreliable with a deadline (sent once,
 dropped in the queue past its deadline). Each class has a default (DESIGN § 3). Bounded-reliable delivery is not an Amp
 mode: it belongs to the live session's data track (TC009).  
@@ -68,7 +68,7 @@ gap); such data on reliable control (one loss stalls everything after it).
 ## TC006 — Congestion control and pacing per path: it budgets, it doesn't judge
 
 **Date:** 2026-12-10  
-**Status:** Proposed; amended 2026-12-10 after review on PR #28  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 after review on PR #28  
 **Decision:** Each path has a delay-based congestion controller with loss as a backstop; a pacer spends its rate on the
 scheduler's choices; tier 3 is a scavenger that backs off at the first rise in delay. Receiver reports give unreliable
 streams their feedback. The estimate sets budgets and nothing else: deciding a link is lost stays with pp-cpp-mesh's
@@ -84,7 +84,7 @@ the adaptation keeping its estimate beside the budget (two controllers for one b
 ## TC007 — Nothing per packet in the clear; a hop learns per stream only what it schedules with
 
 **Date:** 2026-12-10  
-**Status:** Proposed; amended 2026-12-10 (one scheduling model)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (one scheduling model)  
 **Decision:** Stream fields travel inside the sealed part of a packet. A circuit relay learns a stream's tier, by the
 carrier it arrives on, and nothing else; the media relay, which knows audio, video and the data track by track kind,
 is told a stream's deadline or weight at attach. Padding and timing cover are out of scope (DESIGN § 8).  
@@ -96,7 +96,7 @@ not put a call before a file).
 ## TC008 — Relays schedule with the device's model; forwarded traffic has its own budget
 
 **Date:** 2026-12-10  
-**Status:** Proposed; amended 2026-12-10 (one scheduling model)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (one scheduling model)  
 **Decision:** Relays schedule by tier, deadline, weight and cap, as devices do: the media relay per subscriber, with
 the subscriber's estimate choosing the video layer; circuits with one carrier per tier, forwarding in order within a
 tier. A device or node that relays gives forwarded traffic a budget of its own — on a user's device a bounded share
@@ -108,7 +108,7 @@ must not give its uplink away.
 ## TC009 — The live session's data track owns bounded-reliable delivery
 
 **Date:** 2026-12-10  
-**Status:** Proposed (takes over LD001–LD005); amended 2026-12-10 after review on PR #28  
+**Status:** Accepted (Hongwei, 2026-12-10; takes over LD001–LD005); amended 2026-12-10 after review on PR #28  
 **Decision:** One of the media-channel contract's reserved track kinds becomes the data track. Over Amp's unreliable
 mode, with the stream's lifetime as the deadline, it numbers messages per stream, asks for gaps, keeps each message
 for resend until its lifetime passes and then reports it lost, and hands messages over as they arrive, ordering the
@@ -123,7 +123,7 @@ without special cases, so the data track adds no path state.
 ## TC010 — Transfers outside the transport obey the scheduler's budget
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** HTTPS transfers ask the scheduler for their class's budget and pace to it (uploads by chunk rate,
 downloads pulled chunk by chunk); while tier 1 is active, background transfers stop and foreground transfers take only
 what tier 2 leaves. Moving large transfers onto Amp is left for later (DESIGN § 9).  
@@ -132,7 +132,7 @@ what tier 2 leaves. Moving large transfers onto Amp is left for later (DESIGN §
 ## TC011 — Negotiated per link; a new major version of Amp's wire
 
 **Date:** 2026-12-10  
-**Status:** Proposed; amended 2026-12-10 (smaller: no bounded-reliable mode in Amp)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (smaller: no bounded-reliable mode in Amp)  
 **Decision:** Per-stream ordering, receiver reports and circuit carriers per tier are offered in the handshake; a peer
 without them gets today's behaviour, and the local scheduler still orders what is sent to it. The change ships as a
 new major version of pp-cpp-amp, the old wire kept while peers in use speak only it (DESIGN § 12).  
@@ -141,7 +141,7 @@ new major version of pp-cpp-amp, the old wire kept while peers in use speak only
 ## TC012 — Metrics per class from the first phase
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** Devices and relays count, per class: bytes, queueing delay (median, 95th percentile), deadline drops,
 refusals, retransmissions, relay repairs and the path estimate; the nightly lab runs report them (DESIGN § 13).  
 **Rationale:** Without them, nobody can tell whether the priorities work.
@@ -149,7 +149,7 @@ refusals, retransmissions, relay repairs and the path estimate; the nightly lab 
 ## TC013 — Phone policies above the scheduler, later
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** A policy layer changes caps and admits classes: background waits for an unmetered network, pauses on low
 battery; in the background only Control and what the operating system allows go on. Several paths shaped together is
 in the same later phase (DESIGN § 15).  
@@ -158,7 +158,7 @@ in the same later phase (DESIGN § 15).
 ## TC014 — Tier 1 first on the io lane; audio and video queued apart
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** Each io-lane turn takes tier-1 posts before others; audio and video get separate queues onto the lane,
 each capped; media sending moves off the lane where the scheduler's queues allow it (DESIGN § 10).  
 **Rationale:** Today one first-in-first-out lane runs everything, and audio and video share one 64-frame queue, so a

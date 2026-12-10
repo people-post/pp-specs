@@ -1,7 +1,7 @@
 # Traffic classes
 
-**Status:** Design. The classes, per-request priority and the device-wide scheduler are accepted; the mechanisms are
-proposed ([CURRENT_STATE.md](CURRENT_STATE.md)). Nothing is built yet.  
+**Status:** Design, accepted (TC001–TC014, Hongwei, 2026-12-10); nothing is built yet
+([CURRENT_STATE.md](CURRENT_STATE.md)).  
 **Owner:** Hongwei + agents  
 **Home:** here, as a program that spans repositories: pp-cpp-amp (delivery, scheduling, the wire), pp-cpp-mesh (relays,
 circuits, the media relay), pp-cpp-comms (what asks for which class: delivery, messaging, content, live sessions),
@@ -20,5 +20,5 @@ lost file fragment.
 | File | What's in it |
 |---|---|
 | [DESIGN.md](DESIGN.md) | Today's flows and their contention, the classes and tiers, delivery modes, the scheduler, congestion control, relays, privacy, the wire, metrics, phases |
-| [DECISIONS.md](DECISIONS.md) | TC001–TC014: accepted and proposed |
+| [DECISIONS.md](DECISIONS.md) | TC001–TC014, all accepted |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what waits, what comes next |
