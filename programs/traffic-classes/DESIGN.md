@@ -178,7 +178,9 @@ outside (TC010):
 - the transfer lane asks the scheduler for its budget, by class, and paces itself to it (chunked uploads at that
   rate; downloads pulled chunk by chunk, so the receiver's request rate is the pacing);
 - while anything in tier 1 is active, background transfers stop and foreground transfers take only what tier 2
-  leaves.
+  leaves. "Stop" is at a transfer's start: a background transfer waits to start while tier 1 is active, one already
+  running finishes, and one a person asked for goes ahead of it. Holding a running HTTP transfer for a whole call
+  would risk the server's timeout, and one transfer thread would keep a tapped file behind it (Hongwei, 2026-12-10).
 
 Moving large transfers onto Amp, so that one scheduler sees every byte, is left for later; the budget interface is the
 same either way.
@@ -230,12 +232,23 @@ can tell whether priorities work; the nightly lab runs report them.
 
 | Phase | What | Wire change |
 |---|---|---|
-| 1 | Metrics; presets on requests (defaults from channel policies); the device scheduler over today's links (tier queues, deadlines, caps, weights, fair streams); deadline drops; separate audio and video queues; tier-1 first on the io lane; HTTPS transfers budgeted | none |
-| 2 | Congestion control and pacing: delay-based estimate from reliable acknowledgements and receiver reports; budgets to the call's adaptation (its jitter-buffer estimate goes) and to transfers | receiver reports (negotiated, additive) |
+| 1 | Metrics; presets on requests and messages (defaults from channel policies); the scheduler over each link's waiting frames (tier queues, deadlines, work-conserving caps, weights, fair streams); separate audio and video queues; tier-1 first on the io lane; background HTTPS transfers held while tier 1 is active | none |
+| 2 | Congestion control and pacing: delay-based estimate from reliable acknowledgements and receiver reports; the pacer's one budget per device, and the scheduler lifted to it (across links, best-effort frames queued, deadline drops); budgets to the call's adaptation (its jitter-buffer estimate goes) and to transfers | receiver reports (negotiated, additive) |
+
+Phase 1 schedules per link: without a pacer a link sends whenever its own window allows, so nothing waits across links
+for a device-wide queue to order, and best-effort frames never queue, so none can pass a deadline in one. The device-wide
+queue and deadline drops come with the pacer (Hongwei, 2026-12-10).
 | 3 | Per-stream ordering | new major version |
 | 4 | Relays: circuit carriers per tier, the media relay scheduling by tier; forwarded budgets | with phase 3 |
 | 5 | Live sessions' data track: gap requests end to end, the media relay's cache | contract addition |
 | 6 | Policies above: metered networks, battery, background limits on phones; several paths shaped together | none |
+
+**Delivery: batches, so pins move up once** (Hongwei, 2026-12-10). Phases 2–4 live almost wholly in pp-cpp-amp and
+pp-cpp-mesh, so they land there as one batch: Amp's steps first, a PR and a tag each; then the mesh moves its Amp pin
+once and does its parts. pp-cpp-comms, pp-node and pp-dude do not move during the batch. At its end the pins move up
+once: comms (the call's adaptation takes its budget; phase 5's data track if it is ready), then pp-node and its
+library tag, then one pp-dude pins PR. Each lower-level PR is still built and tested locally against comms, pp-node and
+pp-dude from source, and phase 3's new wire runs against the released app and node before it lands.
 
 ## 15. Later policies
 
