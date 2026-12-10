@@ -29,9 +29,23 @@ No wire change; a peer on any release reads the same frames.
 | pp-cpp-comms | Direct chat and account cards are Messages, history sync Background | — |
 | pp-node | `/metrics` by class (frames, bytes, queue delay p50/p95); a dashboard row | — |
 
+## Phases 2 and 3 in pp-cpp-amp (the lower-level batch, from 2026-12-10)
+
+| Step | What | Amp |
+|---|---|---|
+| 2a | One pacer per device: a rate shared by every link; best-effort frames queued past it, dropped past their deadline | v8.2.0 |
+| 2b | Receiver reports (channel 0, leading byte 5), offered in `amp_features` | v8.3.0 |
+| 2c | A delay-based controller per path, acting only on congestion; tier 3 a scavenger; `congestion_control` | v8.4.0 |
+| 2d | Send budgets to producers (`SendBudget(link)`) | v8.5.0 (in review) |
+| 3 | Each channel keeps its own order, receiver-side, no wire change | v9.0.0 (in review) |
+
+Next: the mesh's parts (its Amp pin once, live paths' and the media relay's budgets, phase 4's relays), then the one
+pin move up (comms' adaptation takes its budget; pp-node; pp-dude).
+
 **Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
 § 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and
-a tapped file goes first (TC010 amended).
+a tapped file goes first (TC010 amended); per-stream ordering is receiver-side, with no wire change (TC004, TC011
+amended).
 
 ## Next
 
