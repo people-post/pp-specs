@@ -36,11 +36,16 @@ No wire change; a peer on any release reads the same frames.
 | 2a | One pacer per device: a rate shared by every link; best-effort frames queued past it, dropped past their deadline | v8.2.0 |
 | 2b | Receiver reports (channel 0, leading byte 5), offered in `amp_features` | v8.3.0 |
 | 2c | A delay-based controller per path, acting only on congestion; tier 3 a scavenger; `congestion_control` | v8.4.0 |
-| 2d | Send budgets to producers (`SendBudget(link)`) | v8.5.0 (in review) |
-| 3 | Each channel keeps its own order, receiver-side, no wire change | v9.0.0 (in review) |
+| 2d | Send budgets to producers (`SendBudget(link)`) | v8.5.0 ([#99](https://github.com/people-post/pp-cpp-amp/pull/99), in review) |
+| 3 | Each channel keeps its own order, receiver-side, no wire change | v9.0.0 ([#100](https://github.com/people-post/pp-cpp-amp/pull/100), in review) |
 
-Next: the mesh's parts (its Amp pin once, live paths' and the media relay's budgets, phase 4's relays), then the one
-pin move up (comms' adaptation takes its budget; pp-node; pp-dude).
+Per-stream ordering drops order across a link's channels. An audit of pp-cpp-mesh and pp-cpp-comms found four places
+that leaned on it, each fixed before a consumer takes Amp v9: in comms, a 1:1 call's glare refusal overtaking the
+offerer's hello, and a redial's hello overtaking the old set's close; in the mesh, a live path's `path_add`/`migrate`
+overtaking an old standby's close, and a media-relay data lane's open overtaking the old attach's close.
+
+Next: the mesh's parts (its Amp pin once; the two fixes above; live paths' and the media relay's budgets; phase 4's
+relays), then the one pin move up (comms' adaptation takes its budget, with its two fixes; pp-node; pp-dude).
 
 **Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
 § 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and
