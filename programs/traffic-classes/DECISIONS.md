@@ -45,9 +45,12 @@ one peer harm a call with another.
 ## TC004 — Ordering per stream, never per link
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10)  
+**Status:** Accepted (Hongwei, 2026-12-10); how, decided 2026-12-10: receiver-side, no wire change (TC011 amended)  
 **Decision:** A reliable stream's messages are delivered in order within that stream; streams, and so classes, never
-wait for each other's losses. Replaces today's single reliable sequence per link.  
+wait for each other's losses. Replaces today's single reliable sequence per link. Built receiver-side: the link hands
+its packets up as they arrive and each channel reads its own frames in its own sequence, which frames already carry
+(pp-cpp-amp v9.0.0, its A030). Order across channels of one link is no longer kept: a host that relied on it says so in
+its own protocol.  
 **Rationale:** One lost fragment of a file now holds back every control message, chat and heartbeat on its link
 (DESIGN § 1, item 1), long enough (3 s) for a path to declare its link lost when it isn't. With ordering per stream,
 "link lost" — the path's single Recovering trigger in LS009 — means what it says.  
@@ -134,11 +137,14 @@ one a person asked for goes first. Moving large transfers onto Amp is left for l
 ## TC011 — Negotiated per link; a new major version of Amp's wire
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (smaller: no bounded-reliable mode in Amp)  
-**Decision:** Per-stream ordering, receiver reports and circuit carriers per tier are offered in the handshake; a peer
-without them gets today's behaviour, and the local scheduler still orders what is sent to it. The change ships as a
-new major version of pp-cpp-amp, the old wire kept while peers in use speak only it (DESIGN § 12).  
-**Rationale:** Released apps and deployed nodes keep working through the change.
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 (smaller: no bounded-reliable mode in Amp); amended
+again 2026-12-10 (Hongwei: per-stream ordering needs no wire change)  
+**Decision:** What changes the wire is offered, never assumed: receiver reports are named in Amp's capability offer
+(`amp_features`, pp-cpp-amp v8.3), and circuit carriers per tier will be the same way; a peer without them gets today's
+behaviour, and the local scheduler still orders what is sent to it. Per-stream ordering changes no wire at all: the
+receiver reads each channel in its own sequence, which frames already carry, so a sender of any version is read the
+same way (pp-cpp-amp v9.0.0, a major version for hosts only). No second wire is kept (DESIGN § 12).  
+**Rationale:** Released apps and deployed nodes keep working through the change; one wire is less to keep than two.
 
 ## TC012 — Metrics per class from the first phase
 

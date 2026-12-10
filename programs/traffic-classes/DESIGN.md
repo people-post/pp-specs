@@ -212,13 +212,14 @@ contract, and owns bounded-reliable delivery for it (TC009, from LD001–LD005):
 
 ## 12. The wire and the rollout
 
-Per-stream ordering, receiver reports and circuit carriers per tier change Amp's wire (TC011); bounded-reliable
-delivery does not, being the live session's (§ 11):
+Receiver reports and circuit carriers per tier add to Amp's wire; per-stream ordering and bounded-reliable delivery do
+not (TC011):
 
-- a link negotiates the new behaviour in its handshake; a peer that doesn't offer it gets today's behaviour, and the
-  local scheduler still orders what this device sends;
-- the change ships as a new major version of pp-cpp-amp, and pp-cpp-mesh, pp-node and the apps move together
-  (release-compatibility's usual path), the old wire kept as long as peers in use speak only it;
+- what is added is offered, never assumed: Amp's capability offer names it (`amp_features`); a peer that doesn't offer
+  it gets today's behaviour, and the local scheduler still orders what this device sends;
+- per-stream ordering is the receiver's alone: it reads each channel in its own sequence, which frames already carry,
+  so a sender of any version is read the same way. It is a major version of pp-cpp-amp for its hosts (order across a
+  link's channels is no longer kept), not for the wire;
 - much of the gain needs no wire change at all (§ 14, phase 1): the scheduler, deadline drops, separate media queues
   and the HTTPS budget work against today's peers.
 
@@ -238,8 +239,8 @@ can tell whether priorities work; the nightly lab runs report them.
 Phase 1 schedules per link: without a pacer a link sends whenever its own window allows, so nothing waits across links
 for a device-wide queue to order, and best-effort frames never queue, so none can pass a deadline in one. The device-wide
 queue and deadline drops come with the pacer (Hongwei, 2026-12-10).
-| 3 | Per-stream ordering | new major version |
-| 4 | Relays: circuit carriers per tier, the media relay scheduling by tier; forwarded budgets | with phase 3 |
+| 3 | Per-stream ordering | none (a major version for hosts) |
+| 4 | Relays: circuit carriers per tier, the media relay scheduling by tier; forwarded budgets | carriers per tier (offered) |
 | 5 | Live sessions' data track: gap requests end to end, the media relay's cache | contract addition |
 | 6 | Policies above: metered networks, battery, background limits on phones; several paths shaped together | none |
 
