@@ -260,9 +260,10 @@ repository it depends on always provides; a library a dependency adds only in so
 only with its capabilities) stays the repository's own, guarded.
 
 This covers unpatched upstream libraries only. A library pp patches or needs in one specific build (pp-cpp-crypto's
-BoringSSL, whose AEAD interface OpenSSL lacks; pp-cpp-ui's SDL3 fork, with its input-method fixes) is never replaced: it
-keeps its own targets, defines no standard name for others (pp-cpp-core points curl at BoringSSL without claiming
-`OpenSSL::Crypto`), and stops the configure with a message when its own targets already exist.
+BoringSSL, whose AEAD interface OpenSSL lacks; the SDL3 fork, with its input-method and camera fixes, in pp-cpp-sdl
+since CS022) is never replaced: it keeps its own targets, defines no standard name for others (pp-cpp-core points curl
+at BoringSSL without claiming `OpenSSL::Crypto`), and stops the configure with a message when its own targets already
+exist.
 
 A vendored library that looks for its own dependencies with `find_package` (FreeType and libpng finding zlib, curl
 finding its TLS library) must find the chosen target, not a second copy: the adding directory writes a
@@ -360,8 +361,8 @@ because it is small).
 **Decision:** pp keeps its own copy of what its products depend on, one copy per library, in one home:
 
 1. A library that is part of a module's job lives in that module's repository, which patches and upgrades it; others
-   reach it only through that repository's targets (pp-cpp-crypto's BoringSSL, pp-cpp-ui's SDL3 fork, pp-cpp-comms'
-   Opus, …).
+   reach it only through that repository's targets (pp-cpp-crypto's BoringSSL, the SDL3 fork in pp-cpp-sdl (CS022),
+   pp-cpp-comms' Opus, …).
 2. A building block several repositories need is one pp capability: JSON is pp-cpp-common's, and no other JSON library
    enters pp; HTTP (server, client, websockets) is one library in a narrow standalone target of pp-cpp-core's net, made
    from pp-ledger's copy of cpp-httplib, which pp-ledger and pp-node's status server then use.
@@ -369,8 +370,8 @@ because it is small).
    library its own target under its standard name (CS015), its provenance and local patches in `UPSTREAM.json`.
 
 A library moves to a module's repository when pp has to patch it for that module. A repository never carries a second
-copy of a library that has a home (pp-node's and pp-dude's sqlite both come from `pp-cpp-third-party`, in place of CS015's example
-of pp-dude keeping its own).  
+copy of a library that has a home (pp-node's and pp-dude's sqlite both come from `pp-cpp-third-party`, in place of
+CS015's example of pp-dude keeping its own).  
 **Rationale:** "Near the lowest first user" is clear on one dependency path, not across two: zlib, sqlite and googletest
 each have two copies, and HTTP is done three ways. A home by kind gives each copy an owner who upgrades and patches it,
 one version, and one place a security fix goes.  
@@ -391,3 +392,21 @@ the mirror holds the same commits. CI keeps the cache directory between runs, ke
 googletest and the third-party sources in pinned repositories (CS020), one cache covers all of it.  
 **Alternatives rejected:** a shared `FETCHCONTENT_BASE_DIR` (build directories of different pins would overwrite each
 other's sources); a download cache for googletest alone (the pinned pp repositories are most of the traffic).
+
+## CS022 — SDL is pp's own code, in pp-cpp-sdl, owned by concern
+
+**Date:** 2026-12-11  
+**Status:** Accepted (Hongwei, 2026-12-11)  
+**Decision:** The SDL3 fork (with SDL3_image) moves from pp-cpp-ui to a repository of its own, `pp-cpp-sdl`, owned by
+the bottom layer's owner, with a CI that compiles every platform. pp treats it as its own code, owned by concern within
+one library: window, video, input and GL for the UI; camera and audio for media; the core and platform layer for the
+repository's owner, reviewed by both. Each concern keeps its patches, tests and device checks. Subsystems pp does not
+use are off by default, each concern turning on its own. Only pp-cpp-ui's platform backend and pp-cpp-comms' media
+device backend include SDL; everything else uses pp interfaces. Patches are small documented commits, and general fixes
+are offered upstream. This extends CS020: a library patched for more than one module gets a repository of its own.  
+**Rationale:** pp-cpp-comms' media took pp-cpp-ui only to reach SDL's camera and audio, and the camera's patches sat in
+a repository whose CI never compiled them. SDL's subsystems share an initialization, an event queue and a platform
+layer, so splitting its source would leave both halves needing the same core and cost every upstream update.  
+**Alternatives rejected:** SDL staying in pp-cpp-ui (the UI engine would own media's devices); in `pp-cpp-third-party`
+(a patched fork with two owners, not leaf plumbing); splitting SDL's source by concern (a deep fork of a shared core,
+upstream updates lost).

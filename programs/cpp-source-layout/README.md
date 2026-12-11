@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), and section 9, where third-party code lives (2026-12-11; CS020–CS021)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), and section 10, SDL (2026-12-11; CS022)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -493,8 +493,8 @@ lives.
 ([CS020](DECISIONS.md#cs020--every-third-party-library-has-one-home-chosen-by-what-it-is)):
 
 1. **Part of a module's job: that module's repository.** It patches and upgrades the library, and others reach it only
-   through its targets. pp-cpp-crypto: BoringSSL, libsodium, ML-KEM, ML-DSA. pp-cpp-ui: the SDL3 fork, SDL3_image,
-   FreeType, HarfBuzz, libpng, lunasvg. pp-cpp-comms: Opus. pp-cpp-mesh: miniupnpc. pp-ledger: CLI11. pp-dude:
+   through its targets. pp-cpp-crypto: BoringSSL, libsodium, ML-KEM, ML-DSA. pp-cpp-ui: FreeType, HarfBuzz, libpng,
+   lunasvg. pp-cpp-sdl: SDL3, SDL3_image (§ 10). pp-cpp-comms: Opus. pp-cpp-mesh: miniupnpc. pp-ledger: CLI11. pp-dude:
    qrcodegen, quirc. pp-cpp-core: curl.
 2. **A building block several repositories need: one pp capability.** JSON is pp-cpp-common's (`common/io/Json.h`); no
    other JSON library enters pp. HTTP becomes one library, server, client and websockets: pp-ledger's copy of
@@ -519,3 +519,31 @@ each new build directory (a worktree, a CI job) clones every pinned repository a
 at its § 8 step. The HTTP move: pp-ledger's owner first says which of its changes to cpp-httplib are general and which
 belong to the ledger; then pp-cpp-core takes the general library, pp-ledger moves onto it, and pp-node's status server
 follows. The fetch cache goes into `PpFetchPin` in pp-cpp-common and reaches the copies with § 8.
+
+## 10. SDL: one repository, owned by concern
+
+**Status:** accepted, 2026-12-11 ([CS022](DECISIONS.md#cs022--sdl-is-pps-own-code-in-pp-cpp-sdl-owned-by-concern)).
+
+pp-cpp-ui carries the SDL3 fork, but SDL serves two modules with different needs: the UI engine uses its window, input
+and GL, and pp-cpp-comms' media uses its camera and audio, taking pp-cpp-ui only to reach SDL. The fork's patches mix
+the two (the input-method fixes for the UI, the camera's frame rate, zoom and close fixes for media), and the camera
+paths were never compiled by the repository that held them.
+
+1. **SDL is pp's own code, in its own repository, `pp-cpp-sdl`:** SDL3 and SDL3_image, their patches and provenance, and
+   a CI that compiles every platform, iOS and Android included. pp-cpp-ui and pp-cpp-comms' media each pin it; media no
+   longer depends on the UI engine. One home keeps one SDL per process; a consumer that needs other options sets them
+   (CS015's overridable defaults).
+2. **Owned by concern, not split:** SDL's subsystems share one initialization, event queue, threads and platform layer
+   (Android's activity, the iOS and macOS application lifecycle), so the code stays one library. Window, video, input
+   and GL are the UI concern; camera and audio the media concern; the core and platform layer the repository owner's,
+   reviewed by both. Each concern keeps its patch list, its tests and its device checks.
+3. **Built for what pp uses:** every subsystem pp does not use (joystick, haptic, sensor, HID, power, GPU, …) is off by
+   default; each concern turns on its own.
+4. **Called only from behind pp interfaces:** only the UI engine's platform backend and media's device backend include
+   SDL. Each concern can replace SDL behind its interface (native cameras, say) and turn its subsystem off, without the
+   other.
+5. **The fork stays thin:** each patch a small, documented commit; general fixes are offered upstream.
+
+**Order:** pp-cpp-ui's camera fix and mobile compile job land first. Then `pp-cpp-sdl` is created from pp-cpp-ui's
+`third_party/sdl3` and `sdl3_image` with their history, notes and that job, and tagged; pp-cpp-ui pins it and drops its
+copy (its § 8 step); pp-cpp-comms' media pins it and drops its pp-cpp-ui pin; the apps' pins follow.
