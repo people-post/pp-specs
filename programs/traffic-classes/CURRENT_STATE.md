@@ -18,16 +18,16 @@ scheduling model for devices and relays; bounded-reliable delivery owned by the 
 the congestion controller budgets but never decides that a link is lost, and the call's adaptation takes its budget
 instead of estimating beside it.
 
-## Phase 1 (in review from 2026-12-10)
+## Phase 1 (built 2026-12-10)
 
 No wire change; a peer on any release reads the same frames.
 
 | Repository | What | Version |
 |---|---|---|
 | pp-cpp-amp ([#93](https://github.com/people-post/pp-cpp-amp/pull/93), v8.1.0 tagged) | `TrafficClass` presets; `ChannelPolicy::traffic`, `ChannelSession::SetTrafficClass` and a class per message; the `SendScheduler` in place of each link's round-robin queue (tier 1 earliest deadline first, tier 2 by weight, tier 3 last, work-conserving rate caps); per-class counts (`TrafficByClass`); `TransferBudget` (Background paused while audio or interactive frames flow); tier-1 posts first on the io lane | 8.1.0 |
-| pp-cpp-mesh | Audio and video posted to the lane apart, each capped, audio as tier 1; each media frame sent as its class (Audio, LiveVideo; Forwarded at the relay); the operator snapshot's per-class traffic | 12.1.0 |
-| pp-cpp-comms | Direct chat and account cards are Messages, history sync Background | — |
-| pp-node | `/metrics` by class (frames, bytes, queue delay p50/p95); a dashboard row | — |
+| pp-cpp-mesh ([#50](https://github.com/people-post/pp-cpp-mesh/pull/50)) | Audio and video posted to the lane apart, each capped, audio as tier 1; each media frame sent as its class (Audio, LiveVideo; Forwarded at the relay); the operator snapshot's per-class traffic | 12.1.0 |
+| pp-cpp-comms ([#16](https://github.com/people-post/pp-cpp-comms/pull/16)) | Direct chat and account cards are Messages, history sync Background | 0.6.0 |
+| pp-node ([#54](https://github.com/people-post/pp-node/pull/54)) | `/metrics` by class (frames, bytes, queue delay p50/p95); a dashboard row | lib-v2.1.0 |
 
 ## Phases 2 and 3 in pp-cpp-amp (the lower-level batch, from 2026-12-10)
 
