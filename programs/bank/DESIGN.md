@@ -8,7 +8,7 @@ A bank keeps everyday balances off the ledger and settles on it
 ([NS008](../node-services/DECISIONS.md#ns008--banks-are-the-fast-value-tier-custodial-first)): a coffee, a minute of
 a relay's time, a deposit to be let into a community are too small and too frequent for a block and its fee.
 
-| | **Full bank** (cashier) | **Small bank** (`pp-bank`) |
+| | **Full bank** (private) | **Small bank** (`pp-bank`) |
 |---|---|---|
 | For | institutions: People Post's products, the exchange, large merchants | everyone on the mesh: daily spending, paying node services |
 | Runs | the org's (or an institution's) servers, behind its products | beside a node, by anyone (the org's is the default) |
@@ -98,7 +98,7 @@ account's cap), `over_daily_limit`, `not_final` (a withdrawal of unfinal money),
 
 The books are a **journal**: one writer appends entries; each entry names the previous one's hash
 ([BA005](DECISIONS.md#ba005--the-books-are-an-append-only-hash-chained-journal)). Balances are derived from it and
-kept beside it for speed, checked against it (cashier's reconciliation invariants, BK015: the journal sums to the
+kept beside it for speed, checked against it (the reconciliation invariants: the journal sums to the
 balances, every hold is covered, no balance below zero). It is not a chain: no consensus, no blocks, which is what makes
 a bank fast; the ledger anchors it (§ 6).
 
@@ -127,14 +127,14 @@ bank signed and then left out of an anchored journal proves the bank cheated (§
 
 A small bank holds one token: `pp_credit`, 1:1 with the ledger token, minor for minor
 ([NS009](../node-services/DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)). An account
-asks for a **deposit account**: a ledger account leased to it for a while (cashier BK027's pattern), so a deposit needs
+asks for a **deposit account**: a ledger account leased to it for a while, so a deposit needs
 no memo. The bank follows the ledger itself: `pp-bank` links pp-ledger's library and checks blocks as pp-ledger's
 finality gateway does ([finality](https://github.com/people-post/pp-ledger/blob/main/projects/finality/DESIGN.md)).
 
 1. **Recent:** a deposit in a block the bank has checked is credited as **unfinal** (`deposit_recent`).
 2. **Final:** at the chain's finality bound it moves to **available** (`deposit_final`).
 
-Unfinal money may be spent inside the bank up to a limit (cashier BK026), and never leaves it
+Unfinal money may be spent inside the bank up to a limit, and never leaves it
 ([BA008](DECISIONS.md#ba008--deposits-recent-then-final-withdrawals-only-of-final-money)).
 
 **The cap.** A deposit on the ledger cannot be refused. If it would take an account past its cap, the bank credits up
@@ -256,7 +256,8 @@ registration) and pp-ledger's (keys, signatures, the Merkle tree, checking block
 - **pp-cpp-core / pricing:** the payment promise's settlement field (NS009), and a bank client for the small profile.
 - **pp-ledger:** the anchor transaction (LS001), the sum tree's format and the reserve check (LS005), bonds (LS004), and
   the finality bound a bank follows.
-- **cashier:** implements the full profile (it is not live, so its own API may simply change).
+- **The full bank for institutions (private):** implements the full profile (it is not live, so its own API may
+  simply change).
 - **pp-node services:** bill through holds and settle promises; offers price in `pp_credit` (NR011).
 - **The app:** a balance and the account's proof check; paying with a promise settled at a bank.
 
@@ -270,4 +271,4 @@ registration) and pp-ledger's (keys, signatures, the Merkle tree, checking block
 5. **Paying for services:** the promise's settlement field, `settle`, holds for metering.
 6. **The bond,** once pp-ledger has LS004.
 
-The full profile follows in cashier when it is taken up.
+The full profile follows in the full bank when it is taken up.

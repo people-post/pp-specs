@@ -2,22 +2,22 @@
 
 Rationale for [DESIGN.md](DESIGN.md). An entry is **Accepted** when Hongwei agreed it, **Proposed** when it waits for
 him, **Open** when its answer is still to be designed. Decisions in other projects are cited with their project, since
-ids repeat (cashier's bank project is `BK`, node-services `NS`, pp-ledger's ledger-services `LS`).
+ids repeat (node-services `NS`, pp-ledger's ledger-services `LS`).
 
 ## BA001 — One bank API, two profiles
 
 **Date:** 2026-12-10  
 **Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** There is one bank API, specified here and then in `contracts/bank`, in two profiles: **full**, for
-institutions (cashier), and **small**, a subset of it, for a bank anyone runs beside a node (`pp-bank`). Apps and node
+institutions, and **small**, a subset of it, for a bank anyone runs beside a node (`pp-bank`). Apps and node
 services are written against the small profile and work with either; a small bank answers the full profile's calls
-`unsupported`. The API is designed from the start: neither cashier's bank (BK001–BK028) nor the exchange is live, so
-neither's current interface binds it; both implement this one.  
+`unsupported`. The API is designed from the start: neither the full bank for institutions (private) nor the exchange
+is live, so neither's current interface binds it; both implement this one.  
 **Rationale:** The two banks serve different users (institutions behind their products; people paying each other and
 node services) but do the same thing for an app: hold a balance, pay, hold and settle. One API lets a payee take either,
 and one conformance suite checks both.  
-**Alternatives rejected:** a small bank with its own API (two clients in every app, two sets of vectors); taking
-cashier's current API as the spec (its callers authenticate by token, BK014, which a bank open to anyone cannot).
+**Alternatives rejected:** a small bank with its own API (two clients in every app, two sets of vectors); taking the
+full bank's current interface as the spec (its callers authenticate by token, which a bank open to anyone cannot).
 
 ## BA002 — Signed calls, two bindings
 
@@ -48,7 +48,7 @@ Since nothing is live, the full profile needs no token transition either.
 **Date:** 2026-12-10  
 **Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** Every call that moves money carries the caller's key; the same key and fields return the first answer,
-other fields are refused (`key_reused`) (as cashier's BK003). The answer is a receipt the bank signs: the entry's fields,
+other fields are refused (`key_reused`). The answer is a receipt the bank signs: the entry's fields,
 its journal number, its hash and the previous entry's hash. Both sides of a payment get one.  
 **Rationale:** Retries are safe over any network, and a receipt is the customer's evidence: an entry the bank signed and
 later left out of an anchored journal proves fraud (BA006).
@@ -58,7 +58,8 @@ later left out of an anchored journal proves fraud (BA006).
 **Date:** 2026-12-10  
 **Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** A bank's books are a journal one writer appends to, each entry naming the previous one's hash; balances
-are derived and checked against it (cashier's BK015 invariants). It is not a chain: no consensus, no blocks. pp-bank
+are derived and checked against it (invariants: the journal sums to the balances, every hold is covered, no balance
+below zero). It is not a chain: no consensus, no blocks. pp-bank
 reuses pp-ledger's library for keys, signatures, encodings and the Merkle tree, not its consensus.  
 **Rationale:** A single writer is what makes a bank fast; the hash chain and the anchors (BA006) make its history fixed
 once anchored.  
@@ -93,9 +94,9 @@ bank on the side of everyday amounts that some regimes treat lightly (to confirm
 
 **Date:** 2026-12-10  
 **Status:** Proposed  
-**Decision:** A deposit goes to a ledger account leased to the depositor (cashier's BK027 pattern), is credited as
-unfinal once in a checked block and as available at the chain's finality bound (BK025). Unfinal money may be spent
-inside the bank up to a limit, never withdrawn (BK026). Withdrawals send available money from a hot account kept small;
+**Decision:** A deposit goes to a ledger account leased to the depositor for a while, is credited as unfinal once
+in a checked block and as available at the chain's finality bound. Unfinal money may be spent inside the bank up to a
+limit, never withdrawn. Withdrawals send available money from a hot account kept small;
 the rest of the reserve is cold.  
 **Rationale:** Waiting for finality before anything is spent would make a new deposit useless for minutes; letting it
 leave before finality would let a reorganized deposit be withdrawn twice.
@@ -133,7 +134,7 @@ on the command line.
 and it needs its own releases and audits; pp-node's library tags make a separate consumer the normal case (capability-
 repos CR027: a repository is born when a second user needs one).  
 **Alternatives rejected:** a pp-node-plus service (every node operator would ship custody code); TypeScript beside
-cashier (the small bank runs on the mesh, beside a node).
+the full bank (the small bank runs on the mesh, beside a node).
 
 ## BA012 — The anchor's and the proof's formats
 
