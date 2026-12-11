@@ -75,15 +75,28 @@ JSON frames, each with `"v": 1` and `"op"`; replies carry `"ok"` (and `"error"` 
 
 | `op` | Direction | Fields |
 |------|-----------|--------|
-| `quote` | client → relay | `call_id`, `participants`, `want_up_bps`, `want_down_bps`, `video_levels` (levels the publisher can produce), `video_parallel`, `data` (true: this participant uses data channels) |
-| `quote` reply | relay → client | `quote_id`, `A_up`, `A_down`, `B_up`, `B_down`, `mode`, `rate`, `ceiling_bytes`, `ceiling_amount`, `video_levels` (the levels the relay will carry), `data` (true: it carries this participant's data channels) |
+| `quote` | client → relay | `call_id`, `participants`, `want_up_bps`, `want_down_bps`, `video_levels` (levels the publisher can produce), `video_parallel`, `data` (true: this participant uses data channels), `publishers` (true: tell this participant who publishes in its session) |
+| `quote` reply | relay → client | `quote_id`, `A_up`, `A_down`, `B_up`, `B_down`, `mode`, `rate`, `ceiling_bytes`, `ceiling_amount`, `video_levels` (the levels the relay will carry), `data` (true: it carries this participant's data channels), `publishers` (true: this relay announces publishers to this participant) |
 | `accept` | client → relay / reply | `quote_id` / `session_token`, `quote_id` |
 | `attach` | client → relay | `session_token`, `call_id`, `auth` |
 | `subscribe`, `unsubscribe`, `detach` | client → relay | `stream_id`, `channel_id` |
 | `repair` | client → relay, relay → publisher | `stream_id`, `channel_id`, `seqs` (Data frames above) |
+| `publishers` | relay → client | `joined` (stream ids), `left` (stream ids), `all` (true: the full set, replacing what the client held) |
 
 Data is priced by bitrate like any track (no fee of its own). A relay that does not answer `data: true` drops a
 participant's data frames at ingest (`not_carried`).
+
+**Publishers.** A relay that answered `publishers: true` tells that participant which streams the others in its session
+publish. A stream joins when the relay forwards the first frame of a new `stream_id` from a participant, and leaves when
+that participant leaves the session (detach, its channel lost, replaced), unless another participant still publishes
+that id. Right after the `attach` reply the relay sends one `publishers` with `all: true`, the current set, which replaces
+what the client held; after that only changes. A participant is not told its own streams. The relay announces at most 64
+streams per participant; a further stream is not announced (joined or left), and its frames are forwarded as any other
+to participants subscribed to it. Announcing never changes forwarding. A participant that did not offer `publishers`
+gets no such frame; a relay that does not answer `publishers: true` sends none, and a client must not wait for one. A
+client forgets the set when its session ends; the next attach's full set starts afresh. The frame that announced a
+stream was forwarded to nobody (nobody had subscribed yet); a subscriber recovers a data channel's first frames with
+`repair`.
 
 **Frames** travel only on the participant's **data lane** (`/pp-mesh/media-relay-data/1.0.0`, best effort, on the
 same link as the control channel, direct or nested through a circuit relay); media on the control channel is dropped.
