@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012). Proposed: section 8, building pp inside another project (2026-12-11; CS013–CS019)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012), and section 8, building pp inside another project (2026-12-11; CS013–CS019)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -391,7 +391,7 @@ then in pp-node and pp-dude; then 3 and 5, across the three in pin order; 6 when
 
 ## 8. Building pp inside another project
 
-**Status:** proposed, 2026-12-11
+**Status:** accepted, 2026-12-11
 ([CS013–CS019](DECISIONS.md#cs013--every-repositorys-root-can-be-added-by-another-project)).
 
 A product outside pp that added pp-cpp-comms with `add_subdirectory`, beside its own googletest, SDL3 and pp-cpp-ui,

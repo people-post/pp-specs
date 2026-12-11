@@ -210,7 +210,7 @@ to pp-cpp-core first. Only modules loaded after the fetch (the warning flags) mo
 ## CS013 — Every repository's root can be added by another project
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** Another project may add any pp C++ repository's root with `add_subdirectory`, `FetchContent` or
 `pp_pin_make_available`. When the repository is not the top-level project (`PROJECT_IS_TOP_LEVEL` false), its root
 builds only what the consumer asked for (`PP_CAPABILITIES`, its modules, with what they need), and none of what only its
@@ -227,7 +227,7 @@ root: its pin list, its module path order, pp-cpp-core's root module); a separat
 ## CS014 — Tests, labs and tools default to the top-level project
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** Every option that adds tests, labs, tools, demos or apps is the declaring repository's own
 (`PP_<REPO>_BUILD_TESTS`, `PP_<REPO>_BUILD_LAB`, `PP_NODE_BUILD_APPS`, …; CS018) and defaults to its
 `PROJECT_IS_TOP_LEVEL`; a pp app's root turns on the ones it runs, a dependency's tests included. The shared
@@ -248,7 +248,7 @@ googletest meets its own. pp-ledger's `PP_LEDGER_BUILD_APPS` already works this 
 ## CS015 — A vendored library is added once, under its standard name
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** A repository adds a vendored or fetched third-party library only if neither its standard imported target
 (the name its own CMake package or CMake's `Find` module gives it: `ZLIB::ZLIB`, `PNG::PNG`, `Freetype::Freetype`,
 `CURL::libcurl`, `SQLite::SQLite3`, `GTest::gtest`, `Opus::opus`, …) nor its plain target exists. When it adds it, it
@@ -280,7 +280,7 @@ a consumer's copy replace a patched library (pp's fixes would be dropped silentl
 ## CS016 — The root's pins win; a nested list fills gaps and warns
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** In one configure, the first `pp_pin` of a library is the one used; a later `pp_pin` of it changes nothing.
 A `-D<PREFIX>_GIT_TAG` on the command line wins over every list, on the first configure too. When a later tag is newer
 than the one used (the build may lack something that repository needs), it prints a warning naming both tags and who
@@ -305,7 +305,7 @@ one per lagging library).
 ## CS017 — A consumer may pin one repository and take its set
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** `pp_pins_from(<repo>)` reads that pinned repository's `cmake/PpPins.cmake` as the consumer's defaults for
 everything below it. A consumer pins the one pp repository it uses (for example `pp-cpp-comms`) and gets the set that
 repository's CI tested together; its own `pp_pin`s, read first, still win (CS016). Such an override makes a build that
@@ -319,7 +319,7 @@ packages (see the README, § 8).
 ## CS018 — A repository changes nothing outside its own targets
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** A repository's own settings are named `PP_<REPO>_*`: its version (`PP_NODE_VERSION`), its tests, labs and
 tools, its options. A name without a repository (`PP_HEADLESS`, `PP_CAPABILITIES`, `PP_WARNINGS_AS_ERRORS`,
 `PP_SIBLINGS_DIR`) is reserved for a setting the whole build shares on purpose; `PP_VERSION`, `PP_RELEASE_VERSION` and
@@ -340,7 +340,7 @@ reads `PP_VERSION` from the cache, so nested in a build that already has one it 
 ## CS019 — The consumer contract is written down and configured in CI
 
 **Date:** 2026-12-11  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** Each repository's `docs/BUILD.md` has a section on adding it to another project: the CMake version, the
 languages `project()` must enable (C and C++; on Windows the assembler languages BoringSSL needs), the C++ standard, the
 Windows settings to share, the options it reads, and that a consumer's own copies of shared libraries must be visible
