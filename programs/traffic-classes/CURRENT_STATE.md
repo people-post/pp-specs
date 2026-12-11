@@ -1,6 +1,6 @@
 # Traffic classes — current state
 
-**As of:** 2026-12-10 (phases 1–3 built and pinned up once; phase 4 in review)
+**As of:** 2026-12-10 (phases 1–5 built; phase 6 later, TC013)
 
 Designed with Hongwei on 2026-12-10, and built in batches (DESIGN § 14, *Delivery*).
 
@@ -47,13 +47,18 @@ that leaned on it, each fixed before a consumer takes Amp v9: in comms, a 1:1 ca
 offerer's hello, and a redial's hello overtaking the old set's close; in the mesh, a live path's `path_add`/`migrate`
 overtaking an old standby's close, and a media-relay data lane's open overtaking the old attach's close.
 
+**Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
+§ 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and
+a tapped file goes first (TC010 amended); per-stream ordering is receiver-side, with no wire change (TC004, TC011
+amended).
+
 ## Phase 4: relays (the second lower-level batch, from 2026-12-10)
 
 | Step | What | Where |
 |---|---|---|
 | 4a | Forwarded traffic keeps its class; at a tier this side's own goes first; forwarded bytes within `forwarded_share` of a limited uplink | pp-cpp-amp v9.1.0 |
-| 4b | The media relay sends each frame in its class, marked forwarded when relayed for another; a congested subscriber gets the lowest video level it asked for | pp-cpp-mesh v13.1.0 ([#55](https://github.com/people-post/pp-cpp-mesh/pull/55)) |
-| 4c | Circuit carriers per tier: a nested link adds a tier-1 and a tier-3 carrier through its hop, each joined with a sealed Join and with its own lane and packet spaces; offered on the nested link's channel 0; lanes hand frames over as they arrive. The relay forwards each carrier in its tier's class (the request's `tier`, acked `tiers`), and every bridge as forwarded | pp-cpp-amp v9.2.0 (A031); pp-cpp-mesh v13.1.0 ([#55](https://github.com/people-post/pp-cpp-mesh/pull/55)) |
+| 4b | The media relay sends each frame in its class, marked forwarded when relayed for another; a congested subscriber gets the lowest video level it asked for | pp-cpp-mesh v13.1.0 |
+| 4c | Circuit carriers per tier: a nested link adds a tier-1 and a tier-3 carrier through its hop, each joined with a sealed Join and with its own lane and packet spaces; offered on the nested link's channel 0; lanes hand frames over as they arrive. The relay forwards each carrier in its tier's class (the request's `tier`, acked `tiers`), and every bridge as forwarded | pp-cpp-amp v9.2.0 (A031); pp-cpp-mesh v13.1.0 |
 
 How 4c joins carriers was ours to choose (pp-cpp-amp A031): a Join whose tag only the link's two ends can make, so the
 hop learns a carrier's tier and nothing that names the circuit (TC007); no tier mark per packet. A peer or relay on an
@@ -61,22 +66,23 @@ earlier release gets today's one carrier.
 
 Their pins move up with each repository's own next change (pp-node #59; pp-cpp-comms and pp-dude by their sessions).
 
-## Phase 5: the live session's data track (from 2026-12-10)
+## Phase 5: the live session's data track (built 2026-12-10)
 
-Designed in DESIGN § 11 (*As designed*), on the contract in [`contracts/media/`](../../contracts/media/README.md):
-data channels `0x20`–`0x2F` as v4 frames (`Forward`, `Interactive`), repairs on the pair control and the media
-relay's control (`repair`), the relay's window by age and bytes per seat. Building: pp-cpp-mesh-types and pp-cpp-mesh
-first, then pp-cpp-comms, then pp-node.
+Designed in DESIGN § 11 (*As designed*), on the contract in [`contracts/media/`](../../contracts/media/README.md).
 
-**Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
-§ 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and
-a tapped file goes first (TC010 amended); per-stream ordering is receiver-side, with no wire change (TC004, TC011
-amended).
+| Where | What | Version |
+|---|---|---|
+| pp-cpp-mesh-types | Data channels: the channel byte's kind 2 (`0x20`–`0x2F`) | v2.1.0 |
+| pp-cpp-mesh | Data frames `Forward` in class `Interactive`, their own lane queue; the media relay carries them when its quote agreed `data: true`, keeps a window per seat (age, bytes) and answers the `repair` op, asking the publisher for the rest | v13.2.0 |
+| pp-cpp-comms | The session's data track on both paths (numbering, kept frames, gaps asked and given up at the lifetime; the relay's `repair`, the pair control's `repair`); data marks no one heard and steps no path. Its events and its own wake (`DataMessage`, `DataLost`, `DataWake`) | v0.12.0 |
+| pp-cpp-comms | Calls' first use: each call's data channel 0 — `CallUiBackend::SendCallData`, `SetOnCallData` (the sender by identity; a message given up says so) | v0.13.0 |
+| pp-node | The relay's data track with the mesh's window defaults (3 s, 256 KiB per seat); repairs on the dashboard | lib-v2.4.0 |
+
+Left: a screen that uses it (an in-call chat or reactions: the app's); a node setting for the relay's window (it needs
+a field in pp-cpp-core's `MeshConfig`) if operators need one.
 
 ## Next
 
-1. Phase 1: pp-cpp-amp v8.1.0 and pp-cpp-mesh v12.1.0 are tagged; pp-cpp-comms and pp-node are in review. pp-dude's
-   pins (with its NODE_METRICS rows and ProductMesh's TransferBudget) wait for the batch's one pin move below.
-2. The batch for phases 2–4 in pp-cpp-amp, then pp-cpp-mesh (DESIGN § 14, *Delivery*); then the pins move up once.
-   Each repository keeps its part's notes in its own project, linking here. (The live-data proposal, PR #27, is closed in
-   favour of this program.)
+Phase 6 (TC013, later): the phone policies above the scheduler — background waits for an unmetered network, pauses on
+low battery, and in the background only Control and what the operating system allows go on; several paths shaped
+together.
