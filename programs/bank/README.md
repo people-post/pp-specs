@@ -1,0 +1,38 @@
+# Bank
+
+**Status:** Design, in review; nothing here is built yet ([CURRENT_STATE.md](CURRENT_STATE.md)).  
+**Owner:** Hongwei + agents  
+**Home:** here, as a program that spans repositories (pp-browser
+[capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
+**Parts:** a new `pp-bank` (C++, on pp-node's and pp-ledger's libraries: the small bank), cashier (the full bank, for
+institutions), pp-ledger (anchors, proof of reserves, bonds, the finality gateway), pp-cpp-core (the payment promise's
+settlement field, the bank client), the apps and pp-node services (paying and billing).
+
+## One-line goal
+
+One bank API, in two profiles: a **full** bank for institutions (cashier) and a **small** bank anyone can run beside a
+node (`pp-bank`), both holding `pp_credit` 1:1 against the ledger token, both answering every movement with a signed
+receipt, and the small one publicly checkable against the ledger.
+
+## Why now
+
+[node-services](../node-services/README.md) made banks the fast value tier
+([NS008](../node-services/DECISIONS.md#ns008--banks-are-the-fast-value-tier-custodial-first)): everyday payments,
+metering of node services and admission deposits stay off the ledger and settle on it. The units are settled
+([NS009](../node-services/DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)), and so is
+the direction of proof of reserves (pp-ledger
+[LS005](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls005--proof-of-reserves-for-custodial-banks)).
+What is missing is the bank's own interface. Neither cashier's bank (its `projects/bank`, BK001–BK028) nor the exchange
+is live yet, so the API is designed here from the start and both kinds of bank implement it
+([BA001](DECISIONS.md#ba001--one-bank-api-two-profiles)).
+
+## Files
+
+| File | What's in it |
+|---|---|
+| [DESIGN.md](DESIGN.md) | The design: profiles, calls, the money model, deposits and withdrawals, paying for services, verifiability, limits, running a small bank |
+| [DECISIONS.md](DECISIONS.md) | BA001–BA012 |
+| [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, the steps |
+
+Once the design is accepted, the wire becomes a contract in `contracts/bank/` with its vectors, as the relay's
+([contracts/relay](../../contracts/relay/README.md)).

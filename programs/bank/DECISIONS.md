@@ -1,0 +1,146 @@
+# Bank — decisions
+
+Rationale for [DESIGN.md](DESIGN.md). An entry is **Accepted** when Hongwei agreed it, **Proposed** when it waits for
+him, **Open** when its answer is still to be designed. Decisions in other projects are cited with their project, since
+ids repeat (cashier's bank project is `BK`, node-services `NS`, pp-ledger's ledger-services `LS`).
+
+## BA001 — One bank API, two profiles
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10)  
+**Decision:** There is one bank API, specified here and then in `contracts/bank`, in two profiles: **full**, for
+institutions (cashier), and **small**, a subset of it, for a bank anyone runs beside a node (`pp-bank`). Apps and node
+services are written against the small profile and work with either; a small bank answers the full profile's calls
+`unsupported`. The API is designed from the start: neither cashier's bank (BK001–BK028) nor the exchange is live, so
+neither's current interface binds it; both implement this one.  
+**Rationale:** The two banks serve different users (institutions behind their products; people paying each other and
+node services) but do the same thing for an app: hold a balance, pay, hold and settle. One API lets a payee take either,
+and one conformance suite checks both.  
+**Alternatives rejected:** a small bank with its own API (two clients in every app, two sets of vectors); taking
+cashier's current API as the spec (its callers authenticate by token, BK014, which a bank open to anyone cannot).
+
+## BA002 — Signed calls, two bindings
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10); the domain names (`pp-bank:<call>`) and the protocol id are Proposed  
+**Decision:** A bank call is defined once (its signed bytes, fields, the order of its checks, its refusals) and carried
+by two bindings, as the relay protocol's: HTTPS and Amp (`/pp/rpc/bank/1.0.0`, with `watch`). The signature covers a
+domain, the version, the audience (the bank's transport PeerId, as its certificate says), the call's fields and a
+timestamp.  
+**Rationale:** A small bank runs beside a node and is reached over the mesh; a full bank sits behind HTTPS. The relay
+showed one definition with two bindings works and keeps the bytes testable.  
+**Alternatives rejected:** HTTPS only (a small bank on a home connection needs Amp); a binding-specific API.
+
+## BA003 — Every request is signed; the caller is a key
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10)  
+**Decision:** No bearer tokens, in either profile. In the small profile the caller is the account and its wallet is the
+account itself: the request is signed with the account's signing key, and opening an account takes the provider's
+registration receipt when the provider asks for one. In the full profile the caller is an institution's key (a key set)
+acting on the wallets it names.  
+**Rationale:** A signed request can be shown later (to an auditor, in a dispute); a token proves only that someone had it.
+Since nothing is live, the full profile needs no token transition either.  
+**Alternatives rejected:** tokens for institutions and signatures for accounts (two authentication paths for one API).
+
+## BA004 — Idempotent calls; every movement answered by a signed receipt
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10)  
+**Decision:** Every call that moves money carries the caller's key; the same key and fields return the first answer,
+other fields are refused (`key_reused`) (as cashier's BK003). The answer is a receipt the bank signs: the entry's fields,
+its journal number, its hash and the previous entry's hash. Both sides of a payment get one.  
+**Rationale:** Retries are safe over any network, and a receipt is the customer's evidence: an entry the bank signed and
+later left out of an anchored journal proves fraud (BA006).
+
+## BA005 — The books are an append-only, hash-chained journal
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10)  
+**Decision:** A bank's books are a journal one writer appends to, each entry naming the previous one's hash; balances
+are derived and checked against it (cashier's BK015 invariants). It is not a chain: no consensus, no blocks. pp-bank
+reuses pp-ledger's library for keys, signatures, encodings and the Merkle tree, not its consensus.  
+**Rationale:** A single writer is what makes a bank fast; the hash chain and the anchors (BA006) make its history fixed
+once anchored.  
+**Alternatives rejected:** a private chain (consensus with one party adds cost and no trust).
+
+## BA006 — Anchors, per-account proofs, and a journal for auditors
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10); the period (a day to start) and the formats are Proposed  
+**Decision:** Each period a bank anchors on the ledger, in one transaction, the journal's last number and hash and the
+root and total of a Merkle sum tree of its accounts' balances (pp-ledger LS001, LS005). Anyone can compare the total
+with the bank's reserve accounts; each account can fetch the proof its balance is included, its leaf hidden behind a
+salt only it is given. The whole journal goes to the auditors the bank names, **not to everyone**. Required in the small
+profile; optional in the full.  
+**Rationale:** The journal shows who paid whom, when and how much: people's everyday spending. The anchors, totals and
+each person's own proof are enough to check the bank without publishing that.  
+**Alternatives rejected:** publishing the whole journal (a public record of everyone's spending); no anchors (a
+custodial bank no one can check).
+
+## BA007 — A small bank holds one token, under a cap per account
+
+**Date:** 2026-12-10  
+**Status:** Proposed  
+**Decision:** A small bank holds `pp_credit` only, 1:1 with the ledger token (NS009). Each account has a balance cap and
+a daily withdrawal limit, stated in `describe`. A deposit on the ledger cannot be refused: one that would pass the cap is
+credited up to it and the rest returned to the sender (`return_excess`, the ledger's fee taken from it).  
+**Rationale:** Small limits bound what a custodial bank can lose and keep the hot account small; they also keep a small
+bank on the side of everyday amounts that some regimes treat lightly (to confirm with legal advice before mainnet).  
+**Alternatives rejected:** holding the excess as a pending balance (money above the cap still in custody).
+
+## BA008 — Deposits recent then final; withdrawals only of final money
+
+**Date:** 2026-12-10  
+**Status:** Proposed  
+**Decision:** A deposit goes to a ledger account leased to the depositor (cashier's BK027 pattern), is credited as
+unfinal once in a checked block and as available at the chain's finality bound (BK025). Unfinal money may be spent
+inside the bank up to a limit, never withdrawn (BK026). Withdrawals send available money from a hot account kept small;
+the rest of the reserve is cold.  
+**Rationale:** Waiting for finality before anything is spent would make a new deposit useless for minutes; letting it
+leave before finality would let a reorganized deposit be withdrawn twice.
+
+## BA009 — Holds for metering and deposits; `settle` pays a payment promise
+
+**Date:** 2026-12-10  
+**Status:** Proposed  
+**Decision:** The small profile has holds (`hold`, `capture`, `release`, expiry read lazily) for metering node services
+(pp-node SV004) and admission deposits, and `settle`, which pays a payment promise (pp-dude pricing P002) once its
+release rule is met, checking both signatures and that its settlement field names this bank. That field is NS009's
+consequence: the promise gets it before real payments.  
+**Rationale:** Node services bill banks, never the ledger per event (NS008); a hold is the simplest custody (a bank hold
+first, ledger escrow later).
+
+## BA010 — Anyone may run a bank; the org's is the default
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10)  
+**Decision:** The small bank is open source and anyone may run one. A payee's trusted issuers hold the org's bank and
+the ledger by default (NS009); a person may add others. A third-party bank is trusted **by default** only once it holds a
+bond a fraud proof slashes (pp-ledger LS004, open); until then, adding one is the person's own choice.  
+**Rationale:** The proofs make cheating visible; only a bond makes it costly. The org's bank answers to its operator's
+reputation in the meantime.
+
+## BA011 — `pp-bank`: a repository of its own, on pp-node's and pp-ledger's libraries
+
+**Date:** 2026-12-10  
+**Status:** Accepted (Hongwei, 2026-12-10)  
+**Decision:** The small bank is `pp-bank`, a C++ repository of its own, linking pp-node's library (the mesh, the Amp
+binding, the provider's registration) and pp-ledger's (keys, signatures, the Merkle tree, checking blocks itself, so no
+gateway). One writer with an SQLite journal written before each answer, a standby fed the journal, every operator task
+on the command line.  
+**Rationale:** A bank's surface (custody keys, a hot account) differs in kind from a node's, only bank operators run it,
+and it needs its own releases and audits; pp-node's library tags make a separate consumer the normal case (capability-
+repos CR027: a repository is born when a second user needs one).  
+**Alternatives rejected:** a pp-node-plus service (every node operator would ship custody code); TypeScript beside
+cashier (the small bank runs on the mesh, beside a node).
+
+## BA012 — The anchor's and the proof's formats
+
+**Date:** 2026-12-10  
+**Status:** Open  
+**Decision:** To design with pp-ledger's LS005 (whose format is open): the anchor transaction's fields, the sum tree's
+leaf (the account's salted id, its balance), how a leaf's salt is given to its account, and the period. Then their
+vectors in `contracts/bank`. Two needs are fixed by the bond (pp-ledger LS004): the anchor carries a Merkle root over
+the period's journal entries (so the bank answers a challenge with a short path), and a receipt carries the account's
+balance after its entry (so a balance left out can be challenged).
