@@ -151,11 +151,17 @@ the full bank (the small bank runs on the mesh, beside a node).
 3. **Two trees per anchor:** the period's entries (so an entry is shown with a short path), and the balances as a Merkle
    sum tree whose nodes hash both children's values (so no parent claims a sum its children don't make). A leaf's id is
    salted per account and per period: only the account can find its leaf, and leaves don't link across periods.
-4. **The anchor transaction** carries the bank id, the period, the last `seq`, the journal's head, the entry count, both
-   roots and the total. The ledger refuses one out of order, out of its window, or with a total above the reserve
-   accounts or `ratio × bond`.
-5. **Challenges** carry the bank's own receipt; the ledger rebuilds the entry hash and the leaf from it, so the bank
-   answers with a path only. The parameters are per network (LS010).
+4. **Generic bonds on the ledger** (with pp-ledger's review): seven transaction types named by what they do
+   (`T_BOND_LOCK` … `T_CLAIM_SHARE`), each with a `u8 kind` (1 = a bank) and a kind-versioned body, so a sequencer
+   or a keeper is a new kind later, not new types. A bond fixes its schedule when locked (periods never move under a
+   running bond); a reserve account co-signs and backs one bond only; the reserve check is a snapshot at each anchor.
+5. **The anchor** (`T_SERVICE_ANCHOR`, kind 1) carries the bank id, the period, the last `seq`, the journal's head, the
+   entry count, both roots and the total. The ledger refuses one out of order, out of its window, or with a total above
+   the reserve accounts or `ratio × amount`.
+6. **Challenges** carry the bank's own receipt; the ledger rebuilds the entry hash and the leaf from it, so the bank
+   answers with a path only. **A customer claims its share** of a slash with its own account proof, its key (from which
+   the ledger computes its Account ID) and its signature. The parameters are per network in seconds (LS010), with caps
+   on what the ledger checks.
 
 Two needs are the bond's (pp-ledger LS004): the anchor's entries root, and the receipt's balance after its entry.
 

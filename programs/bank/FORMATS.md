@@ -19,31 +19,37 @@ pp-ledger's to agree, with its LS004 and LS005. Once accepted, this becomes `con
   `domain ‖ 00 ‖ u8 version ‖ fields ‖ ext area`.
 - **Two ids, in two namespaces.**
   - **An account at the bank** (a leg's `account_id`, § 4; a leaf's id, § 7) is text: in the small profile its People
-    Post Account ID, `account:` and the base64url (unpadded) of the BLAKE2b-256 of its signing key
-    ([contracts/sharing CARD](../../contracts/sharing/CARD.md)); in the full profile, a wallet's id the bank names,
-    `wallet:` and at most 120 ASCII characters. Never a ledger account number. The ledger treats it as opaque bytes: it
-    only hashes it.
+    Post Account ID: `account:` followed by the base64url (RFC 4648 § 5, no padding: 43 characters) of the
+    BLAKE2b-256 of its raw ML-DSA-65 signing key (the 1,952 key bytes, not the typed blob;
+    [contracts/sharing CARD](../../contracts/sharing/CARD.md)). In the full profile, a wallet's id the bank names,
+    `wallet:` and at most 120 ASCII characters. Never a ledger account number. The ledger only hashes it, except in a
+    claim (§ 9), where it computes it from the claimer's key.
   - **A bank on the ledger** (`bank_id`) is the numeric ledger account (`u64`) that locked its bond.
 
 ## 2. Names (BA002)
 
 - **Call domains:** `pp-bank:<call>` (`pp-bank:transfer`, `pp-bank:hold`, …), version `u8 1`. Product-neutral, as the
   cards' `pp-card:`; the relay's `pp-browser:` names stay what they are (frozen signed bytes).
-- **The receipt's domain:** `pp-bank:receipt`, version `u8 1` (§ 5).
+- **The receipt's domain:** `pp-bank:receipt`, version `u8 1` (§ 5); **a share's claim:** `pp-bank:claim-share`,
+  version `u8 1` (§ 9).
 - **Amp:** `/pp/rpc/bank/1.0.0`, as `/pp/rpc/relay/1.0.0` and the other `rpc` protocols: UTF-8 JSON, one object per Amp
   message, one channel per call; `watch` keeps its channel open.
 - **HTTPS:** `POST <base>/<call>`, the same JSON objects.
 
 ## 3. Periods (BA006)
 
-The ledger's time is its slots (pp-ledger: 7 s slots, 86,400 slots an epoch, slot time never a node's clock), so a
-period is counted in slots:
+The ledger's time is its slots (slot time, never a node's clock), and each network sets its slot length at genesis, so
+a period is counted in slots, from seconds:
 
-- **Period `p`** covers slots `[p·L, (p+1)·L)`, `L = bankPeriodSlots` (a network parameter, § 10; default 12,343 slots,
-  about 24 hours at 7 s).
+- **A bond fixes its schedule when it is locked** (§ 8): the network's `bank*` parameters (§ 10, in seconds) are
+  converted to slots as the ledger converts its other limits, `⌈seconds / slotDuration⌉`, and copied into the bond
+  record. A later change of the parameters applies to new bonds only, so a running bond's periods and deadlines never
+  move.
+- **Period `p`** covers slots `[p·L, (p+1)·L)`, `L` the bond's period in slots (default one day: 12,343 slots on a
+  network with 7 s slots).
 - **Its anchor** may be written from slot `(p+1)·L` (the period is over) until its **deadline**, slot `(p+1)·L + G`
-  (`G = bankAnchorGraceSlots`, default 3,086, about 6 hours). After the deadline the ledger refuses it, and "no anchor
-  for `p`" becomes a proof (§ 9), read lazily against the finalized height (LS002).
+  (`G` the bond's grace, default 6 hours). After the deadline the ledger refuses it, and "no anchor for `p`" becomes a
+  proof (§ 9), read lazily against the finalized height (LS002).
 - **Every period counts:** a bank's first period is the one after the period its bond was locked in; from there each is
   anchored, in order, an empty period too.
 
@@ -57,6 +63,8 @@ leg = LenUtf8 account_id ‖ i64 delta ‖ u64 balance_after
 ```
 
 - `seq` counts from 1; `prev_hash` is the previous entry's hash (32 zero bytes before the first).
+- At most `bankMaxReceiptLegs` legs and `bankMaxReceiptBytes` bytes of body (§ 10), since a whole body can ride in a
+  challenge.
 - `kind`: 1 `deposit_recent`, 2 `deposit_final`, 3 `transfer`, 4 `hold`, 5 `capture`, 6 `release`, 7 `refund`,
   8 `settle`, 9 `withdraw_pending`, 10 `withdraw_sent`, 11 `withdraw_final`, 12 `withdraw_failed`, 13 `return_excess`.
 - A leg per account the entry touches: `delta` is the change in what the bank owes it, and `balance_after` is what it
@@ -104,67 +112,117 @@ whether anyone holds money).
 - **An account's proof:** its salt, balance, index and the siblings' hashes and values, leaf level first. The app
   rebuilds the root and checks the hash and the total against the anchor.
 
-## 8. The bank on the ledger (pp-ledger's part)
+## 8. Bonds on the ledger (pp-ledger's part)
 
-A bank is known to the ledger by its **bond record**, which `bond_lock` creates (LS004):
+The ledger's part is generic: a **bond** of any **kind** (1 = a bank; a community sequencer or a keeper later is a new
+kind, not new transaction types, LS004). Each transaction below is one of seven types, carries a `u8 kind` and a
+kind-versioned body, and has `TxCommon` and `TxIdempotencyWindow` as the ledger's other user transactions. Their ids are
+pp-ledger's to assign (24–30 are free).
+
+| Type | Does |
+|---|---|
+| `T_BOND_LOCK` | locks a bond and creates its record |
+| `T_BOND_RELEASE` | asks for the bond back; claimable after the cooling-off (§ 9) |
+| `T_SERVICE_ANCHOR` | a period's anchor (for a bank: § 8.2) |
+| `T_CHALLENGE` | opens a challenge, or proves a misdeed outright (§ 9) |
+| `T_ANSWER` | answers a challenge |
+| `T_SLASH` | claims the slash for a challenge left unanswered past its deadline, or for a missing anchor |
+| `T_CLAIM_SHARE` | a customer claims its share of a slashed bond |
+
+### 8.1 The bond record
+
+**Every kind:**
 
 | Field | |
 |---|---|
-| `bank_id` | the ledger account that locked the bond and writes the anchors |
-| `token_id` | the token the bank's credits are backed by |
-| `bond` | the amount locked, in `token_id` |
+| `owner` | the ledger account that locked the bond (for a bank, the **bank id**) |
+| `kind` | 1 = a bank |
+| `token_id`, `amount` | the token and amount locked |
+| `period_slots`, `grace_slots`, `challenge_slots`, `cooling_slots` | the schedule, fixed at the lock (§ 3) |
+| `state` | live, releasing (from its `T_BOND_RELEASE`), slashed or released |
+
+**A bank's body** (kind 1, version 1):
+
+| Field | |
+|---|---|
+| `ratio` | the most the bank may owe, as a multiple of `amount`, fixed at the lock |
 | `reserve_accounts` | the ledger accounts holding the reserve, its deposit accounts included (at most `bankMaxReserveAccounts`) |
-| `receipt_keys` | ML-DSA-65 public keys the bank signs receipts with (§ 5) |
+| `receipt_keys` | ML-DSA-65 public keys the bank signs receipts with (§ 5); only added, at most `bankMaxReceiptKeys` |
 | `first_period` | the period after the one the bond was locked in |
 | `last_period`, `last_seq` | the latest anchor's period and `last_seq` |
 
-Its `reserve_accounts` and `receipt_keys` change by a bank-signed transaction; a receipt key is only ever added.
+- **A reserve account is the bank's, and backs one bond.** Adding an account to `reserve_accounts` (at the lock or
+  later) is signed by that account's own keys as well as the bank's; the ledger refuses an account that already backs
+  another live bond. A slash or a release frees it.
+- **Receipt keys** are added by a bank-signed update; a key is never removed while the bond lives, so a receipt signed
+  before a rotation still checks.
+- **A closed bond** (slashed, or released and claimed) takes no anchor, challenge, key or reserve change; its reserve
+  accounts are free; a challenge still open when a slash lands gets its deposit back.
 
-**The anchor transaction** (`T_BANK_ANCHOR`, its id pp-ledger's to assign), signed by the bank account's keys:
+### 8.2 A bank's anchor
+
+`T_SERVICE_ANCHOR`, kind 1, body version 1, signed by the bank account's keys:
 
 ```
 u64 bank_id ‖ u64 period ‖ u64 last_seq ‖ Bytes32 journal_head ‖ u64 entry_count ‖ Bytes32 entries_root
-  ‖ Bytes32 balances_root ‖ u64 total ‖ TxCommon
+  ‖ Bytes32 balances_root ‖ u64 total
 ```
 
 The ledger refuses it unless:
-1. the bond is locked and not slashed or released;
+1. the bond is live;
 2. `period == last_period + 1` (or `first_period` for the first), and the block's slot is in the window of § 3;
 3. `last_seq == previous last_seq + entry_count`;
-4. `total` ≤ the sum of `token_id` over `reserve_accounts` at this block, and `total` ≤ `bankBondRatio × bond`.
+4. `total` ≤ the sum of `token_id` over `reserve_accounts` at this block, and `total` ≤ `ratio × amount`.
 
-## 9. Proofs and challenges (pp-ledger's part, LS004)
+**The reserve check is a snapshot.** It holds at the anchor's block only: the bank can move reserve money in the next
+block, and a stricter rule would stop its own withdrawals. Between anchors, what bounds the bank is its bond and the
+ratio, not the reserve. Proof of reserves (LS005) means "at each anchor", never "at all times".
+
+## 9. Proofs, challenges and claims (pp-ledger's part, LS004)
 
 | Transaction | Carries | The ledger |
 |---|---|---|
-| **No anchor** | `bank_id`, `period` | at the finalized height, the period's deadline is past and no anchor for it exists: slash |
-| **Two receipts** | two receipts | both check against `receipt_keys`, the same `bank_id` and `seq`, different bodies: slash |
-| **Receipt challenge** | a receipt, a deposit | the receipt checks, its `seq` is anchored: opens a challenge until `bankChallengeSlots` later |
-| **Balance challenge** | a receipt with a leg for the account, its salt, a period at or after the receipt's, a deposit | opens a challenge |
-| **Answer** | for a receipt challenge: the entry's path in its period's entries tree. For a balance challenge: the account's leaf (salt, `balance_after` of the receipt's leg) and its path in that period's balances tree, **or** a later entry for the account in that period (its body and path) | checks it: the challenge ends, the deposit goes to the bank |
-| **Claim the slash** | the challenge | past its deadline unanswered (read lazily): slash |
+| `T_SLASH`, **no anchor** | `bank_id`, `period` | at the finalized height, the period's deadline is past and no anchor for it exists: slash |
+| `T_CHALLENGE`, **two receipts** | two receipts | both check against `receipt_keys`, the same `bank_id` and `seq`, different bodies: slash |
+| `T_CHALLENGE`, **a receipt** | a receipt, the deposit | the receipt checks, its `seq` is anchored: opens a challenge until `challenge_slots` later |
+| `T_CHALLENGE`, **a balance** | a receipt with a leg for the account, its salt, a period at or after the receipt's, the deposit | opens a challenge |
+| `T_ANSWER` | for a receipt: the entry's path in its period's entries tree. For a balance: the account's leaf (salt, the leg's `balance_after`) and its path in that period's balances tree, **or** a later entry for the account in that period (its body and path) | checks it: the challenge ends, the deposit goes to the bank |
+| `T_SLASH`, **unanswered** | the challenge | past its deadline unanswered (read lazily): slash |
+| `T_CLAIM_SHARE` | the account's proof in the last good anchor (salt, balance, index, path), its public key, a destination ledger account, and its signature (below) | checks it, pays the share, records the leaf (below) |
+| `T_BOND_RELEASE` (claim) | the bond | `cooling_slots` after its last anchor, with no challenge open: pays the bond back |
 
 - **The ledger rebuilds what it can:** it computes `entry_hash` from the receipt's body, and the leaf from the salt, the
   account and the balance. An answer is only the path.
 - **An answer to a balance challenge with a later entry discloses that entry** on the ledger. Only a party to an entry
   holds its receipt, and a challenge costs a deposit, so a stranger cannot fish for others' entries.
-- **A slash** pays `bankBountyShare` of the bond to the prover. The rest is shared by the accounts of the last good
-  anchor (the newest one no proof is about), each claiming with its own account proof (§ 7); nothing is swept.
+- **A slash** pays `⌊amount × bankBountyShareBps / 10,000⌋` to the prover; the rest is shared by the accounts of the
+  **last good anchor** (the newest one no proof is about).
+- **A claim** proves the claimer owns the leaf: the account's ML-DSA-65 public key (raw, 1,952 bytes) must give its
+  `account_id` (§ 1, the one BLAKE2b-256 the ledger computes, as the identity contract fixes it), and its signature over
+  `"pp-bank:claim-share" ‖ 00 ‖ u8 1 ‖ u64 bank_id ‖ u64 period ‖ u64 destination ‖ ext area` must check. The share is
+  `⌊(amount − bounty) × v / total⌋`; the ledger records each claimed `leaf_id` per bond and refuses a second claim; the
+  rounding remainder stays in the bond, claimable by no one. Nothing is swept: a share stays claimable, read lazily.
 
 ## 10. Parameters (per network, LS010)
 
+Durations in seconds; a bond converts them to slots and keeps them (§ 3). A change applies to new bonds only.
+
 | Parameter | Default | |
 |---|---|---|
-| `bankPeriodSlots` | 12,343 | a period, about 24 hours |
-| `bankAnchorGraceSlots` | 3,086 | the time to write a period's anchor, about 6 hours |
-| `bankChallengeSlots` | 12,343 | the time to answer a challenge, about 24 hours |
-| `bankBondRatio` | 10 | the most a bank may owe, as a multiple of its bond |
-| `bankChallengeDeposit` | set per network | what a challenge costs, lost when the bank answers |
-| `bankBountyShare` | 10 % | the prover's share of a slash |
-| `bankReleaseCoolingSlots` | 86,400 | from the last anchor to when a released bond may be claimed, an epoch (7 days) |
-| `bankMaxReserveAccounts` | 1,024 | the most reserve accounts a bond record lists |
+| `bankPeriodSeconds` | 86,400 | a period (12,343 slots at 7 s) |
+| `bankAnchorGraceSeconds` | 21,600 | the time to write a period's anchor |
+| `bankChallengeSeconds` | 86,400 | the time to answer a challenge |
+| `bankReleaseCoolingSeconds` | 604,800 | from the last anchor to when a released bond may be claimed |
+| `bankBondRatio` | 10 | the most a bank may owe, as a multiple of its bond (fixed per bond) |
+| `bankBountyShareBps` | 1,000 | the prover's share of a slash, in basis points (10 %) |
+| `bankChallengeDeposit` | at least 100 × the network's base fee | what a challenge costs, in the native token, lost when the bank answers |
+| `bankMaxReserveAccounts` | 1,024 | the most reserve accounts a bond lists |
+| `bankMaxReceiptKeys` | 64 | the most receipt keys a bond lists |
+| `bankMaxReceiptLegs` | 16 | the most legs a receipt (an entry) may carry |
+| `bankMaxReceiptBytes` | 8,192 | the largest receipt body a challenge or an answer may carry |
 
 ## 11. Vectors (to come with `contracts/bank`)
 
 An entry and its hash; a receipt's signed bytes; an entries tree (an empty period, one entry, a padded tree) with a
-path; a balances tree with an account's proof, an overflow refused, and a leaf id; an anchor's bytes.
+path; a balances tree with an account's proof, an overflow refused, and a leaf id; an anchor's body; a claim's signed
+bytes and an Account ID computed from a key; a bond's schedule converted from seconds at 7 s and 2 s slots.
