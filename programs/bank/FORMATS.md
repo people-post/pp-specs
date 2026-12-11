@@ -189,11 +189,13 @@ ratio, not the reserve. Proof of reserves (LS005) means "at each anchor", never 
 | `T_CHALLENGE`, **two receipts** | two receipts | both check against `receipt_keys`, the same `bank_id` and `seq`, different bodies: slash |
 | `T_CHALLENGE`, **a receipt** | a receipt, the deposit | the receipt checks, its `seq` is anchored: opens a challenge until `challenge_slots` later |
 | `T_CHALLENGE`, **a balance** | a receipt with a leg for the account, its salt, a period at or after the receipt's, the deposit | opens a challenge |
-| `T_ANSWER` | for a receipt: the entry's path in its period's entries tree. For a balance: the account's leaf (salt, the leg's `balance_after`) and its path in that period's balances tree, **or** a later entry for the account in that period (its body and path) | checks it: the challenge ends, the deposit goes to the bank |
+| `T_ANSWER` | for a receipt: the entry's path in its period's entries tree. For a balance: the account's leaf (salt, the leg's `balance_after`) and its path in that period's balances tree, **or** a later entry for the account in that period (its body and path) | checks it: the challenge ends, the challenge's deposit goes to the bank |
 | `T_SLASH`, **unanswered** | the challenge | past its deadline unanswered (read lazily): slash |
 | `T_CLAIM_SHARE` | the account's proof in the last good anchor (salt, balance, index, path), its public key, a destination ledger account, and its signature (below) | checks it, pays the share, records the leaf (below) |
 | `T_BOND_RELEASE` (claim) | the bond | `cooling_slots` after its last anchor, with no challenge open: pays the bond back |
 
+- **A challenge keeps the deposit it was opened with.** Paying it to the bank on an answer, or back to the challenger
+  when a slash closes the bond, moves that amount, whatever `bankChallengeDeposit` is by then.
 - **The ledger rebuilds what it can:** it computes `entry_hash` from the receipt's body, and the leaf from the salt, the
   account and the balance. An answer is only the path.
 - **An answer to a balance challenge with a later entry discloses that entry** on the ledger. Only a party to an entry
@@ -212,10 +214,12 @@ ratio, not the reserve. Proof of reserves (LS005) means "at each anchor", never 
 
 ## 10. Parameters (per network, LS010)
 
-A change is one `T_CONFIG` transaction, no release. **Fixed per bond** (copied at the lock, § 3, § 8.1; a change
-applies to new bonds only): the durations (in seconds, converted to slots), the ratio, the prover's share and the
-receipt caps. **Applied at once** (to the next transaction): the challenge deposit, and the caps on reserve accounts
-and receipt keys; a lower cap refuses new additions but never removes what a bond already lists.
+A change is one `T_CONFIG` transaction, no release; like every `T_CONFIG`, it applies from the next epoch boundary,
+and each check reads the config in force at its own block. **Fixed per bond** (copied at the lock from the config in
+force at the lock's block, § 3, § 8.1; a change applies to new bonds only): the durations (in seconds, converted to
+slots), the ratio, the prover's share and the receipt caps. **Applied from the epoch after the change** (to every
+bond): the challenge deposit, and the caps on reserve accounts and receipt keys; a lower cap refuses new additions but
+never removes what a bond already lists.
 
 | Parameter | Default | |
 |---|---|---|
