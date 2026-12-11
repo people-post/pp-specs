@@ -5,16 +5,25 @@ pp-ledger's to agree, with its LS004 and LS005. Once accepted, this becomes `con
 
 ## 1. Conventions
 
-- **Encoding:** integers big-endian; `LenUtf8` is `u64 length ‖ UTF-8` and `LenBytes` is `u64 length ‖ bytes`, as the
-  relay protocol's ([contracts/relay PROTOCOL](../../contracts/relay/PROTOCOL.md)); `Bytes32` is 32 raw bytes.
+- **Encoding** (the same widths as the relay protocol's strings,
+  [contracts/relay PROTOCOL](../../contracts/relay/PROTOCOL.md)):
+  - `u8`, `u32`, `u64`: unsigned, big-endian; `i64`: two's complement, big-endian.
+  - `LenBytes(b)`: `u64` big-endian byte length of `b`, then `b`.
+  - `LenUtf8(s)`: `LenBytes` of the UTF-8 bytes of `s` exactly as given (no terminator, no normalization; the length
+    counts bytes, not characters).
+  - `Bytes32`: 32 raw bytes, no length.
 - **Hash:** `H(x) = SHA-256(x)`, with a tag first: `H("pp-bank/<name>/v1" ‖ …)`. SHA-256 because the ledger checks these
   trees and receipts itself in challenges (LS004), and SHA-256 is the ledger's hash throughout (pp-ledger WIRE_SCHEMA:
   block hashes, its account tree, its tags `pp-ledger/<name>/vN`). A tag names a hash, not a signature.
 - **Signatures:** ML-DSA-65, typed as in the algorithm registry (`u8 1 ‖ bytes`), over signed bytes of the shared shape
   `domain ‖ 00 ‖ u8 version ‖ fields ‖ ext area`.
-- **Two ids for an account.** At the bank, an account is its People Post Account ID (`account:…`, the BLAKE2b-256 of its
-  signing key). On the ledger, a bank is its numeric ledger account (`u64`, the **bank id**), the account that locked
-  its bond.
+- **Two ids, in two namespaces.**
+  - **An account at the bank** (a leg's `account_id`, § 4; a leaf's id, § 7) is text: in the small profile its People
+    Post Account ID, `account:` and the base64url (unpadded) of the BLAKE2b-256 of its signing key
+    ([contracts/sharing CARD](../../contracts/sharing/CARD.md)); in the full profile, a wallet's id the bank names,
+    `wallet:` and at most 120 ASCII characters. Never a ledger account number. The ledger treats it as opaque bytes: it
+    only hashes it.
+  - **A bank on the ledger** (`bank_id`) is the numeric ledger account (`u64`) that locked its bond.
 
 ## 2. Names (BA002)
 
