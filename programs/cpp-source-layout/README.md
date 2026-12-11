@@ -431,10 +431,11 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
    goes into the adding directory's binary folder, never a fixed path. The first one added wins, a consumer's own
    included. A library with no standard name is guarded on its plain target. A repository
    never vendors a library that a repository it depends on always provides (pp-dude takes the SDL aliases from
-   pp-cpp-ui; it keeps its own guarded sqlite, which pp-node adds only with its capabilities). A library pp patches
-   (BoringSSL, the SDL3 fork) is never replaced: it keeps its own targets and stops the configure if they exist. A
-   vendored library's own `find_package` is redirected to the chosen target (`CMAKE_FIND_PACKAGE_REDIRECTS_DIR`), and
-   its settings are plain variables with CMP0077 and CMP0126 set to `NEW`.
+   pp-cpp-ui; sqlite comes from pp-cpp-third-party, § 9). A library pp patches
+   (BoringSSL, the SDL3 fork) is never replaced by another copy: it keeps its own targets, reuses them if built from its
+   own source, and stops the configure otherwise. A vendored library's own `find_package` is redirected to the chosen
+   target (`CMAKE_FIND_PACKAGE_REDIRECTS_DIR`), and its settings are defaults a consumer may override (plain variables,
+   CMP0077 and CMP0126 `NEW`); a setting the owner depends on is checked, not forced.
 4. **The root's pins win; a nested list fills the gaps and warns**
    ([CS016](DECISIONS.md#cs016--the-roots-pins-win-a-nested-list-fills-gaps-and-warns)): the first `pp_pin` of a
    library in a configure is the one used, and a `-D` tag wins over all. A later, newer one prints a warning naming
