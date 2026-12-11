@@ -285,16 +285,16 @@ allows (push, an ongoing call) go on. The scheduler stays the same; the policy c
 | Foreground, unmetered, not in low-power mode | nothing |
 | Foreground (or Android's stay-connected), metered or in low-power mode | Background |
 | Android's stay-connected, in the background | Background |
-| Background, a call live | ForegroundTransfer, Forwarded, Background |
-| Background, no call | everything but Control and Messages |
+| Background | ForegroundTransfer, Forwarded, Background — a call's classes (Audio, Interactive, LiveVideo) carry traffic only while one runs and are never held, so with no call only Control and Messages go out |
 
 - **Amp** (`AmpRuntime::SetTrafficPolicy`): the classes held wait — a reliable frame stays queued in its order, a lossy
   one waits until its deadline drops it — and `TransferBudget` reports them paused, so HTTPS transfers wait too. The
   scheduler is unchanged; a held class is one that may not go.
 - **The mesh** (`MeshHost::SetDeviceConditions`): the device's conditions (metered, low power, background,
-  stay-connected, a live call) and the table above, as a pure decision; it tells its Amp runtime.
+  stay-connected) and the table above, as a pure decision; it tells its Amp runtime. No call signal is needed: a call
+  answered in the background goes on at once.
 - **The app** reports them: the network monitor's `expensive` (metered or constrained), the operating system's
-  low-power mode and its changes, the app's lifecycle and stay-connected mode, and whether a call is live.
+  low-power mode and its changes, the app's lifecycle and stay-connected mode.
 - **Automatic downloads** already wait through the attachment workflow, which starts a download nobody tapped only
   while `TransferBudget(Background)` is not paused — over HTTPS or Amp alike; the policy holding Background pauses it.
 - **Several paths shaped together:** Amp's direct and relayed paths already share one uplink (§ 6); HTTPS transfers
