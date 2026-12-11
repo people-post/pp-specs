@@ -262,15 +262,20 @@ only with its capabilities) stays the repository's own, guarded.
 This covers unpatched upstream libraries only. A library pp patches or needs in one specific build (pp-cpp-crypto's
 BoringSSL, whose AEAD interface OpenSSL lacks; the SDL3 fork, with its input-method and camera fixes, in pp-cpp-sdl
 since CS022) is never replaced: it keeps its own targets, defines no standard name for others (pp-cpp-core points curl
-at BoringSSL without claiming `OpenSSL::Crypto`), and stops the configure with a message when its own targets already
-exist.
+at BoringSSL without claiming `OpenSSL::Crypto`), and stops the configure with a message when its targets already exist
+from another copy. Targets built from its own source tree (their `SOURCE_DIR` inside the owning repository) are not
+another copy, and the owner reuses them.
 
 A vendored library that looks for its own dependencies with `find_package` (FreeType and libpng finding zlib, curl
 finding its TLS library) must find the chosen target, not a second copy: the adding directory writes a
 `<pkg>-config.cmake` into `CMAKE_FIND_PACKAGE_REDIRECTS_DIR` (CMake 3.24) that points at it, in place of forced
 `ZLIB_*`-style cache values and hand-written config files. Cache values a vendored library reads are set as normal
 variables in the adding directory, with `CMAKE_POLICY_DEFAULT_CMP0077` and `CMAKE_POLICY_DEFAULT_CMP0126` set to `NEW`
-there, so that a library declaring an old minimum version still honours them; they are not forced into the cache.  
+there, so that a library declaring an old minimum version still honours them; they are not forced into the cache. The
+owner's settings for a vendored library are defaults (`if(NOT DEFINED …)`), so a consumer that needs the library
+built differently (SDL's renderer on, say) sets the option before adding the repository and does not reach into its
+`third_party/`. A setting the owner itself depends on is checked, with a message naming it, not forced. Amended
+2026-12-11 (Hongwei), from a consumer that needed the SDL3 fork with its renderer on.  
 **Rationale:** zlib, googletest, sqlite and the SDL aliases each come from two or more repositories, guarded on
 different names or not at all, so a build worked only in the order pp's own builds happened to use. A standard name is
 also what a consumer's own copy (a vendored one or `find_package`) defines.  
