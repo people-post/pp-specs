@@ -118,7 +118,7 @@ An account has three numbers:
 ### 3.3 The receipt
 
 Every entry that moves money is answered by a receipt the bank signs: the entry's fields, `seq`, its hash and the
-previous hash, and the bank's id. Both sides of a payment get it. A receipt is the customer's evidence: an entry the
+previous hash, the account's balance after the entry, and the bank's id. Both sides of a payment get it. A receipt is the customer's evidence: an entry the
 bank signed and then left out of an anchored journal proves the bank cheated (§ 6.4).
 
 ## 4. Deposits and withdrawals
@@ -182,8 +182,10 @@ What makes a custodial bank accountable without trusting it
 
 Each period (a day to start; the period is in `describe`), the bank puts one transaction on the ledger from its anchor
 account (pp-ledger [LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them)):
-the period, the journal's last `seq` and its hash, the root of a **Merkle sum tree** of every account's balance
-(LS005), and the total. One transaction per period, whatever the traffic.
+the period, the journal's last `seq` and its hash, the root of a Merkle tree over the period's entries, the root of a
+**Merkle sum tree** of every account's balance (LS005), and the total. One transaction per period, whatever the
+traffic. The entry tree lets the bank show any entry is in the period with a short path; the hash chain alone would
+need every later entry.
 
 ### 6.2 Proof of reserves
 
@@ -212,7 +214,18 @@ fails.
 A proof that a bank cheated is worth something only if cheating costs the bank. The bank locks a **bond** on the
 ledger that a fraud proof slashes (pp-ledger
 [LS004](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls004--bonds-and-slashing-for-services),
-open). Until LS004 exists, the proofs make cheating visible, not costly.
+proposed; the mechanism in its
+[DESIGN § 4.1](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DESIGN.md#41-the-bond-ls004-proposed)):
+
+- **The anchor is checked when written:** refused when its total exceeds the reserve accounts or `ratio × bond`, or a
+  second time for one period. A bank that is short can't anchor, and a missing anchor is itself a proof.
+- **Proofs the ledger checks alone:** a missing anchor past its deadline; two receipts for one entry; a receipt or an
+  account's balance (from its last receipt) the bank could not show in its anchored trees when challenged.
+- **The slash** pays a bounty to the prover and the rest to the customers, in proportion to their balances in the last
+  good anchor, each claiming with their own proof.
+- **Release** is a claim after a cooling-off period past the bank's last anchor.
+
+Until LS004 is built, the proofs make cheating visible, not costly.
 
 ## 7. Who runs banks
 

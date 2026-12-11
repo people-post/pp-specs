@@ -20,7 +20,8 @@ names and the period.
 ## Open
 
 - **BA012:** the anchor's and the sum tree's formats, with pp-ledger LS005.
-- **The bond:** pp-ledger LS004 (what counts as proof, who receives the slashed amount, the release).
+- **The bond:** pp-ledger LS004, now proposed (people-post/pp-ledger#206): proofs the ledger checks alone,
+  challenges for what the bank left out, the slash shared by the prover and the customers, release by claim.
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **Legal:** custody of value, even small, before mainnet.
 

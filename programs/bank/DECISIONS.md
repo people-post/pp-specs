@@ -141,4 +141,6 @@ cashier (the small bank runs on the mesh, beside a node).
 **Status:** Open  
 **Decision:** To design with pp-ledger's LS005 (whose format is open): the anchor transaction's fields, the sum tree's
 leaf (the account's salted id, its balance), how a leaf's salt is given to its account, and the period. Then their
-vectors in `contracts/bank`.
+vectors in `contracts/bank`. Two needs are fixed by the bond (pp-ledger LS004): the anchor carries a Merkle root over
+the period's journal entries (so the bank answers a challenge with a short path), and a receipt carries the account's
+balance after its entry (so a balance left out can be challenged).
