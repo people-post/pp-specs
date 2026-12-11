@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012), and section 8, building pp inside another project (2026-12-11; CS013–CS019)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), and section 9, where third-party code lives (2026-12-11; CS020–CS021)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -476,3 +476,46 @@ the consumer jobs are what make the others stay true.
 in every repository, and pins and sibling builds are source builds. Revisit when a consumer needs pre-built libraries.
 A smaller build for one module (live alone is about 750 steps today) is a separate question: narrower targets, as the
 card has.
+
+## 9. Where third-party code lives, and fetching it once
+
+**Status:** accepted, 2026-12-11
+([CS020](DECISIONS.md#cs020--every-third-party-library-has-one-home-chosen-by-what-it-is),
+[CS021](DECISIONS.md#cs021--a-machine-fetches-a-pinned-repository-once)).
+
+A library has so far lived near the lowest repository that first used it. That is clear on one dependency path but not
+across two: pp-cpp-core and pp-cpp-ui each carry zlib, pp-node and pp-dude each carry sqlite, pp-cpp-core and pp-ledger
+each carry googletest. HTTP is done three ways: pp-ledger's modified copy of cpp-httplib, pp-node's own status server,
+and pp-cpp-core's curl client. pp keeps its own copy of what its products depend on; the question is where each copy
+lives.
+
+**Every third-party library has one home, chosen by what it is**
+([CS020](DECISIONS.md#cs020--every-third-party-library-has-one-home-chosen-by-what-it-is)):
+
+1. **Part of a module's job: that module's repository.** It patches and upgrades the library, and others reach it only
+   through its targets. pp-cpp-crypto: BoringSSL, libsodium, ML-KEM, ML-DSA. pp-cpp-ui: the SDL3 fork, SDL3_image,
+   FreeType, HarfBuzz, libpng, lunasvg. pp-cpp-comms: Opus. pp-cpp-mesh: miniupnpc. pp-ledger: CLI11. pp-dude:
+   qrcodegen, quirc. pp-cpp-core: curl.
+2. **A building block several repositories need: one pp capability.** JSON is pp-cpp-common's (`common/io/Json.h`); no
+   other JSON library enters pp. HTTP becomes one library, server, client and websockets: pp-ledger's copy of
+   cpp-httplib moves to a narrow standalone target in pp-cpp-core's net (as the card is, SC010), so pp-ledger uses it
+   without the rest of pp-cpp-core, and pp-node's status server moves onto it. Whether its client replaces curl is a
+   later question.
+3. **Leaf plumbing no module owns: `pp-cpp-third-party`.** zlib, sqlite and googletest, each pp's own copy with its
+   provenance (version, upstream commit, license, local patches) in `UPSTREAM.json`, each its own target under its
+   standard name (CS015), the repository depending on nothing. A repository that needs one pins it; the copies in
+   pp-cpp-core, pp-cpp-ui, pp-node, pp-dude and pp-ledger go. Not pp-cpp-common: every fetch of it would carry sqlite
+   and googletest, and pp-cpp-ui does not depend on it.
+
+A library moves to its module's repository the day pp has to patch it for that module.
+
+**A machine fetches a pinned repository once**
+([CS021](DECISIONS.md#cs021--a-machine-fetches-a-pinned-repository-once)): `PpFetchPin` keeps a mirror of each
+repository it fetches in one cache directory per machine (`PP_FETCH_CACHE`, by default the user's cache directory),
+clones each pin from it, and goes to the network only for a tag the mirror lacks. CI keeps the cache between runs. Today
+each new build directory (a worktree, a CI job) clones every pinned repository again.
+
+**Order:** with § 8's, by owner: `pp-cpp-third-party` created and filled (Base), then each repository drops its copies
+at its § 8 step. The HTTP move: pp-ledger's owner first says which of its changes to cpp-httplib are general and which
+belong to the ledger; then pp-cpp-core takes the general library, pp-ledger moves onto it, and pp-node's status server
+follows. The fetch cache goes into `PpFetchPin` in pp-cpp-common and reaches the copies with § 8.

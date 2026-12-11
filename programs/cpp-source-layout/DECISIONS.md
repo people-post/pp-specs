@@ -352,3 +352,42 @@ documented way, next to CS010's modes.
 repository's own PR, as CS010 does for its own modes.  
 **Alternatives rejected:** building the consumer fully (a configure finds every problem listed; the card consumer builds
 because it is small).
+
+## CS020 — Every third-party library has one home, chosen by what it is
+
+**Date:** 2026-12-11  
+**Status:** Accepted (Hongwei, 2026-12-11)  
+**Decision:** pp keeps its own copy of what its products depend on, one copy per library, in one home:
+
+1. A library that is part of a module's job lives in that module's repository, which patches and upgrades it; others
+   reach it only through that repository's targets (pp-cpp-crypto's BoringSSL, pp-cpp-ui's SDL3 fork, pp-cpp-comms'
+   Opus, …).
+2. A building block several repositories need is one pp capability: JSON is pp-cpp-common's, and no other JSON library
+   enters pp; HTTP (server, client, websockets) is one library in a narrow standalone target of pp-cpp-core's net, made
+   from pp-ledger's copy of cpp-httplib, which pp-ledger and pp-node's status server then use.
+3. Leaf plumbing no module owns (zlib, sqlite, googletest) lives in `pp-cpp-third-party`, which depends on nothing: each
+   library its own target under its standard name (CS015), its provenance and local patches in `UPSTREAM.json`.
+
+A library moves to a module's repository when pp has to patch it for that module. A repository never carries a second
+copy of a library that has a home (pp-node's and pp-dude's sqlite both come from `pp-cpp-third-party`, in place of CS015's example
+of pp-dude keeping its own).  
+**Rationale:** "Near the lowest first user" is clear on one dependency path, not across two: zlib, sqlite and googletest
+each have two copies, and HTTP is done three ways. A home by kind gives each copy an owner who upgrades and patches it,
+one version, and one place a security fix goes.  
+**Alternatives rejected:** fetching leaf libraries from upstream at a listed version (pp keeps its own copies of what
+its products depend on); one repository for every third-party library (a bump to any library would wait on one release,
+a large fetch, and SDL3's patches belong with the UI's owner); leaf libraries in pp-cpp-common (every fetch of it would
+carry them, and pp-cpp-ui does not depend on it).
+
+## CS021 — A machine fetches a pinned repository once
+
+**Date:** 2026-12-11  
+**Status:** Accepted (Hongwei, 2026-12-11)  
+**Decision:** `PpFetchPin` keeps a mirror of each repository it fetches in one cache directory per machine
+(`PP_FETCH_CACHE`, by default the user's cache directory; empty turns it off), clones each pin from the mirror, and
+fetches from the network only a tag the mirror does not have. A packaged build may use the cache: a pin is a tag, and
+the mirror holds the same commits. CI keeps the cache directory between runs, keyed by the pin list.  
+**Rationale:** each new build directory (a worktree per branch, every CI job) clones every pinned repository again; with
+googletest and the third-party sources in pinned repositories (CS020), one cache covers all of it.  
+**Alternatives rejected:** a shared `FETCHCONTENT_BASE_DIR` (build directories of different pins would overwrite each
+other's sources); a download cache for googletest alone (the pinned pp repositories are most of the traffic).
