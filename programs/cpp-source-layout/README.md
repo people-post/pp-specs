@@ -391,7 +391,8 @@ then in pp-node and pp-dude; then 3 and 5, across the three in pin order; 6 when
 
 ## 8. Building pp inside another project
 
-**Status:** proposed, 2026-12-11 ([CS013–CS019](DECISIONS.md#cs013--every-repositorys-root-can-be-added-by-another-project)).
+**Status:** proposed, 2026-12-11
+([CS013–CS019](DECISIONS.md#cs013--every-repositorys-root-can-be-added-by-another-project)).
 
 A product outside pp that added pp-cpp-comms with `add_subdirectory`, beside its own googletest, SDL3 and pp-cpp-ui,
 hit five problems, each fixed only for its own case so far:
@@ -426,16 +427,21 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
 3. **A vendored library is added once, under its standard name**
    ([CS015](DECISIONS.md#cs015--a-vendored-library-is-added-once-under-its-standard-name)): each repository adds it only
    if neither its standard imported target (`ZLIB::ZLIB`, `PNG::PNG`, `CURL::libcurl`, `SQLite::SQLite3`,
-   `GTest::gtest`, `SDL3::SDL3`, `Opus::opus`, `OpenSSL::Crypto`, …) nor its plain target exists, and pp code links
-   only the standard name, and each goes into the adding directory's binary folder, never a fixed path. The first one
-   added wins, a consumer's own included. A repository never vendors a library
-   that a repository it depends on already provides (pp-dude takes sqlite from pp-node and the SDL aliases from
-   pp-cpp-ui).
+   `GTest::gtest`, `Opus::opus`, …) nor its plain target exists. pp code links only the standard name, and each library
+   goes into the adding directory's binary folder, never a fixed path. The first one added wins, a consumer's own
+   included. A library with no standard name is guarded on its plain target. A repository
+   never vendors a library that a repository it depends on always provides (pp-dude takes the SDL aliases from
+   pp-cpp-ui; it keeps its own guarded sqlite, which pp-node adds only with its capabilities). A library pp patches
+   (BoringSSL, the SDL3 fork) is never replaced: it keeps its own targets and stops the configure if they exist. A
+   vendored library's own `find_package` is redirected to the chosen target (`CMAKE_FIND_PACKAGE_REDIRECTS_DIR`), and
+   its settings are plain variables with CMP0077 and CMP0126 set to `NEW`.
 4. **The root's pins win; a nested list fills the gaps and warns**
    ([CS016](DECISIONS.md#cs016--the-roots-pins-win-a-nested-list-fills-gaps-and-warns)): the first `pp_pin` of a
-   library in a configure is the one used. A later, different one prints a warning naming both. Every repository
-   keeps its dependencies' tags in a `cmake/PpPins.cmake` read through `PpFetchPin`, the libraries below pp-cpp-core
-   included.
+   library in a configure is the one used, and a `-D` tag wins over all. A later, newer one prints a warning naming
+   both; older ones get one summary line. Local sources (`PP_SIBLINGS_DIR`, `*_SOURCE_DIR`) stay the root's choice.
+   Every repository keeps its dependencies' tags, pp-specs included, in a `cmake/PpPins.cmake` read through
+   `PpFetchPin`, the libraries below pp-cpp-core included, under the cache names CI already passes. `PpFetchPin`'s
+   canonical copy moves to pp-cpp-common (amending CS012).
 5. **A consumer may pin just the top**
    ([CS017](DECISIONS.md#cs017--a-consumer-may-pin-one-repository-and-take-its-set)): `pp_pins_from(pp-cpp-comms)`
    adopts that repository's pin list for everything below it, so one tag names a set its CI tested together. The
@@ -443,8 +449,9 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
 6. **A repository changes nothing outside its own targets**
    ([CS018](DECISIONS.md#cs018--a-repository-changes-nothing-outside-its-own-targets)): its own settings are
    `PP_<REPO>_*` (version, tests, options; `PP_*` alone is for what the whole build shares, such as `PP_HEADLESS`, so
-   CS011's `PP_VERSION` and `PP_BUILD_TESTS` become per repository), and it forces no cache value, no build type, and
-   no directory-wide definitions or options in a module included into another project's scope. A setting a consumer must share (the MSVC runtime, `NOMINMAX`) is documented, not imposed.
+   CS011's `PP_VERSION` and `PP_BUILD_TESTS` become per repository), and it forces no cache value, no build type, and no
+   directory-wide definitions or options in a module included into another project's scope. A setting a consumer must
+   share (the MSVC runtime, `NOMINMAX`) is documented, not imposed.
 7. **What a consumer needs is written down and built in CI**
    ([CS019](DECISIONS.md#cs019--the-consumer-contract-is-written-down-and-configured-in-ci)): each repository's
    `docs/BUILD.md` says how another project adds it (CMake version, languages, C++ standard, Windows settings, the
@@ -452,13 +459,18 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
    does) that defines its own googletest and zlib first and adds the repository the documented way.
 
 **Order:** each owner in pin order, one release each and no wire change:
-1. pp-cpp-core: `PpFetchPin` (4, 5; its copies follow), then 2, 3, 6 and its consumer job.
-2. pp-cpp-common, pp-cpp-crypto, pp-cpp-ui.
+1. `PpFetchPin` with first-wins and `pp_pins_from` (4, 5), its canonical copy in pp-cpp-common and pp-cpp-core's copy
+   checked against it; the other copies follow at their next pins.
+2. pp-cpp-common and pp-cpp-crypto; then pp-cpp-core (2, 3, 6 and its consumer job; pp-node and pp-dude set their own
+   build type before core stops forcing Release); then pp-cpp-ui, after its CI configures iOS and Android and its
+   consumer job is in place, since most of its forced values are SDL options that matter on the phones.
 3. pp-cpp-mesh-types, pp-cpp-amp, pp-cpp-mesh.
 4. pp-cpp-comms (1, with a "live alone" consumer), and pp-ledger's library.
-5. pp-node, then pp-dude and pp-ledger-apps (dropping their second copies of sqlite and the SDL aliases).
+5. pp-node, then pp-dude and pp-ledger-apps (pp-dude dropping its second copy of the SDL aliases).
 
-Rule 1 and the consumer jobs are what make the others stay true.
+These rules bind a repository that another project adds or includes. Apps (pp-dude, pp-ledger-apps) are only ever roots:
+their root sets what it needs, and an app that runs a dependency's tests turns that dependency's option on. Rule 1 and
+the consumer jobs are what make the others stay true.
 
 **Not proposed:** installed CMake packages (`find_package` of a pre-built pp). They would need install and export rules
 in every repository, and pins and sibling builds are source builds. Revisit when a consumer needs pre-built libraries.
