@@ -215,7 +215,9 @@ to pp-cpp-core first. Only modules loaded after the fetch (the warning flags) mo
 `pp_pin_make_available`. When the repository is not the top-level project (`PROJECT_IS_TOP_LEVEL` false), its root
 builds only what the consumer asked for (`PP_CAPABILITIES`, its modules, with what they need), and none of what only its
 own CI uses: the compiler cache, the global Windows settings, tests, labs and tools. pp's apps may keep including the
-app modules (`PpCore.cmake`, `PpComms.cmake`), which build the same targets.  
+app modules (`PpCore.cmake`, `PpComms.cmake`), which build the same targets. An app repository (pp-dude,
+pp-ledger-apps) is only ever a root, so this decision does not apply to it, and its root may set what a root sets
+(CS018 binds what other projects add or include).  
 **Rationale:** Adding a dependency's root is how a CMake project expects to consume a source dependency, and it is what a
 product outside pp did. Today pp-cpp-core's, pp-cpp-comms' and pp-node's roots are written only for their own CI.  
 **Alternatives rejected:** documenting the app modules as the only way in (each consumer would then copy a pp app's root:
@@ -231,10 +233,14 @@ entry points to keep equal).
 `PROJECT_IS_TOP_LEVEL`; a pp app's root turns on the ones it runs, a dependency's tests included. The shared
 `PP_BUILD_TESTS` (CS011) becomes the root's own switch: a nested repository reads its own name, so a consumer turning on
 its tests does not build every dependency's. An app or tool that writes to a fixed place in the build folder (pp-node's
-binaries, which its scripts look for) does so only at the top level. A lab or tool that needs more than the repository's default build (tests on, a
+binaries, which its scripts look for) does so only at the top level. An app that runs a dependency's tests in its own
+tree turns that dependency's option on explicitly; nothing runs there by default. Warnings as errors
+(`PP_<REPO>_WARNINGS_AS_ERRORS`) also default to the top level, unless the root sets the shared `PP_WARNINGS_AS_ERRORS`:
+a consumer's newer compiler should not fail on a dependency's warnings. A lab or tool that needs more than the repository's default build (tests on, a
 non-headless build) stays off by default even at the top level and is turned on by the CI job that runs it, so a
 top-level configure of any supported mode still succeeds. googletest is added only when some tests are on, only if
-`GTest::gtest` does not exist, and in the adding directory's binary folder (CS015). pp uses one googletest version.  
+`GTest::gtest` does not exist, and in the adding directory's binary folder (CS015). pp uses one googletest version,
+1.14.0, until every repository moves together.  
 **Rationale:** A dependency's tests are its own CI's business. With them on by default, a consumer builds them and their
 googletest meets its own. pp-ledger's `PP_LEDGER_BUILD_APPS` already works this way.  
 **Alternatives rejected:** asking consumers to turn tests off (each finds out by a configure error, as this one did).
@@ -248,8 +254,10 @@ googletest meets its own. pp-ledger's `PP_LEDGER_BUILD_APPS` already works this 
 `CURL::libcurl`, `SQLite::SQLite3`, `GTest::gtest`, `SDL3::SDL3`, `Opus::opus`, `OpenSSL::Crypto`, …) nor its plain
 target exists. When it adds it, it also defines the standard name as an alias, and its binary folder is under the
 adding directory's (`${CMAKE_CURRENT_BINARY_DIR}`), never a fixed `${CMAKE_BINARY_DIR}/…` path another project may use
-too. pp code links only the standard name. The first one added wins, a consumer's own included. A repository never vendors a library that a repository it depends on
-already provides. Cache values a vendored library reads are set as normal variables in the adding directory (CMP0077),
+too. A library with no standard name (qrcodegen, quirc) is guarded on its plain target, and no alias is invented. pp
+code links only the standard name. The first one added wins, a consumer's own included. A repository never vendors a
+library that a repository it depends on always provides; a library a dependency adds only in some configurations
+(pp-node adds sqlite only with its capabilities) stays the repository's own, guarded. Cache values a vendored library reads are set as normal variables in the adding directory (CMP0077),
 not forced into the cache.  
 **Rationale:** zlib, googletest, sqlite and the SDL aliases each come from two or more repositories, guarded on different
 names or not at all, so a build worked only in the order pp's own builds happened to use. A standard name is also what a
@@ -261,16 +269,24 @@ one repository owning every third-party library (an edge from repositories that 
 
 **Date:** 2026-12-11  
 **Status:** Proposed  
-**Decision:** In one configure, the first `pp_pin` of a library is the one used. A later `pp_pin` of it with a different
-tag changes nothing and prints a warning naming both tags and who asked for each. Every repository keeps its
-dependencies' tags in its own `cmake/PpPins.cmake`, read through `PpFetchPin`: the libraries below pp-cpp-core too, in
-place of their hard-coded `*_GIT_TAG` defaults and implicit sibling paths. `PpFetchPin` stays a byte copy of
-pp-cpp-core's in each of them, under CS012's check.  
+**Decision:** In one configure, the first `pp_pin` of a library is the one used; a later `pp_pin` of it changes nothing. A
+`-D<PREFIX>_GIT_TAG` on the command line wins over every list, on the first configure too. When a later tag is newer than
+the one used (the build may lack something that repository needs), it prints a warning naming both tags and who asked
+for each; an older one (the usual case: an app ahead of a library's own list) gets one summary status line. The warning
+is expected on main and is not a CI failure (a release branch's pins are checked separately). A local source
+(`PP_<X>_SOURCE_DIR`, `PP_SIBLINGS_DIR`) is the root's choice, made on its command line or cache, and applies whichever
+list pinned the library; a nested list cannot set one. Every repository keeps its dependencies' tags in its own
+`cmake/PpPins.cmake`, read through `PpFetchPin`: the libraries below pp-cpp-core too, in place of their hard-coded
+`*_GIT_TAG` defaults and implicit sibling paths, and pp-specs as a `FILES_ONLY` pin wherever tests read its vectors.
+The cache names stay as they are (`PP_CPP_<LIB>_GIT_TAG`, `PP_CPP_<LIB>_SOURCE_DIR`): CI jobs and labs pass them.
+`PpFetchPin` stays a byte copy of pp-cpp-core's in each repository, under CS012's check, and pp-cpp-core's first-wins
+release comes before any library adopts a pin list (with today's `PpFetchPin` a nested list would win).  
 **Rationale:** The root owns the version set (CR012), but `pp_pin` follows a pin that "moved", so a nested repository's
 list, read later, replaces the root's tags. Without a pin list, a library's own defaults (pp-ledger's pp-cpp-core v2.3.0)
 were nobody's choice. A warning is how a consumer learns that its pin and a dependency's disagree.  
 **Alternatives rejected:** failing on any disagreement (a consumer could not take a fix one library ahead of the set);
-the last pin wins (today's behaviour: the root loses).
+the last pin wins (today's behaviour: the root loses); a warning for every difference (an app configure would print
+one per lagging library).
 
 ## CS017 — A consumer may pin one repository and take its set
 
@@ -295,8 +311,10 @@ tools, its options. A name without a repository (`PP_HEADLESS`, `PP_CAPABILITIES
 `PP_SIBLINGS_DIR`) is reserved for a setting the whole build shares on purpose; `PP_VERSION`, `PP_RELEASE_VERSION` and
 `PP_BUILD_TESTS` (CS011) move to the repository names, the old ones read for one release as CS011 did. A repository,
 whether added as a project or through a module included into another project's scope, sets no cache value outside
-those, and forces none: a forced `PP_HEADLESS` or a dependency's `PP_<REPO>_BUILD_TESTS` overrides what the consumer
-chose. It forces no build type and adds no directory-wide
+those, never another repository's `PP_<OTHER>_*`, and forces none: a forced `PP_HEADLESS` or a dependency's
+`PP_<OTHER>_BUILD_TESTS` overrides what the consumer chose. These rules bind a repository added to or included by
+another project; the top-level project, an app's root above all, sets what it needs for its own build (pp-ledger-apps'
+directory-wide `-ffile-prefix-map`, which keeps build paths out of its dependencies' code, stays). It forces no build type and adds no directory-wide
 definitions, options or include directories to a scope it does not own: definitions go on its targets (`INTERFACE` where
 a consumer needs them; compile options such as MSVC's `/utf-8` likewise). A setting a consumer must share with it (the MSVC runtime library, `NOMINMAX`,
 `_WIN32_WINNT`) is documented (CS019), not imposed.  
