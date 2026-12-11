@@ -22,7 +22,8 @@ full bank's current interface as the spec (its callers authenticate by token, wh
 ## BA002 — Signed calls, two bindings
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); the domain names (`pp-bank:<call>`) and the protocol id are Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10); the names are Proposed in [FORMATS § 2](FORMATS.md#2-names-ba002)
+(`pp-bank:<call>` and `pp-bank:receipt` at version 1, `/pp/rpc/bank/1.0.0`, `POST <base>/<call>`)  
 **Decision:** A bank call is defined once (its signed bytes, fields, the order of its checks, its refusals) and carried
 by two bindings, as the relay protocol's: HTTPS and Amp (`/pp/rpc/bank/1.0.0`, with `watch`). The signature covers a
 domain, the version, the audience (the bank's transport PeerId, as its certificate says), the call's fields and a
@@ -68,7 +69,8 @@ once anchored.
 ## BA006 — Anchors, per-account proofs, and a journal for auditors
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); the period (a day to start) and the formats are Proposed  
+**Status:** Accepted (Hongwei, 2026-12-10); the period is Proposed in [FORMATS § 3](FORMATS.md#3-periods-ba006)
+(12,343 slots, about a day, set per network; the anchor due within 3,086 slots after) and the formats in BA012  
 **Decision:** Each period a bank anchors on the ledger, in one transaction, the journal's last number and hash and the
 root and total of a Merkle sum tree of its accounts' balances (pp-ledger LS001, LS005). Anyone can compare the total
 with the bank's reserve accounts; each account can fetch the proof its balance is included, its leaf hidden behind a
@@ -138,10 +140,33 @@ the full bank (the small bank runs on the mesh, beside a node).
 
 ## BA012 — The anchor's and the proof's formats
 
-**Date:** 2026-12-10  
-**Status:** Open  
-**Decision:** To design with pp-ledger's LS005 (whose format is open): the anchor transaction's fields, the sum tree's
-leaf (the account's salted id, its balance), how a leaf's salt is given to its account, and the period. Then their
-vectors in `contracts/bank`. Two needs are fixed by the bond (pp-ledger LS004): the anchor carries a Merkle root over
-the period's journal entries (so the bank answers a challenge with a short path), and a receipt carries the account's
-balance after its entry (so a balance left out can be challenged).
+**Date:** 2026-12-10; the formats 2026-12-11  
+**Status:** Proposed (2026-12-11; was Open); the ledger's side is pp-ledger's to agree (LS004, LS005)  
+**Decision:** The formats are [FORMATS.md](FORMATS.md):
+1. **SHA-256, tagged** `pp-bank/<name>/v1`, for everything the ledger checks: the ledger's own hash, so its checks need
+   nothing new.
+2. **The journal entry** lists a leg per account it touches, each with the account's balance after it; its hash chains
+   the journal. **The receipt** is the entry's body signed under `pp-bank:receipt` with a receipt key the bond record
+   lists (keys are only added, so old receipts keep checking).
+3. **Two trees per anchor:** the period's entries (so an entry is shown with a short path), and the balances as a Merkle
+   sum tree whose nodes hash both children's values (so no parent claims a sum its children don't make). A leaf's id is
+   salted per account and per period: only the account can find its leaf, and leaves don't link across periods.
+4. **Generic bonds on the ledger** (with pp-ledger's review): seven transaction types named by what they do
+   (`T_BOND_LOCK` … `T_CLAIM_SHARE`), each with a `u8 kind` (1 = a bank) and a kind-versioned body, so a sequencer
+   or a keeper is a new kind later, not new types. A bond fixes its schedule when locked (periods never move under a
+   running bond); a reserve account co-signs and backs one bond only; the reserve check is a snapshot at each anchor.
+5. **The anchor** (`T_SERVICE_ANCHOR`, kind 1) carries the bank id, the period, the last `seq`, the journal's head, the
+   entry count, both roots and the total. The ledger refuses one out of order, out of its window, or with a total above
+   the reserve accounts or `ratio × amount`.
+6. **Challenges** carry the bank's own receipt; the ledger rebuilds the entry hash and the leaf from it, so the bank
+   answers with a path only. **A customer claims its share** of a slash with its own account proof, its key (from which
+   the ledger computes its Account ID) and its signature. The parameters are per network in seconds (LS010), with caps
+   on what the ledger checks.
+
+Two needs are the bond's (pp-ledger LS004): the anchor's entries root, and the receipt's balance after its entry.
+
+**Rationale:** Each check the ledger makes stays mechanical: a signature, a hash, a path, a sum. A salted, per-period
+leaf id keeps an account's balance private while letting it prove its own inclusion.  
+**Alternatives rejected:** BLAKE2b-256 (the app's identity hash, but new to the ledger's checks); one salt for all
+periods (an account's leaves would link across anchors to anyone who saw one); a sum tree hashing only the node's own
+value (a parent could claim a sum its children don't make).
