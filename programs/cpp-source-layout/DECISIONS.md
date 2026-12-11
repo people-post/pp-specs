@@ -228,9 +228,10 @@ entry points to keep equal).
 **Status:** Proposed  
 **Decision:** Every option that adds tests, labs, tools, demos or apps (`PP_BUILD_TESTS`, `PP_<REPO>_BUILD_TESTS`,
 `…_BUILD_LAB`, `PP_NODE_BUILD_APPS`, …) defaults to the `PROJECT_IS_TOP_LEVEL` of the repository that declares it; a pp
-app's root turns on the ones it runs. googletest is added only when some tests are on, only if `GTest::gtest` does not
-exist, and in the adding directory's binary folder, never a fixed `${CMAKE_BINARY_DIR}/…` path. pp uses one googletest
-version.  
+app's root turns on the ones it runs. A lab or tool that needs more than the repository's default build (tests on, a
+non-headless build) stays off by default even at the top level and is turned on by the CI job that runs it, so a
+top-level configure of any supported mode still succeeds. googletest is added only when some tests are on, only if
+`GTest::gtest` does not exist, and in the adding directory's binary folder (CS015). pp uses one googletest version.  
 **Rationale:** A dependency's tests are its own CI's business. With them on by default, a consumer builds them and their
 googletest meets its own. pp-ledger's `PP_LEDGER_BUILD_APPS` already works this way.  
 **Alternatives rejected:** asking consumers to turn tests off (each finds out by a configure error, as this one did).
@@ -242,8 +243,9 @@ googletest meets its own. pp-ledger's `PP_LEDGER_BUILD_APPS` already works this 
 **Decision:** A repository adds a vendored or fetched third-party library only if neither its standard imported target
 (the name its own CMake package or CMake's `Find` module gives it: `ZLIB::ZLIB`, `PNG::PNG`, `Freetype::Freetype`,
 `CURL::libcurl`, `SQLite::SQLite3`, `GTest::gtest`, `SDL3::SDL3`, `Opus::opus`, `OpenSSL::Crypto`, …) nor its plain
-target exists. When it adds it, it also defines the standard name as an alias. pp code links only the standard name. The
-first one added wins, a consumer's own included. A repository never vendors a library that a repository it depends on
+target exists. When it adds it, it also defines the standard name as an alias, and its binary folder is under the
+adding directory's (`${CMAKE_CURRENT_BINARY_DIR}`), never a fixed `${CMAKE_BINARY_DIR}/…` path another project may use
+too. pp code links only the standard name. The first one added wins, a consumer's own included. A repository never vendors a library that a repository it depends on
 already provides. Cache values a vendored library reads are set as normal variables in the adding directory (CMP0077),
 not forced into the cache.  
 **Rationale:** zlib, googletest, sqlite and the SDL aliases each come from two or more repositories, guarded on different
@@ -273,7 +275,9 @@ the last pin wins (today's behaviour: the root loses).
 **Status:** Proposed  
 **Decision:** `pp_pins_from(<repo>)` reads that pinned repository's `cmake/PpPins.cmake` as the consumer's defaults for
 everything below it. A consumer pins the one pp repository it uses (for example `pp-cpp-comms`) and gets the set that
-repository's CI tested together; its own `pp_pin`s, read first, still win (CS016). pp's apps keep their explicit lists.  
+repository's CI tested together; its own `pp_pin`s, read first, still win (CS016). Such an override makes a build that
+repository's CI never ran, which CS016's warning says; `pp_pins_from` alone is the tested way. pp's apps keep their
+explicit lists.  
 **Rationale:** A consumer outside pp should not have to know eight library tags that work together. The tag of the top
 repository already names a tested set.  
 **Alternatives rejected:** a separate release-set repository or tag (one more thing to move on every release); installed
@@ -286,7 +290,7 @@ packages (see the README, § 8).
 **Decision:** A repository, whether added as a project or through a module included into another project's scope, sets no
 cache value outside its own `PP_<REPO>_*` and `PP_*` options. It forces no build type and adds no directory-wide
 definitions, options or include directories to a scope it does not own: definitions go on its targets (`INTERFACE` where
-a consumer needs them). A setting a consumer must share with it (the MSVC runtime library, `NOMINMAX`,
+a consumer needs them; compile options such as MSVC's `/utf-8` likewise). A setting a consumer must share with it (the MSVC runtime library, `NOMINMAX`,
 `_WIN32_WINNT`) is documented (CS019), not imposed.  
 **Rationale:** Forced `BUILD_SHARED_LIBS`, `BUILD_TESTING` and `ZLIB_*` values, a forced Release build type and a
 directory-wide `PP_HEADLESS=1` all reach the consumer's own targets today.  

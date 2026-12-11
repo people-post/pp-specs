@@ -421,13 +421,14 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
    (`PpCore.cmake`, `PpComms.cmake`): both ways build the same targets.
 2. **Tests, labs and tools are on only at the top level**
    ([CS014](DECISIONS.md#cs014--tests-labs-and-tools-default-to-the-top-level-project)): each such option defaults to
-   `PROJECT_IS_TOP_LEVEL`. googletest comes in only when some tests are on, guarded on `GTest::gtest`, in the adding
-   directory's own binary folder.
+   `PROJECT_IS_TOP_LEVEL`; a lab or tool that needs more than the default build stays off and its CI job turns it on.
+   googletest comes in only when some tests are on, guarded on `GTest::gtest`.
 3. **A vendored library is added once, under its standard name**
    ([CS015](DECISIONS.md#cs015--a-vendored-library-is-added-once-under-its-standard-name)): each repository adds it only
    if neither its standard imported target (`ZLIB::ZLIB`, `PNG::PNG`, `CURL::libcurl`, `SQLite::SQLite3`,
    `GTest::gtest`, `SDL3::SDL3`, `Opus::opus`, `OpenSSL::Crypto`, …) nor its plain target exists, and pp code links
-   only the standard name. The first one added wins, a consumer's own included. A repository never vendors a library
+   only the standard name, and each goes into the adding directory's binary folder, never a fixed path. The first one
+   added wins, a consumer's own included. A repository never vendors a library
    that a repository it depends on already provides (pp-dude takes sqlite from pp-node and the SDL aliases from
    pp-cpp-ui).
 4. **The root's pins win; a nested list fills the gaps and warns**
@@ -438,7 +439,7 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
 5. **A consumer may pin just the top**
    ([CS017](DECISIONS.md#cs017--a-consumer-may-pin-one-repository-and-take-its-set)): `pp_pins_from(pp-cpp-comms)`
    adopts that repository's pin list for everything below it, so one tag names a set its CI tested together. The
-   consumer's own `pp_pin`s, read first, still win.
+   consumer's own `pp_pin`s, read first, still win, with a warning: the result is a set nobody tested.
 6. **A repository changes nothing outside its own targets**
    ([CS018](DECISIONS.md#cs018--a-repository-changes-nothing-outside-its-own-targets)): no forced cache values other
    than its own `PP_<REPO>_*`, no build type, and no directory-wide definitions or options in a module included into
