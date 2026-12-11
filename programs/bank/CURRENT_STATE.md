@@ -1,0 +1,32 @@
+# Bank — current state
+
+**As of:** 2026-12-10
+
+The design is drafted and in review; nothing is built. Cashier's bank project (BK001–BK028, not live) and the
+exchange (EX) were designed before this program; they take up the full profile when they are next worked
+on.
+
+## Settled (Accepted)
+
+BA001 one API, two profiles · BA002 signed calls, two bindings · BA003 every request signed · BA004 idempotent calls,
+signed receipts · BA005 a hash-chained journal · BA006 anchors, per-account proofs, the journal for auditors · BA010
+anyone may run a bank · BA011 `pp-bank`, its own repository.
+
+## Proposed
+
+BA007 one token under a cap · BA008 deposits recent then final · BA009 holds and `settle` · and in BA002 / BA006 the
+names and the period.
+
+## Open
+
+- **BA012:** the anchor's and the sum tree's formats, with pp-ledger LS005.
+- **The bond:** pp-ledger LS004 (what counts as proof, who receives the slashed amount, the release).
+- **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
+- **Legal:** custody of value, even small, before mainnet.
+
+## Steps
+
+1. Accept this design (the Proposed entries).
+2. `contracts/bank`: the calls, refusals and receipts, with vectors.
+3. `pp-bank`: the journal and receipts, then deposits and withdrawals on the testnet, then anchors and proofs, then
+   `settle` and holds (DESIGN § 10).

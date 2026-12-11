@@ -1,0 +1,260 @@
+# Bank — design
+
+**Status:** Design, in review. Decisions: [DECISIONS.md](DECISIONS.md).
+
+## 1. Two kinds of bank, one API
+
+A bank keeps everyday balances off the ledger and settles on it
+([NS008](../node-services/DECISIONS.md#ns008--banks-are-the-fast-value-tier-custodial-first)): a coffee, a minute of
+a relay's time, a deposit to be let into a community are too small and too frequent for a block and its fee.
+
+| | **Full bank** (cashier) | **Small bank** (`pp-bank`) |
+|---|---|---|
+| For | institutions: People Post's products, the exchange, large merchants | everyone on the mesh: daily spending, paying node services |
+| Runs | the org's (or an institution's) servers, behind its products | beside a node, by anyone (the org's is the default) |
+| Callers | institutions, acting on wallets they name | accounts, each its own wallet |
+| Tokens | several | one: `pp_credit`, 1:1 with the ledger token |
+| Size | large balances, back office, staff | a cap per account, a daily withdrawal limit |
+| Checkable by | auditors | anyone: anchors and per-account proofs on the ledger |
+
+Both speak **one API**: a set of calls in two profiles, the small one a subset of the full one
+([BA001](DECISIONS.md#ba001--one-bank-api-two-profiles)). An app or a node service is written against the small
+profile and works with either bank. The full profile adds what institutions need; a small bank answers those calls
+`unsupported`.
+
+The layers stay as node-services drew them: **the ledger is truth** (order, time, value, proofs), **banks are fast
+value**, nodes carry data and never hold value, devices hold the keys.
+
+## 2. Calls
+
+### 2.1 Signed, whatever carries them
+
+A bank call is a request and its answer, the same whatever carries it
+([BA002](DECISIONS.md#ba002--signed-calls-two-bindings)), as the relay protocol's
+([contracts/relay PROTOCOL](../../contracts/relay/PROTOCOL.md)):
+
+```
+domain ‖ 00 ‖ u8 version ‖ LenUtf8 audience ‖ …the call's fields… ‖ i64 timestamp ‖ ext area
+```
+
+- **domain:** `pp-bank:<call>` (§ 2.4). **audience:** the bank's transport PeerId, the one its certificate certifies;
+  a call signed for another bank is refused (`wrong_audience`).
+- **Two bindings:** HTTPS (`POST <base>/<call>`, JSON) and Amp (`/pp/rpc/bank/1.0.0`, the same request and answer
+  objects as frames, plus `watch`, § 2.5). Over Amp the audience must also be the PeerId the session authenticated.
+- **The bank signs its answers** to money calls: the receipt (§ 3.3) is the answer.
+
+### 2.2 Who calls
+
+Every request is signed; there are no bearer tokens
+([BA003](DECISIONS.md#ba003--every-request-is-signed-the-caller-is-a-key)).
+
+- **Small profile: the account calls for itself.** The wallet is the account (`account:…`); the request is signed by
+  the account's signing key (its Account ID is that key's hash), as its relay calls are. Opening an account takes the provider's registration
+  receipt ([contracts/relay PROVIDER_RECEIPT](../../contracts/relay/PROVIDER_RECEIPT.md)) when the bank's provider
+  asks for one.
+- **Full profile: an institution calls for wallets it names.** The caller is the institution's key (a key set, as a
+  provider's authority); each call names the wallet it acts on, and the bank checks the caller may act on it.
+
+### 2.3 Idempotent, and answered by a receipt
+
+Every call that moves money carries the caller's `key` (unique per caller). The same key with the same fields returns
+the first answer again; the same key with other fields is refused (`key_reused`). A movement's answer is a **receipt**
+signed by the bank ([BA004](DECISIONS.md#ba004--idempotent-calls-every-movement-answered-by-a-signed-receipt)).
+
+### 2.4 The calls
+
+| Call | What it does | Small | Full |
+|---|---|:-:|:-:|
+| `describe` | Profile, token, limits, keys, anchor account, current anchor period (unsigned, cacheable) | ✓ | ✓ |
+| `open` | Open the caller's account (small) or a wallet (full) | ✓ | ✓ |
+| `balance` | Available, held, unfinal (§ 3.2) | ✓ | ✓ |
+| `statement` | The caller's own entries, paged by journal number, with their receipts | ✓ | ✓ |
+| `deposit_account` | The ledger account to send to, leased to this account (§ 4.1) | ✓ | ✓ |
+| `transfer` | Pay another account at this bank | ✓ | ✓ |
+| `hold` / `capture` / `release` | Set money aside, pay from it, give back what is left (§ 5) | ✓ | ✓ |
+| `refund` | A movement back, linked to the original, never more than it | ✓ | ✓ |
+| `settle` | Pay a payment promise (§ 5.1) | ✓ | ✓ |
+| `withdraw` | Send to a ledger account (§ 4.2) | ✓ | ✓ |
+| `anchors`, `proof` | The anchors; this account's inclusion in one (§ 6) | ✓ | ✓ |
+| `watch` (Amp) | A live signal when a receipt for this account is written | ✓ | ✓ |
+| `movement` | One movement of several legs, from several holds | | ✓ |
+| tokens other than `pp_credit` | Wallets in several tokens | | ✓ |
+| `freeze` / `unfreeze` | Nothing out, money in, owed settlements still paid | | ✓ |
+| operators and staff | Roles, approvals above a threshold, the back office | | ✓ |
+| `reconciliation` | The invariants' report at one point in time | | ✓ |
+
+A small bank's operator does the operator's part from the command line (§ 8), not through calls.
+
+### 2.5 Refusals
+
+One list for both profiles, each with its own code: `wrong_audience`, `stale_timestamp`, `bad_signature`,
+`not_registered`, `unknown_account`, `insufficient` (available too small), `over_cap` (the balance would pass the
+account's cap), `over_daily_limit`, `not_final` (a withdrawal of unfinal money), `hold_gone`, `key_reused`,
+`frozen`, `unsupported` (not in this bank's profile), `busy` (try later, as the relay's).
+
+## 3. The money model
+
+### 3.1 The journal
+
+The books are a **journal**: one writer appends entries; each entry names the previous one's hash
+([BA005](DECISIONS.md#ba005--the-books-are-an-append-only-hash-chained-journal)). Balances are derived from it and
+kept beside it for speed, checked against it (cashier's reconciliation invariants, BK015: the journal sums to the
+balances, every hold is covered, no balance below zero). It is not a chain: no consensus, no blocks, which is what makes
+a bank fast; the ledger anchors it (§ 6).
+
+An entry: `seq` (the journal's number), `kind`, the accounts and amounts, the caller's `key`, the time, the previous
+entry's hash, and its own hash. Kinds: `deposit_recent`, `deposit_final`, `transfer`, `hold`, `capture`, `release`,
+`refund`, `settle`, `withdraw_pending`, `withdraw_sent`, `withdraw_final`, `withdraw_failed`, `return_excess`.
+
+### 3.2 Balances
+
+An account has three numbers:
+
+- **available:** what it may spend now;
+- **held:** set aside by holds, payable only through them;
+- **unfinal:** deposits seen on the ledger but not yet final (§ 4.1), spendable inside the bank up to a limit, never
+  withdrawn.
+
+### 3.3 The receipt
+
+Every entry that moves money is answered by a receipt the bank signs: the entry's fields, `seq`, its hash and the
+previous hash, and the bank's id. Both sides of a payment get it. A receipt is the customer's evidence: an entry the
+bank signed and then left out of an anchored journal proves the bank cheated (§ 6.4).
+
+## 4. Deposits and withdrawals
+
+### 4.1 Deposits: recent, then final
+
+A small bank holds one token: `pp_credit`, 1:1 with the ledger token, minor for minor
+([NS009](../node-services/DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)). An account
+asks for a **deposit account**: a ledger account leased to it for a while (cashier BK027's pattern), so a deposit needs
+no memo. The bank follows the ledger itself: `pp-bank` links pp-ledger's library and checks blocks as pp-ledger's
+finality gateway does ([finality](https://github.com/people-post/pp-ledger/blob/main/projects/finality/DESIGN.md)).
+
+1. **Recent:** a deposit in a block the bank has checked is credited as **unfinal** (`deposit_recent`).
+2. **Final:** at the chain's finality bound it moves to **available** (`deposit_final`).
+
+Unfinal money may be spent inside the bank up to a limit (cashier BK026), and never leaves it
+([BA008](DECISIONS.md#ba008--deposits-recent-then-final-withdrawals-only-of-final-money)).
+
+**The cap.** A deposit on the ledger cannot be refused. If it would take an account past its cap, the bank credits up
+to the cap and returns the rest to the sending account (`return_excess`, the ledger's fee taken from it), recorded in the
+journal ([BA007](DECISIONS.md#ba007--a-small-bank-holds-one-token-under-a-cap-per-account)).
+
+### 4.2 Withdrawals
+
+`withdraw` names a ledger account and an amount of available money, under the daily withdrawal limit. The bank sends
+from a **hot account** kept small; the rest of the reserve is cold (its keys offline). The entry goes `withdraw_pending`
+→ `withdraw_sent` (the ledger transaction's id) → `withdraw_final`, or `withdraw_failed` and back to available.
+
+## 5. Holds, and paying for services
+
+A **hold** sets an amount aside for a `reference` until a deadline: `capture` pays from it (to one or more accounts at
+the bank), `release` gives back what is left, and an expired hold releases itself when next read (node-services' lazy
+deadlines). Holds are what node services need
+([BA009](DECISIONS.md#ba009--holds-for-metering-and-deposits-settle-pays-a-payment-promise)):
+
+- **Metering** (pp-node [SV004](https://github.com/people-post/pp-node/blob/main/projects/node-services/DECISIONS.md#sv004--metering-bills-bank-accounts-against-signed-receipts)):
+  a user holds an amount for a service; the service captures what it served, against the signed receipts it gave the
+  user; the rest is released.
+- **Admission deposits:** a hold a community or a relay takes as the cost of admission, released when the member
+  leaves in good standing.
+
+### 5.1 Paying a payment promise
+
+A paid offer (a node relay's offer, NR011; any priced service) is paid through pricing's **payment promise** (pp-dude
+pricing P002; pp-cpp-core's `PaymentPromise`): payer and payee both sign it, with an amount in `pp_credit`, a
+`service_ref` and a release rule. NS009 asks it for a **settlement** field before real payments: where it is paid (a
+bank's id, or the ledger). With it:
+
+- `settle` takes the promise and its release (the outcome the release rule asks for: the payer's ack, both acks, or an
+  expiry with evidence), checks both signatures, that the settlement names this bank, and that the payer has the
+  money, and pays the payee. It is idempotent by the promise's id.
+- A payee accepts promises at the issuers it trusts (NS009): by default the org's bank and the ledger; a small bank of
+  its own choosing (§ 7).
+
+## 6. Checking a bank
+
+What makes a custodial bank accountable without trusting it
+([BA006](DECISIONS.md#ba006--anchors-per-account-proofs-and-a-journal-for-auditors)).
+
+### 6.1 Anchors
+
+Each period (a day to start; the period is in `describe`), the bank puts one transaction on the ledger from its anchor
+account (pp-ledger [LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them)):
+the period, the journal's last `seq` and its hash, the root of a **Merkle sum tree** of every account's balance
+(LS005), and the total. One transaction per period, whatever the traffic.
+
+### 6.2 Proof of reserves
+
+- **Liabilities:** the sum tree's total, what the bank owes its customers.
+- **Reserves:** what the bank's reserve accounts hold on the ledger, at the anchor's block.
+- **The check:** reserves ≥ liabilities, which anyone can make from the ledger alone.
+
+### 6.3 Each account's proof
+
+`proof` gives an account its leaf and the path to an anchor's root: its balance is included, and the total it adds up
+to is the one anchored. A leaf hides the account behind a salt only that account is given, so a path reveals nothing
+about the others but the sums along it. The app checks its proof after each anchor, quietly, and says so only when one
+fails.
+
+### 6.4 What is public, and what is for auditors
+
+- **Public:** the anchors, the totals, the reserve accounts (all on the ledger), and each account's own proof and
+  receipts (to that account).
+- **For auditors:** the whole journal, which shows who paid whom, when and how much: people's everyday spending.
+  A bank hands it to the auditors it names, not to everyone.
+- **Fraud is provable by anyone holding the evidence:** a receipt whose entry is not in an anchored journal; two anchors
+  for one period; an anchor whose total exceeds the reserves; an account's proof that fails.
+
+### 6.5 The bond
+
+A proof that a bank cheated is worth something only if cheating costs the bank. The bank locks a **bond** on the
+ledger that a fraud proof slashes (pp-ledger
+[LS004](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls004--bonds-and-slashing-for-services),
+open). Until LS004 exists, the proofs make cheating visible, not costly.
+
+## 7. Who runs banks
+
+Anyone may run a small bank; the org's is the default
+([BA010](DECISIONS.md#ba010--anyone-may-run-a-bank-the-orgs-is-the-default)). A payee's list of trusted issuers holds
+the org's bank and the ledger by default; a person may add other banks. A third-party bank becomes trustworthy **by
+default** only once it has a bond (LS004): until then, adding one is the person's own choice.
+
+A bank is found through its provider, as other services are: the provider's backend lists it, and its `describe` says
+its profile, token, limits and keys.
+
+## 8. Running a small bank (`pp-bank`)
+
+`pp-bank` is its own repository: C++, built on pp-node's library (the mesh, the Amp binding, the provider's
+registration) and pp-ledger's (keys, signatures, the Merkle tree, checking blocks)
+([BA011](DECISIONS.md#ba011--pp-bank-a-repository-of-its-own-on-pp-nodes-and-pp-ledgers-libraries)).
+
+- **One writer:** the journal is SQLite, written before each answer; a **standby** is fed the journal as it is written
+  and takes over when told. A crash recovers by replaying the journal.
+- **Keys:** the bank's signing key (receipts, anchors), the hot account's key online; the reserve's keys offline. A
+  key rotation is announced in `describe` and anchored.
+- **The operator's command line** (every operator task has one): start, limits and caps, the anchor period, an anchor
+  now, the reserve check, export the journal for an auditor, move money between hot and cold, rotate keys.
+- **Limits are policy, not API:** `describe` states them; the calls are the same whatever they are.
+
+## 9. What changes elsewhere
+
+- **pp-cpp-core / pricing:** the payment promise's settlement field (NS009), and a bank client for the small profile.
+- **pp-ledger:** the anchor transaction (LS001), the sum tree's format and the reserve check (LS005), bonds (LS004), and
+  the finality bound a bank follows.
+- **cashier:** implements the full profile (it is not live, so its own API may simply change).
+- **pp-node services:** bill through holds and settle promises; offers price in `pp_credit` (NR011).
+- **The app:** a balance and the account's proof check; paying with a promise settled at a bank.
+
+## 10. Phases
+
+1. **The calls:** this design accepted; `contracts/bank` with vectors (signing bytes, receipts, the sum tree's leaves).
+2. **The journal and receipts** in `pp-bank`: accounts, transfers, holds, statements, the standby.
+3. **Deposits and withdrawals** on the testnet: deposit accounts, recent and final, the hot and cold accounts.
+4. **Anchors and proofs:** the anchor transaction, the sum tree, each account's proof, the reserve check, the app's
+   quiet check.
+5. **Paying for services:** the promise's settlement field, `settle`, holds for metering.
+6. **The bond,** once pp-ledger has LS004.
+
+The full profile follows in cashier when it is taken up.
