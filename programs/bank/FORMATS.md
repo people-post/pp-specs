@@ -41,10 +41,11 @@ pp-ledger's to agree, with its LS004 and LS005. Once accepted, this becomes `con
 The ledger's time is its slots (slot time, never a node's clock), and each network sets its slot length at genesis, so
 a period is counted in slots, from seconds:
 
-- **A bond fixes its schedule when it is locked** (§ 8): the network's `bank*` parameters (§ 10, in seconds) are
-  converted to slots as the ledger converts its other limits, `⌈seconds / slotDuration⌉`, and copied into the bond
-  record. A later change of the parameters applies to new bonds only, so a running bond's periods and deadlines never
-  move.
+- **A bond fixes its terms when it is locked** (§ 8): the network's durations (§ 10, in seconds) are converted to
+  slots as the ledger converts its other limits, `⌈seconds / slotDuration⌉`, and copied into the bond record with the
+  ratio, the prover's share and the receipt caps. A later change of those parameters applies to new bonds only, so a
+  running bond's deadlines never move, its slash is paid as agreed, and a receipt it signed never becomes too large to
+  use as evidence.
 - **Period `p`** covers slots `[p·L, (p+1)·L)`, `L` the bond's period in slots (default one day: 12,343 slots on a
   network with 7 s slots).
 - **Its anchor** may be written from slot `(p+1)·L` (the period is over) until its **deadline**, slot `(p+1)·L + G`
@@ -63,8 +64,8 @@ leg = LenUtf8 account_id ‖ i64 delta ‖ u64 balance_after
 ```
 
 - `seq` counts from 1; `prev_hash` is the previous entry's hash (32 zero bytes before the first).
-- At most `bankMaxReceiptLegs` legs and `bankMaxReceiptBytes` bytes of body (§ 10), since a whole body can ride in a
-  challenge.
+- At most the bond's `max_receipt_legs` legs and `max_receipt_bytes` bytes of body (§ 8.1, fixed at the lock), since a
+  whole body can ride in a challenge.
 - `kind`: 1 `deposit_recent`, 2 `deposit_final`, 3 `transfer`, 4 `hold`, 5 `capture`, 6 `release`, 7 `refund`,
   8 `settle`, 9 `withdraw_pending`, 10 `withdraw_sent`, 11 `withdraw_final`, 12 `withdraw_failed`, 13 `return_excess`.
 - A leg per account the entry touches: `delta` is the change in what the bank owes it, and `balance_after` is what it
@@ -139,6 +140,7 @@ pp-ledger's to assign (24–30 are free).
 | `kind` | 1 = a bank |
 | `token_id`, `amount` | the token and amount locked |
 | `period_slots`, `grace_slots`, `challenge_slots`, `cooling_slots` | the schedule, fixed at the lock (§ 3) |
+| `bounty_share_bps` | the prover's share of a slash, in basis points, fixed at the lock |
 | `state` | live, releasing (from its `T_BOND_RELEASE`), slashed or released |
 
 **A bank's body** (kind 1, version 1):
@@ -146,6 +148,7 @@ pp-ledger's to assign (24–30 are free).
 | Field | |
 |---|---|
 | `ratio` | the most the bank may owe, as a multiple of `amount`, fixed at the lock |
+| `max_receipt_legs`, `max_receipt_bytes` | the largest receipt (legs, body bytes) a challenge or an answer may carry, fixed at the lock |
 | `reserve_accounts` | the ledger accounts holding the reserve, its deposit accounts included (at most `bankMaxReserveAccounts`) |
 | `receipt_keys` | ML-DSA-65 public keys the bank signs receipts with (§ 5); only added, at most `bankMaxReceiptKeys` |
 | `first_period` | the period after the one the bond was locked in |
@@ -195,8 +198,8 @@ ratio, not the reserve. Proof of reserves (LS005) means "at each anchor", never 
   account and the balance. An answer is only the path.
 - **An answer to a balance challenge with a later entry discloses that entry** on the ledger. Only a party to an entry
   holds its receipt, and a challenge costs a deposit, so a stranger cannot fish for others' entries.
-- **A slash** pays `⌊amount × bankBountyShareBps / 10,000⌋` to the prover; the rest is shared by the accounts of the
-  **last good anchor** (the newest one no proof is about).
+- **A slash** pays `⌊amount × bounty_share_bps / 10,000⌋` (the bond's) to the prover; the rest is shared by the
+  accounts of the **last good anchor** (the newest one no proof is about).
 - **A claim** proves the claimer owns the leaf: the account's ML-DSA-65 public key (raw, 1,952 bytes) must give its
   `account_id` (§ 1, the one BLAKE2b-256 the ledger computes, as the identity contract fixes it), and its signature over
   `"pp-bank:claim-share" ‖ 00 ‖ u8 1 ‖ u64 bank_id ‖ u64 period ‖ u64 destination ‖ ext area` must check. The share is
@@ -209,21 +212,24 @@ ratio, not the reserve. Proof of reserves (LS005) means "at each anchor", never 
 
 ## 10. Parameters (per network, LS010)
 
-Durations in seconds; a bond converts them to slots and keeps them (§ 3). A change applies to new bonds only.
+A change is one `T_CONFIG` transaction, no release. **Fixed per bond** (copied at the lock, § 3, § 8.1; a change
+applies to new bonds only): the durations (in seconds, converted to slots), the ratio, the prover's share and the
+receipt caps. **Applied at once** (to the next transaction): the challenge deposit, and the caps on reserve accounts
+and receipt keys; a lower cap refuses new additions but never removes what a bond already lists.
 
 | Parameter | Default | |
 |---|---|---|
-| `bankPeriodSeconds` | 86,400 | a period (12,343 slots at 7 s) |
-| `bankAnchorGraceSeconds` | 21,600 | the time to write a period's anchor |
-| `bankChallengeSeconds` | 86,400 | the time to answer a challenge |
-| `bankReleaseCoolingSeconds` | 604,800 | from the last anchor to when a released bond may be claimed |
-| `bankBondRatio` | 10 | the most a bank may owe, as a multiple of its bond (fixed per bond) |
-| `bankBountyShareBps` | 1,000 | the prover's share of a slash, in basis points (10 %) |
+| `bankPeriodSeconds` | 86,400 | a period, 12,343 slots at 7 s (per bond) |
+| `bankAnchorGraceSeconds` | 21,600 | the time to write a period's anchor, 6 hours (per bond) |
+| `bankChallengeSeconds` | 86,400 | the time to answer a challenge (per bond) |
+| `bankReleaseCoolingSeconds` | 604,800 | from the last anchor to when a released bond may be claimed (per bond) |
+| `bankBondRatio` | 10 | the most a bank may owe, as a multiple of its bond (per bond) |
+| `bankBountyShareBps` | 1,000 | the prover's share of a slash, in basis points, 10 % (per bond) |
 | `bankChallengeDeposit` | at least 100 × `minFeeCoefficients[0]` (the fee at billed size 0; 100 minor units at the default `[1, 1, 1]`) | what a challenge costs, in the native token, lost when the bank answers |
 | `bankMaxReserveAccounts` | 1,024 | the most reserve accounts a bond lists |
 | `bankMaxReceiptKeys` | 64 | the most receipt keys a bond lists |
-| `bankMaxReceiptLegs` | 16 | the most legs a receipt (an entry) may carry |
-| `bankMaxReceiptBytes` | 8,192 | the largest receipt body a challenge or an answer may carry |
+| `bankMaxReceiptLegs` | 16 | the most legs a receipt (an entry) may carry (per bond) |
+| `bankMaxReceiptBytes` | 8,192 | the largest receipt body a challenge or an answer may carry (per bond) |
 
 ## 11. Vectors (to come with `contracts/bank`)
 
