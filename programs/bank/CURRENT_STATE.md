@@ -14,11 +14,11 @@ then final · BA009 holds and `settle` (Hongwei, 2026-12-11).
 
 ## Proposed
 
-In BA002 / BA006: the call domains' names, the protocol id and the anchor period.
+[FORMATS.md](FORMATS.md) (2026-12-11): the names (BA002), the period (BA006) and the formats (BA012). The ledger's side
+(the bond record, the anchor and the challenges) is pp-ledger's to agree with its LS004 and LS005.
 
 ## Open
 
-- **BA012:** the anchor's and the sum tree's formats, with pp-ledger LS005.
 - **The bond:** pp-ledger LS004, now proposed (people-post/pp-ledger#206): proofs the ledger checks alone,
   challenges for what the bank left out, the slash shared by the prover and the customers, release by claim.
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
@@ -26,7 +26,7 @@ In BA002 / BA006: the call domains' names, the protocol id and the anchor period
 
 ## Steps
 
-1. Settle the remaining names and the period (BA002, BA006).
+1. Accept FORMATS.md, with pp-ledger agreeing to its side (LS004, LS005).
 2. `contracts/bank`: the calls, refusals and receipts, with vectors.
 3. `pp-bank`: the journal and receipts, then deposits and withdrawals on the testnet, then anchors and proofs, then
    `settle` and holds (DESIGN § 10).
