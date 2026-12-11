@@ -59,7 +59,14 @@ How 4c joins carriers was ours to choose (pp-cpp-amp A031): a Join whose tag onl
 hop learns a carrier's tier and nothing that names the circuit (TC007); no tier mark per packet. A peer or relay on an
 earlier release gets today's one carrier.
 
-Next: the pins move up once more (pp-cpp-comms, pp-node, pp-dude); then phase 5, the live session's data track.
+Their pins move up with each repository's own next change (pp-node #59; pp-cpp-comms and pp-dude by their sessions).
+
+## Phase 5: the live session's data track (from 2026-12-10)
+
+Designed in DESIGN § 11 (*As designed*), on the contract in [`contracts/media/`](../../contracts/media/README.md):
+data channels `0x20`–`0x2F` as v4 frames (`Forward`, `Interactive`), repairs on the pair control and the media
+relay's control (`repair`), the relay's window by age and bytes per seat. Building: pp-cpp-mesh-types and pp-cpp-mesh
+first, then pp-cpp-comms, then pp-node.
 
 **Decided (Hongwei, 2026-12-10):** the device-wide queue and deadline drops move to phase 2 with the pacer (DESIGN
 § 14; TC003 amended); a background HTTPS transfer is held at its start while tier 1 is active, never mid-transfer, and

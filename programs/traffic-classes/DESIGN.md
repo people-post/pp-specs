@@ -210,6 +210,27 @@ contract, and owns bounded-reliable delivery for it (TC009, from LD001–LD005):
 - **Priced like any track:** the relay agrees to carry it in the attach and prices it by bitrate.
 - The session sends and receives the track outside the media engine; its paths carry it as one more track kind.
 
+**As designed (phase 5, 2026-12-10).** The contract is pp-specs [`contracts/media/`](../../contracts/media/README.md)
+(moved from pp-dude with the data track):
+
+- **The channel byte's kind 2 is data**: channels `0x20`–`0x2F`, the low nibble the application's data channel.
+- **No new wire for a hop to refuse:** a data frame is a v4 media frame with channel type `Forward`, sent in class
+  `Interactive` (its own lane queue beside audio's); a frame's `seq` counts messages, so a gap is a loss; the sealed
+  payload carries the message's lifetime ahead of it, so a hop learns no more than the track's kind (TC007).
+- **Repairs on the control channels a peer or relay already reads**, where an older one ignores what it does not know:
+  the live session's pair control (`repair`) end to end, the media relay's control op `repair` through a relay. A
+  resend is the sealed frame byte for byte (the send guard never seals a `seq` twice).
+- **The relay** carries data only when its quote says `data: true` (an older relay doesn't: the session sees data is
+  not carried there); its window is an age and a byte budget per seat, set by the node; what it doesn't hold it asks
+  of the publisher; every frame fans out as it comes, and receivers drop duplicates.
+- **The ends**, in pp-cpp-comms' live session: the receiver hands messages over as they come, asks for a gap after a
+  short reorder wait and again while it is missing, and reports it lost once its lifetime has passed; the sender keeps
+  each frame for its lifetime within a byte budget and sends its last frame once more when nothing follows.
+
+Order of work: pp-cpp-mesh-types (the data kind), pp-cpp-mesh (frame helpers, the lane queue, the relay's carry,
+window and `repair` op, the relay client's repair API) as one batch; then pp-cpp-comms (the data track and the session's
+API, on both paths); pp-node (the window's budget, the repair counts) with its pins.
+
 ## 12. The wire and the rollout
 
 Receiver reports and circuit carriers per tier add to Amp's wire; per-stream ordering and bounded-reliable delivery do
