@@ -2,9 +2,8 @@
 
 **As of:** 2026-12-10
 
-The design is drafted and in review; nothing is built. Cashier's bank project (BK001–BK028, not live) and the
-exchange (EX) were designed before this program; they take up the full profile when they are next worked
-on.
+The design is drafted and in review; nothing is built. The full bank for institutions (private) and the exchange were
+designed before this program and are not live; they take up the full profile when they are next worked on.
 
 ## Settled (Accepted)
 
