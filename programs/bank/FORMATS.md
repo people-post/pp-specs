@@ -215,7 +215,7 @@ Durations in seconds; a bond converts them to slots and keeps them (§ 3). A cha
 | `bankReleaseCoolingSeconds` | 604,800 | from the last anchor to when a released bond may be claimed |
 | `bankBondRatio` | 10 | the most a bank may owe, as a multiple of its bond (fixed per bond) |
 | `bankBountyShareBps` | 1,000 | the prover's share of a slash, in basis points (10 %) |
-| `bankChallengeDeposit` | at least 100 × the network's base fee | what a challenge costs, in the native token, lost when the bank answers |
+| `bankChallengeDeposit` | at least 100 × `minFeeCoefficients[0]` (the fee at billed size 0; 100 minor units at the default `[1, 1, 1]`) | what a challenge costs, in the native token, lost when the bank answers |
 | `bankMaxReserveAccounts` | 1,024 | the most reserve accounts a bond lists |
 | `bankMaxReceiptKeys` | 64 | the most receipt keys a bond lists |
 | `bankMaxReceiptLegs` | 16 | the most legs a receipt (an entry) may carry |
