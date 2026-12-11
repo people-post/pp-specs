@@ -401,9 +401,14 @@ other's sources); a download cache for googletest alone (the pinned pp repositor
 the bottom layer's owner, with a CI that compiles every platform. pp treats it as its own code, owned by concern within
 one library: window, video, input and GL for the UI; camera and audio for media; the core and platform layer for the
 repository's owner, reviewed by both. Each concern keeps its patches, tests and device checks. Subsystems pp does not
-use are off by default, each concern turning on its own. Only pp-cpp-ui's platform backend and pp-cpp-comms' media
-device backend include SDL; everything else uses pp interfaces. Patches are small documented commits, and general fixes
-are offered upstream. This extends CS020: a library patched for more than one module gets a repository of its own.  
+use are off by default, each concern turning on its own. SDL is included only at each repository's platform edge:
+pp-cpp-ui's platform backend, pp-cpp-comms' media device backend (which also provides the rest of comms what it needs of
+the platform, such as Android's JNI environment), and an app's own platform layer (an app is a root, with platform needs
+of its own); everything else uses pp interfaces, and a repository that includes SDL pins `pp-cpp-sdl` itself. Patches
+only an app needs (Android activity glue, IOStream, logging) belong to the core and platform concern, reviewed by that
+app's owner. Each repository moves its includes to its edge at its step: today SDL is included more widely (14 files in
+pp-cpp-comms, 88 in pp-dude). Patches are small documented commits, and general fixes are offered upstream. This extends
+CS020: a library patched for more than one module gets a repository of its own.  
 **Rationale:** pp-cpp-comms' media took pp-cpp-ui only to reach SDL's camera and audio, and the camera's patches sat in
 a repository whose CI never compiled them. SDL's subsystems share an initialization, an event queue and a platform
 layer, so splitting its source would leave both halves needing the same core and cost every upstream update.  

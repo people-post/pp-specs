@@ -539,9 +539,13 @@ paths were never compiled by the repository that held them.
    reviewed by both. Each concern keeps its patch list, its tests and its device checks.
 3. **Built for what pp uses:** every subsystem pp does not use (joystick, haptic, sensor, HID, power, GPU, …) is off by
    default; each concern turns on its own.
-4. **Called only from behind pp interfaces:** only the UI engine's platform backend and media's device backend include
-   SDL. Each concern can replace SDL behind its interface (native cameras, say) and turn its subsystem off, without the
-   other.
+4. **Called only at each repository's platform edge:** in pp-cpp-ui its platform backend, in pp-cpp-comms media's device
+   backend (which also hands other modules what they need of the platform, such as Android's JNI environment), and in an
+   app its own platform layer (an app is a root and has platform needs of its own: clipboard, sharing, files, logging).
+   Everything else uses pp interfaces. A repository that includes SDL pins `pp-cpp-sdl` itself; first-wins (CS016) keeps
+   one version. Each concern can replace SDL behind its edge (native cameras, say) and turn its subsystem off, without
+   the others. This is the target: today SDL is included more widely, and each repository moves its includes to its
+   edge at its step.
 5. **The fork stays thin:** each patch a small, documented commit; general fixes are offered upstream.
 
 **Order:** pp-cpp-ui's camera fix and mobile compile job land first. Then `pp-cpp-sdl` is created from pp-cpp-ui's
