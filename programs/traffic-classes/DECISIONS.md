@@ -157,10 +157,15 @@ refusals, retransmissions, relay repairs and the path estimate; the nightly lab 
 ## TC013 — Phone policies above the scheduler, later
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10)  
+**Status:** Accepted (Hongwei, 2026-12-10); amended 2026-12-10 when phase 6 started  
 **Decision:** A policy layer changes caps and admits classes: background waits for an unmetered network, pauses on low
 battery; in the background only Control and what the operating system allows go on. Several paths shaped together is
 in the same later phase (DESIGN § 15).  
+**Amended (Hongwei, 2026-12-10):** with the app in the background and no call, Control and Messages go on (a message
+sent just before switching apps still goes; history sync, transfers, relaying and video wait); with a call, its audio,
+video and interactive data go on too. Android's stay-connected mode counts as the foreground, with Background held.
+"Low battery" is the operating system's low-power mode (iOS Low Power Mode, Android Battery Saver), not a level of our
+own.  
 **Rationale:** The scheduler is the same everywhere; what a phone allows is policy.
 
 ## TC014 — Tier 1 first on the io lane; audio and video queued apart

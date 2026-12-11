@@ -277,3 +277,24 @@ pp-dude from source, and phase 3's new wire runs against the released app and no
 On phones a policy layer sits above the scheduler (TC013): on a metered network background waits for an unmetered
 one; on low battery background pauses; with the app in the background only Control and what the operating system
 allows (push, an ongoing call) go on. The scheduler stays the same; the policy changes caps and admits classes.
+
+**As designed (phase 6, 2026-12-10).** What the device is under, and what is held:
+
+| The device | Held (waits; Amp's `TransferBudget` says paused) |
+|---|---|
+| Foreground, unmetered, not in low-power mode | nothing |
+| Foreground (or Android's stay-connected), metered or in low-power mode | Background |
+| Android's stay-connected, in the background | Background |
+| Background, a call live | ForegroundTransfer, Forwarded, Background |
+| Background, no call | everything but Control and Messages |
+
+- **Amp** (`AmpRuntime::SetTrafficPolicy`): the classes held wait — a reliable frame stays queued in its order, a lossy
+  one waits until its deadline drops it — and `TransferBudget` reports them paused, so HTTPS transfers wait too. The
+  scheduler is unchanged; a held class is one that may not go.
+- **The mesh** (`MeshHost::SetDeviceConditions`): the device's conditions (metered, low power, background,
+  stay-connected, a live call) and the table above, as a pure decision; it tells its Amp runtime.
+- **The app** reports them: the network monitor's `expensive` (metered or constrained), the operating system's
+  low-power mode and its changes, the app's lifecycle and stay-connected mode, and whether a call is live.
+- **Labels the policy reads:** a fetch the user did not ask for (an automatic download) goes as Background.
+- **Several paths shaped together:** Amp's direct and relayed paths already share one uplink (§ 6); HTTPS transfers
+  follow its budget (§ 9). Pacing HTTPS bytes to that budget is left until a measurement shows it is needed.
