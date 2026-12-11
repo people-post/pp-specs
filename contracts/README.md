@@ -12,4 +12,4 @@ bindings ([node-relay](https://github.com/people-post/pp-dude/blob/main/projects
 |----------|--------|
 | [`relay/`](relay/README.md): the relay protocol (calls, HTTPS and Amp bindings, certificate v2, card entries, node-relay records, the provider receipt) | Draft (the provider receipt: proposed) |
 | [`sharing/`](sharing/README.md): the card (`.ppcard`, `pp-card-v1:`) and the shared files (`.ppop`, `.ppcert`) | Draft |
-| [`media/`](media/README.md): the channel byte, the media frame, the data track's frames and repairs, the media relay's control | Draft (the data track: proposed) |
+| [`media/`](media/README.md): the channel byte, the media frame, the data track's frames and repairs, the media relay's control | Accepted (2026-12-11) |
