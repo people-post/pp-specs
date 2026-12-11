@@ -82,7 +82,7 @@ custodial bank no one can check).
 ## BA007 — A small bank holds one token, under a cap per account
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** A small bank holds `pp_credit` only, 1:1 with the ledger token (NS009). Each account has a balance cap and
 a daily withdrawal limit, stated in `describe`. A deposit on the ledger cannot be refused: one that would pass the cap is
 credited up to it and the rest returned to the sender (`return_excess`, the ledger's fee taken from it).  
@@ -93,7 +93,7 @@ bank on the side of everyday amounts that some regimes treat lightly (to confirm
 ## BA008 — Deposits recent then final; withdrawals only of final money
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** A deposit goes to a ledger account leased to the depositor for a while, is credited as unfinal once
 in a checked block and as available at the chain's finality bound. Unfinal money may be spent inside the bank up to a
 limit, never withdrawn. Withdrawals send available money from a hot account kept small;
@@ -104,7 +104,7 @@ leave before finality would let a reorganized deposit be withdrawn twice.
 ## BA009 — Holds for metering and deposits; `settle` pays a payment promise
 
 **Date:** 2026-12-10  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-11)  
 **Decision:** The small profile has holds (`hold`, `capture`, `release`, expiry read lazily) for metering node services
 (pp-node SV004) and admission deposits, and `settle`, which pays a payment promise (pp-dude pricing P002) once its
 release rule is met, checking both signatures and that its settlement field names this bank. That field is NS009's
