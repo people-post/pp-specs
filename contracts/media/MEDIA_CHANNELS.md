@@ -1,7 +1,7 @@
 # Media channels
 
-**Status:** Accepted (Hongwei, 2026-12-11). The data track (pp-specs traffic-classes TC009) is built in pp-cpp-mesh-
-types v2.1.0 and pp-cpp-mesh v13.2.0.
+**Status:** Accepted (Hongwei, 2026-12-11). The data track (pp-specs traffic-classes TC009) is built in
+pp-cpp-mesh-types v2.1.0 and pp-cpp-mesh v13.2.0.
 
 What the channel byte of a [media frame](MEDIA_FRAMES.md) means, on every path (`channel_id`, `u16` in code, one byte
 on the wire). Relays forward and filter on it; they never look inside the payload.
