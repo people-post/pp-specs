@@ -1,6 +1,6 @@
 # Traffic classes — current state
 
-**As of:** 2026-12-10 (phases 1–5 built; phase 6 later, TC013)
+**As of:** 2026-12-11 (phases 1–6 built)
 
 Designed with Hongwei on 2026-12-10, and built in batches (DESIGN § 14, *Delivery*).
 
@@ -78,11 +78,23 @@ Designed in DESIGN § 11 (*As designed*), on the contract in [`contracts/media/`
 | pp-cpp-comms | Calls' first use: each call's data channel 0 — `CallUiBackend::SendCallData`, `SetOnCallData` (the sender by identity; a message given up says so) | v0.13.0 |
 | pp-node | The relay's data track with the mesh's window defaults (3 s, 256 KiB per seat); repairs on the dashboard | lib-v2.4.0 |
 
-Left: a screen that uses it (an in-call chat or reactions: the app's); a node setting for the relay's window (it needs
-a field in pp-cpp-core's `MeshConfig`) if operators need one.
+## Phase 6: phone policies (built 2026-12-11)
+
+Designed in DESIGN § 15 (*As designed*), on Hongwei's choices of 2026-12-10: in the background with no call only
+Control and Messages go on; Android's stay-connected counts as the foreground, with Background held; low battery is the
+operating system's low-power mode (iOS Low Power Mode, Android Battery Saver).
+
+| Where | What | Version |
+|---|---|---|
+| pp-cpp-amp | `TrafficPolicy` (classes held) and `AmpRuntime::SetTrafficPolicy`: a held class waits in the scheduler, its transfers' `TransferBudget` paused | v9.3.0 |
+| pp-cpp-mesh | `MeshHost::SetDeviceConditions` (metered, low power, background, stay-connected) and `DecideDeviceTrafficPolicy`, told to its Amp runtime | v13.3.0 |
+| pp-node | Pins only | lib-v2.5.0 |
+| pp-dude ([#1001](https://github.com/people-post/pp-dude/pull/1001)) | The device's conditions reported: the network monitor's `expensive`, the operating system's low-power mode (iOS and macOS `NSProcessInfo`, Android Battery Saver), the app's lifecycle and stay-connected mode | — |
 
 ## Next
 
-Phase 6 (TC013, later): the phone policies above the scheduler — background waits for an unmetered network, pauses on
-low battery, and in the background only Control and what the operating system allows go on; several paths shaped
-together.
+Every phase is built. Left until something asks for them:
+
+- Pacing HTTPS bytes to Amp's budget (DESIGN § 15), when a measurement shows it is needed.
+- A screen on the live session's data track (an in-call chat or reactions: the app's).
+- A node setting for the relay's data window (a field in pp-cpp-core's `MeshConfig`), if operators need one.

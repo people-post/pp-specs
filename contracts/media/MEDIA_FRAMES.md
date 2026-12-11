@@ -1,6 +1,7 @@
 # Media frames
 
-**Status:** Draft (the data frames and repairs: proposed, pp-specs traffic-classes TC009)
+**Status:** Accepted (Hongwei, 2026-12-11). The data frames and repairs (pp-specs traffic-classes TC009) are built in
+pp-cpp-mesh v13.2.0 and pp-cpp-comms v0.12.0.
 
 One frame for every path a live session's tracks take: through a media relay's fan-out, straight to a 1:1 peer, and
 from a broadcaster to its viewers (pp-cpp-mesh `mesh/l4/shared/MediaFrame.h`; frame v4 since pp-cpp-mesh v8.0.0).
