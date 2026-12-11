@@ -202,6 +202,10 @@ ratio, not the reserve. Proof of reserves (LS005) means "at each anchor", never 
   `"pp-bank:claim-share" ‖ 00 ‖ u8 1 ‖ u64 bank_id ‖ u64 period ‖ u64 destination ‖ ext area` must check. The share is
   `⌊(amount − bounty) × v / total⌋`; the ledger records each claimed `leaf_id` per bond and refuses a second claim; the
   rounding remainder stays in the bond, claimable by no one. Nothing is swept: a share stays claimable, read lazily.
+- **Only an Account ID can claim.** A full-profile `wallet:` leaf has no key the ledger could check, so it is never
+  claimable: the full profile's anchors and bond are optional (BA006), and an institution's wallets are covered by its
+  own agreement with the bank and its auditors. If a full bank bonds anyway and is slashed, the shares of its `wallet:`
+  leaves stay in the bond, claimable by no one: the bank still loses them.
 
 ## 10. Parameters (per network, LS010)
 
