@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006) and section 7, the build (2026-12-03; CS007–CS012). Proposed: section 8, building pp inside another project (2026-12-11; CS013–CS019)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -388,3 +388,77 @@ consumer's CI, after a tag. The rules:
 
 **Order:** 1, 2 and 4 together in pp-cpp-core (mechanical, and 4 would have caught all four failures before a tag),
 then in pp-node and pp-dude; then 3 and 5, across the three in pin order; 6 when convenient.
+
+## 8. Building pp inside another project
+
+**Status:** proposed, 2026-12-11 ([CS013–CS019](DECISIONS.md#cs013--every-repositorys-root-can-be-added-by-another-project)).
+
+A product outside pp that added pp-cpp-comms with `add_subdirectory`, beside its own googletest, SDL3 and pp-cpp-ui,
+hit five problems, each fixed only for its own case so far:
+
+- **Vendored libraries collide, depending on order.** Two repositories each vendor zlib, googletest, sqlite or the SDL
+  aliases, and guard them on different names or not at all. pp-cpp-core added zlib with no guard, so it had to come
+  before pp-cpp-ui; pp's own builds happened to add them in that order. curl, qrcodegen and quirc have no guard.
+- **Tests come on inside someone else's build.** `PP_BUILD_TESTS` defaults on wherever pp-cpp-core's root module
+  runs, and googletest goes into a fixed folder (`${CMAKE_BINARY_DIR}/third_party/googletest`) that a consumer's own
+  googletest also uses. Only one option in twelve repositories asks whether its repository is the top-level project.
+- **The nested repository's pins win.** `pp_pin` follows a pin that "moved", so a second `pp_pin` of the same library
+  in one configure (a nested repository's list) replaces the root's. The libraries below pp-cpp-core have no pin list
+  at all: each hard-codes its dependencies' tags (pp-cpp-crypto pins pp-cpp-common v1.4.0, pp-ledger pins pp-cpp-amp
+  v8.0.0 and pp-cpp-core v2.3.0). Nothing says when two pins of one library disagree.
+- **Settings leak into the consumer.** Forced cache values (`BUILD_SHARED_LIBS`, `BUILD_TESTING`, `ZLIB_*`), a build
+  type forced to Release, and directory-wide definitions (`PP_HEADLESS=1`) from a module included into the consumer's
+  own scope.
+- **What a consumer needs is written nowhere.** For example, its `project()` must enable C (and the assembler
+  languages on Windows, for BoringSSL).
+
+The rules, so that any project, inside pp or not, adds a pp repository the same way and gets the same build:
+
+1. **Every repository's root can be added by another project**
+   ([CS013](DECISIONS.md#cs013--every-repositorys-root-can-be-added-by-another-project)): with `add_subdirectory`,
+   `FetchContent` or `pp_pin_make_available`. When it is not the top-level project it builds only what the consumer
+   asked for (`PP_CAPABILITIES`, its modules), and nothing for its own CI. pp's apps may keep including the app modules
+   (`PpCore.cmake`, `PpComms.cmake`): both ways build the same targets.
+2. **Tests, labs and tools are on only at the top level**
+   ([CS014](DECISIONS.md#cs014--tests-labs-and-tools-default-to-the-top-level-project)): each such option defaults to
+   `PROJECT_IS_TOP_LEVEL`. googletest comes in only when some tests are on, guarded on `GTest::gtest`, in the adding
+   directory's own binary folder.
+3. **A vendored library is added once, under its standard name**
+   ([CS015](DECISIONS.md#cs015--a-vendored-library-is-added-once-under-its-standard-name)): each repository adds it only
+   if neither its standard imported target (`ZLIB::ZLIB`, `PNG::PNG`, `CURL::libcurl`, `SQLite::SQLite3`,
+   `GTest::gtest`, `SDL3::SDL3`, `Opus::opus`, `OpenSSL::Crypto`, …) nor its plain target exists, and pp code links
+   only the standard name. The first one added wins, a consumer's own included. A repository never vendors a library
+   that a repository it depends on already provides (pp-dude takes sqlite from pp-node and the SDL aliases from
+   pp-cpp-ui).
+4. **The root's pins win; a nested list fills the gaps and warns**
+   ([CS016](DECISIONS.md#cs016--the-roots-pins-win-a-nested-list-fills-gaps-and-warns)): the first `pp_pin` of a
+   library in a configure is the one used. A later, different one prints a warning naming both. Every repository
+   keeps its dependencies' tags in a `cmake/PpPins.cmake` read through `PpFetchPin`, the libraries below pp-cpp-core
+   included.
+5. **A consumer may pin just the top**
+   ([CS017](DECISIONS.md#cs017--a-consumer-may-pin-one-repository-and-take-its-set)): `pp_pins_from(pp-cpp-comms)`
+   adopts that repository's pin list for everything below it, so one tag names a set its CI tested together. The
+   consumer's own `pp_pin`s, read first, still win.
+6. **A repository changes nothing outside its own targets**
+   ([CS018](DECISIONS.md#cs018--a-repository-changes-nothing-outside-its-own-targets)): no forced cache values other
+   than its own `PP_<REPO>_*`, no build type, and no directory-wide definitions or options in a module included into
+   another project's scope. A setting a consumer must share (the MSVC runtime, `NOMINMAX`) is documented, not imposed.
+7. **What a consumer needs is written down and built in CI**
+   ([CS019](DECISIONS.md#cs019--the-consumer-contract-is-written-down-and-configured-in-ci)): each repository's
+   `docs/BUILD.md` says how another project adds it (CMake version, languages, C++ standard, Windows settings, the
+   options it reads). Its CI configures a minimal consumer (`cmake/consumers/<name>/`, as pp-cpp-core's card consumer
+   does) that defines its own googletest and zlib first and adds the repository the documented way.
+
+**Order:** each owner in pin order, one release each and no wire change:
+1. pp-cpp-core: `PpFetchPin` (4, 5; its copies follow), then 2, 3, 6 and its consumer job.
+2. pp-cpp-common, pp-cpp-crypto, pp-cpp-ui.
+3. pp-cpp-mesh-types, pp-cpp-amp, pp-cpp-mesh.
+4. pp-cpp-comms (1, with a "live alone" consumer), and pp-ledger's library.
+5. pp-node, then pp-dude and pp-ledger-apps (dropping their second copies of sqlite and the SDL aliases).
+
+Rule 1 and the consumer jobs are what make the others stay true.
+
+**Not proposed:** installed CMake packages (`find_package` of a pre-built pp). They would need install and export rules
+in every repository, and pins and sibling builds are source builds. Revisit when a consumer needs pre-built libraries.
+A smaller build for one module (live alone is about 750 steps today) is a separate question: narrower targets, as the
+card has.
