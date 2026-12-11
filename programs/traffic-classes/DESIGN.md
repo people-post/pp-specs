@@ -295,6 +295,7 @@ allows (push, an ongoing call) go on. The scheduler stays the same; the policy c
   stay-connected, a live call) and the table above, as a pure decision; it tells its Amp runtime.
 - **The app** reports them: the network monitor's `expensive` (metered or constrained), the operating system's
   low-power mode and its changes, the app's lifecycle and stay-connected mode, and whether a call is live.
-- **Labels the policy reads:** a fetch the user did not ask for (an automatic download) goes as Background.
+- **Automatic downloads** already wait through the attachment workflow, which starts a download nobody tapped only
+  while `TransferBudget(Background)` is not paused — over HTTPS or Amp alike; the policy holding Background pauses it.
 - **Several paths shaped together:** Amp's direct and relayed paths already share one uplink (§ 6); HTTPS transfers
   follow its budget (§ 9). Pacing HTTPS bytes to that budget is left until a measurement shows it is needed.
