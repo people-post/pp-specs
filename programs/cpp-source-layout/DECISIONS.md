@@ -226,9 +226,12 @@ entry points to keep equal).
 
 **Date:** 2026-12-11  
 **Status:** Proposed  
-**Decision:** Every option that adds tests, labs, tools, demos or apps (`PP_BUILD_TESTS`, `PP_<REPO>_BUILD_TESTS`,
-`…_BUILD_LAB`, `PP_NODE_BUILD_APPS`, …) defaults to the `PROJECT_IS_TOP_LEVEL` of the repository that declares it; a pp
-app's root turns on the ones it runs. A lab or tool that needs more than the repository's default build (tests on, a
+**Decision:** Every option that adds tests, labs, tools, demos or apps is the declaring repository's own
+(`PP_<REPO>_BUILD_TESTS`, `PP_<REPO>_BUILD_LAB`, `PP_NODE_BUILD_APPS`, …; CS018) and defaults to its
+`PROJECT_IS_TOP_LEVEL`; a pp app's root turns on the ones it runs, a dependency's tests included. The shared
+`PP_BUILD_TESTS` (CS011) becomes the root's own switch: a nested repository reads its own name, so a consumer turning on
+its tests does not build every dependency's. An app or tool that writes to a fixed place in the build folder (pp-node's
+binaries, which its scripts look for) does so only at the top level. A lab or tool that needs more than the repository's default build (tests on, a
 non-headless build) stays off by default even at the top level and is turned on by the CI job that runs it, so a
 top-level configure of any supported mode still succeeds. googletest is added only when some tests are on, only if
 `GTest::gtest` does not exist, and in the adding directory's binary folder (CS015). pp uses one googletest version.  
@@ -287,13 +290,19 @@ packages (see the README, § 8).
 
 **Date:** 2026-12-11  
 **Status:** Proposed  
-**Decision:** A repository, whether added as a project or through a module included into another project's scope, sets no
-cache value outside its own `PP_<REPO>_*` and `PP_*` options. It forces no build type and adds no directory-wide
+**Decision:** A repository's own settings are named `PP_<REPO>_*`: its version (`PP_NODE_VERSION`), its tests, labs and
+tools, its options. A name without a repository (`PP_HEADLESS`, `PP_CAPABILITIES`, `PP_WARNINGS_AS_ERRORS`,
+`PP_SIBLINGS_DIR`) is reserved for a setting the whole build shares on purpose; `PP_VERSION`, `PP_RELEASE_VERSION` and
+`PP_BUILD_TESTS` (CS011) move to the repository names, the old ones read for one release as CS011 did. A repository,
+whether added as a project or through a module included into another project's scope, sets no cache value outside
+those, and forces none: a forced `PP_HEADLESS` or a dependency's `PP_<REPO>_BUILD_TESTS` overrides what the consumer
+chose. It forces no build type and adds no directory-wide
 definitions, options or include directories to a scope it does not own: definitions go on its targets (`INTERFACE` where
 a consumer needs them; compile options such as MSVC's `/utf-8` likewise). A setting a consumer must share with it (the MSVC runtime library, `NOMINMAX`,
 `_WIN32_WINNT`) is documented (CS019), not imposed.  
 **Rationale:** Forced `BUILD_SHARED_LIBS`, `BUILD_TESTING` and `ZLIB_*` values, a forced Release build type and a
-directory-wide `PP_HEADLESS=1` all reach the consumer's own targets today.  
+directory-wide `PP_HEADLESS=1` all reach the consumer's own targets today. A shared name hides a second problem: pp-node
+reads `PP_VERSION` from the cache, so nested in a build that already has one it takes the consumer's version, silently.  
 **Alternatives rejected:** documenting the leaks (a consumer cannot undo a forced cache value without forcing it back).
 
 ## CS019 — The consumer contract is written down and configured in CI

@@ -441,9 +441,10 @@ The rules, so that any project, inside pp or not, adds a pp repository the same 
    adopts that repository's pin list for everything below it, so one tag names a set its CI tested together. The
    consumer's own `pp_pin`s, read first, still win, with a warning: the result is a set nobody tested.
 6. **A repository changes nothing outside its own targets**
-   ([CS018](DECISIONS.md#cs018--a-repository-changes-nothing-outside-its-own-targets)): no forced cache values other
-   than its own `PP_<REPO>_*`, no build type, and no directory-wide definitions or options in a module included into
-   another project's scope. A setting a consumer must share (the MSVC runtime, `NOMINMAX`) is documented, not imposed.
+   ([CS018](DECISIONS.md#cs018--a-repository-changes-nothing-outside-its-own-targets)): its own settings are
+   `PP_<REPO>_*` (version, tests, options; `PP_*` alone is for what the whole build shares, such as `PP_HEADLESS`, so
+   CS011's `PP_VERSION` and `PP_BUILD_TESTS` become per repository), and it forces no cache value, no build type, and
+   no directory-wide definitions or options in a module included into another project's scope. A setting a consumer must share (the MSVC runtime, `NOMINMAX`) is documented, not imposed.
 7. **What a consumer needs is written down and built in CI**
    ([CS019](DECISIONS.md#cs019--the-consumer-contract-is-written-down-and-configured-in-ci)): each repository's
    `docs/BUILD.md` says how another project adds it (CMake version, languages, C++ standard, Windows settings, the
