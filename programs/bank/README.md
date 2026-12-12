@@ -4,10 +4,9 @@
 **Owner:** Hongwei + agents  
 **Home:** here, as a program that spans repositories (pp-browser
 [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
-**Parts:** a new `pp-bank` (C++, on pp-cpp-mesh, pp-cpp-amp, pp-node's registration library and pp-ledger's: the small
-bank), the full bank for institutions (private), pp-ledger (anchors, proof of reserves, bonds, the finality gateway),
-pp-cpp-core (the payment promise's settlement field, the bank client), the apps and pp-node services (paying and
-billing).
+**Parts:** a new `pp-bank` (C++, on pp-cpp-mesh, pp-cpp-amp, pp-cpp-core and pp-ledger's: the small bank), the full bank
+for institutions (private), pp-ledger (anchors, proof of reserves, bonds, the finality gateway), pp-cpp-core (the
+payment promise's settlement field, the bank client), the apps and pp-node services (paying and billing).
 
 ## One-line goal
 

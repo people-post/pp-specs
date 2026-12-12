@@ -122,7 +122,7 @@ bond a fraud proof slashes (pp-ledger LS004, open); until then, adding one is th
 **Rationale:** The proofs make cheating visible; only a bond makes it costly. The org's bank answers to its operator's
 reputation in the meantime.
 
-## BA011 — `pp-bank`: a repository of its own, on pp-node's and pp-ledger's libraries
+## BA011 — `pp-bank`: a repository of its own, on the mesh, Amp, core and ledger libraries
 
 **Date:** 2026-12-10; amended 2026-12-12  
 **Status:** Accepted (Hongwei, 2026-12-10); what it links amended by
@@ -130,12 +130,15 @@ reputation in the meantime.
 **Decision:** The small bank is `pp-bank`, a C++ repository of its own, linking:
 - **pp-cpp-mesh:** the mesh;
 - **pp-cpp-amp:** its request/reply server on an Amp port, for `/pp/rpc/bank/1.0.0` (mesh-node-boundary MB004);
-- **pp-node's registration library:** the provider's registration (mesh-node-boundary MB007, which moves it out of
-  pp-node's app into a library target of its own);
+- **pp-cpp-core:** checking the provider receipts accounts bring to `open` (node-services NS016), as it is;
 - **pp-ledger's library:** keys, signatures, the Merkle tree, checking blocks itself (so no gateway).
 
-`pp-bank` starts once MB007's library exists. One writer with an SQLite journal written before each answer, a standby
-fed the journal, every operator task on the command line.  
+One writer with an SQLite journal written before each answer, a standby fed the journal, every operator task on the
+command line.
+
+**No listing with the registration service:** a bank is found through its provider's backend, and `describe` says the
+rest (DESIGN § 7). So pp-bank needs nothing more from pp-node; if a bank ever must be listed there too, it takes
+pp-node's "register and keep registered" target then (mesh-node-boundary MB007).  
 **Rationale:** A bank's surface (custody keys, a hot account) differs in kind from a node's, only bank operators run it,
 and it needs its own releases and audits; library tags make a separate consumer the normal case (capability-repos
 CR027: a repository is born when a second user needs one).  
