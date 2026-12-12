@@ -121,7 +121,8 @@ libraries: issuing in pp-node's relay library, checking in pp-cpp-core, and the 
 **Decision:** Another host (pp-bank) takes receipt checking from pp-cpp-core, as it is. If it also needs to be listed
 with the registration service, pp-node offers a small library target, "register and keep registered" (an entity kind,
 capabilities and a gate in; the retry and renewal policy inside, with tests), and pp-node's own listing moves onto it.
-pp-bank's design names which of the two it needs.  
+pp-bank needs no listing (a bank is found through its provider's backend and `describe`; bank BA011, 2026-12-12),
+so nothing is built until a host needs one.  
 **Rationale:** a plan expected pp-node's library to carry "the provider's registration"; the receipt part is already
 shared, and only a listing would be new.
 

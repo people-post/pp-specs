@@ -66,7 +66,7 @@ through pp-node's hosting library.
 1. MB001–MB003 in one mesh minor; then pp-node, pp-cpp-comms, pp-cpp-core and pp-dude drop their copies at their pin
    moves.
 2. MB004 in pp-cpp-amp; pp-node and pp-ledger move onto it.
-3. MB007 once pp-bank's design says whether it needs a listing.
+3. MB007: nothing to build now (pp-bank needs no listing); the target comes when a host needs one.
 4. MB005: designed by Net, Node and Dude together first: pushed snapshots, an asynchronous question only for I/O; no
    wire change.
 5. MB006 and MB008 when their owners next touch that code.
