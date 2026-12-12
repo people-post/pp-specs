@@ -29,12 +29,13 @@ disagree (calls ranks the configured seeds, the app the effective set).
 **Date:** 2026-12-12  
 **Status:** Direction accepted (Hongwei, 2026-12-12); reviewed  
 **Decision:** The mesh gives a host its advertised addresses as one method (advertised, else usable listen addresses,
-one rule where pp-node has two that differ and pp-dude a third), assembles the host's own directory row from them,
-and converts other nodes' rows (`MeshDirectoryNode`) into its node hits; a host's directory-nodes provider hands over
-rows with the host's own first. The host supplies what the mesh cannot know: its identity (account keys and binding,
-which the mesh carries but never verifies; nickname), its version and its service flags. The address filter
-(`DialWorthyMultiaddrs`, today in pp-cpp-core) moves to where the mesh can use it, pp-cpp-mesh-types or the mesh, the
-mesh's owner to choose.  
+one rule where pp-node has two that differ and pp-dude a third), assembles the host's own directory row from them, and
+converts other nodes' rows (`MeshDirectoryNode`) into its node hits; a host's directory-nodes provider hands over rows
+with the host's own first. The host supplies what the mesh cannot know: its identity (account keys and binding, which
+the mesh carries but never verifies; nickname), its version and its service flags. The address filter
+(`DialWorthyMultiaddrs`, today in pp-cpp-core) moves down to pp-cpp-mesh-types, so pp-cpp-core and pp-node use it
+without the mesh (with pp-cpp-core's owner's agreement). Which of today's fallback rules wins is stated before the
+change, so nothing changes unannounced.  
 **Rationale:** the directory protocol is the mesh's; building rows (pp-node's `BuildLocalMeshNodeHit`, which pp-dude
 calls; pp-dude's `NodeHitFromDirectoryRow`) and the address fallback are written outside it.
 
@@ -64,15 +65,14 @@ outside the total, and a hold the server releases when the call ends (pp-ledger'
 life). A refusal at open carries host-supplied bytes per reason, else a reset. The handler is asynchronous, is handed
 the authenticated peer id, and either replies once from any thread (a no-op after close, posted to the io lane) or
 **holds the call as a stream** (several sends, then close; any keepalive frames are the protocol's own, sent by the
-handler). Send then close; binding an already-served protocol is refused; unbinding lets calls in progress finish,
-and held calls are closed by their owner (the mesh's owner states this in the API). Checks that need I/O (a signed
-call's key lookups) run after the whole request, on the host's worker, never at open; per-account rate limits stay
-above the server and answer in the protocol (a `rate_limited` reply), so released clients see the same answers.
-pp-node's `RelayEndpoint` (including the mailbox's held `watch`) and pp-ledger's `AmpLedgerServer` move onto it;
-pp-ledger's queue and in-flight limit stay in pp-ledger. The mesh's `LivePaths` is not request/reply and does not
-move; if "hold an inbound channel until its first message, with a deadline and a cap" proves generic, Amp offers it
-beside the server, with `LivePaths`' surface and the `/pp/realtime/1.0.0` wire unchanged and pp-cpp-comms' call lab
-gating the change.  
+handler). Send then close; binding an already-served protocol is refused; unbinding stops new opens only: calls in
+progress, held or awaiting a reply, finish or are closed by their owner. Checks that need I/O (a signed call's key
+lookups) run after the whole request, on the host's worker, never at open; per-account rate limits stay above the server
+and answer in the protocol (a `rate_limited` reply), so released clients see the same answers. pp-node's `RelayEndpoint`
+(including the mailbox's held `watch`) and pp-ledger's `AmpLedgerServer` move onto it; pp-ledger's queue and in-flight
+limit stay in pp-ledger. The mesh's `LivePaths` is not request/reply and does not move; if "hold an inbound channel
+until its first message, with a deadline and a cap" proves generic, Amp offers it beside the server, with `LivePaths`'
+surface and the `/pp/realtime/1.0.0` wire unchanged and pp-cpp-comms' call lab gating the change.  
 **Rationale:** two hand-written servers on the same port surface. pp-ledger uses Amp's port, not the mesh's, so the
 server belongs in Amp, on its promised surface.  
 **Alternatives rejected:** in the mesh (pp-ledger does not depend on it); in pp-node (the mesh and pp-ledger do not).
