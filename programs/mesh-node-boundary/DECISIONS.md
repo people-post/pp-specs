@@ -9,10 +9,14 @@ named owners' review before it is built, and amended here.
 **Status:** Direction accepted (Hongwei, 2026-12-12)  
 **Decision:** From `MeshHostConfig::bootstrap_peers` the mesh registers the seed endpoints and derives the DHT and
 directory query keys itself (directory rows first, then seeds, deduplicated), and keeps them current as the directory
-changes. A host may still add keys (pp-dude's reach gating) through the mesh's API, not by rebuilding the list.
-`RegisterSeedEndpoints`, `CollectNodeQueryPeerKeys`, `PeerAccess::RegisterBootstrapPeers`, `EffectiveBootstrapPeers` and
-`DirectoryQueryKeys` go.  
-**Rationale:** the mesh stores the seeds but leaves every host to wire them, and four copies of the same logic exist.  
+changes. A host may still add keys (pp-dude's reach gating) through the mesh's API, not by rebuilding the list. The mesh
+also publishes the **effective seed set** it registered, read-only and current as the directory changes, with the
+narrower set `trusted_relays_only` allows, so every reader ranks the same set (calls' relay ranking reads it instead of
+the raw config). `RegisterSeedEndpoints`, `CollectNodeQueryPeerKeys`, `PeerAccess::RegisterBootstrapPeers`,
+`EffectiveBootstrapPeers` and `DirectoryQueryKeys` go.  
+**Rationale:** the mesh stores the seeds but leaves every host to wire them, and four copies of the same logic exist.
+The copies already disagree: calls ranks relays from the configured seeds while the app uses the effective set
+(directory nodes first), found in pp-cpp-comms' review.  
 **Alternatives rejected:** a shared helper in pp-node's library (pp-cpp-comms and pp-cpp-core do not depend on pp-node).
 
 ## MB002 — A host's own directory row and addresses are the mesh's
