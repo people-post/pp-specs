@@ -45,6 +45,10 @@ each service registers its own; `SetAppProtocols` replacing the whole list goes 
 **Decision:** pp-cpp-amp offers a small server on its protocol port: serve a protocol id, read one request per
 channel, answer with one reply (with the limits a server needs). pp-node's `RelayEndpoint`, pp-ledger's
 `AmpLedgerServer` and the mesh's `LivePaths` serving move onto it.  
+**Constraint:** for the mesh's `LivePaths` only its port serving moves; its public surface (`Create`, legs,
+`MigrateTo`, `AddStandby`, link counters), which pp-cpp-comms builds the call's media transport on, and the
+`/pp/realtime/1.0.0` wire stay as they are (byte-compatible with released apps and nodes). pp-cpp-comms' call lab
+(C1–C10) runs before the mesh release, or at the latest gates comms' pin move after it.  
 **Rationale:** three hand-written servers on the same port surface. pp-ledger uses Amp's port, not the mesh's, so the
 helper belongs in Amp, on its promised surface.  
 **Alternatives rejected:** in the mesh (pp-ledger does not depend on it); in pp-node (the mesh and pp-ledger do not).
