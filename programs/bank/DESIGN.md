@@ -239,9 +239,11 @@ its profile, token, limits and keys.
 
 ## 8. Running a small bank (`pp-bank`)
 
-`pp-bank` is its own repository: C++, built on pp-node's library (the mesh, the Amp binding, the provider's
-registration) and pp-ledger's (keys, signatures, the Merkle tree, checking blocks)
-([BA011](DECISIONS.md#ba011--pp-bank-a-repository-of-its-own-on-pp-nodes-and-pp-ledgers-libraries)).
+`pp-bank` is its own repository: C++, built on pp-cpp-mesh (the mesh), pp-cpp-amp (its request/reply server, for the
+Amp binding), pp-node's registration library (the provider's registration) and pp-ledger's library (keys, signatures,
+the Merkle tree, checking blocks)
+([BA011](DECISIONS.md#ba011--pp-bank-a-repository-of-its-own-on-pp-nodes-and-pp-ledgers-libraries); [mesh-node-boundary](https://github.com/people-post/pp-specs/pull/48) MB004,
+MB007). It starts once pp-node's registration library exists (MB007).
 
 - **One writer:** the journal is SQLite, written before each answer; a **standby** is fed the journal as it is written
   and takes over when told. A crash recovers by replaying the journal.
