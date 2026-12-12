@@ -58,7 +58,7 @@ one owner remove another's entry.
 
 **Date:** 2026-12-12  
 **Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-amp v9.8.0 (v9.8.1 fixes a use-after-free); pp-node
-lib-v2.9.0; pp-ledger's move in its next library major  
+lib-v2.9.0; pp-ledger lib-v3.0.0  
 **Decision:** pp-cpp-amp offers a server that takes inbound `ChannelSession`s, so it works on Amp's protocol port and
 the mesh's port alike, with the mesh's `InboundReply` moving down to Amp beside it. Per protocol id: a request
 deadline and a reply deadline (a held call has none), request and reply caps (at least 256 KiB), and the channel
@@ -83,8 +83,8 @@ server belongs in Amp, on its promised surface.
 ## MB005 — Relay admission and terms: pushed by the host, evaluated by the mesh
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.11.0; pp-node's terms from its config in
-progress; paid admission later  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.11.0; pp-node lib-v2.10.0 (terms from the
+operator's config); paid admission later  
 **Found:** admission is already the host's decision, pushed as data (pp-node's org-seed admission, pp-dude's contact
 snapshot) and only evaluated by the mesh. Pricing is not: the media relay's quote is always the default, volunteer at
 rate 0, and the operator's `media_relay_pricing` and `media_relay_budget` config is read by nothing (it reaches
@@ -105,7 +105,7 @@ agreement.
 ## MB006 — A host builds the servers it serves
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh #67 (v13.12.0)  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.12.0  
 **Decision:** The mesh builds a serve-side object (circuit relay, media relay, DHT and directory servers, punch
 introducer, dial-back) only when the host's role and services include it, not on every host to be switched off. The
 media relay server is also a device's own in-call hop (it hosts the device's group call), so it is built whenever the
