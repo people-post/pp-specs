@@ -412,8 +412,9 @@ the platform, such as Android's JNI environment), and an app's own platform laye
 of its own); everything else uses pp interfaces, and a repository that includes SDL pins `pp-cpp-sdl` itself. Patches
 only an app needs (Android activity glue, IOStream, logging) belong to the core and platform concern, reviewed by that
 app's owner. Each repository moves its includes to its edge at its step: today SDL is included more widely (14 files in
-pp-cpp-comms, 88 in pp-dude). Patches are small documented commits, and general fixes are offered upstream. This extends
-CS020: a library patched for more than one module gets a repository of its own.  
+pp-cpp-comms, 88 in pp-dude). Patches are small documented commits; pp does not offer them upstream until this policy
+changes (amended 2026-12-12, Hongwei), and keeps them documented so that it can. This extends CS020: a library patched
+for more than one module gets a repository of its own.  
 **Rationale:** pp-cpp-comms' media took pp-cpp-ui only to reach SDL's camera and audio, and the camera's patches sat in
 a repository whose CI never compiled them. SDL's subsystems share an initialization, an event queue and a platform
 layer, so splitting its source would leave both halves needing the same core and cost every upstream update.  
