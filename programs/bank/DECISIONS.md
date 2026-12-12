@@ -126,7 +126,7 @@ reputation in the meantime.
 
 **Date:** 2026-12-10; amended 2026-12-12  
 **Status:** Accepted (Hongwei, 2026-12-10); what it links amended by
-[mesh-node-boundary](https://github.com/people-post/pp-specs/pull/48) MB007 (direction accepted, Hongwei, 2026-12-12)  
+[mesh-node-boundary MB007](../mesh-node-boundary/DECISIONS.md#mb007--what-another-host-needs-from-pp-node-for-registration) (direction accepted, Hongwei, 2026-12-12)  
 **Decision:** The small bank is `pp-bank`, a C++ repository of its own, linking:
 - **pp-cpp-mesh:** the mesh;
 - **pp-cpp-amp:** its request/reply server on an Amp port, for `/pp/rpc/bank/1.0.0` (mesh-node-boundary MB004);
