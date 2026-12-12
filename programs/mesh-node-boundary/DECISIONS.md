@@ -71,14 +71,14 @@ mesh's, so the helper belongs in Amp, on its promised surface.
 
 **Date:** 2026-12-12  
 **Status:** Direction accepted (Hongwei, 2026-12-12); designed by Net, Node and Dude together before it is built  
-**Decision:** The mesh keeps the mechanism: the quote's fields on the wire (unchanged), the budgets it enforces, and
-the admission and terms the host **pushes** to it as snapshots (allow or deny by peer sets and classes, and a terms
-table the quote copies), as admission is pushed today. The mesh never calls the host synchronously on its io lane
-(its threading rule). Only where a decision needs I/O (checking a payment) does the mesh ask the host asynchronously,
-off the lane, with a completion and a deadline, refusing on timeout. What the sets and terms mean (contacts,
-strangers, paying peers; volunteer or paid, rate, ceilings) is the host's: pp-node for a serving node, pp-dude's node
-role through pp-node's hosting library. The config the mesh never reads (`media_relay_budget`, `media_relay_pricing`) and the billing decision
-(the mesh's H005) move to pp-node.  
+**Decision:** The mesh keeps the mechanism: the quote's fields on the wire (unchanged), the budgets it enforces, and the
+admission and terms the host **pushes** to it as snapshots (allow or deny by peer sets and classes, and a terms table
+the quote copies), as admission is pushed today. The mesh never calls the host synchronously on its io lane (its
+threading rule). Only where a decision needs I/O (checking a payment) does the mesh ask the host asynchronously, off the
+lane, with a completion and a deadline, refusing on timeout. What the sets and terms mean (contacts, strangers, paying
+peers; volunteer or paid, rate, ceilings) is the host's: pp-node for a serving node, pp-dude's node role through
+pp-node's hosting library. The config the mesh never reads (`media_relay_budget`, `media_relay_pricing`) and the billing
+decision (the mesh's H005) move to pp-node.  
 **Rationale:** the mesh's rule is that product policy is pushed in; today its relay servers apply a contact rule and
 issue pricing terms themselves.  
 **Constraint:** no wire change; released and pinned peers see the same quotes and refusals.
