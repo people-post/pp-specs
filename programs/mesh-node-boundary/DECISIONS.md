@@ -6,7 +6,8 @@ owners' reviews (pp-cpp-comms, pp-ledger, the mesh's, pp-dude's and pp-node's, 2
 ## MB001 — The mesh owns its bootstrap
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.9.0 (v13.9.1 keeps configured seeds
+trusted); pp-node lib-v2.8.0  
 **Decision:** From `MeshHostConfig::bootstrap_peers` and the directory node list the mesh already holds (set,
 provided or cached), the mesh registers the seed endpoints and derives the DHT and directory query keys itself, and
 re-derives them when that list changes. A host adds keys of its own through a registration it owns (MB003's pattern),
@@ -27,7 +28,8 @@ disagree (calls ranks the configured seeds, the app the effective set).
 ## MB002 — Directory rows and advertised addresses: the mesh's part, the host's part
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.9.0, pp-cpp-mesh-types v2.5.0 (the address
+filter); pp-node lib-v2.8.0  
 **Decision:** The mesh gives a host its advertised addresses as one method (advertised, else usable listen addresses,
 one rule where pp-node has two that differ and pp-dude a third), assembles the host's own directory row from them, and
 converts other nodes' rows (`MeshDirectoryNode`) into its node hits; a host's directory-nodes provider hands over rows
@@ -42,7 +44,7 @@ calls; pp-dude's `NodeHitFromDirectoryRow`) and the address fallback are written
 ## MB003 — A host registers what it adds, and the registration removes it
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.9.0; pp-node lib-v2.8.0  
 **Decision:** What a host adds to the mesh's lists (app protocols, MB001's query keys) it adds through a registration
 it owns (`auto reg = host.AdvertiseProtocols({…})`), removed when `reg` goes; the mesh applies the union of all
 registrations, so two owners serving one id never withdraw each other. A change reaches links made after it (the
@@ -55,7 +57,8 @@ one owner remove another's entry.
 ## MB004 — One request/reply server on an Amp port, in pp-cpp-amp
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-amp v9.8.0 (v9.8.1 fixes a use-after-free); pp-node
+lib-v2.9.0; pp-ledger's move in its next library major  
 **Decision:** pp-cpp-amp offers a server that takes inbound `ChannelSession`s, so it works on Amp's protocol port and
 the mesh's port alike, with the mesh's `InboundReply` moving down to Amp beside it. Per protocol id: a request
 deadline and a reply deadline (a held call has none), request and reply caps (at least 256 KiB), and the channel
@@ -80,7 +83,8 @@ server belongs in Amp, on its promised surface.
 ## MB005 — Relay admission and terms: pushed by the host, evaluated by the mesh
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed; built after MB001–MB004  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh v13.11.0; pp-node's terms from its config in
+progress; paid admission later  
 **Found:** admission is already the host's decision, pushed as data (pp-node's org-seed admission, pp-dude's contact
 snapshot) and only evaluated by the mesh. Pricing is not: the media relay's quote is always the default, volunteer at
 rate 0, and the operator's `media_relay_pricing` and `media_relay_budget` config is read by nothing (it reaches
@@ -101,19 +105,19 @@ agreement.
 ## MB006 — A host builds the servers it serves
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed; the mesh's owner does it after MB001–MB003  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-cpp-mesh #67 (v13.12.0)  
 **Decision:** The mesh builds a serve-side object (circuit relay, media relay, DHT and directory servers, punch
 introducer, dial-back) only when the host's role and services include it, not on every host to be switched off. The
 media relay server is also a device's own in-call hop (it hosts the device's group call), so it is built whenever the
 host's calls use the local hop; the DHT and directory protocols are split into client and server first; the dial-back
-server and punch introducer get service flags of their own or follow the role; services stay fixed per start, so a
-change is a rewire.  
+server follows the role (a serving node only); the punch server stays on every host, since every host is a punch target
+and an app's contacts act as its introducers; services stay fixed per start, so a change is a rewire.  
 **Rationale:** phones build and start relay servers they refuse to use: memory, threads and attack surface for nothing.
 
 ## MB007 — What another host needs from pp-node for registration
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); rewritten after pp-node's review  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Nothing to build: pp-bank needs no listing  
 **Found:** pp-node's `NodeMeshPublish` is not node-services NS016's provider receipt: it lists the node with the
 registration service (`entity_kind=mesh_node`) and depends on node-only pieces (its config, its compatibility floor,
 its heartbeat), with backoff and renewal inline in its main loop and untested. NS016's receipts are already in
@@ -129,7 +133,8 @@ shared, and only a listing would be new.
 ## MB008 — A consumer builds the pp-node libraries it uses
 
 **Date:** 2026-12-12  
-**Status:** Direction accepted (Hongwei, 2026-12-12); reviewed  
+**Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-node lib-v2.7.0; pp-dude's labs move to pp-node's own
+root at its next batch  
 **Decision:** pp-node's root, added by another project (cpp-source-layout CS013), builds only the libraries the
 consumer asks for, through a selector of pp-node's own (`PP_NODE_CAPABILITIES`, since `PP_CAPABILITIES` is a shared
 name, CS018), with a second consumer check that builds hosting alone. pp-dude's app and libraries ask for hosting only.
