@@ -243,7 +243,7 @@ its profile, token, limits and keys.
 Amp binding), pp-cpp-core (checking the provider receipts accounts bring) and pp-ledger's library (keys, signatures,
 the Merkle tree, checking blocks)
 ([BA011](DECISIONS.md#ba011--pp-bank-a-repository-of-its-own-on-the-mesh-amp-core-and-ledger-libraries);
-[mesh-node-boundary](https://github.com/people-post/pp-specs/pull/48) MB004, MB007). It needs no listing with the
+mesh-node-boundary [MB004](../mesh-node-boundary/DECISIONS.md#mb004--one-requestreply-server-on-an-amp-port-in-pp-cpp-amp), [MB007](../mesh-node-boundary/DECISIONS.md#mb007--what-another-host-needs-from-pp-node-for-registration)). It needs no listing with the
 registration service (§ 7), so nothing from pp-node.
 
 - **One writer:** the journal is SQLite, written before each answer; a **standby** is fed the journal as it is written
