@@ -18,9 +18,9 @@ found the code on both sides of that line.
   registers the seed endpoints and builds the DHT and directory query keys (directory rows, then seeds, deduplicated)
   itself: pp-node (`NodeMeshServices`), pp-cpp-comms (`PeerAccess::RegisterBootstrapPeers`, line for line the same),
   pp-cpp-core (`EffectiveBootstrapPeers`) and pp-dude (`DirectoryQueryKeys`).
-- **A host's own directory row and advertised addresses.** pp-node (`BuildLocalMeshNodeHit`) and pp-dude
-  (`NodeHitFromDirectoryRow`, its directory-nodes provider) each build the host's row; the "advertised, else usable
-  listen address" fallback is written three times.
+- **Directory rows and advertised addresses.** pp-node builds a host's own row (`BuildLocalMeshNodeHit`, which pp-dude
+  calls), pp-dude converts other nodes' rows into node hits (`NodeHitFromDirectoryRow`), and the "advertised, else
+  usable listen address" fallback is written three times (pp-node twice, pp-dude once).
 - **App protocols.** `MeshHost::SetAppProtocols` replaces the whole list, so pp-node merges every service's protocols
   itself (`NodeAppProtocols`).
 - **A request/reply server on an Amp port.** pp-node's `RelayEndpoint` and pp-ledger's `AmpLedgerServer` each serve a

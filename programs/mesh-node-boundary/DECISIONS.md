@@ -10,12 +10,14 @@ named owners' review before it is built, and amended here.
 **Decision:** From `MeshHostConfig::bootstrap_peers` the mesh registers the seed endpoints and derives the DHT and
 directory query keys itself (directory rows first, then seeds, deduplicated), and keeps them current as the directory
 changes: the keys come from `bootstrap_peers` and the directory node list the mesh already holds (set, provided or
-cached), re-derived when that list changes. A host adds keys of its own (pp-dude's reach gating) through a registration
-it owns (MB003's pattern), not by rebuilding the list. The mesh
-also publishes the **effective seed set** it registered, read-only and current as the directory changes, with the
-narrower set `trusted_relays_only` allows, so every reader ranks the same set (calls' relay ranking reads it instead of
-the raw config). `RegisterSeedEndpoints`, `CollectNodeQueryPeerKeys`, `PeerAccess::RegisterBootstrapPeers`,
-`EffectiveBootstrapPeers` and `DirectoryQueryKeys` go.  
+cached), re-derived when that list changes. A host adds keys of its own through a registration it owns (MB003's
+pattern), not by rebuilding the list, and a registration may rank its keys **ahead of** the derived ones: an app's
+configured directory providers are product config the mesh cannot derive, and are asked before any seed (pp-dude's
+review). The mesh also publishes the **effective seed set** it registered: one read-only list, current as the directory
+changes, whose entries carry their origin (a configured seed or a directory node) and whether `trusted_relays_only`
+admits them, so every reader ranks the same set and filters by origin itself (calls' relay ranking and the app's relay
+wiring read it instead of the raw config). `RegisterSeedEndpoints`, `CollectNodeQueryPeerKeys`,
+`PeerAccess::RegisterBootstrapPeers`, `EffectiveBootstrapPeers` and `DirectoryQueryKeys` go.  
 **Rationale:** the mesh stores the seeds but leaves every host to wire them, and four copies of the same logic exist.
 The copies already disagree: calls ranks relays from the configured seeds while the app uses the effective set
 (directory nodes first), found in pp-cpp-comms' review.  
@@ -26,11 +28,13 @@ The copies already disagree: calls ranks relays from the configured seeds while 
 **Date:** 2026-12-12  
 **Status:** Direction accepted (Hongwei, 2026-12-12)  
 **Decision:** The mesh builds a host's own directory row (`MeshNodeHit`) from its config and observed addresses, and
-gives the host its advertised addresses (advertised, else usable listen addresses) as one method. A host adds only
-what the mesh cannot know: the account's keys and binding (the mesh carries them but never verifies them, as its
-directory contract says), its service flags, its provider.  
-**Rationale:** the directory protocol is the mesh's; building the row and the address fallback are written in pp-node
-and pp-dude, three times for the fallback.
+gives the host its advertised addresses (advertised, else usable listen addresses) as one method. A host adds only what
+the mesh cannot know: the account's keys and binding (the mesh carries them but never verifies them, as its directory
+contract says), its service flags, its provider. The mesh also converts other nodes' directory rows
+(`MeshDirectoryNode`) into its node hits itself: a host's directory-nodes provider hands over the rows it knows, and the
+mesh prepends the host's own row.  
+**Rationale:** the directory protocol is the mesh's; building the own row (pp-node, which pp-dude calls), converting
+other nodes' rows (pp-dude) and the address fallback (pp-node twice, pp-dude once) are written outside it.
 
 ## MB003 — A host registers what it adds, and the registration removes it
 
@@ -75,8 +79,11 @@ mesh's, so the helper belongs in Amp, on its promised surface.
 admission and terms the host **pushes** to it as snapshots (allow or deny by peer sets and classes, and a terms table
 the quote copies), as admission is pushed today. The mesh never calls the host synchronously on its io lane (its
 threading rule). Only where a decision needs I/O (checking a payment) does the mesh ask the host asynchronously, off the
-lane, with a completion and a deadline, refusing on timeout. What the sets and terms mean (contacts, strangers, paying
-peers; volunteer or paid, rate, ceilings) is the host's: pp-node for a serving node, pp-dude's node role through
+lane, with a completion and a deadline, refusing on timeout. A snapshot may state a rule on the mesh's own state, which
+the mesh evaluates (for example "strangers only while publicly reachable"), so the host pushes again only when its own
+inputs change (contacts, settings, a call in progress), not on every reachability change. The terms table defaults to
+volunteer; an app's node role sets no pricing until payment exists. What the sets and terms mean (contacts, strangers,
+paying peers; volunteer or paid, rate, ceilings) is the host's: pp-node for a serving node, pp-dude's node role through
 pp-node's hosting library. The config the mesh never reads (`media_relay_budget`, `media_relay_pricing`) and the billing
 decision (the mesh's H005) move to pp-node.  
 **Rationale:** the mesh's rule is that product policy is pushed in; today its relay servers apply a contact rule and
@@ -111,5 +118,7 @@ pp-cpp-amp (MB004), and pp-node's registration library.
 **Date:** 2026-12-12  
 **Status:** Direction accepted (Hongwei, 2026-12-12)  
 **Decision:** pp-node's root, added by another project (cpp-source-layout CS013), builds only the libraries the consumer
-asks for; pp-dude asks for hosting (and registration, MB007) and stops building relay, mailbox and the ledger role.  
+asks for; pp-dude asks for hosting (and registration, MB007) and stops building relay, mailbox and the ledger role.
+pp-dude's labs and probes, which need the whole pp-node, build it from pp-node's own root at the pinned tag (pp-dude's
+preferred option, pp-node to confirm), and pp-dude stops adding pp-node's folders into its tree.  
 **Rationale:** pp-dude builds four libraries and uses one.
