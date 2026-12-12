@@ -23,8 +23,8 @@ found the code on both sides of that line.
   listen address" fallback is written three times.
 - **App protocols.** `MeshHost::SetAppProtocols` replaces the whole list, so pp-node merges every service's protocols
   itself (`NodeAppProtocols`).
-- **A request/reply server on an Amp port.** pp-node's `RelayEndpoint`, pp-ledger's `AmpLedgerServer` and the mesh's
-  `LivePaths` each serve a port by hand.
+- **A request/reply server on an Amp port.** pp-node's `RelayEndpoint` and pp-ledger's `AmpLedgerServer` each serve a
+  port by hand.
 
 **Node policy inside the mesh:**
 
@@ -47,8 +47,8 @@ relay library, and the provider's registration (`NodeMeshPublish`) is in pp-node
 |---|---|---|
 | [MB001](DECISIONS.md#mb001--the-mesh-owns-its-bootstrap) | The mesh owns its bootstrap: seed registration and the DHT and directory query keys, from its config | Net; the copies go in pp-node, pp-cpp-comms, pp-cpp-core, pp-dude |
 | [MB002](DECISIONS.md#mb002--a-hosts-own-directory-row-and-addresses-are-the-meshs) | A host's own directory row and its advertised addresses are the mesh's | Net; pp-node, pp-dude |
-| [MB003](DECISIONS.md#mb003--app-protocols-are-added-and-removed-not-replaced) | App protocols are added and removed, not replaced | Net; pp-node |
-| [MB004](DECISIONS.md#mb004--one-requestreply-server-on-an-amp-port-in-pp-cpp-amp) | One request/reply server on an Amp port, in pp-cpp-amp | Net; pp-node, pp-ledger, the mesh |
+| [MB003](DECISIONS.md#mb003--a-host-registers-what-it-adds-and-the-registration-removes-it) | A host registers what it adds (protocols, query keys), and the registration removes it | Net; pp-node |
+| [MB004](DECISIONS.md#mb004--one-requestreply-server-on-an-amp-port-in-pp-cpp-amp) | One request/reply server on an Amp port, in pp-cpp-amp | Net; pp-node, pp-ledger |
 | [MB005](DECISIONS.md#mb005--the-mesh-carries-relay-terms-and-asks-for-admission-the-host-decides) | The mesh carries relay terms and asks for admission; the host decides | Net, Node, Dude |
 | [MB006](DECISIONS.md#mb006--a-host-builds-the-servers-it-serves) | A host builds the servers it serves | Net |
 | [MB007](DECISIONS.md#mb007--the-providers-registration-is-in-pp-nodes-library) | The provider's registration is in pp-node's library | Node; Bank |
@@ -62,9 +62,10 @@ through pp-node's hosting library.
 
 1. MB001–MB003 in one mesh minor; then pp-node, pp-cpp-comms, pp-cpp-core and pp-dude drop their copies at their pin
    moves.
-2. MB004 in pp-cpp-amp; pp-node and pp-ledger move onto it, then the mesh's `LivePaths`.
+2. MB004 in pp-cpp-amp; pp-node and pp-ledger move onto it.
 3. MB007 before pp-bank starts.
-4. MB005: designed by Net, Node and Dude together first; no wire change.
+4. MB005: designed by Net, Node and Dude together first: pushed snapshots, an asynchronous question only for I/O; no
+   wire change.
 5. MB006 and MB008 when their owners next touch that code.
 
 Wire compatibility with released and pinned apps holds throughout; every decision is code moving, not protocol.
