@@ -26,32 +26,35 @@ found the code on both sides of that line.
 - **A request/reply server on an Amp port.** pp-node's `RelayEndpoint` and pp-ledger's `AmpLedgerServer` each serve a
   port by hand.
 
-**Node policy inside the mesh:**
+**Relay admission and pricing** (corrected in review): admission is already the host's, pushed as data and only
+evaluated by the mesh; pricing is applied by no one: the quote is always volunteer at rate 0, and the operator's
+`media_relay_pricing` and `media_relay_budget` config reaches `MeshHostConfig` and stops. The billing decision sits in
+the mesh's project decisions (H005).
 
-- Relay economics and admission: the media relay's quote carries pricing terms (`volunteer` / `paid`, rate, ceilings),
-  the circuit and media relay servers apply a contact-based admission rule ("prefer contacts: stranger refused"), the
-  mesh's config holds `media_relay_budget` and `media_relay_pricing` it never reads, and the mesh's project decisions
-  include billing (H005). The mesh's own rule (its README) is that product policy is pushed in.
+**On every host:**
+
 - Every host builds every server (circuit relay, media relay, DHT, directory, punch introducer, dial-back), phones
   included, and switches them on by configuration.
 
-**A plan that expects a library that is not there:** pp-bank (bank BA011) links "pp-node's library (the mesh, the Amp
-binding, the provider's registration)". The mesh is pp-cpp-mesh, the Amp binding is pp-node's `RelayEndpoint` inside its
-relay library, and the provider's registration (`NodeMeshPublish`) is in pp-node's app, not its library.
+**A plan that expects a library that is not there:** pp-bank (bank BA011) linked "pp-node's library (the mesh, the Amp
+binding, the provider's registration)". The mesh is pp-cpp-mesh; the Amp binding is pp-node's `RelayEndpoint`; the
+provider receipts (NS016) are already in libraries (issued by pp-node's relay library, checked by pp-cpp-core), and
+pp-node's `NodeMeshPublish` is its listing with the registration service, in its app.
 
-**And:** pp-dude builds all four of pp-node's libraries and uses only `pp_node_hosting`.
+**And:** pp-dude's app links only `pp_node_hosting`, while pp-dude builds all four of pp-node's libraries in its own tree
+for its labs' pp-node binaries.
 
 ## The decisions
 
 | | Decision | Owner(s) |
 |---|---|---|
 | [MB001](DECISIONS.md#mb001--the-mesh-owns-its-bootstrap) | The mesh owns its bootstrap: seed registration and the DHT and directory query keys, from its config | Net; the copies go in pp-node, pp-cpp-comms, pp-cpp-core, pp-dude |
-| [MB002](DECISIONS.md#mb002--a-hosts-own-directory-row-and-addresses-are-the-meshs) | A host's own directory row and its advertised addresses are the mesh's | Net; pp-node, pp-dude |
+| [MB002](DECISIONS.md#mb002--directory-rows-and-advertised-addresses-the-meshs-part-the-hosts-part) | Directory rows and advertised addresses: the mesh assembles and converts, the host supplies identity, version and flags | Net; pp-node, pp-dude, Base (the address filter) |
 | [MB003](DECISIONS.md#mb003--a-host-registers-what-it-adds-and-the-registration-removes-it) | A host registers what it adds (protocols, query keys), and the registration removes it | Net; pp-node |
 | [MB004](DECISIONS.md#mb004--one-requestreply-server-on-an-amp-port-in-pp-cpp-amp) | One request/reply server on an Amp port, in pp-cpp-amp | Net; pp-node, pp-ledger |
-| [MB005](DECISIONS.md#mb005--the-mesh-carries-relay-terms-and-asks-for-admission-the-host-decides) | The mesh carries relay terms and asks for admission; the host decides | Net, Node, Dude |
+| [MB005](DECISIONS.md#mb005--relay-admission-and-terms-pushed-by-the-host-evaluated-by-the-mesh) | Relay admission and terms are pushed by the host and evaluated by the mesh; the ignored pricing config is fixed | Net, Node, Dude; Base (config types) |
 | [MB006](DECISIONS.md#mb006--a-host-builds-the-servers-it-serves) | A host builds the servers it serves | Net |
-| [MB007](DECISIONS.md#mb007--the-providers-registration-is-in-pp-nodes-library) | The provider's registration is in pp-node's library | Node; Bank |
+| [MB007](DECISIONS.md#mb007--what-another-host-needs-from-pp-node-for-registration) | Receipts are checked with pp-cpp-core; a listing, if needed, becomes a small pp-node library target | Node; Bank |
 | [MB008](DECISIONS.md#mb008--a-consumer-builds-the-pp-node-libraries-it-uses) | A consumer builds the pp-node libraries it uses | Node, Dude |
 
 **Stays as it is:** role presets and the operator snapshot in the mesh (NETWORK_LAYERS decision 5); relay, mailbox and
@@ -63,7 +66,7 @@ through pp-node's hosting library.
 1. MB001–MB003 in one mesh minor; then pp-node, pp-cpp-comms, pp-cpp-core and pp-dude drop their copies at their pin
    moves.
 2. MB004 in pp-cpp-amp; pp-node and pp-ledger move onto it.
-3. MB007 before pp-bank starts.
+3. MB007 once pp-bank's design says whether it needs a listing.
 4. MB005: designed by Net, Node and Dude together first: pushed snapshots, an asynchronous question only for I/O; no
    wire change.
 5. MB006 and MB008 when their owners next touch that code.
