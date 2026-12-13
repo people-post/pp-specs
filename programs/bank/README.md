@@ -35,5 +35,5 @@ exchange is live yet, so the API is designed here from the start and both kinds 
 | [FORMATS.md](FORMATS.md) | The formats: names, periods, entries, receipts, the period's tree, the series and bond, faults and claims, parameters |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, the steps |
 
-Once the design is accepted, the wire becomes a contract in `contracts/bank/` with its vectors, as the relay's
+Next, the wire becomes a contract in `contracts/bank/` with its vectors, as the relay's
 ([contracts/relay](../../contracts/relay/README.md)).

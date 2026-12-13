@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-13
 
-The design is drafted and in review; nothing is built. The full bank for institutions (private) and the exchange were
+The design is accepted (2026-12-13); nothing is built. The full bank for institutions (private) and the exchange were
 designed before this program and are not live; they take up the full profile when they are next worked on.
 
 ## Settled (Accepted)
@@ -15,8 +15,6 @@ and BA012's formats, on pp-ledger's programs with PG018–PG021 (Hongwei, 2026-1
 
 ## Open
 
-- **The bond:** pp-ledger LS004, accepted as pp-ledger's generic programs build it (2026-12-13): series, bond,
-  challenge and distribution.
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **Legal:** custody of value, even small, before mainnet.
 
