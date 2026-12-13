@@ -14,13 +14,14 @@ then final · BA009 holds and `settle` (Hongwei, 2026-12-11).
 
 ## Proposed
 
-[FORMATS.md](FORMATS.md) (2026-12-11): the names (BA002), the period (BA006) and the formats (BA012). The ledger's side
-(the bond record, the anchor and the challenges) is pp-ledger's to agree with its LS004 and LS005.
+[FORMATS.md](FORMATS.md) (2026-12-11; reworked 2026-12-13 onto pp-ledger's programs): the names (BA002), the period
+(BA006) and the formats (BA012). Four points are open for pp-ledger (FORMATS § 9): the challenge's period, a
+statement's leaf key, whether a balance left out must be slashable, and cover accounts.
 
 ## Open
 
-- **The bond:** pp-ledger LS004, now proposed (people-post/pp-ledger#206): proofs the ledger checks alone,
-  challenges for what the bank left out, the slash shared by the prover and the customers, release by claim.
+- **The bond:** pp-ledger LS004, accepted as pp-ledger's generic programs build it (2026-12-13): series, bond,
+  challenge and distribution.
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **Legal:** custody of value, even small, before mainnet.
 
