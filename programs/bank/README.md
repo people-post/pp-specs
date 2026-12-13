@@ -32,6 +32,7 @@ exchange is live yet, so the API is designed here from the start and both kinds 
 |---|---|
 | [DESIGN.md](DESIGN.md) | The design: profiles, calls, the money model, deposits and withdrawals, paying for services, verifiability, limits, running a small bank |
 | [DECISIONS.md](DECISIONS.md) | BA001–BA012 |
+| [FORMATS.md](FORMATS.md) | The proposed formats: names, periods, entries, receipts, both trees, the anchor and challenges, parameters |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, the steps |
 
 Once the design is accepted, the wire becomes a contract in `contracts/bank/` with its vectors, as the relay's
