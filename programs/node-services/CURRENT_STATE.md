@@ -25,7 +25,7 @@ repository) · NS016 the provider receipt (as pp-browser PM014; signer and 7-day
 - **NS012** aim tiers, with group ordering and admission cost first: proposed.
 - The ledger's new work (bonds and slashing, smart contracts, zero-knowledge proofs, randomness for value): listed in
   pp-ledger ledger-services, none designed yet.
-- A group's limit stays pp-browser group-chat G014's 50 unless Kenneth changes it.
+- A group's limit stays group-chat G014's 50 (pp-cpp-comms) unless Kenneth changes it.
 
 ## Next
 
