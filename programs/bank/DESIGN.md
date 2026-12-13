@@ -1,6 +1,7 @@
 # Bank — design
 
-**Status:** Design, in review. Decisions: [DECISIONS.md](DECISIONS.md).
+**Status:** Design accepted (Hongwei, 2026-12-10 to 2026-12-13). Decisions: [DECISIONS.md](DECISIONS.md); formats:
+[FORMATS.md](FORMATS.md).
 
 ## 1. Two kinds of bank, one API
 
