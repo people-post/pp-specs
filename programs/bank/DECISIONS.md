@@ -22,7 +22,7 @@ full bank's current interface as the spec (its callers authenticate by token, wh
 ## BA002 — Signed calls, two bindings
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); the names are Proposed in [FORMATS § 2](FORMATS.md#2-names-ba002)
+**Status:** Accepted (Hongwei, 2026-12-10); the names accepted 2026-12-13 in [FORMATS § 2](FORMATS.md#2-names-ba002)
 (`pp-bank:<call>` at version 1, the receipt's statement domain `pp-bank:balance`, `/pp/rpc/bank/1.0.0`,
 `POST <base>/<call>`)  
 **Decision:** A bank call is defined once (its signed bytes, fields, the order of its checks, its refusals) and carried
@@ -70,8 +70,9 @@ once anchored.
 ## BA006 — Anchors, per-account proofs, and a journal for auditors
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); the period is Proposed in [FORMATS § 3](FORMATS.md#3-periods-ba006)
-(12,343 slots, about a day, set per network; the anchor due within 3,086 slots after) and the formats in BA012  
+**Status:** Accepted (Hongwei, 2026-12-10); the period accepted 2026-12-13 in [FORMATS § 3](FORMATS.md#3-periods-ba006)
+(the series' period, one day by default, its commitment due within 6 hours after, fixed per series) and the formats in
+BA012  
 **Decision:** Each period a bank anchors on the ledger, in one transaction, the journal's last number and hash and the
 root and total of a Merkle sum tree of its accounts' balances (pp-ledger LS001, LS005). Anyone can compare the total
 with the bank's reserve accounts; each account can fetch the proof its balance is included, its leaf hidden behind a
@@ -151,7 +152,7 @@ the full bank (the small bank runs on the mesh, beside a node).
 ## BA012 — The anchor's and the proof's formats
 
 **Date:** 2026-12-10; the formats 2026-12-11; reworked 2026-12-13  
-**Status:** Proposed (2026-12-13; was Open); on pp-ledger's
+**Status:** Accepted (Hongwei, 2026-12-13; was Open); on pp-ledger's
 [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md) (PG001–PG017), with the
 amendments Hongwei accepted on 2026-12-13 ([FORMATS § 9](FORMATS.md#9-what-pp-ledger-adds))  
 **Decision:** The formats are [FORMATS.md](FORMATS.md). On the ledger a bank is only a user of the generic programs:
