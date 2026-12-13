@@ -19,7 +19,10 @@ pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank 
 
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **The client and the ledger** (BA013): how the client in pp-cpp-core reads the finalized ledger to check an anchor,
-  and checks the ledger's statement and leaf formats without pinning pp-ledger; decided when it is built.
+  and where the ledger's statement and leaf formats it checks live (preferably moved down from pp-ledger into
+  pp-cpp-core or pp-cpp-crypto); decided when it is built.
+- **`pp-bank`'s version floor** (BA014): pp-node's comes from the relay's client-compat answer to registration and
+  heartbeat, which `pp-bank` doesn't call.
 - **Legal:** custody of value, even small, before mainnet.
 
 ## Steps

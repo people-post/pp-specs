@@ -186,18 +186,23 @@ statement already proves what a customer needs, at the size of the customer list
 **Status:** Accepted (Hongwei, 2026-12-13); amends BA011  
 **Decision:** Bank code lives by role, not in one place:
 1. **The contract:** `contracts/bank` here, with vectors (BA002, BA012).
-2. **The client:** in pp-cpp-core's payment capability, beside payment promises and provider receipts: build and
-   sign calls, check receipts, statements and an account's proof, read `describe`, move to another bank and withdraw
-   to the ledger. Every app and every service that takes payment links it there; none pins `pp-bank`. Open, decided
-   when the client is built: how it reads the finalized ledger to check an anchor (a small ledger-reading part of its
-   own, or a proof a node fetches and the client checks), and how it checks the ledger's statement and leaf formats,
-   since pp-cpp-core doesn't pin pp-ledger (from their specs and vectors, or a small part of pp-ledger's library).
+2. **The client:** its codecs, checks and flows in pp-cpp-core's payment capability, beside payment promises: build
+   and sign calls, check receipts (the ledger's leaf statements), an account's entries (`statement`) and its proof,
+   read `describe`, move to another bank and withdraw to the ledger. It sends calls through a transport its user gives
+   it (the Amp binding in the app's stack over the mesh, the HTTPS binding through pp-cpp-core's net), since core has
+   no mesh. Every app and every service that takes payment links it there; none pins `pp-bank`. Open, decided when the
+   client is built: how it reads the finalized ledger to check an anchor (a small ledger-reading part of its own, or a
+   proof a node fetches and the client checks); and the ledger's statement and leaf formats it checks, which
+   pp-cpp-core can't take from pp-ledger (pp-ledger pins pp-cpp-core): preferably they move down into pp-cpp-core or
+   pp-cpp-crypto and pp-ledger links them from there (one implementation, as BA014 moves the shell), else core
+   implements them again from their specs and vectors.
 3. **The engine:** the `pp-bank` repository's libraries (the journal, receipts, holds and `settle`, deposits and
    withdrawals, anchoring), released by library tags `lib-vX.Y.Z`; it names no host.
 4. **The hosts:** `pp-bank`'s own single-purpose binary (BA014), the one a bank operator runs. Later, if wanted, a bank
    a person runs for friends: pp-node-plus links the engine as an add-on service, off by default and under small caps,
-   which is a build decision (which services a build carries) and needs no code to move. Until then pp-node links
-   nothing of the bank.
+   which is a build decision (which services a build carries) and needs no code to move. Its friends trust it by their
+   own choice, as BA010 allows any unbonded bank; it needs no bond at those caps. Until then pp-node links nothing of
+   the bank.
 
 **Rationale:** What a person needs most from a bank is to check it and to be able to leave it: proofs, receipts and
 withdrawal to the ledger. So that code sits lowest, in the repository every app already pins. Banks will concentrate,
@@ -214,17 +219,26 @@ as a closed product (no friends' bank, and each app writes its own checks).
 **Status:** Accepted (Hongwei, 2026-12-13); amends BA011  
 **Decision:** `pp-bank`'s binary is a host beside pp-node, not on top of it: a peer on the mesh that serves only the
 bank (`/pp/rpc/bank/1.0.0`, and the HTTPS binding).
-- **One purpose:** its mesh role builds no servers but the punch target every host keeps
-  ([mesh-node-boundary MB006](../mesh-node-boundary/DECISIONS.md#mb006--a-host-builds-the-servers-it-serves)); it
-  carries no one else's traffic.
+- **One purpose:** it carries no one else's traffic. Its mesh role is no serving node and it takes no part in the DHT,
+  so the mesh builds no dial-back, circuit relay, directory or DHT server for it
+  ([mesh-node-boundary MB006](../mesh-node-boundary/DECISIONS.md#mb006--a-host-builds-the-servers-it-serves)). Two
+  mesh items come with `pp-bank`'s step: the media relay server, today built on every host and refusing what it
+  doesn't serve, is built only on first need (served, or a call's local hop); and the punch server gets a switch to
+  be a target only, since its introducer role (introducing one linked peer to another) has none today.
 - **Run like a node:** for its operator it behaves as pp-node does: one config file with environment overrides, a data
-  folder with a single-instance lock, `/status` and `/metrics`, a version floor and upgrade notices, a container
-  image, and a command for every operator task (DESIGN § 8). Monitoring treats both alike.
-- **Shared by moving down, never by linking pp-node:** the parts of pp-node's operator shell that need no mesh (config
-  loading, environment overrides, the status server, the version floor, upgrade notices) move to pp-cpp-core's product
-  capability; the mesh exports its own metrics; what only a node does stays in pp-node (its heartbeat to the node list,
-  its metric names, its roles). Each moves when `pp-bank`'s build needs it, by the owning repositories.
-- **Beside a node on one machine:** its own process and identity; custody keys are never in a node's process.
+  folder with a single-instance lock, `/status` and `/metrics`, a container image, and a command for every operator
+  task (DESIGN § 8). Monitoring treats both alike. Open: where its version floor comes from, since pp-node's comes
+  from the relay's client-compat answer to registration and heartbeat, and `pp-bank` makes neither call.
+- **Shared by moving down, never by linking pp-node:** what both need and pp-cpp-core already has stays there (the data
+  folder's lock, identity and keys, config sections). What moves to pp-cpp-core's product capability, when `pp-bank`'s
+  build needs it and by the owning repositories: the environment-override mechanism with the mesh section's names; and
+  the status server, which takes the sections and actions its host supplies, as a target of its own that apps don't
+  link (it needs an HTTP server, so Windows 10). The mesh exports its own numbers and the host joins them to the
+  status server, which takes metric sources through an interface of its own (the mesh names no core type); metric
+  names stay as they are, and a rename is deliberate, with every reader told first. What only a node does stays in
+  pp-node: its config names, its heartbeat, directory publishing, service asks, its bootstrap glue and its roles.
+- **Beside a node on one machine:** its own process and identity; custody keys are never in a node's process. The one
+  exception is the friends' bank (BA013), whose caps bound what a node's process holds.
 
 **Rationale:** Operators run one kind of host; a single purpose keeps a custody host's surface small; moving the shell
 to the repositories both already pin keeps `pp-bank` and pp-node side by side, with no layer between them.  
