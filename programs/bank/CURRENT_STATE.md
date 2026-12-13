@@ -15,8 +15,8 @@ then final · BA009 holds and `settle` (Hongwei, 2026-12-11).
 ## Proposed
 
 [FORMATS.md](FORMATS.md) (2026-12-11; reworked 2026-12-13 onto pp-ledger's programs): the names (BA002), the period
-(BA006) and the formats (BA012). Four points are open for pp-ledger (FORMATS § 9): the challenge's period, a
-statement's leaf key, whether a balance left out must be slashable, and cover accounts.
+(BA006) and the formats (BA012). The four pp-ledger amendments it needs (a commitment's last sequence, leaf keys by
+kind, the leaf statement, pledges) were accepted by Hongwei on 2026-12-13; pp-ledger writes them.
 
 ## Open
 

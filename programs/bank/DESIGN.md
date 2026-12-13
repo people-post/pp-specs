@@ -117,9 +117,11 @@ An account has three numbers:
 
 ### 3.3 The receipt
 
-Every entry that moves money is answered by a receipt the bank signs: the entry's fields, `seq`, its hash and the
-previous hash, the account's balance after the entry, and the bank's id. Both sides of a payment get it. A receipt is the customer's evidence: an entry the
-bank signed and then left out of an anchored journal proves the bank cheated (§ 6.4).
+Every entry that moves money is answered by a receipt to each account it touches: the entry (its legs as salted
+hashes), the account's own leg, and a statement the bank signs naming the account's balance after the entry
+([FORMATS § 5](FORMATS.md#5-the-receipt-ba004)). Neither side of a payment learns the other's balance. A receipt is the
+customer's evidence: a balance the bank signed and then left out of its committed books proves the bank cheated
+(§ 6.4).
 
 ## 4. Deposits and withdrawals
 
@@ -180,17 +182,16 @@ What makes a custodial bank accountable without trusting it
 
 ### 6.1 Anchors
 
-Each period (a day to start; the period is in `describe`), the bank puts one transaction on the ledger from its anchor
-account (pp-ledger [LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them)):
-the period, the journal's last `seq` and its hash, the root of a Merkle tree over the period's entries, the root of a
-**Merkle sum tree** of every account's balance (LS005), and the total. One transaction per period, whatever the
-traffic. The entry tree lets the bank show any entry is in the period with a short path; the hash chain alone would
-need every later entry.
+Each period (a day to start; the period is in `describe`), the bank commits once on the ledger, through its series
+(pp-ledger [LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them),
+programs § 9.2): the root and total of a **Merkle sum tree** of every account's balance (LS005), its depth, and the
+last receipt statement it covers. One commitment per period, whatever the traffic
+([FORMATS § 6](FORMATS.md#6-the-periods-tree)).
 
 ### 6.2 Proof of reserves
 
 - **Liabilities:** the sum tree's total, what the bank owes its customers.
-- **Reserves:** what the bank's reserve accounts hold on the ledger, at the anchor's block.
+- **Reserves:** what the accounts pledged to the bank's series hold on the ledger, at the commitment's block.
 - **The check:** reserves ≥ liabilities, which anyone can make from the ledger alone.
 
 ### 6.3 Each account's proof
@@ -206,8 +207,8 @@ fails.
   receipts (to that account).
 - **For auditors:** the whole journal, which shows who paid whom, when and how much: people's everyday spending.
   A bank hands it to the auditors it names, not to everyone.
-- **Fraud is provable by anyone holding the evidence:** a receipt whose entry is not in an anchored journal; two anchors
-  for one period; an anchor whose total exceeds the reserves; an account's proof that fails.
+- **Fraud is provable by anyone holding the evidence:** a balance the bank signed and can't show in the period's tree;
+  two receipts with one number; a missed commitment. A commitment the reserves don't cover is refused outright.
 
 ### 6.5 The bond
 
@@ -217,13 +218,13 @@ ledger that a fraud proof slashes (pp-ledger
 accepted as pp-ledger's [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md)
 build it):
 
-- **The anchor is checked when written:** refused when its total exceeds the reserve accounts or `ratio × bond`, or a
-  second time for one period. A bank that is short can't anchor, and a missing anchor is itself a proof.
-- **Proofs the ledger checks alone:** a missing anchor past its deadline; two receipts for one entry; a receipt or an
-  account's balance (from its last receipt) the bank could not show in its anchored trees when challenged.
-- **The slash** pays a bounty to the prover and the rest to the customers, in proportion to their balances in the last
-  good anchor, each claiming with their own proof.
-- **Release** is a claim after a cooling-off period past the bank's last anchor.
+- **The commitment is checked when written:** refused when its total exceeds what is pledged to the series or
+  `ratio × bond`. A bank that is short can't commit, and a missed commitment is itself a proof.
+- **Proofs the ledger checks alone:** a missed commitment; two receipts with one number; a balance the bank signed and
+  could not show in the period's tree when challenged ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
+- **The slash** pays a share to the prover and the rest to the customers, in proportion to their balances in the last
+  good commitment, each claiming its own leaf.
+- **Release** is a claim after a delay past the bank's last commitment, with nothing open.
 
 Until LS004 is built, the proofs make cheating visible, not costly.
 
@@ -248,8 +249,9 @@ registration service (§ 7), so nothing from pp-node.
 
 - **One writer:** the journal is SQLite, written before each answer; a **standby** is fed the journal as it is written
   and takes over when told. A crash recovers by replaying the journal.
-- **Keys:** the bank's signing key (receipts, anchors), the hot account's key online; the reserve's keys offline. A
-  key rotation is announced in `describe` and anchored.
+- **Keys:** the bank's receipt keys and its ledger account's key (commitments), and the hot account's key, online;
+  the reserve's keys offline. A receipt key is fixed for its bond's life, so rotating one is a new series and bond
+  (FORMATS § 7), announced in `describe`.
 - **The operator's command line** (every operator task has one): start, limits and caps, the anchor period, an anchor
   now, the reserve check, export the journal for an auditor, move money between hot and cold, rotate keys.
 - **Limits are policy, not API:** `describe` states them; the calls are the same whatever they are.
@@ -257,8 +259,8 @@ registration service (§ 7), so nothing from pp-node.
 ## 9. What changes elsewhere
 
 - **pp-cpp-core / pricing:** the payment promise's settlement field (NS009), and a bank client for the small profile.
-- **pp-ledger:** the anchor transaction (LS001), the sum tree's format and the reserve check (LS005), bonds (LS004), and
-  the finality bound a bank follows.
+- **pp-ledger:** its generic programs (series, bond, challenge, distribution) with the amendments FORMATS § 9 lists,
+  and the finality bound a bank follows.
 - **The full bank for institutions (private):** implements the full profile (it is not live, so its own API may
   simply change).
 - **pp-node services:** bill through holds and settle promises; offers price in `pp_credit` (NR011).
