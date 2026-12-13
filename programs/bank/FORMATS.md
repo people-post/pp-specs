@@ -92,8 +92,8 @@ contentHash = H("pp-ledger/leaf-statement/v1" ‖ leaf_key ‖ u64 balance_after
   `entry_hash`.
 - **The ledger checks two faults** in this, knowing nothing of banks:
   - **Equivocation:** two statements by one receipt key with one `sequence` and different `contentHash`.
-  - **A balance left out** (a challenge, § 8): the bank must show the statement's leaf, with that amount, in the tree of
-    the period the statement falls in, or a later statement in that period naming the same leaf.
+  - **A balance left out** (a challenge, § 8): the bank must show the statement's leaf, with at least that amount, in
+    the tree of the period the statement falls in, or a later statement in that period naming the same leaf.
 
 ## 6. The period's tree
 
@@ -103,7 +103,7 @@ leaf** per account open at the period's end, a zero balance too:
 
 | | Small profile (an Account ID) | Full profile (a `wallet:` id) |
 |---|---|---|
-| `key` | `0x02 ‖ H(tag ‖ salt ‖ raw Account ID)`, the ledger's claimable key (PG017) | `0x03 ‖ H("pp-bank/wallet-leaf/v1" ‖ salt ‖ LenUtf8 wallet_id)` (§ 9) |
+| `key` | `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ raw Account ID)`, the ledger's claimable key (PG017, PG019) | `0x03 ‖ H("pp-bank/wallet-leaf/v1" ‖ salt ‖ LenUtf8 wallet_id)` (§ 9) |
 | `contentHash` | the `entry_hash` of the account's last entry up to the period's end (32 zero bytes if none) | the same |
 | `amount` | the account's `balance_after` there | the same |
 
@@ -121,9 +121,12 @@ leaf** per account open at the period's end, a zero balance too:
 
 A bank creates, from its own ledger account, two program accounts (programs § 9.2, § 9.3):
 
-- **A series,** owner the bank's account, with **cover**: the native balance of the accounts **pledged** to it, and a
-  ratio to the bond's `held`. An account pledges its balance to one program account at a time, by its own call (its
-  consent), so no bank can count money that isn't pledged to it, and none can be counted twice. A commitment the
+- **A series,** owner the bank's account, numbering the bank's `pp-bank:balance` statements in one sequence across its
+  receipt keys, with **cover**: the native balance of the accounts **pledged** to it (at most the network's
+  `maxPledges`, 16 by default), and a ratio to the bond's `held`. An account pledges its balance to one program account
+  at a time, by its own call (its consent), so no bank can count money that isn't pledged to it, and none can be
+  counted twice. A deposit account (BA008) is not pledged: the bank moves deposits into its pledged reserve accounts
+  before each commitment, so they count. A commitment the
   pledged balance or the ratio doesn't cover is refused when written (PG012), so a bank that is short can't commit, and
   missing the deadline is then a fault. The check holds at each commitment's block, not continuously: between
   commitments, the bond and the ratio bound the bank.
@@ -143,7 +146,7 @@ All are the generic programs' (programs § 9.3–9.5); the bank adds only what i
 | **Equivocation** | anyone with two receipts | two `pp-bank:balance` statements by one receipt key, one `sequence`, different `contentHash` |
 | **Missed commitment** | anyone | the series' next deadline has passed (lazily, at the finalized height) |
 | **A balance left out** | the receipt's holder, through the bond's `challenge`, with the network's minimum deposit | the statement, and the preimage of its `contentHash` (leaf key, amount, `entry_hash`); its period is the ledger's to find (§ 6) |
-| **Answer** | the bank | that leaf, with that amount, and its sum-tree path to the period's root; or a later statement in the same period naming the same leaf key. The challenge ends, the deposit goes to the bank |
+| **Answer** | the bank | that leaf, with at least that amount, and its sum-tree path to the period's root; or a later statement in the same period naming the same leaf key. The challenge ends, the deposit goes to the bank |
 | **Unanswered** | anyone, `slash` | the challenge's deadline passed: the prover's share to the caller, the rest into distributions, the deposit back to the challenger |
 | **A share** | each customer, `claim` | its balance leaf in the last good commitment: from a ledger account whose key signed (about 4.3 KB), or carrying the key, a destination and a signature (about 9.5 KB). Paid once per leaf, by its index |
 
@@ -159,17 +162,22 @@ All are the generic programs' (programs § 9.3–9.5); the bank adds only what i
 
 ## 9. What pp-ledger adds
 
-Hongwei accepted these amendments to pp-ledger's programs on 2026-12-13, with pp-ledger's review; pp-ledger writes
-them:
+Hongwei accepted these amendments to pp-ledger's programs on 2026-12-13; they are pp-ledger's PG018–PG021
+(people-post/pp-ledger#212). Exact bytes and tags are fixed in pp-ledger's WIRE_SCHEMA with the code.
 
-- **A commitment carries its last sequence,** and the ledger finds a statement's period from it.
-- **Leaf keys by kind:** `0x01 ‖ …` a statement's leaf, `0x02 ‖ …` a claimable leaf; a bank's full-profile leaves take
-  `0x03` (pp-ledger to confirm), never claimable.
-- **The leaf statement:** a statement whose `contentHash` is `H("pp-ledger/leaf-statement/v1" ‖ key ‖ u64 amount ‖
-  other)`; a challenge carries the preimage, and its answer is the leaf in the period's tree or a later statement in
-  that period naming the same key.
-- **Pledges:** an ordinary account pledges its native balance to one program account at a time, by its own call;
-  cleared by the account or when the program account ends; a series' cover is what is pledged to it.
+- **PG018, a commitment's last sequence:** the series' terms name the statements' `domain`, numbered in one sequence
+  across the bond's keys; a commitment is root, total, depth and `lastSequence`, which never goes back; a statement's
+  period is the oldest commitment in the series' ring whose `lastSequence` is at or past its sequence.
+- **PG019, leaf keys by kind:** `0x01 ‖ H("pp-ledger/statement-leaf/v1" ‖ LenUtf8 domain ‖ u64 sequence)` a
+  statement's leaf (a bank uses none), `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ accountId)` a claimable leaf. A
+  bank's full-profile leaves take `0x03` (pp-ledger to confirm), never claimable.
+- **PG020, the leaf statement:** `contentHash = H("pp-ledger/leaf-statement/v1" ‖ key ‖ u64 amount ‖ Bytes32 other)`;
+  a `holds` challenge carries the preimage, and is answered by leaf `key` with at least `amount` in the period's tree,
+  or by a later statement in that period naming the same key. The ledger can't tell whether a later debit was asked
+  for, and answering with it publishes it, signed; a bank's debits are asked for in calls the account signs (BA003).
+- **PG021, pledges:** `pledgedTo` on an ordinary account, set by its own `pledge` only when empty and cleared by
+  `unpledge`; a pledge to an ended account counts as none; a series' cover is the native balance of the accounts
+  pledged to it, at most `maxPledges`.
 
 ## 10. Parameters
 
