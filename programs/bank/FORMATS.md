@@ -103,7 +103,7 @@ leaf** per account open at the period's end, a zero balance too:
 
 | | Small profile (an Account ID) | Full profile (a `wallet:` id) |
 |---|---|---|
-| `key` | `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ raw Account ID)`, the ledger's claimable key (PG017, PG019) | `0x03 ‖ H("pp-bank/wallet-leaf/v1" ‖ salt ‖ LenUtf8 wallet_id)` (§ 9) |
+| `key` | `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ raw Account ID)`, the ledger's claimable key (PG017, PG019) | `0x80 ‖ H("pp-bank/wallet-leaf/v1" ‖ salt ‖ LenUtf8 wallet_id)`, a service's own leaf (PG019) |
 | `contentHash` | the `entry_hash` of the account's last entry up to the period's end (32 zero bytes if none) | the same |
 | `amount` | the account's `balance_after` there | the same |
 
@@ -170,7 +170,8 @@ Hongwei accepted these amendments to pp-ledger's programs on 2026-12-13; they ar
   period is the oldest commitment in the series' ring whose `lastSequence` is at or past its sequence.
 - **PG019, leaf keys by kind:** `0x01 ‖ H("pp-ledger/statement-leaf/v1" ‖ LenUtf8 domain ‖ u64 sequence)` a
   statement's leaf (a bank uses none), `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ accountId)` a claimable leaf. A
-  bank's full-profile leaves take `0x03` (pp-ledger to confirm), never claimable.
+  service's own leaves take `0x80`–`0xFF` (the ledger checks only their order and sum; never claimable): a bank's
+  full-profile leaves are `0x80`. `0x03`–`0x7F` stay the ledger's.
 - **PG020, the leaf statement:** `contentHash = H("pp-ledger/leaf-statement/v1" ‖ key ‖ u64 amount ‖ Bytes32 other)`;
   a `holds` challenge carries the preimage, and is answered by leaf `key` with at least `amount` in the period's tree,
   or by a later statement in that period naming the same key. The ledger can't tell whether a later debit was asked
