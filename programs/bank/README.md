@@ -1,6 +1,6 @@
 # Bank
 
-**Status:** Design, in review; nothing here is built yet ([CURRENT_STATE.md](CURRENT_STATE.md)).  
+**Status:** Design accepted (2026-12-13); nothing here is built yet ([CURRENT_STATE.md](CURRENT_STATE.md)).  
 **Owner:** Hongwei + agents  
 **Home:** here, as a program that spans repositories (pp-browser
 [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
@@ -32,8 +32,8 @@ exchange is live yet, so the API is designed here from the start and both kinds 
 |---|---|
 | [DESIGN.md](DESIGN.md) | The design: profiles, calls, the money model, deposits and withdrawals, paying for services, verifiability, limits, running a small bank |
 | [DECISIONS.md](DECISIONS.md) | BA001–BA012 |
-| [FORMATS.md](FORMATS.md) | The proposed formats: names, periods, entries, receipts, both trees, the anchor and challenges, parameters |
+| [FORMATS.md](FORMATS.md) | The formats: names, periods, entries, receipts, the period's tree, the series and bond, faults and claims, parameters |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, the steps |
 
-Once the design is accepted, the wire becomes a contract in `contracts/bank/` with its vectors, as the relay's
+Next, the wire becomes a contract in `contracts/bank/` with its vectors, as the relay's
 ([contracts/relay](../../contracts/relay/README.md)).

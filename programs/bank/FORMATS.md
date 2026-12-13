@@ -1,10 +1,10 @@
-# Bank — formats (proposed)
+# Bank — formats
 
-**Status:** Proposed (2026-12-11; reworked 2026-12-13 onto pp-ledger's
+**Status:** Accepted (Hongwei, 2026-12-13; drafted 2026-12-11, reworked 2026-12-13 onto pp-ledger's
 [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md), PG001–PG017), for BA002's
 names, BA006's period and BA012. On the ledger a bank uses only the generic programs (series, bond, challenge,
 distribution) and the ledger's two formats (signed statements, leaves); nothing on the ledger is the bank's own. The
-amendments to pp-ledger it needs are in § 9. Once accepted, this becomes `contracts/bank` with vectors.
+amendments to pp-ledger it needs are in § 9 (accepted as PG018–PG021). It becomes `contracts/bank` with vectors.
 
 ## 1. Conventions
 
