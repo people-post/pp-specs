@@ -248,6 +248,21 @@ the Merkle tree, checking blocks)
 mesh-node-boundary [MB004](../mesh-node-boundary/DECISIONS.md#mb004--one-requestreply-server-on-an-amp-port-in-pp-cpp-amp), [MB007](../mesh-node-boundary/DECISIONS.md#mb007--what-another-host-needs-from-pp-node-for-registration)). It needs no listing with the
 registration service (§ 7), so nothing from pp-node.
 
+Bank code lives by role ([BA013](DECISIONS.md#ba013--the-bank-in-four-pieces-contract-client-engine-host)):
+
+| Piece | What it is | Where |
+|---|---|---|
+| Contract | calls, receipts, proofs, with vectors | `contracts/bank` here |
+| Client | sign calls; check receipts, statements and an account's proof; move banks; withdraw | pp-cpp-core's payment capability, for every app and paid service |
+| Engine | the journal, receipts, holds and `settle`, deposits and withdrawals, anchoring | `pp-bank`'s libraries, tagged `lib-vX.Y.Z` |
+| Hosts | `pp-bank`'s own binary; later, if wanted, a friends' bank as a pp-node-plus add-on, off by default and capped | `pp-bank`; pp-node-plus by a build decision |
+
+The binary runs like a node, for one purpose
+([BA014](DECISIONS.md#ba014--pp-bank-runs-like-a-node-for-one-purpose)): a mesh peer beside pp-node that serves only
+the bank and carries no one else's traffic, with pp-node's operator shape (one config file with environment
+overrides, a data folder with a single-instance lock, `/status` and `/metrics`, a version floor and upgrade notices, a
+container image). Its own process and identity, even on a node's machine.
+
 - **One writer:** the journal is SQLite, written before each answer; a **standby** is fed the journal as it is written
   and takes over when told. A crash recovers by replaying the journal.
 - **Keys:** the bank's receipt keys and its ledger account's key (commitments), and the hot account's key, online;
@@ -259,18 +274,24 @@ registration service (§ 7), so nothing from pp-node.
 
 ## 9. What changes elsewhere
 
-- **pp-cpp-core / pricing:** the payment promise's settlement field (NS009), and a bank client for the small profile.
+- **pp-cpp-core:** the payment promise's settlement field (NS009); the bank client in the payment capability (BA013);
+  the parts of pp-node's operator shell that need no mesh, moved to the product capability when `pp-bank` needs them
+  (config loading, environment overrides, the status server, the version floor, upgrade notices; BA014).
+- **pp-cpp-mesh:** its own metrics exported, for any host to serve (BA014).
 - **pp-ledger:** its generic programs (series, bond, challenge, distribution) with the amendments FORMATS § 9 lists,
   and the finality bound a bank follows.
 - **The full bank for institutions (private):** implements the full profile (it is not live, so its own API may
   simply change).
-- **pp-node services:** bill through holds and settle promises; offers price in `pp_credit` (NR011).
-- **The app:** a balance and the account's proof check; paying with a promise settled at a bank.
+- **pp-node services:** bill through holds and settle promises, with the client in pp-cpp-core; offers price in
+  `pp_credit` (NR011). pp-node links nothing of the bank, unless pp-node-plus later carries a friends' bank (BA013).
+- **The app:** a balance and the account's proof check, moving to another bank; paying with a promise settled at a
+  bank. All through the client in pp-cpp-core; the app pins no `pp-bank`.
 
 ## 10. Phases
 
 1. **The calls:** this design accepted; `contracts/bank` with vectors (signing bytes, receipts, the sum tree's leaves).
-2. **The journal and receipts** in `pp-bank`: accounts, transfers, holds, statements, the standby.
+2. **The journal and receipts** in `pp-bank`'s engine, with its host: accounts, transfers, holds, statements, the
+   standby. The client's calls and receipt checks in pp-cpp-core, beside them.
 3. **Deposits and withdrawals** on the testnet: deposit accounts, recent and final, the hot and cold accounts.
 4. **Anchors and proofs:** the anchor transaction, the sum tree, each account's proof, the reserve check, the app's
    quiet check.

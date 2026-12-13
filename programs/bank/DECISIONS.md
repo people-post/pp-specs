@@ -130,7 +130,9 @@ reputation in the meantime.
 
 **Date:** 2026-12-10; amended 2026-12-12  
 **Status:** Accepted (Hongwei, 2026-12-10); what it links amended by
-[mesh-node-boundary MB007](../mesh-node-boundary/DECISIONS.md#mb007--what-another-host-needs-from-pp-node-for-registration) (direction accepted, Hongwei, 2026-12-12)  
+[mesh-node-boundary MB007](../mesh-node-boundary/DECISIONS.md#mb007--what-another-host-needs-from-pp-node-for-registration) (direction accepted, Hongwei, 2026-12-12);
+the repository's shape amended by [BA013](#ba013--the-bank-in-four-pieces-contract-client-engine-host) (a library and
+its own host) and [BA014](#ba014--pp-bank-runs-like-a-node-for-one-purpose) (Hongwei, 2026-12-13)  
 **Decision:** The small bank is `pp-bank`, a C++ repository of its own, linking:
 - **pp-cpp-mesh:** the mesh;
 - **pp-cpp-amp:** its request/reply server on an Amp port, for `/pp/rpc/bank/1.0.0` (mesh-node-boundary MB004);
@@ -177,3 +179,55 @@ leaves unlinked while letting it prove its own inclusion and claim.
 one receipt per entry showing every leg (each side would see the other's balance); entry leaves in the tree (a balance
 statement already proves what a customer needs, at the size of the customer list); a period encoded in the sequence
 (the commitment's last sequence finds it with no bit layout); one salt for all periods (leaves would link).
+
+## BA013 — The bank in four pieces: contract, client, engine, host
+
+**Date:** 2026-12-13  
+**Status:** Accepted (Hongwei, 2026-12-13); amends BA011  
+**Decision:** Bank code lives by role, not in one place:
+1. **The contract:** `contracts/bank` here, with vectors (BA002, BA012).
+2. **The client:** in pp-cpp-core's payment capability, beside payment promises and provider receipts: build and
+   sign calls, check receipts, statements and an account's proof, read `describe`, move to another bank and withdraw
+   to the ledger. Every app and every service that takes payment links it there; none pins `pp-bank`. Open, decided
+   when the client is built: how it reads the finalized ledger to check an anchor (a small ledger-reading part of its
+   own, or a proof a node fetches and the client checks), and how it checks the ledger's statement and leaf formats,
+   since pp-cpp-core doesn't pin pp-ledger (from their specs and vectors, or a small part of pp-ledger's library).
+3. **The engine:** the `pp-bank` repository's libraries (the journal, receipts, holds and `settle`, deposits and
+   withdrawals, anchoring), released by library tags `lib-vX.Y.Z`; it names no host.
+4. **The hosts:** `pp-bank`'s own single-purpose binary (BA014), the one a bank operator runs. Later, if wanted, a bank
+   a person runs for friends: pp-node-plus links the engine as an add-on service, off by default and under small caps,
+   which is a build decision (which services a build carries) and needs no code to move. Until then pp-node links
+   nothing of the bank.
+
+**Rationale:** What a person needs most from a bank is to check it and to be able to leave it: proofs, receipts and
+withdrawal to the ledger. So that code sits lowest, in the repository every app already pins. Banks will concentrate,
+as liquidity does; a large bank stays harmless when leaving it is cheap and cheating is visible and costly (BA006,
+BA010), and a small one stays viable at small amounts (BA007). Custody code ships only where someone runs a bank and
+is audited at the engine's own pace; library tags keep the friends' bank open without moving code.  
+**Alternatives rejected:** the bank inside pp-node (custody code in every node release and audit, the bank's pace tied
+to the node's); a library only pp-node links (the bank above pp-node, and every bank operator runs a node); `pp-bank`
+as a closed product (no friends' bank, and each app writes its own checks).
+
+## BA014 — `pp-bank` runs like a node, for one purpose
+
+**Date:** 2026-12-13  
+**Status:** Accepted (Hongwei, 2026-12-13); amends BA011  
+**Decision:** `pp-bank`'s binary is a host beside pp-node, not on top of it: a peer on the mesh that serves only the
+bank (`/pp/rpc/bank/1.0.0`, and the HTTPS binding).
+- **One purpose:** its mesh role builds no servers but the punch target every host keeps
+  ([mesh-node-boundary MB006](../mesh-node-boundary/DECISIONS.md#mb006--a-host-builds-the-servers-it-serves)); it
+  carries no one else's traffic.
+- **Run like a node:** for its operator it behaves as pp-node does: one config file with environment overrides, a data
+  folder with a single-instance lock, `/status` and `/metrics`, a version floor and upgrade notices, a container
+  image, and a command for every operator task (DESIGN § 8). Monitoring treats both alike.
+- **Shared by moving down, never by linking pp-node:** the parts of pp-node's operator shell that need no mesh (config
+  loading, environment overrides, the status server, the version floor, upgrade notices) move to pp-cpp-core's product
+  capability; the mesh exports its own metrics; what only a node does stays in pp-node (its heartbeat to the node list,
+  its metric names, its roles). Each moves when `pp-bank`'s build needs it, by the owning repositories.
+- **Beside a node on one machine:** its own process and identity; custody keys are never in a node's process.
+
+**Rationale:** Operators run one kind of host; a single purpose keeps a custody host's surface small; moving the shell
+to the repositories both already pin keeps `pp-bank` and pp-node side by side, with no layer between them.  
+**Alternatives rejected:** linking pp-node's shell (the bank above pp-node, waiting on its releases); a copy of the
+shell in `pp-bank` (two copies drifting); a shared service-framework repository (one more layer, and a bank re-audited
+for a framework's changes).
