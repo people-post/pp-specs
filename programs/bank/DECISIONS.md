@@ -258,8 +258,8 @@ for a framework's changes).
 ## BA015 — A late bank is frozen for new money, never for withdrawals
 
 **Date:** 2026-12-13  
-**Status:** Proposed; the grace it builds on is accepted (Hongwei, 2026-12-13) as pp-ledger's
-[PG024–PG026](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg024--a-series-may-commit-late-within-a-grace-for-a-fee)  
+**Status:** Accepted (Hongwei, 2026-12-13, with the grace it builds on, pp-ledger's
+[PG024–PG026](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg024--a-series-may-commit-late-within-a-grace-for-a-fee))  
 **Decision:** A bank's series names its bond and takes a `grace` of 72 hours and a `lateFee` of 1 % of the bond's
 `held` a day late (FORMATS § 3, § 10). `pp-bank` commits a late period as soon as it can, paying the fee from its own
 account, never a pledged reserve. A bank closes, or rotates its keys, by a final commitment and the release delay

@@ -242,6 +242,9 @@ What a client does when a bank is late
 - **Late is read, never told.** The client reads the series' standing (`current`, `late`, `missed`, `closed`) from
   the ledger when it needs it, at the tip, computed there from the deadline, the grace and the slot
   ([FORMATS § 3](FORMATS.md#3-periods-ba006)). Nothing is stored and nobody announces it; the bank can't hide it.
+  How the client reads the ledger is
+  [BA013](DECISIONS.md#ba013--the-bank-in-four-pieces-contract-client-engine-host)'s open item
+  ([CURRENT_STATE](CURRENT_STATE.md)).
 - **New money stops, withdrawals never do.** While the bank's series is anything but `current`, the client starts no
   deposit, transfer, hold or `settle` there. Withdrawals, moving to another bank, and a hold's release or refund go on
   in every standing: a late bank is the moment a customer may want its money out.

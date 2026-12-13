@@ -1,6 +1,6 @@
 # Bank — current state
 
-**As of:** 2026-12-13
+**As of:** 2026-12-14
 
 The design is accepted (2026-12-13); nothing is built. The full bank for institutions (private) and the exchange were
 designed before this program and are not live; they take up the full profile when they are next worked on.
@@ -13,12 +13,8 @@ anyone may run a bank · BA011 `pp-bank`, its own repository · BA007 one token 
 then final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FORMATS.md): BA002's names, BA006's period
 and BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in
 pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014
-`pp-bank` runs like a node, for one purpose (Hongwei, 2026-12-13).
-
-## Proposed
-
-BA015 a late bank is frozen for new money, never for withdrawals: the bank's side of pp-ledger's grace (PG024–PG026,
-accepted 2026-12-13), with FORMATS § 3, § 7, § 8 and § 10 updated for it.
+`pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on
+pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13).
 
 ## Open
 
