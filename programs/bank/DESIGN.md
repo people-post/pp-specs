@@ -214,8 +214,8 @@ fails.
 A proof that a bank cheated is worth something only if cheating costs the bank. The bank locks a **bond** on the
 ledger that a fraud proof slashes (pp-ledger
 [LS004](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls004--bonds-and-slashing-for-services),
-proposed; the mechanism in its
-[DESIGN § 4.1](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DESIGN.md#41-the-bond-ls004-proposed)):
+accepted as pp-ledger's [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md)
+build it):
 
 - **The anchor is checked when written:** refused when its total exceeds the reserve accounts or `ratio × bond`, or a
   second time for one period. A bank that is short can't anchor, and a missing anchor is itself a proof.
