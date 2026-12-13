@@ -23,6 +23,8 @@ pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank 
   pp-cpp-core or pp-cpp-crypto); decided when it is built.
 - **`pp-bank`'s version floor** (BA014): pp-node's comes from the relay's client-compat answer to registration and
   heartbeat, which `pp-bank` doesn't call.
+- **A revoke reaching a bank** (BA014): how a provider's receipt revoke reaches a bank in another process sooner than
+  the receipt's 7 days.
 - **Legal:** custody of value, even small, before mainnet.
 
 ## Steps

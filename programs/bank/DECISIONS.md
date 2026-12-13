@@ -122,7 +122,8 @@ first, ledger escrow later).
 **Status:** Accepted (Hongwei, 2026-12-10)  
 **Decision:** The small bank is open source and anyone may run one. A payee's trusted issuers hold the org's bank and
 the ledger by default (NS009); a person may add others. A third-party bank is trusted **by default** only once it holds a
-bond a fraud proof slashes (pp-ledger LS004, open); until then, adding one is the person's own choice.  
+bond a fraud proof slashes (pp-ledger LS004, accepted as pp-ledger's generic programs); until then, adding one is the
+person's own choice.  
 **Rationale:** The proofs make cheating visible; only a bond makes it costly. The org's bank answers to its operator's
 reputation in the meantime.
 
@@ -237,6 +238,14 @@ bank (`/pp/rpc/bank/1.0.0`, and the HTTPS binding).
   status server, which takes metric sources through an interface of its own (the mesh names no core type); metric
   names stay as they are, and a rename is deliberate, with every reader told first. What only a node does stays in
   pp-node: its config names, its heartbeat, directory publishing, service asks, its bootstrap glue and its roles.
+- **Accounts, shared through core and the receipt, never through pp-node's process:** the account itself (its ID, card
+  and devices) is pp-cpp-core's, and a request is signed as relay calls are. Registration is the provider's receipt
+  (node-services NS016), checked in-process with pp-cpp-core's net, so a provider running a relay and a bank registers
+  an account once and the bank never calls pp-node. A bank whose provider runs no relay opens any signed account under
+  its caps, with no receipt (DESIGN § 2.2). If a bank alone later needs admission control (invites, revoking), the
+  receipt-issuing part of pp-node's relay library moves down into pp-cpp-core and both link it there. The bank's own
+  accounts (balances, journal) are never shared. Open: how a revoke reaches a bank in another process sooner than a
+  receipt's 7 days.
 - **Beside a node on one machine:** its own process and identity; custody keys are never in a node's process. The one
   exception is the friends' bank (BA013), whose caps bound what a node's process holds.
 
