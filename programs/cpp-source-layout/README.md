@@ -547,7 +547,8 @@ paths were never compiled by the repository that held them.
    one version. Each concern can replace SDL behind its edge (native cameras, say) and turn its subsystem off, without
    the others. This is the target: today SDL is included more widely, and each repository moves its includes to its
    edge at its step.
-5. **The fork stays thin:** each patch a small, documented commit; general fixes are offered upstream.
+5. **The fork stays thin:** each patch a small, documented commit. pp does not offer its patches upstream until this
+   policy changes (Hongwei, 2026-12-12); they are kept documented so that they can be.
 
 **Order:** pp-cpp-ui's camera fix and mobile compile job land first. Then `pp-cpp-sdl` is created from pp-cpp-ui's
 `third_party/sdl3` and `sdl3_image` with their history, notes and that job, and tagged; pp-cpp-ui pins it and drops its
