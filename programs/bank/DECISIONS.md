@@ -254,3 +254,28 @@ to the repositories both already pin keeps `pp-bank` and pp-node side by side, w
 **Alternatives rejected:** linking pp-node's shell (the bank above pp-node, waiting on its releases); a copy of the
 shell in `pp-bank` (two copies drifting); a shared service-framework repository (one more layer, and a bank re-audited
 for a framework's changes).
+
+## BA015 — A late bank is frozen for new money, never for withdrawals
+
+**Date:** 2026-12-13  
+**Status:** Proposed; the grace it builds on is accepted (Hongwei, 2026-12-13) as pp-ledger's
+[PG024–PG026](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg024--a-series-may-commit-late-within-a-grace-for-a-fee)  
+**Decision:** A bank's series names its bond and takes a `grace` of 72 hours and a `lateFee` of 1 % of the bond's
+`held` a day late (FORMATS § 3, § 10). `pp-bank` commits a late period as soon as it can, paying the fee from its own
+account, never a pledged reserve. A bank closes, or rotates its keys, by a final commitment and the release delay
+(FORMATS § 7). The client (BA013) reads the series' standing from the ledger when it needs it, and while it is not
+`current`:
+1. starts no deposit, transfer, hold or `settle` at that bank, and never stops a withdrawal, a move to another bank or
+   a hold's release;
+2. refuses, as a payee, a promise settled there (the issuer check);
+3. shows late apart from missed, slashed and closed, each with its time: when the grace ends, when the bond becomes
+   payable, until when a share can be claimed.
+
+**Rationale:** Late isn't fraud, and the ledger now says so; but a late bank may be failing, so it gets no new money
+until it is current again, while its customers keep every way out. Freezing withdrawals would protect the bank, not
+its customers. The client does it so every app and service agrees, and reads it from the ledger so a bank can't hide
+it. Showing times, not rules, tells a customer what to do and when.  
+**Alternatives rejected:** treating late as failed (the grace would mean nothing to customers, and a few hours' outage
+would empty a bank); the bank announcing its own lateness (it is the party with a reason not to); freezing
+withdrawals while late (traps customers in the bank that may fail); each app's own rule (a payee and a payer could
+disagree about one bank).

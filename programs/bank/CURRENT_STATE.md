@@ -15,6 +15,11 @@ and BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the ban
 pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014
 `pp-bank` runs like a node, for one purpose (Hongwei, 2026-12-13).
 
+## Proposed
+
+BA015 a late bank is frozen for new money, never for withdrawals: the bank's side of pp-ledger's grace (PG024–PG026,
+accepted 2026-12-13), with FORMATS § 3, § 7, § 8 and § 10 updated for it.
+
 ## Open
 
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
