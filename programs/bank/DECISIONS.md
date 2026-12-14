@@ -287,10 +287,12 @@ disagree about one bank).
 never moves its customers' money for any other purpose; slower withdrawals are accepted for it)  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
 1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
-   deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, after a
-   delay (3 days by default), or back to a deposit's sender. A commitment is covered by the vault less its pending
-   payouts, so a bank is fully reserved, with no leverage. A challenge left unanswered past a first window freezes
-   recent payouts; on a fault, the vault goes to the customers by their balances in the last good commitment.
+   deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to
+   a deposit's sender. A withdrawal is paid only once a commitment covers its debit, a delay has run since (2 days by
+   default), and the series is `current`: a late series pays nothing new, a missed one cancels what waits. A
+   commitment is covered by the vault less its pending payouts, so a bank is fully reserved, with no leverage. A
+   challenge left unanswered past a first window freezes recent payouts; on a fault, the vault goes to the customers
+   by their balances in the last good commitment.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, bound to
    the leaf's previous statement, and a challenge is answered by a lower later statement only with those signatures.
    Each account uses a key of its own for each bank, so the identity key never reaches the ledger.
@@ -304,7 +306,8 @@ the deposits is affordable. A vault alone isn't enough: a bank could lower a bal
 credit a key it made and withdraw, and answer the owner's challenge with that very entry. With both rules the money
 leaves only as signed, delayed, public payouts, a lowered balance is either the owner's doing or a slash, and a fault
 returns the reserves themselves.  
-**Costs accepted:** a withdrawal waits the payout delay; a debit is refused, and re-signed, when a credit lands first;
+**Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the
+bank is late; a debit is refused, and re-signed, when a credit lands first;
 a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer
 is online then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt for
 that period; a customer whose app doesn't check its proofs within the payout delay can lose to a forged debit (the

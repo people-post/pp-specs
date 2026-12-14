@@ -247,7 +247,8 @@ What a client does when a bank is late
   ([CURRENT_STATE](CURRENT_STATE.md)).
 - **New money stops, withdrawals never do.** While the bank's series is anything but `current`, the client starts no
   deposit, transfer, hold or `settle` there. Withdrawals, moving to another bank, and a hold's release or refund go on
-  in every standing: a late bank is the moment a customer may want its money out.
+  in every standing: a late bank is the moment a customer may want its money out. With a vault (§ 6.7) the client
+  still asks for them; it is the vault's payment that waits while the series is `late`, and the client shows that.
 - **A payee refuses a late bank.** The payee's issuer check (§ 7) accepts a promise settled at a bank only while that
   bank's series is `current`, as it refuses a bank it doesn't trust.
 - **Late is shown apart from slashed.** Late says the bank may still catch up, and when its grace ends. Missed says it
@@ -271,19 +272,26 @@ side, and the names, bytes and limits are pp-ledger's to design.
   ledger doesn't link a ledger account to a bank account). That replaces the leased deposit accounts.
 - **Out, a payout,** proposed by the bank and paid by the ledger, in one of two forms:
   - **A withdrawal:** a request the account's key signed (amount, destination ledger account, a unique id), sent on by
-    the bank with the receipt statement of its debit. The ledger pays the destination, and only it, once, after the
-    **payout delay** (a vault term, at least a network minimum; the bank's default 3 days).
+    the bank with the receipt statement of its debit. The ledger pays the destination, and only it, once, when it is
+    **payable** (below).
   - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
     (`return_excess`, BA007). The bank returns within a day; the vault need remember deposits only for a bounded
     window (7 days, say), so its records don't grow.
 - **Cover:** a commitment is refused when its total exceeds the vault's `held` less the payouts still pending. The
   total already leaves out what was debited for them, so a bank can never owe more than its vault can pay: fully
   reserved, with no leverage.
+- **A payout is payable** once its debit sits inside a committed period (the commitment's `lastSequence` is at or past
+  the debit's statement), the **payout delay** has run since that commitment (a vault term, at least a network
+  minimum; the bank's default 2 days, so a withdrawal takes 2 to 3 days), and the series is `current`. While the
+  series is `late`, payouts already due wait, and a good late commitment releases them; once it is `missed`, they are
+  cancelled into the distribution, as a slash does. So a bank that stops committing pays nothing new: a forged debit
+  it never commits can't be paid, and an honest late bank only delays its payouts.
 - **A challenge left unanswered freezes recent payouts:** once a challenge of the bond has gone unanswered for a first
   window (6 hours), payouts whose debit comes after the challenged period's previous commitment wait. A good answer
   releases them; a slash cancels them, and their money is in the distribution, since the customer's balance in the
-  last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing;
-  the payout delay is longer than a period, its deadline, a customer's check and this window together.
+  last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing.
+  The payout delay, counted from the commitment a customer checks, is longer than a customer's check and this window
+  together.
 - **On a slash,** the payouts debited at or before the last good commitment are paid first; then the vault's whole
   remaining `held` goes into distributions over that commitment, as the bond's rest does, and each customer claims its
   own leaf. The customers recover their money, not a share of a bond.
@@ -300,7 +308,8 @@ bank answers it with its own later statement (PG020). So:
 - **A later statement that lowers a leaf answers a challenge only with the owner's authorization** for each lowering
   step from the challenged statement to it: a signature, by the key whose Account ID rebuilds the leaf key (as a claim
   proves it, PG017), over the step's previous statement sequence for that leaf and the decrease. Bound to the previous
-  statement, an authorization serves one step once. A rule on pp-ledger's `holds` answer, generic.
+  statement, an authorization serves one step once. A rule on pp-ledger's `holds` answer, generic; pp-ledger bounds an
+  answer's size (a busy account's period could hold many steps).
 - **The bank refuses a debit whose previous sequence isn't the leaf's latest;** the app re-signs. Credits need nothing.
 - **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
   and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
