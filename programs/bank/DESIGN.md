@@ -313,6 +313,12 @@ bank answers it with its own later statement (PG020). So:
   before the debit, or a running total of its debits) is pp-ledger's to design. Credits need nothing.
 - **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
   credit or a debit it signed; otherwise it signs nothing and challenges.
+- **A challenge reaches across periods** (pp-ledger PG036): an account's period salts form a chain from the one it got
+  at `open`, so a challenge from its last receipt may name any later period still kept, and catches a leaf lowered in
+  a period the account made no entry in. The app checks its proof each period it can, at least once in *K*, and
+  challenges the first period whose leaf it can't verify, so the slash pays it from the commitment before the drop.
+  A dispute reveals that period's salt, which links the account's later leaves, so after one the bank gives the
+  account a fresh salt at its next entry.
 - **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
   and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
   account's debits and withdrawals and claims its shares. The identity key never reaches the ledger: a withdrawal or a

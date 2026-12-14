@@ -309,11 +309,12 @@ returns the reserves themselves.
 **Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the bank
 is late; a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the
 payer is online then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt
-for that period; a lower leaf in a period where the account made no entry can't be challenged at all until pp-ledger
-links an account's leaves across periods (asked of it: a challenge from the account's last statement to any later
-period, revealing only the account's salt seed, never its keys), and this rule waits on that; with it, a customer whose
-app doesn't check its proofs within the payout delay can still lose to a forged debit (the case to cover next: a watcher
-that holds an account's salt seed and checks for it).  
+for that period; an account's leaves link across periods only by its salt chain (pp-ledger PG036, proposed): a challenge
+reaches from its last statement to any later period still kept, so its app must check at least once in *K* periods (30
+days), and within the payout delay to stop a forged payout before it is paid (later, it still slashes the bank, but the
+loss is shared); a dispute reveals that period's salt, which links the account's later leaves and legs, so after one the
+account takes a fresh salt from the bank at its next entry (a watcher that holds an account's salts and checks for it is
+the case to cover next).  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the
