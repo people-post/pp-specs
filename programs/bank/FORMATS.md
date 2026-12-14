@@ -4,7 +4,8 @@
 [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md), PG001–PG017), for BA002's
 names, BA006's period and BA012. On the ledger a bank uses only the generic programs (series, bond, challenge,
 distribution) and the ledger's two formats (signed statements, leaves); nothing on the ledger is the bank's own. The
-amendments to pp-ledger it needs are in § 9 (accepted as PG018–PG021). It becomes `contracts/bank` with vectors.
+amendments to pp-ledger it needs are in § 9 (accepted as PG018–PG021, and PG024–PG026 for a late commitment, a series'
+end and a challenge's window). It becomes `contracts/bank` with vectors.
 
 ## 1. Conventions
 
@@ -39,15 +40,29 @@ amendments to pp-ledger it needs are in § 9 (accepted as PG018–PG021). It bec
 
 ## 3. Periods (BA006)
 
-A bank's periods are its **series'** (programs § 9.2): the period and the deadline after it are series terms, in seconds
+A bank's periods are its **series'** (programs § 9.2): the period, the deadline after it and the grace after
+that are series terms, in seconds
 (converted with `⌈s / slotDuration⌉`), fixed when the series is created. A later change of the network's defaults
 applies to new series only, so a running bank's deadlines never move.
 
 - **Period `p`** covers the series' `p`-th period (default one day: 12,343 slots on a network with 7 s slots).
 - **Its commitment** may be written once the period has ended, until its **deadline** (default 6 hours after). A series
-  commits in order; past a deadline it can never commit again, and the missed commitment is a fault anyone proves
-  (programs PG012), read lazily at the finalized height.
+  commits in order.
+- **Late, within a grace** (PG024): after the deadline, up to deadline + `grace` (default 72 hours), the commitment is
+  still accepted when the call pays the series' late fee (`lateFee`, default 1 % of the bond's `held` a day late,
+  counted as PG024 says). The fee goes to the network's fee account, not out of the bond. Past deadline + `grace` the
+  series can never commit again, and the missed commitment is a fault anyone proves (programs PG012), read lazily at
+  the finalized slot: slashable at deadline + `grace` + the finality lag.
+- **`pp-bank` commits as soon as it can,** a late period too, sending an `amount` with a margin over the fee (the fee
+  depends on the slot that includes the call; the rest comes back). It pays from the bank's own ledger account, never
+  a pledged reserve, so a late fee never lowers cover.
 - **Every period counts,** an empty one too.
+- **A final commitment** (`final`, PG025) ends the series: no period is due after it. A bank closes, or rotates its
+  keys (§ 7), with one.
+- **A series' standing** is read, never stored (programs § 9.2): `current` before the next period's deadline, `late`
+  in the grace, `missed` after it, `closed` after a final commitment. A client shows what it reads at the tip; a slash
+  reads `missed` at the finalized slot. What a client does about each is
+  [DESIGN § 6.6](DESIGN.md#66-a-late-bank) (BA015).
 
 ## 4. The journal entry (BA005)
 
@@ -133,9 +148,15 @@ A bank creates, from its own ledger account, two program accounts (programs § 9
 - **A bond,** answering for that series and the bank's receipt keys, slashed on all three faults (equivocation, a
   missed commitment, an unanswered challenge), its rest paid into **distributions** over the last good commitment.
 
-Series and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life: a bank that rotates a key
-creates a new series and bond, and releases the old ones once their release delay has passed with nothing open. Its
-reserve accounts move their pledges to the new series.
+The series names the bond among its terms (so cover and the late fee read its `held`), with its `period`, `deadline`,
+`grace` and `lateFee` (§ 10).
+
+Series and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that rotates a key
+creates a new series and bond, makes a **final commitment** on the old series (PG025), and releases the old bond once
+the release delay has passed since, with no challenge open. Its reserve accounts move their pledges to the new series.
+A receipt signed after the old series' final `lastSequence` counts in its final period, so it can still be challenged
+there. Closing a bank is the same without the new series: withdrawals first, then the final commitment, the delay,
+`release`.
 
 ## 8. Faults, challenges and claims
 
@@ -144,10 +165,10 @@ All are the generic programs' (programs § 9.3–9.5); the bank adds only what i
 | What | Who | The ledger checks |
 |---|---|---|
 | **Equivocation** | anyone with two receipts | two `pp-bank:balance` statements by one receipt key, one `sequence`, different `contentHash` |
-| **Missed commitment** | anyone | the series' next deadline has passed (lazily, at the finalized height) |
+| **Missed commitment** | anyone | the series' next deadline + `grace` has passed with no commitment (lazily, at the finalized slot) |
 | **A balance left out** | the receipt's holder, through the bond's `challenge`, with the network's minimum deposit | the statement, and the preimage of its `contentHash` (leaf key, amount, `entry_hash`); its period is the ledger's to find (§ 6) |
 | **Answer** | the bank | that leaf, with at least that amount, and its sum-tree path to the period's root; or a later statement in the same period naming the same leaf key. The challenge ends, the deposit goes to the bank |
-| **Unanswered** | anyone, `slash` | the challenge's deadline passed: the prover's share to the caller, the rest into distributions, the deposit back to the challenger |
+| **Unanswered** | anyone, `slash` | the network's answer window (72 hours, PG026) passed with no answer; a late answer is refused: the prover's share to the caller, the rest into distributions, the deposit back to the challenger |
 | **A share** | each customer, `claim` | its balance leaf in the last good commitment: from a ledger account whose key signed (about 4.3 KB), or carrying the key, a destination and a signature (about 9.5 KB). Paid once per leaf, by its index |
 
 - **The answer "a later statement"** is the bank showing that another entry replaced the balance: the challenger can
@@ -157,8 +178,11 @@ All are the generic programs' (programs § 9.3–9.5); the bank adds only what i
   covered by its own agreement and auditors).
 - **A large slash** over a tree deeper than a shard (2²⁰ leaves) is split into one distribution per non-empty subtree
   (programs § 9.5).
-- **A statement past the newest commitment** can't be challenged yet, and one older than the series keeps (*K*
-  commitments) can't be challenged at all: a customer checks its proof each period (§ 6).
+- **A statement past the newest commitment** can't be challenged yet (after a final commitment, it counts in the final
+  period), and one older than the series keeps (*K* commitments) can't be challenged at all: a customer checks its
+  proof each period (§ 6). Once opened, a challenge copies its period's commitment and the one before it (PG026), so it
+  is judged by them even if the series' ring moves on.
+- **A challenge's deposit** is at least the network's minimum and pays the challenge's rent for its answer window.
 
 ## 9. What pp-ledger adds
 
@@ -180,6 +204,18 @@ Hongwei accepted these amendments to pp-ledger's programs on 2026-12-13; they ar
   `unpledge`; a pledge to an ended account counts as none; a series' cover is the native balance of the accounts
   pledged to it, at most `maxPledges`.
 
+Hongwei accepted three more on 2026-12-13, after an outage was seen to cost a whole bond; they are pp-ledger's
+PG024–PG026 (people-post/pp-ledger#214), with PG012 amended:
+
+- **PG024, a late commitment:** a series' terms state a `grace` after each deadline (the network allows 24 hours to 7
+  days) and a `lateFee` in parts in 10 000 of the bond's `held` a day late (at least the network's 100). A commitment in
+  the grace is accepted when the call's `amount` covers the fee; the rest is returned and `held` is untouched. Past
+  deadline + `grace` the commitment is missed (PG012).
+- **PG025, a final commitment:** `commit` carries `final`; nothing is due after it. A bond is released only after its
+  series' final commitment and the release delay (at least the network's minimum, 7 days), with no challenge open.
+- **PG026, a challenge's window:** one network answer window (72 hours) for every challenge, no late answer; a
+  challenge copies its period's commitment and the one before it, and its deposit pays its rent for the window.
+
 ## 10. Parameters
 
 The bank's defaults for its series and bond terms (each fixed when they are created):
@@ -188,13 +224,16 @@ The bank's defaults for its series and bond terms (each fixed when they are crea
 |---|---|
 | Period | 86,400 s (one day) |
 | Deadline after a period | 21,600 s (6 hours) |
+| `grace` after a deadline | 259,200 s (72 hours) |
+| `lateFee` | 100 parts in 10 000 (1 % of the bond's `held`) a day late, the network's least |
 | Commitments kept, *K* | 30 (the network's maximum; every challenge falls within them) |
 | Cover ratio | 10 (the most a bank may owe, as a multiple of its bond) |
 | Prover's share of a slash | 10 % |
-| Release delay | 604,800 s (7 days) after the last commitment |
+| Release delay | 604,800 s (7 days) after the final commitment, the network's least |
 | A distribution's rent | enough for a 90-day claim window |
 
-The challenge's minimum deposit and its answer window are the network's (programs § 12).
+The challenge's minimum deposit and its answer window (72 hours) are the network's (programs § 12). With these, a bank
+that stops is slashable about 96 hours after its deadline (deadline + 72 h grace + a day's finality lag).
 
 ## 11. Vectors (to come with `contracts/bank`)
 

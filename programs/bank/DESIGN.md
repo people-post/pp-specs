@@ -225,16 +225,45 @@ build it):
   could not show in the period's tree when challenged ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
 - **The slash** pays a share to the prover and the rest to the customers, in proportion to their balances in the last
   good commitment, each claiming its own leaf.
-- **Release** is a claim after a delay past the bank's last commitment, with nothing open.
+- **Late is not slashed:** a commitment after its deadline is still accepted within a grace (72 hours by default) for
+  a fee per day late, which the bank pays and which never comes out of the bond (pp-ledger PG024). Only a commitment
+  missed past the grace is a fault: slashable about 96 hours after the deadline.
+- **Release** needs the bank's **final commitment**, then the release delay (7 days), with no challenge open (PG025).
+  A bank closes, or rotates its keys, that way.
 
 Until LS004 is built, the proofs make cheating visible, not costly.
+
+### 6.6 A late bank
+
+What a client does when a bank is late
+([BA015](DECISIONS.md#ba015--a-late-bank-is-frozen-for-new-money-never-for-withdrawals)). The client in pp-cpp-core
+(BA013) does it, so every app and service behaves alike:
+
+- **Late is read, never told.** The client reads the series' standing (`current`, `late`, `missed`, `closed`) from
+  the ledger when it needs it, at the tip, computed there from the deadline, the grace and the slot
+  ([FORMATS § 3](FORMATS.md#3-periods-ba006)). Nothing is stored and nobody announces it; the bank can't hide it.
+  How the client reads the ledger is
+  [BA013](DECISIONS.md#ba013--the-bank-in-four-pieces-contract-client-engine-host)'s open item
+  ([CURRENT_STATE](CURRENT_STATE.md)).
+- **New money stops, withdrawals never do.** While the bank's series is anything but `current`, the client starts no
+  deposit, transfer, hold or `settle` there. Withdrawals, moving to another bank, and a hold's release or refund go on
+  in every standing: a late bank is the moment a customer may want its money out.
+- **A payee refuses a late bank.** The payee's issuer check (§ 7) accepts a promise settled at a bank only while that
+  bank's series is `current`, as it refuses a bank it doesn't trust.
+- **Late is shown apart from slashed.** Late says the bank may still catch up, and when its grace ends. Missed says it
+  failed and when its bond becomes payable (deadline + grace + the finality lag). Slashed says a distribution exists,
+  the customer's share in it, and until when it can be claimed. Closed says the bank is leaving, and until when the
+  customer can still challenge its last tree.
+- **The payout time is shown,** in each of these, as a time, not a rule: the earliest the bond could pay out if the bank
+  doesn't recover.
 
 ## 7. Who runs banks
 
 Anyone may run a small bank; the org's is the default
 ([BA010](DECISIONS.md#ba010--anyone-may-run-a-bank-the-orgs-is-the-default)). A payee's list of trusted issuers holds
 the org's bank and the ledger by default; a person may add other banks. A third-party bank becomes trustworthy **by
-default** only once it has a bond (LS004): until then, adding one is the person's own choice.
+default** only once it has a bond (LS004): until then, adding one is the person's own choice. A trusted bank whose
+series is late, missed or closed is refused for new payments ([§ 6.6](#66-a-late-bank)).
 
 A bank is found through its provider, as other services are: the provider's backend lists it, and its `describe` says
 its profile, token, limits and keys.
