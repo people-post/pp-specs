@@ -161,7 +161,7 @@ bond terms are:
 | `payTo` | none (0): the rest of a slash goes into distributions, to the customers |
 | `releaseDelaySlots`, `rentPeriods` | § 10 |
 
-- **Nothing slashed goes back to the bank** (pp-ledger PG029, proposed): the ledger refuses a bond whose `onEnd` isn't
+- **Nothing slashed goes back to the bank** (pp-ledger PG029, accepted 2026-12-14): the ledger refuses a bond whose `onEnd` isn't
   the recycle account, and sends to the recycle account whatever a slash can't pay its customers: the rest when there
   is no good commitment to distribute over (a fault before the bank's first commitment, an unanswered challenge of its
   first period, a total of 0), rounding, and unclaimed shares. `release` still pays the owner. A slash pays over the
