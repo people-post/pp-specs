@@ -269,50 +269,53 @@ side, and the names, bytes and limits are pp-ledger's to design.
 **The vault**
 
 - **What it holds:** the reserves, in `held`, linked to the bank's series and bond (each names the others).
-- **In, a deposit:** anyone pays into the vault with a reference the bank gave the account for it (opaque, so the
-  ledger doesn't link a ledger account to a bank account). That replaces the leased deposit accounts.
-- **Out, a payout,** proposed by the bank and paid by the ledger, in one of two forms:
+- **In, a deposit:** anyone pays into the vault, at least the vault's least deposit (a term), with a reference
+  `H("pp-ledger/deposit-ref/v1" ‖ accountId ‖ refNonce)` the bank gave the account: opaque to others, and openable by
+  the owner, so a deposit the bank never credits is provable (below). The vault records it until it is final and no
+  return on it is pending; a full record ring refuses deposits. That replaces the leased deposit accounts.
+- **An opening statement first:** `open` gives the account a signed statement of its leaf at 0, and the app deposits
+  nothing before it holds one, so even a first deposit has a statement to challenge from.
+- **Out, a payout,** paid by the ledger, in one of two forms:
   - **A withdrawal:** the debit's own authorization, which the account's key signed naming the vault, the amount and the
-    destination ledger account, sent on by the bank with the receipt statement of its debit. The ledger pays the
-    destination, and only it, once, when it is **payable** (below).
+    destination ledger account (which must exist). The bank proposes it with the debit's statement; if it doesn't,
+    the owner proposes it itself with its leaf and path in a commitment of the authorization's own period, the leaf
+    naming that authorization as its last. The ledger pays the destination, and only it, once, when it is
+    **payable** (below). A payment the destination refuses stays owed and is skipped; the owner points it elsewhere
+    by a signed redirect.
   - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
-    (`return_excess`, BA007), payable like a withdrawal once a commitment counts it. The bank proposes it within a
-    day; the vault remembers deposits only for a bounded window (7 days, say), so its records don't grow.
+    (`return_excess`, BA007). The bank proposes it when the deposit is recent; payable like a withdrawal.
 - **Cover:** a commitment is refused when its total exceeds the vault's `held` less the pending payouts it covers
-  (debited at or before its `lastSequence`); later ones are still in their leaves. The total already leaves out what
-  was debited for the covered ones, so a bank can never owe more than its vault can pay: fully reserved, with no
-  leverage.
-- **A payout is payable** once its debit sits inside a committed period (the commitment's `lastSequence` is at or past
-  the debit's statement), the **payout delay** has run since that commitment (a vault term, at least a network minimum;
-  the bank's default 2 days, so a withdrawal takes 2 to 3 days), and the series is `current`, or `closed` after its
-  final commitment. While the series is `late` or `missed`, payouts already due wait; a good late commitment releases
-  them, and a slash cancels them into the distribution. So a bank that stops committing pays nothing new: a forged debit
-  it never commits can't be paid, and an honest late bank only delays its payouts.
-- **A challenge left unanswered freezes recent payouts:** once a challenge of the bond has gone unanswered for a first
-  window (6 hours), payouts whose debit comes after the challenged period's previous commitment wait. A good answer
-  releases them; a slash cancels them, and their money is in the distribution, since the customer's balance in the
-  last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing.
-  The payout delay, counted from the commitment a customer checks, is longer than a customer's check and this window
-  together.
+  (debited at or before its `lastSequence`); later ones are still in their leaves. So a bank can never owe more than its
+  vault can pay: fully reserved, with no leverage.
+- **A payout is payable** once the commitment covering its debit has **stood a check window** (the bond's
+  `checkWindow`, the bank's default 2 days, so a withdrawal takes 2 to 3 days), the series is `current` (or `closed`
+  after its final commitment), and no challenge of the bond is open (pp-ledger PG038). While the series is `late` or
+  `missed`, or a challenge is open, payouts wait. An honest bank answers a challenge in minutes, and each idle
+  challenge costs its opener the deposit. So a bank that stops committing pays nothing new, and nothing is paid from a
+  tree its customers haven't had time to check.
 - **At most the bond, less the prover's share, leaves in a period:** the withdrawals the vault pays in one series
   period (the period of the paying slot) add up to at most its bond's `held` at that moment less the prover's share a
-  slash would pay from it; the rest wait. Returns to a deposit's sender don't count (they can only go back where they
-  came from). So a forged withdrawal that gets past every check takes at most that much in a period, and the slash
-  pays the bond to the customers with the vault, the prover still rewarded: a theft caught within a period is fully
-  repaid. A bank sizes its bond above its usual withdrawals in a period.
+  slash would pay from it (pp-ledger PG037); the rest wait. Returns don't count (they can only go back where they came
+  from). So a forged withdrawal that gets past every check takes at most that much in a period.
 - **Who waits when the cap binds:** payouts are paid in debit order, which the bank can't change once it has
-  committed (pp-ledger PG037). A withdrawal larger than the cap is refused when proposed, since it could never be
-  paid: the app splits it. A bank that queues its own withdrawals first, under any keys, can only withdraw its own
-  money (every customer's balance is fully reserved), so it delays the customers by at most its own balance over the
-  cap, in periods, and takes nothing from them. On a slash the cap ends: queued payouts covered by the last good
-  commitment are paid first, as pending ones are.
+  committed. A withdrawal larger than the cap is refused when proposed, since it could never be paid: the app splits
+  it. A bank that queues its own withdrawals first, under any keys, can only withdraw its own money (every customer's
+  balance is fully reserved), so it delays the customers by at most its own balance over the cap, in periods, and
+  takes nothing from them.
 - **Exit takes time in a run:** if everyone withdraws at once, emptying the vault takes about its `held` divided by
   that cap, in periods (a 1,000,000 vault with a 10,000 bond and daily periods: about 100 days). Withdrawals are never
   stopped (BA015), only split and queued; in a run they are slow, and the client shows how slow.
-- **On a slash,** deposits recorded after the last good commitment are refunded to their senders first (they are in no
-  good tree), then the payouts debited at or before it are paid; then the vault's whole remaining `held` goes into
-  distributions over that commitment, with the bond's rest, and each customer claims its own leaf. The customers recover
-  their money, and the bond makes up what forged withdrawals took.
+- **On a slash** (PG038), the settlement waits until every kept commitment has had its check window, then takes as its
+  **base** the newest commitment with no timely challenge left unanswered: never a tree the bank chose at the moment
+  it failed. Deposits recorded after the base are refunded to their senders, the payouts the base covers are paid,
+  and the rest of the vault goes into distributions over the base, with the bond's rest; each customer claims its own
+  leaf. A challenge opened in time thus moves the base back before a forged tree, and the customers recover their
+  money.
+- **Older payments are final:** a challenge that comes later than a commitment's check window and answer window
+  still slashes the bank but never moves the base back. Its challenger gets, from the bond only, the prover's share
+  and the credits its leaf lost (its statement's `amount + debited` less the base leaf's); never other customers'
+  money, and no correction for a debit, since with the bank gone nobody could show which debits the owner signed.
+  A customer away longer than the check window gets the bank punished and a share of the bond, not full restitution.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
@@ -328,13 +331,16 @@ bank answers it with its own later statement (PG020). So:
   used twice. A rule on pp-ledger's `holds` answer for claimable leaves, generic, with a bounded answer: one
   authorization answers alone, whatever the account's activity (pp-ledger PG033). Each leaf carries a running total
   of its debits, `debited`, and the owner signs the series, the leaf, its `debited` before, the decrease and the
-  debit's purpose, so credits never make it sign again. Credits need nothing.
+  debit's purpose, so credits never make it sign again. An answer may lower neither `debited` nor `amount + debited`
+  (everything ever credited), and must show the owner's final deposits it names. Credits need nothing.
+- **An authorization counts only for the leaf key it names,** so only in the period it was signed in: an entry that
+  slips past a period boundary is signed again. That keeps an owner's own withdrawal from being replayed later.
 - **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
   credit or a debit it signed; otherwise it signs nothing and challenges.
 - **A challenge reaches across periods** (pp-ledger PG036): an account's period salts form a chain from the one it got
   at `open`, so a challenge from its last receipt may name any later period still kept, and catches a leaf lowered in
-  a period the account made no entry in. The app checks its proof each period it can, at least once in *K*, and
-  challenges the first period whose leaf it can't verify, so the slash pays it from the commitment before the drop.
+  a period the account made no entry in. The app checks its proof each period it can, within the check window to be
+  fully protected, and challenges the first period whose leaf it can't verify.
   A dispute reveals that period's salt, which links the account's later leaves, so after one the account's next
   signed entry is a **move**: its whole balance, by its own authorization, to a leaf under a fresh salt, leaving a 0
   statement on the old chain that answers any receipt still out on it.
@@ -360,13 +366,14 @@ What changes in the bank when it lands:
 - no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
 - a leaf holds the account's available money; each hold has its own leaf (claimable by the payer); unfinal money is in
   no leaf until final;
-- every debit request carries the owner's authorization; `withdraw` adds the payout delay (`withdraw_sent` when
-  proposed, `withdraw_final` when paid, `withdraw_failed` if cancelled);
-- the bond is the vault's insurance: it caps the withdrawals paid in a period and makes up, on a slash, what forged
-  ones took; it is also the prover's reward, the base of the grace's late fee and the price of a fault. Any amount
-  above zero, sized by the bank to its usual withdrawals in a period;
+- every debit request carries the owner's authorization; `withdraw` waits the check window (`withdraw_sent` when
+  proposed, `withdraw_final` when paid; a refused payment stays owed until the owner redirects it);
+- the bond caps the withdrawals paid in a period, sets the check window, pays late challengers what their leaves lost,
+  and is the prover's reward (a share within the network's maximum, 10 %), the base of the grace's late fee and the
+  price of a fault. Any amount above zero, sized by the bank to its usual withdrawals in a period;
 - the client shows a withdrawal's payout time, counts a bank as reserved only with a vault, and shows beside it the
-  bank's **exit time**: its vault's `held` over its cap per period, and the queue waiting now.
+  bank's **exit time**: its vault's `held` over its cap per period, and the queue waiting now, or that payouts are
+  paused by an open challenge.
 
 ## 7. Who runs banks
 

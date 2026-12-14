@@ -283,47 +283,49 @@ disagree about one bank).
 ## BA016 — Reserves sit in a vault the bank can't spend
 
 **Date:** 2026-12-14  
-**Status:** Proposed (the direction is Hongwei's, 2026-12-14: a bank only takes deposits and pays withdrawals, and
-never moves its customers' money for any other purpose; slower withdrawals are accepted for it)  
+**Status:** Proposed (the direction is Hongwei's, 2026-12-14: a bank only takes deposits and pays withdrawals, and never
+moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: at most the bond
+leaves the vault in a period, and no deep rollback)  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
-1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as
-   a deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to
-   a deposit's sender. A withdrawal is paid only once a commitment covers its debit, a delay has run since (2 days by
-   default), and the series is `current` (or `closed` after a final commitment): a late or missed series pays nothing
-   new. A commitment is covered by the vault less the pending payouts it covers, so a bank is fully reserved, with no
-   leverage. The withdrawals paid in a period add up to at most the bond less the prover's share (Hongwei's,
-   2026-12-14), in debit order, larger ones split, so whatever gets past the checks is at most that a period, and the
-   slash pays the bond to the customers. A challenge left unanswered past a first window freezes recent payouts; on a
-   fault, the vault and the bond go to the customers by their balances in the last good commitment.
-2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, usable
-   once, and a challenge is answered by a lower later statement only with the owner's authorization.
-   Each account uses a key of its own for each bank, so the identity key never reaches the ledger.
+1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
+   deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to a
+   deposit's sender. A withdrawal is paid only once the commitment covering its debit has stood a check window (2 days
+   by default), the series is `current` (or `closed` after a final commitment), and no challenge is open. A commitment
+   is covered by the vault less the pending payouts it covers, so a bank is fully reserved, with no leverage. The
+   withdrawals paid in a period add up to at most the bond less the prover's share, in debit order, larger ones split.
+   On a fault, the vault goes to the customers by their balances in the newest commitment that stood its check window
+   unchallenged, never a tree chosen as the bank fails; payments older than that are final, and a later challenge is
+   paid from the bond only.
+2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, counted
+   for its period only, and a challenge is answered by a lower later statement only with the owner's authorization; a
+   deposit the bank never credits is provable from its reference. Each account uses a key of its own for each bank, so
+   the identity key never reaches the ledger.
 
-The ledger's part is generic and pp-ledger's: PG033–PG037 (proposed, pp-ledger #218); the bank's formats follow it. Once
+The ledger's part is generic and pp-ledger's: PG033–PG038 (proposed, pp-ledger #218); the bank's formats follow it. Once
 accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and
-the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the vault's insurance.  
-**Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and
-the customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of
-the deposits is affordable. A vault alone isn't enough: a bank could lower a balance with an entry nobody asked for,
-credit a key it made and withdraw, and answer the owner's challenge with that very entry. With both rules the money
-leaves only as signed, delayed, public payouts, a lowered balance is either the owner's doing or a slash, and a fault
-returns the reserves themselves.  
-**Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the bank
-is late or when a period's withdrawals pass the bond; a forgery that stays unchallenged for several periods can take
-more than the bond, so the checks still matter; in a run, emptying a vault takes its held over that cap, in periods (100
-days for a vault a hundred times its bond with daily periods), which the client shows as the bank's exit time; a bank
-that queues its own withdrawals first delays the customers by at most its own balance over that cap, in periods; a hold
-gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online
-then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt for that period;
-an account's leaves link across periods only by its salt chain (pp-ledger PG036, proposed): a challenge reaches from its
-last statement to any later period still kept, so its app must check at least once in *K* periods (30 days), and within
-the payout delay to stop a forged payout before it is paid (later, it still slashes the bank, but the loss is shared); a
-dispute reveals that period's salt, which links the account's later leaves and legs, so after one the account's next
-signed entry moves its balance to a leaf under a fresh salt (a watcher that holds an account's salts and checks for it
-is the case to cover next).  
+the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the vault's cap and the late challengers' fund.  
+**Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and the
+customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of the
+deposits is affordable. A vault alone isn't enough: a bank could lower a balance with an entry nobody asked for, credit
+a key it made and withdraw, and answer the owner's challenge with that very entry; or commit a forged tree and fail at
+once, so the vault paid out by it. With both rules and a settled base, the money leaves only as signed, delayed, public
+payouts, a lowered balance is either the owner's doing or a slash, and a fault returns the reserves by a tree the
+customers had time to check.  
+**Costs accepted:** a withdrawal waits for the next commitment and the check window (2 to 3 days), longer while the bank
+is late, a challenge is open, or a period's withdrawals pass the cap; in a run, emptying a vault takes its held over
+that cap, in periods (100 days for a vault a hundred times its bond with daily periods), which the client shows as the
+bank's exit time; a bank that queues its own withdrawals first delays the customers by at most its own balance over that
+cap, in periods; a customer away longer than the check window gets the bank punished and a share of the bond, not full
+restitution (a watcher that holds an account's salts and checks for it is the case to cover next); a debit that crosses
+a period boundary is signed again; an account deposits only after `open` gave it an opening statement; a hold gets a
+leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online then);
+one more ledger program and rules on answers and slashes; a disputed answer shows the bank key and its salt for that
+period, which links the account's later leaves and legs, so after one the account's next signed entry moves its balance
+to a leaf under a fresh salt.  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the
-tree; it is the authorized debit that counts); any challenge freezing payouts at once (anyone could freeze an honest
-bank's withdrawals for the whole answer window, again and again); the identity key signing withdrawals (it would
-publish who withdraws where).
+tree; it is the authorized debit that counts); a short freeze window instead of pausing payouts while a challenge is
+open (it let a slash pay out by a tree nobody had checked); deep rollback to a far-back challenge (Hongwei, 2026-12-14:
+it would undo a month of payments and let paid withdrawals be claimed twice); the identity key signing withdrawals (it
+would publish who withdraws where).
