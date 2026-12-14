@@ -19,10 +19,11 @@ pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updat
 ## Proposed
 
 BA016 reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in,
-withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault
-([DESIGN § 6.7](DESIGN.md#67-the-vault)). The ledger's side is pp-ledger's PG033–PG036 (proposed, pp-ledger #218):
-owners, the hold leaf, the vault, and a challenge across periods by a salt chain. FORMATS and BA008 follow once both are
-accepted: the salt chain replaces `pp-bank/salt/v1`, and `debited` joins the leaf statement and the tree leaf.
+withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault ([DESIGN §
+6.7](DESIGN.md#67-the-vault)). The ledger's side is pp-ledger's PG033–PG037 (proposed, pp-ledger #218): owners, the hold
+leaf, the vault, a challenge across periods by a salt chain, and the cap on a period's payouts. FORMATS and BA008 follow
+once both are accepted: the salt chain replaces `pp-bank/salt/v1`, and `debited` joins the leaf statement and the tree
+leaf.
 
 ## Open
 

@@ -248,7 +248,8 @@ What a client does when a bank is late
 - **New money stops, withdrawals never do.** While the bank's series is anything but `current`, the client starts no
   deposit, transfer, hold or `settle` there. Withdrawals, moving to another bank, and a hold's release or refund go on
   in every standing: a late bank is the moment a customer may want its money out. With a vault (§ 6.7) the client
-  still asks for them; it is the vault's payment that waits while the series is `late`, and the client shows that.
+  still asks for them, split into parts no larger than the vault's cap per period (§ 6.7); it is the vault's payment
+  that waits while the series is `late`, and the client shows that.
 - **A payee refuses a late bank.** The payee's issuer check (§ 7) accepts a promise settled at a bank only while that
   bank's series is `current`, as it refuses a bank it doesn't trust.
 - **Late is shown apart from slashed.** Late says the bank may still catch up, and when its grace ends. Missed says it
@@ -277,14 +278,15 @@ side, and the names, bytes and limits are pp-ledger's to design.
   - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
     (`return_excess`, BA007), payable like a withdrawal once a commitment counts it. The bank proposes it within a
     day; the vault remembers deposits only for a bounded window (7 days, say), so its records don't grow.
-- **Cover:** a commitment is refused when its total exceeds the vault's `held` less the payouts still pending. The
-  total already leaves out what was debited for them, so a bank can never owe more than its vault can pay: fully
-  reserved, with no leverage.
+- **Cover:** a commitment is refused when its total exceeds the vault's `held` less the pending payouts it covers
+  (debited at or before its `lastSequence`); later ones are still in their leaves. The total already leaves out what
+  was debited for the covered ones, so a bank can never owe more than its vault can pay: fully reserved, with no
+  leverage.
 - **A payout is payable** once its debit sits inside a committed period (the commitment's `lastSequence` is at or past
   the debit's statement), the **payout delay** has run since that commitment (a vault term, at least a network
-  minimum; the bank's default 2 days, so a withdrawal takes 2 to 3 days), and the series is `current`. While the
-  series is `late`, payouts already due wait, and a good late commitment releases them; once it is `missed`, they are
-  cancelled into the distribution, as a slash does. So a bank that stops committing pays nothing new: a forged debit
+  minimum; the bank's default 2 days, so a withdrawal takes 2 to 3 days), and the series is `current`, or `closed`
+  after its final commitment. While the series is `late` or `missed`, payouts already due wait; a good late commitment
+  releases them, and a slash cancels them into the distribution. So a bank that stops committing pays nothing new: a forged debit
   it never commits can't be paid, and an honest late bank only delays its payouts.
 - **A challenge left unanswered freezes recent payouts:** once a challenge of the bond has gone unanswered for a first
   window (6 hours), payouts whose debit comes after the challenged period's previous commitment wait. A good answer
@@ -298,14 +300,15 @@ side, and the names, bytes and limits are pp-ledger's to design.
   came from). So a forged withdrawal that gets past every check takes at most that much in a period, and the slash
   pays the bond to the customers with the vault, the prover still rewarded: a theft caught within a period is fully
   repaid. A bank sizes its bond above its usual withdrawals in a period.
-- **Who waits when the cap binds:** payouts are paid in the order the bank can't change once it has committed (by
-  covering commitment, then debit sequence), and the bank's own account, which its vault terms name, after every
-  other; or pro rata by amount, whichever pp-ledger checks more simply. Either way a bank can't put itself first in a
-  run. On a slash the cap ends: queued payouts covered by the last good commitment are paid first, as pending ones
-  are.
+- **Who waits when the cap binds:** payouts are paid in debit order, which the bank can't change once it has
+  committed (pp-ledger PG037). A withdrawal larger than the cap is refused when proposed, since it could never be
+  paid: the app splits it. A bank that queues its own withdrawals first, under any keys, can only withdraw its own
+  money (every customer's balance is fully reserved), so it delays the customers by at most its own balance over the
+  cap, in periods, and takes nothing from them. On a slash the cap ends: queued payouts covered by the last good
+  commitment are paid first, as pending ones are.
 - **Exit takes time in a run:** if everyone withdraws at once, emptying the vault takes about its `held` divided by
   that cap, in periods (a 1,000,000 vault with a 10,000 bond and daily periods: about 100 days). Withdrawals are never
-  refused (BA015); in a run they are slow, and the client shows how slow.
+  stopped (BA015), only split and queued; in a run they are slow, and the client shows how slow.
 - **On a slash,** deposits recorded after the last good commitment are refunded to their senders first (they are in no
   good tree), then the payouts debited at or before it are paid; then the vault's whole remaining `held` goes into
   distributions over that commitment, with the bond's rest, and each customer claims its own leaf. The customers recover
@@ -323,8 +326,9 @@ bank answers it with its own later statement (PG020). So:
 - **A later statement that lowers a leaf answers a challenge only with the owner's authorization:** a signature, by the
   key whose Account ID rebuilds the leaf key (as a claim proves it, PG017), that covers the decrease and can't be
   used twice. A rule on pp-ledger's `holds` answer for claimable leaves, generic, with a bounded answer: one
-  authorization answers alone, whatever the account's activity. Its exact form (what it signs: the leaf's state
-  before the debit, or a running total of its debits) is pp-ledger's to design. Credits need nothing.
+  authorization answers alone, whatever the account's activity (pp-ledger PG033). Each leaf carries a running total
+  of its debits, `debited`, and the owner signs the series, the leaf, its `debited` before, the decrease and the
+  debit's purpose, so credits never make it sign again. Credits need nothing.
 - **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
   credit or a debit it signed; otherwise it signs nothing and challenges.
 - **A challenge reaches across periods** (pp-ledger PG036): an account's period salts form a chain from the one it got
@@ -347,7 +351,7 @@ Every kind that lowers a leaf, and what authorizes it:
 | `withdraw_pending` | the account's leaf | its signature, which names the vault, the amount and the destination; the vault pays out that same authorization |
 | `hold` | the payer's leaf, into the hold's own leaf | the payer's signature |
 | `capture` | the hold's leaf | the payee the hold names, by its signature |
-| `release` | the hold's leaf | the payee's signature before the hold's expiry; the payer's after it (the app signs it when it places the hold) |
+| `release` | the hold's leaf | the payee's signature at any time; the payer's after the hold's expiry (the app signs it when it places the hold) |
 | `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made |
 | a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise |
 | a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key |

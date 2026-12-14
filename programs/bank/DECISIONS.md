@@ -286,22 +286,20 @@ disagree about one bank).
 **Status:** Proposed (the direction is Hongwei's, 2026-12-14: a bank only takes deposits and pays withdrawals, and
 never moves its customers' money for any other purpose; slower withdrawals are accepted for it)  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
-1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
-   deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to
+1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as
+   a deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to
    a deposit's sender. A withdrawal is paid only once a commitment covers its debit, a delay has run since (2 days by
-   default), and the series is `current`: a late series pays nothing new, a missed one cancels what waits. A
-   commitment is covered by the vault less its pending payouts, so a bank is fully reserved, with no leverage. The
-   withdrawals paid in a period add up to at most the bond less the prover's share (Hongwei's, 2026-12-14), the bank's
-   own account paid last, so whatever gets past the checks is at most that a period, and the slash pays the bond to
-   the customers. A challenge left unanswered past a
-   first window freezes recent payouts; on a fault, the vault and the bond go to the customers by their balances in
-   the last good commitment.
+   default), and the series is `current` (or `closed` after a final commitment): a late or missed series pays nothing
+   new. A commitment is covered by the vault less the pending payouts it covers, so a bank is fully reserved, with no
+   leverage. The withdrawals paid in a period add up to at most the bond less the prover's share (Hongwei's,
+   2026-12-14), in debit order, larger ones split, so whatever gets past the checks is at most that a period, and the
+   slash pays the bond to the customers. A challenge left unanswered past a first window freezes recent payouts; on a
+   fault, the vault and the bond go to the customers by their balances in the last good commitment.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, usable
    once, and a challenge is answered by a lower later statement only with the owner's authorization.
    Each account uses a key of its own for each bank, so the identity key never reaches the ledger.
 
-The ledger's part (the vault, and the rule on a `holds` answer) is generic and pp-ledger's to design; the bank's
-formats follow it. Once accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021),
+The ledger's part is generic and pp-ledger's: PG033–PG037 (proposed, pp-ledger #218); the bank's formats follow it. Once accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021),
 the deposit accounts and the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the vault's insurance.  
 **Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and
 the customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of
@@ -312,7 +310,8 @@ returns the reserves themselves.
 **Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the bank
 is late or when a period's withdrawals pass the bond; a forgery that stays unchallenged for several periods can take
 more than the bond, so the checks still matter; in a run, emptying a vault takes its held over that cap, in periods (100
-days for a vault a hundred times its bond with daily periods), which the client shows as the bank's exit time; a hold
+days for a vault a hundred times its bond with daily periods), which the client shows as the bank's exit time; a bank
+that queues its own withdrawals first delays the customers by at most its own balance over that cap, in periods; a hold
 gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online
 then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt for that period;
 an account's leaves link across periods only by its salt chain (pp-ledger PG036, proposed): a challenge reaches from its
