@@ -291,8 +291,9 @@ never moves its customers' money for any other purpose; slower withdrawals are a
    a deposit's sender. A withdrawal is paid only once a commitment covers its debit, a delay has run since (2 days by
    default), and the series is `current`: a late series pays nothing new, a missed one cancels what waits. A
    commitment is covered by the vault less its pending payouts, so a bank is fully reserved, with no leverage. The
-   withdrawals paid in a period add up to at most the bond (Hongwei's, 2026-12-14), so whatever gets past the checks
-   is at most the bond a period, and the slash pays the bond to the customers. A challenge left unanswered past a
+   withdrawals paid in a period add up to at most the bond less the prover's share (Hongwei's, 2026-12-14), the bank's
+   own account paid last, so whatever gets past the checks is at most that a period, and the slash pays the bond to
+   the customers. A challenge left unanswered past a
    first window freezes recent payouts; on a fault, the vault and the bond go to the customers by their balances in
    the last good commitment.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, usable
@@ -310,14 +311,16 @@ leaves only as signed, delayed, public payouts, a lowered balance is either the 
 returns the reserves themselves.  
 **Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the bank
 is late or when a period's withdrawals pass the bond; a forgery that stays unchallenged for several periods can take
-more than the bond, so the checks still matter; a hold gets a leaf of its own, and a promise settled at a bank is backed
-by a hold placed when it is made (the payer is online then); one more ledger program and a rule on answers; a disputed
-answer shows the bank key and its salt for that period; an account's leaves link across periods only by its salt chain
-(pp-ledger PG036, proposed): a challenge reaches from its last statement to any later period still kept, so its app must
-check at least once in *K* periods (30 days), and within the payout delay to stop a forged payout before it is paid
-(later, it still slashes the bank, but the loss is shared); a dispute reveals that period's salt, which links the
-account's later leaves and legs, so after one the account's next signed entry moves its balance to a leaf under a fresh
-salt (a watcher that holds an account's salts and checks for it is the case to cover next).  
+more than the bond, so the checks still matter; in a run, emptying a vault takes its held over that cap, in periods (100
+days for a vault a hundred times its bond with daily periods), which the client shows as the bank's exit time; a hold
+gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online
+then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt for that period;
+an account's leaves link across periods only by its salt chain (pp-ledger PG036, proposed): a challenge reaches from its
+last statement to any later period still kept, so its app must check at least once in *K* periods (30 days), and within
+the payout delay to stop a forged payout before it is paid (later, it still slashes the bank, but the loss is shared); a
+dispute reveals that period's salt, which links the account's later leaves and legs, so after one the account's next
+signed entry moves its balance to a leaf under a fresh salt (a watcher that holds an account's salts and checks for it
+is the case to cover next).  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the

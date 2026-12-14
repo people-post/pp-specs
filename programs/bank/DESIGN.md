@@ -292,12 +292,20 @@ side, and the names, bytes and limits are pp-ledger's to design.
   last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing.
   The payout delay, counted from the commitment a customer checks, is longer than a customer's check and this window
   together.
-- **At most the bond leaves in a period:** the withdrawals the vault pays in one series period add up to at most its
-  bond's `held`; the rest wait, in order, for the next period. Returns to a deposit's sender don't count (they can only
-  go back where they came from). So a forged withdrawal that gets past every check takes at most the bond in a period,
-  and the slash pays the bond to the customers with the vault: a theft caught within a period is fully repaid. A bank
-  sizes its bond above its usual withdrawals in a period; a rush of withdrawals only queues, and the money waits in the
-  vault.
+- **At most the bond, less the prover's share, leaves in a period:** the withdrawals the vault pays in one series
+  period (the period of the paying slot) add up to at most its bond's `held` at that moment less the prover's share a
+  slash would pay from it; the rest wait. Returns to a deposit's sender don't count (they can only go back where they
+  came from). So a forged withdrawal that gets past every check takes at most that much in a period, and the slash
+  pays the bond to the customers with the vault, the prover still rewarded: a theft caught within a period is fully
+  repaid. A bank sizes its bond above its usual withdrawals in a period.
+- **Who waits when the cap binds:** payouts are paid in the order the bank can't change once it has committed (by
+  covering commitment, then debit sequence), and the bank's own account, which its vault terms name, after every
+  other; or pro rata by amount, whichever pp-ledger checks more simply. Either way a bank can't put itself first in a
+  run. On a slash the cap ends: queued payouts covered by the last good commitment are paid first, as pending ones
+  are.
+- **Exit takes time in a run:** if everyone withdraws at once, emptying the vault takes about its `held` divided by
+  that cap, in periods (a 1,000,000 vault with a 10,000 bond and daily periods: about 100 days). Withdrawals are never
+  refused (BA015); in a run they are slow, and the client shows how slow.
 - **On a slash,** deposits recorded after the last good commitment are refunded to their senders first (they are in no
   good tree), then the payouts debited at or before it are paid; then the vault's whole remaining `held` goes into
   distributions over that commitment, with the bond's rest, and each customer claims its own leaf. The customers recover
@@ -353,7 +361,8 @@ What changes in the bank when it lands:
 - the bond is the vault's insurance: it caps the withdrawals paid in a period and makes up, on a slash, what forged
   ones took; it is also the prover's reward, the base of the grace's late fee and the price of a fault. Any amount
   above zero, sized by the bank to its usual withdrawals in a period;
-- the client shows a withdrawal's payout time, and counts a bank as reserved only with a vault.
+- the client shows a withdrawal's payout time, counts a bank as reserved only with a vault, and shows beside it the
+  bank's **exit time**: its vault's `held` over its cap per period, and the queue waiting now.
 
 ## 7. Who runs banks
 
