@@ -160,18 +160,18 @@ bond terms are:
 | `proverShare` | § 10 |
 | `payTo` | none (0): the rest of a slash goes into distributions, to the customers |
 | `releaseDelaySlots`, `rentPeriods` | § 10 |
-| `onEnd` (the account's own) | the recycle account |
 
-- **`onEnd` is the recycle account,** so the bank never gains from its own fault. The ledger pays a slash's rest to
-  the bond's `onEnd` when there is no good commitment to distribute over (a fault before the bank's first commitment,
-  an unanswered challenge of its first period, or a total of 0), and pays it rounding and unclaimed shares too;
-  `release` still pays the owner. A slash pays over the last good commitment, so money that came after it isn't
-  covered, and before the first commitment nothing is; the bank still loses its whole bond.
+- **Nothing slashed goes back to the bank** (pp-ledger PG029, proposed): the ledger refuses a bond whose `onEnd` isn't
+  the recycle account, and sends to the recycle account whatever a slash can't pay its customers: the rest when there
+  is no good commitment to distribute over (a fault before the bank's first commitment, an unanswered challenge of its
+  first period, a total of 0), rounding, and unclaimed shares. `release` still pays the owner. A slash pays over the
+  last good commitment, so money that came after it isn't covered, and before the first commitment nothing is; the
+  bank still loses its whole bond.
 - **The client counts a bank as bonded** (BA010) only when these hold: the bond is open, names the series the bank's
-  `describe` gives, holds the keys that sign its receipts, slashes all three faults, has no `payTo` and recycles at
-  its end. Otherwise it is a bank without a bond, trusted only by the person's choice.
-- **`pp-bank` keeps the bond's rent paid:** a program account whose rent lapses ends, and a bond's `held` would go to
-  its `onEnd`.
+  `describe` gives, holds the keys that sign its receipts, slashes all three faults and has no `payTo`. Otherwise it
+  is a bank without a bond, trusted only by the person's choice.
+- **`pp-bank` funds the bond's rent above `held` at creation, and keeps it paid:** a program account whose rent
+  lapses ends, and a bond's stake is then recycled.
 
 Series and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that rotates a key
 creates a new series and bond, makes a **final commitment** on the old series (PG025), and releases the old bond once
