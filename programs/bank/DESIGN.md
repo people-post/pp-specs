@@ -271,12 +271,12 @@ side, and the names, bytes and limits are pp-ledger's to design.
 - **In, a deposit:** anyone pays into the vault with a reference the bank gave the account for it (opaque, so the
   ledger doesn't link a ledger account to a bank account). That replaces the leased deposit accounts.
 - **Out, a payout,** proposed by the bank and paid by the ledger, in one of two forms:
-  - **A withdrawal:** a request the account's key signed (amount, destination ledger account, a unique id), sent on by
-    the bank with the receipt statement of its debit. The ledger pays the destination, and only it, once, when it is
-    **payable** (below).
+  - **A withdrawal:** the debit's own authorization, which the account's key signed naming the vault, the amount and the
+    destination ledger account, sent on by the bank with the receipt statement of its debit. The ledger pays the
+    destination, and only it, once, when it is **payable** (below).
   - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
-    (`return_excess`, BA007). The bank returns within a day; the vault need remember deposits only for a bounded
-    window (7 days, say), so its records don't grow.
+    (`return_excess`, BA007), payable like a withdrawal once a commitment counts it. The bank proposes it within a
+    day; the vault remembers deposits only for a bounded window (7 days, say), so its records don't grow.
 - **Cover:** a commitment is refused when its total exceeds the vault's `held` less the payouts still pending. The
   total already leaves out what was debited for them, so a bank can never owe more than its vault can pay: fully
   reserved, with no leverage.
@@ -292,8 +292,9 @@ side, and the names, bytes and limits are pp-ledger's to design.
   last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing.
   The payout delay, counted from the commitment a customer checks, is longer than a customer's check and this window
   together.
-- **On a slash,** the payouts debited at or before the last good commitment are paid first; then the vault's whole
-  remaining `held` goes into distributions over that commitment, as the bond's rest does, and each customer claims its
+- **On a slash,** deposits recorded after the last good commitment are refunded to their senders first (they are in no
+  good tree), then the payouts debited at or before it are paid; then the vault's whole remaining `held` goes into
+  distributions over that commitment, as the bond's rest does, and each customer claims its
   own leaf. The customers recover their money, not a share of a bond.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
@@ -305,12 +306,13 @@ A vault keeps money from leaving except as payouts, but a bank could still lower
 the customer never asked for and credit a key it made, which then withdraws. Today a challenge can't catch that: the
 bank answers it with its own later statement (PG020). So:
 
-- **A later statement that lowers a leaf answers a challenge only with the owner's authorization** for each lowering
-  step from the challenged statement to it: a signature, by the key whose Account ID rebuilds the leaf key (as a claim
-  proves it, PG017), over the step's previous statement sequence for that leaf and the decrease. Bound to the previous
-  statement, an authorization serves one step once. A rule on pp-ledger's `holds` answer, generic; pp-ledger bounds an
-  answer's size (a busy account's period could hold many steps).
-- **The bank refuses a debit whose previous sequence isn't the leaf's latest;** the app re-signs. Credits need nothing.
+- **A later statement that lowers a leaf answers a challenge only with the owner's authorization:** a signature, by the
+  key whose Account ID rebuilds the leaf key (as a claim proves it, PG017), that covers the decrease and can't be
+  used twice. A rule on pp-ledger's `holds` answer for claimable leaves, generic, with a bounded answer: one
+  authorization answers alone, whatever the account's activity. Its exact form (what it signs: the leaf's state
+  before the debit, or a running total of its debits) is pp-ledger's to design. Credits need nothing.
+- **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
+  credit or a debit it signed; otherwise it signs nothing and challenges.
 - **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
   and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
   account's debits and withdrawals and claims its shares. The identity key never reaches the ledger: a withdrawal or a
@@ -321,10 +323,10 @@ Every kind that lowers a leaf, and what authorizes it:
 | Entry | Lowers | Authorized by |
 |---|---|---|
 | `transfer` | the payer's leaf | the payer's signature |
-| `withdraw_pending` | the account's leaf | its signature, the same request the vault pays out |
+| `withdraw_pending` | the account's leaf | its signature, which names the vault, the amount and the destination; the vault pays out that same authorization |
 | `hold` | the payer's leaf, into the hold's own leaf | the payer's signature |
 | `capture` | the hold's leaf | the payee the hold names, by its signature |
-| `release` (and a hold's expiry) | the hold's leaf | the matching credit to the payer's leaf in the same entry |
+| `release` | the hold's leaf | the payee's signature before the hold's expiry; the payer's after it (the app signs it when it places the hold) |
 | `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made |
 | a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise |
 | a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key |
@@ -333,7 +335,7 @@ What changes in the bank when it lands:
 - no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
 - a leaf holds the account's available money; each hold has its own leaf (claimable by the payer); unfinal money is in
   no leaf until final;
-- every debit request carries its leaf's previous sequence; `withdraw` adds the payout delay (`withdraw_sent` when
+- every debit request carries the owner's authorization; `withdraw` adds the payout delay (`withdraw_sent` when
   proposed, `withdraw_final` when paid, `withdraw_failed` if cancelled);
 - the bond no longer answers for the customers' money, which comes from the vault: it is the prover's reward, the base
   of the grace's late fee, and the price of a fault, so it can be small;

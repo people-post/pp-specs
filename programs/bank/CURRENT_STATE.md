@@ -27,6 +27,8 @@ follow once both are accepted.
 
 - **Dormant accounts** (BA016): a watcher that holds an account's seed and checks its proofs when the customer's app
   doesn't, within the payout delay.
+- **A credit the bank withholds** (BA016): a payee the bank never credits, the money left in the bank's own leaf. The
+  payer's authorization names the payee; how a payee proves the credit it was owed is to design.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
   pricing's promise (P002) and its settlement field.
 

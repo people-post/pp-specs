@@ -293,8 +293,8 @@ never moves its customers' money for any other purpose; slower withdrawals are a
    commitment is covered by the vault less its pending payouts, so a bank is fully reserved, with no leverage. A
    challenge left unanswered past a first window freezes recent payouts; on a fault, the vault goes to the customers
    by their balances in the last good commitment.
-2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, bound to
-   the leaf's previous statement, and a challenge is answered by a lower later statement only with those signatures.
+2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, usable
+   once, and a challenge is answered by a lower later statement only with the owner's authorization.
    Each account uses a key of its own for each bank, so the identity key never reaches the ledger.
 
 The ledger's part (the vault, and the rule on a `holds` answer) is generic and pp-ledger's to design; the bank's
@@ -306,11 +306,10 @@ the deposits is affordable. A vault alone isn't enough: a bank could lower a bal
 credit a key it made and withdraw, and answer the owner's challenge with that very entry. With both rules the money
 leaves only as signed, delayed, public payouts, a lowered balance is either the owner's doing or a slash, and a fault
 returns the reserves themselves.  
-**Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the
-bank is late; a debit is refused, and re-signed, when a credit lands first;
-a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer
-is online then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt for
-that period; a customer whose app doesn't check its proofs within the payout delay can lose to a forged debit (the
+**Costs accepted:** a withdrawal waits for the next commitment and the payout delay (2 to 3 days), longer while the bank
+is late; a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the
+payer is online then); one more ledger program and a rule on answers; a disputed answer shows the bank key and its salt
+for that period; a customer whose app doesn't check its proofs within the payout delay can lose to a forged debit (the
 case to cover next: a watcher that holds an account's seed and checks for it).  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
