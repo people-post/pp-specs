@@ -139,12 +139,12 @@ A bank creates, from its own ledger account, two program accounts (programs § 9
 
 - **A series,** owner the bank's account, numbering the bank's `pp-bank:balance` statements in one sequence across its
   receipt keys, with **cover**: the native balance of the accounts **pledged** to it (at most the network's
-  `maxPledges`, 16 by default), and a whole-number ratio to the bond's `held` (`coverRatio`). An account pledges its balance to one program account
-  at a time, by its own call (its consent), so no bank can count money that isn't pledged to it, and none can be
-  counted twice. A deposit account (BA008) is not pledged: the bank moves deposits into its pledged reserve accounts
-  before each commitment, so they count. A commitment the
-  pledged balance or the ratio doesn't cover is refused when written (PG012), so a bank that is short can't commit, and
-  missing the deadline is then a fault. The check holds at each commitment's block, not continuously: between
+  `maxPledges`, 16 by default), and a whole-number ratio to the bond's `held` (`coverRatio`). An account pledges its
+  balance to one program account at a time, by its own call (its consent), so no bank can count money that isn't
+  pledged to it, and none can be counted twice. A deposit account (BA008) is not pledged: the bank moves deposits into
+  its pledged reserve accounts before each commitment, so they count. A commitment the pledged balance or the ratio
+  doesn't cover is refused when written (PG012), so a bank that is short can't commit, and missing the deadline is then
+  a fault. The check holds at each commitment's block, not continuously: between
   commitments, the bond and the ratio bound the bank.
 - **A bond,** answering for that series and the bank's receipt keys, slashed on all three faults (equivocation, a
   missed commitment, an unanswered challenge), its rest paid into **distributions** over the last good commitment.
@@ -197,9 +197,10 @@ Hongwei accepted these amendments to pp-ledger's programs on 2026-12-13; they ar
   statement's leaf (a bank uses none), `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ accountId)` a claimable leaf. A
   service's own leaves take `0x80`–`0xFF` (the ledger checks only their order and sum; never claimable): a bank's
   full-profile leaves are `0x80`. `0x03`–`0x7F` stay the ledger's.
-- **PG020, the leaf statement:** `contentHash = H("pp-ledger/leaf-statement/v1" ‖ LenBytes key ‖ u64 amount ‖ Bytes32 other)`;
-  a `holds` challenge carries the preimage, and is answered by leaf `key` with at least `amount` in the period's tree,
-  or by a later statement in that period naming the same key. The ledger can't tell whether a later debit was asked
+- **PG020, the leaf statement:**
+  `contentHash = H("pp-ledger/leaf-statement/v1" ‖ LenBytes key ‖ u64 amount ‖ Bytes32 other)`; a `holds` challenge
+  carries the preimage, and is answered by leaf `key` with at least `amount` in the period's tree, or by a later
+  statement in that period naming the same key. The ledger can't tell whether a later debit was asked
   for, and answering with it publishes it, signed; a bank's debits are asked for in calls the account signs (BA003).
 - **PG021, pledges:** `pledgedTo` on an ordinary account, set by its own `pledge` only when empty and cleared by
   `unpledge`; a pledge to an ended account counts as none; a series' cover is the native balance of the accounts
