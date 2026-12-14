@@ -283,10 +283,10 @@ side, and the names, bytes and limits are pp-ledger's to design.
   was debited for the covered ones, so a bank can never owe more than its vault can pay: fully reserved, with no
   leverage.
 - **A payout is payable** once its debit sits inside a committed period (the commitment's `lastSequence` is at or past
-  the debit's statement), the **payout delay** has run since that commitment (a vault term, at least a network
-  minimum; the bank's default 2 days, so a withdrawal takes 2 to 3 days), and the series is `current`, or `closed`
-  after its final commitment. While the series is `late` or `missed`, payouts already due wait; a good late commitment
-  releases them, and a slash cancels them into the distribution. So a bank that stops committing pays nothing new: a forged debit
+  the debit's statement), the **payout delay** has run since that commitment (a vault term, at least a network minimum;
+  the bank's default 2 days, so a withdrawal takes 2 to 3 days), and the series is `current`, or `closed` after its
+  final commitment. While the series is `late` or `missed`, payouts already due wait; a good late commitment releases
+  them, and a slash cancels them into the distribution. So a bank that stops committing pays nothing new: a forged debit
   it never commits can't be paid, and an honest late bank only delays its payouts.
 - **A challenge left unanswered freezes recent payouts:** once a challenge of the bond has gone unanswered for a first
   window (6 hours), payouts whose debit comes after the challenged period's previous commitment wait. A good answer

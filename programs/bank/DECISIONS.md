@@ -299,8 +299,9 @@ never moves its customers' money for any other purpose; slower withdrawals are a
    once, and a challenge is answered by a lower later statement only with the owner's authorization.
    Each account uses a key of its own for each bank, so the identity key never reaches the ledger.
 
-The ledger's part is generic and pp-ledger's: PG033–PG037 (proposed, pp-ledger #218); the bank's formats follow it. Once accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021),
-the deposit accounts and the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the vault's insurance.  
+The ledger's part is generic and pp-ledger's: PG033–PG037 (proposed, pp-ledger #218); the bank's formats follow it. Once
+accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and
+the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the vault's insurance.  
 **Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and
 the customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of
 the deposits is affordable. A vault alone isn't enough: a bank could lower a balance with an entry nobody asked for,
