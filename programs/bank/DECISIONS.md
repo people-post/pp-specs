@@ -313,8 +313,8 @@ for that period; an account's leaves link across periods only by its salt chain 
 reaches from its last statement to any later period still kept, so its app must check at least once in *K* periods (30
 days), and within the payout delay to stop a forged payout before it is paid (later, it still slashes the bank, but the
 loss is shared); a dispute reveals that period's salt, which links the account's later leaves and legs, so after one the
-account takes a fresh salt from the bank at its next entry (a watcher that holds an account's salts and checks for it is
-the case to cover next).  
+account's next signed entry moves its balance to a leaf under a fresh salt (a watcher that holds an account's salts and
+checks for it is the case to cover next).  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the
