@@ -16,7 +16,8 @@ end and a challenge's window). It becomes `contracts/bank` with vectors.
   - `LenUtf8(s)`: `LenBytes` of the UTF-8 bytes of `s` exactly as given (no terminator, no normalization; the length
     counts bytes, not characters).
   - `Bytes32`: 32 raw bytes, no length.
-- **Hash:** `H(x) = SHA-256(x)`, with a tag first: `H("pp-bank/<name>/v1" ‖ …)`, as the ledger's own hashes. The trees
+- **Hash:** `H(x) = SHA-256(x)`, with a tag first: `H("pp-bank/<name>/v1" ‖ …)`, the tag's ASCII bytes with no
+  separator, as the ledger's own hashes. The trees
   and the statements are the ledger's formats (programs PG009): their exact bytes are pp-ledger's WIRE_SCHEMA's.
 - **Signatures:** ML-DSA-65, typed as in the algorithm registry (`u8 1 ‖ bytes`).
 - **Two ids, in two namespaces.**
@@ -41,8 +42,8 @@ end and a challenge's window). It becomes `contracts/bank` with vectors.
 ## 3. Periods (BA006)
 
 A bank's periods are its **series'** (programs § 9.2): the period, the deadline after it and the grace after
-that are series terms, in seconds
-(converted with `⌈s / slotDuration⌉`), fixed when the series is created. A later change of the network's defaults
+that are series terms, fixed when the series is created. The series holds them in slots; the bank chooses them in
+seconds and converts each with `⌈s / slotDuration⌉`. A later change of the network's defaults
 applies to new series only, so a running bank's deadlines never move.
 
 - **Period `p`** covers the series' `p`-th period (default one day: 12,343 slots on a network with 7 s slots).
@@ -97,7 +98,7 @@ answers for (§ 7):
 ```
 "pp-ledger:statement" ‖ 00 ‖ u8 1 ‖ LenUtf8 "pp-bank:balance" ‖ u64 sequence ‖ Bytes32 contentHash ‖ ext area
 sequence    = seq · 16 + i            (i: the leg's index in the entry)
-contentHash = H("pp-ledger/leaf-statement/v1" ‖ leaf_key ‖ u64 balance_after ‖ entry_hash)
+contentHash = H("pp-ledger/leaf-statement/v1" ‖ LenBytes leaf_key ‖ u64 balance_after ‖ Bytes32 entry_hash)
 ```
 
 - **One statement per leg,** so a transfer is two signatures. Each says only "this account's leaf, in the period this
@@ -113,7 +114,7 @@ contentHash = H("pp-ledger/leaf-statement/v1" ‖ leaf_key ‖ u64 balance_after
 ## 6. The period's tree
 
 Each period's commitment is one **sum tree** in the ledger's leaf format (programs PG009: a leaf is `key`,
-`contentHash` and an optional `amount`; leaves sorted by key; the ledger's hashing and tags), holding one **balance
+`contentHash` and `amount`; leaves sorted by key; the ledger's hashing and tags), holding one **balance
 leaf** per account open at the period's end, a zero balance too:
 
 | | Small profile (an Account ID) | Full profile (a `wallet:` id) |
@@ -138,7 +139,7 @@ A bank creates, from its own ledger account, two program accounts (programs § 9
 
 - **A series,** owner the bank's account, numbering the bank's `pp-bank:balance` statements in one sequence across its
   receipt keys, with **cover**: the native balance of the accounts **pledged** to it (at most the network's
-  `maxPledges`, 16 by default), and a ratio to the bond's `held`. An account pledges its balance to one program account
+  `maxPledges`, 16 by default), and a whole-number ratio to the bond's `held` (`coverRatio`). An account pledges its balance to one program account
   at a time, by its own call (its consent), so no bank can count money that isn't pledged to it, and none can be
   counted twice. A deposit account (BA008) is not pledged: the bank moves deposits into its pledged reserve accounts
   before each commitment, so they count. A commitment the
@@ -196,7 +197,7 @@ Hongwei accepted these amendments to pp-ledger's programs on 2026-12-13; they ar
   statement's leaf (a bank uses none), `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ accountId)` a claimable leaf. A
   service's own leaves take `0x80`–`0xFF` (the ledger checks only their order and sum; never claimable): a bank's
   full-profile leaves are `0x80`. `0x03`–`0x7F` stay the ledger's.
-- **PG020, the leaf statement:** `contentHash = H("pp-ledger/leaf-statement/v1" ‖ key ‖ u64 amount ‖ Bytes32 other)`;
+- **PG020, the leaf statement:** `contentHash = H("pp-ledger/leaf-statement/v1" ‖ LenBytes key ‖ u64 amount ‖ Bytes32 other)`;
   a `holds` challenge carries the preimage, and is answered by leaf `key` with at least `amount` in the period's tree,
   or by a later statement in that period naming the same key. The ledger can't tell whether a later debit was asked
   for, and answering with it publishes it, signed; a bank's debits are asked for in calls the account signs (BA003).
@@ -218,7 +219,8 @@ PG024–PG026 (people-post/pp-ledger#214), with PG012 amended:
 
 ## 10. Parameters
 
-The bank's defaults for its series and bond terms (each fixed when they are created):
+The bank's defaults for its series and bond terms (each fixed when they are created; times in seconds here, held in
+slots by the series, § 3):
 
 | Term | Default |
 |---|---|
