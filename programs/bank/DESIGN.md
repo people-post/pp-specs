@@ -311,11 +311,12 @@ side, and the names, bytes and limits are pp-ledger's to design.
   and the rest of the vault goes into distributions over the base, with the bond's rest; each customer claims its own
   leaf. A challenge opened in time thus moves the base back before a forged tree, and the customers recover their
   money.
-- **Older payments are final:** a challenge that comes later than a commitment's check window and answer window
-  still slashes the bank but never moves the base back. Its challenger gets, from the bond only, the prover's share
-  and the credits its leaf lost (its statement's `amount + debited` less the base leaf's); never other customers'
-  money, and no correction for a debit, since with the bank gone nobody could show which debits the owner signed.
-  A customer away longer than the check window gets the bank punished and a share of the bond, not full restitution.
+- **Older payments are final:** a challenge opened after its commitment's check window still slashes the bank but never
+  moves the base back, so payments older than the check window and an answer window are final. Its challenger gets, from
+  the bond only, the prover's share and the credits its leaf lost (its statement's `amount + debited` less the base
+  leaf's); never other customers' money, and no correction for a debit, since with the bank gone nobody could show which
+  debits the owner signed. A customer away longer than the check window gets the bank punished and a share of the bond,
+  not full restitution.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
