@@ -16,7 +16,16 @@ pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank 
 `pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on
 pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13).
 
+## Proposed
+
+BA016 reserves sit in a vault the bank can't spend: deposits in, customer-signed withdrawals out after a delay, the
+whole vault to the customers on a fault ([DESIGN § 6.7](DESIGN.md#67-the-vault)). The ledger's vault program is
+pp-ledger's to design; FORMATS and BA008 follow once both are accepted.
+
 ## Open
+
+- **Dormant accounts and a forged tree** (BA016): a watcher that holds an account's seed and checks its proof when the
+  customer's app doesn't.
 
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **The client and the ledger** (BA013): how the client in pp-cpp-core reads the finalized ledger to check an anchor,

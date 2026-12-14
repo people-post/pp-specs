@@ -279,3 +279,33 @@ it. Showing times, not rules, tells a customer what to do and when.
 would empty a bank); the bank announcing its own lateness (it is the party with a reason not to); freezing
 withdrawals while late (traps customers in the bank that may fail); each app's own rule (a payee and a payer could
 disagree about one bank).
+
+## BA016 — Reserves sit in a vault the bank can't spend
+
+**Date:** 2026-12-14  
+**Status:** Proposed (the direction is Hongwei's, 2026-12-14: a bank only takes deposits and pays withdrawals, and
+never moves its customers' money for any other purpose; slower withdrawals are accepted for it)  
+**Decision:** A bank's reserves are held by a ledger program account, a **vault**, not by accounts whose keys the bank
+holds. Money enters only as a deposit and leaves only as a payout the ledger checks: to the ledger account a
+customer's own key names, after a delay, or back to a deposit's sender. On a fault, the vault's whole balance goes to
+the customers by their balances in the last good commitment. A commitment is covered by the vault's balance less what
+it still owes in payouts, so a bank is exactly fully reserved and has no leverage. The ledger's part is one more
+generic program, pp-ledger's to design ([DESIGN § 6.7](DESIGN.md#67-the-vault)); the bank's formats follow it.
+
+Once accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021's pledges), the
+deposit accounts and the hot and cold accounts (BA008, DESIGN § 4), and makes the bond small: it answers for faults,
+not for the customers' money.  
+**Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and
+the customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of
+the deposits is affordable. With a vault, the money can't leave except as signed, delayed, public payouts, and a
+fault returns the reserves themselves. What remains to cheat with is a forged tree (a customer's balance lowered and
+paid to a key the bank made), which the customer's own check catches and a challenge freezes before the payout's
+delay ends.  
+**Costs accepted:** a withdrawal waits the payout delay (two days by default); one more ledger program; a customer
+whose app doesn't check its proofs for longer than the delay can lose to a forged tree (the case to cover next: a
+watcher that holds an account's seed and checks for it).  
+**Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
+everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
+days, but the money is gone); a payout signed by the customer alone, checked against its leaf in the last commitment
+(the bank makes the tree, so the check adds nothing the delay and the challenge don't, and it costs a proof per
+withdrawal).

@@ -257,6 +257,43 @@ What a client does when a bank is late
 - **The payout time is shown,** in each of these, as a time, not a rule: the earliest the bond could pay out if the bank
   doesn't recover.
 
+### 6.7 The vault
+
+Proposed ([BA016](DECISIONS.md#ba016--reserves-sit-in-a-vault-the-bank-cant-spend)): a small bank only takes deposits
+and pays withdrawals, so its reserves are kept where it can't spend them. It asks pp-ledger for one more generic
+program, the **vault**, of which this is the bank's side; the names, bytes and limits are pp-ledger's to design.
+
+- **What it holds:** the reserves, in `held`, linked to the bank's series and bond (each names the others).
+- **In, a deposit:** anyone pays into the vault with a reference the bank gave the account for it (opaque, never the
+  Account ID, so the ledger doesn't link a ledger account to a bank account). That replaces the leased deposit accounts:
+  the money is in the vault from its first block, recent then final as before (BA008).
+- **Out, a payout,** proposed by the bank and paid by the ledger, in one of two forms:
+  - **A withdrawal:** a request the customer's own key signed (amount, destination ledger account, a unique id), sent
+    on by the bank with the receipt statement of its debit. The ledger checks the signature and pays the destination,
+    and only it, once, after the **payout delay** (a vault term, at least a network minimum; the bank's default two
+    days).
+  - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
+    (`return_excess`, BA007) or one the bank refuses. No customer signature: the destination is the sender.
+- **Cover:** a commitment is refused when its total exceeds the vault's `held` less the payouts still pending. The
+  total already leaves out what was debited for them, so a bank can never owe more than its vault can pay: fully
+  reserved, with no leverage.
+- **A challenge freezes recent payouts:** while a challenge of the bond is open, payouts whose debit comes after the
+  challenged period's commitment wait. A good answer releases them; a slash cancels them, and their money is in the
+  vault's distribution, since the customer's balance in the last good commitment still holds it. Payouts debited at
+  or before the last good commitment are paid whatever happens.
+- **On a slash,** the vault's whole `held`, less the payouts still owed, goes into distributions over the last good
+  commitment, as the bond's rest does: each customer claims its own leaf. The customers recover their money, not a
+  share of a bond.
+- **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
+  final commitment, never to the owner: a bank that closes pays out what nobody withdrew, as a share each customer
+  claims. The bank's own money is a leaf like any customer's.
+- **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
+
+What changes in the bank when it lands: no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
+`withdraw` gains the customer's payout request and the delay (`withdraw_sent` when proposed, `withdraw_final` when paid,
+`withdraw_failed` if cancelled); the bond is sized for faults and liveness, not for deposits; the client shows a
+withdrawal's payout time and counts a bank as reserved only with a vault.
+
 ## 7. Who runs banks
 
 Anyone may run a small bank; the org's is the default
