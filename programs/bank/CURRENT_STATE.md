@@ -18,14 +18,17 @@ pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updat
 
 ## Proposed
 
-BA016 reserves sit in a vault the bank can't spend: deposits in, customer-signed withdrawals out after a delay, the
-whole vault to the customers on a fault ([DESIGN § 6.7](DESIGN.md#67-the-vault)). The ledger's vault program is
-pp-ledger's to design; FORMATS and BA008 follow once both are accepted.
+BA016 reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in,
+withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault
+([DESIGN § 6.7](DESIGN.md#67-the-vault)). The vault and the rule on answers are pp-ledger's to design; FORMATS and BA008
+follow once both are accepted.
 
 ## Open
 
-- **Dormant accounts and a forged tree** (BA016): a watcher that holds an account's seed and checks its proof when the
-  customer's app doesn't.
+- **Dormant accounts** (BA016): a watcher that holds an account's seed and checks its proofs when the customer's app
+  doesn't, within the payout delay.
+- **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
+  pricing's promise (P002) and its settlement field.
 
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **The client and the ledger** (BA013): how the client in pp-cpp-core reads the finalized ledger to check an anchor,

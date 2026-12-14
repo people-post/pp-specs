@@ -260,39 +260,75 @@ What a client does when a bank is late
 ### 6.7 The vault
 
 Proposed ([BA016](DECISIONS.md#ba016--reserves-sit-in-a-vault-the-bank-cant-spend)): a small bank only takes deposits
-and pays withdrawals, so its reserves are kept where it can't spend them. It asks pp-ledger for one more generic
-program, the **vault**, of which this is the bank's side; the names, bytes and limits are pp-ledger's to design.
+and pays withdrawals, so its reserves are kept where it can't spend them, and no balance can be lowered without its
+owner. It asks pp-ledger for one more generic program, the **vault**, and one rule on challenges; this is the bank's
+side, and the names, bytes and limits are pp-ledger's to design.
+
+**The vault**
 
 - **What it holds:** the reserves, in `held`, linked to the bank's series and bond (each names the others).
-- **In, a deposit:** anyone pays into the vault with a reference the bank gave the account for it (opaque, never the
-  Account ID, so the ledger doesn't link a ledger account to a bank account). That replaces the leased deposit accounts:
-  the money is in the vault from its first block, recent then final as before (BA008).
+- **In, a deposit:** anyone pays into the vault with a reference the bank gave the account for it (opaque, so the
+  ledger doesn't link a ledger account to a bank account). That replaces the leased deposit accounts.
 - **Out, a payout,** proposed by the bank and paid by the ledger, in one of two forms:
-  - **A withdrawal:** a request the customer's own key signed (amount, destination ledger account, a unique id), sent
-    on by the bank with the receipt statement of its debit. The ledger checks the signature and pays the destination,
-    and only it, once, after the **payout delay** (a vault term, at least a network minimum; the bank's default two
-    days).
+  - **A withdrawal:** a request the account's key signed (amount, destination ledger account, a unique id), sent on by
+    the bank with the receipt statement of its debit. The ledger pays the destination, and only it, once, after the
+    **payout delay** (a vault term, at least a network minimum; the bank's default 3 days).
   - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
-    (`return_excess`, BA007) or one the bank refuses. No customer signature: the destination is the sender.
+    (`return_excess`, BA007). The bank returns within a day; the vault need remember deposits only for a bounded
+    window (7 days, say), so its records don't grow.
 - **Cover:** a commitment is refused when its total exceeds the vault's `held` less the payouts still pending. The
   total already leaves out what was debited for them, so a bank can never owe more than its vault can pay: fully
   reserved, with no leverage.
-- **A challenge freezes recent payouts:** while a challenge of the bond is open, payouts whose debit comes after the
-  challenged period's commitment wait. A good answer releases them; a slash cancels them, and their money is in the
-  vault's distribution, since the customer's balance in the last good commitment still holds it. Payouts debited at
-  or before the last good commitment are paid whatever happens.
-- **On a slash,** the vault's whole `held`, less the payouts still owed, goes into distributions over the last good
-  commitment, as the bond's rest does: each customer claims its own leaf. The customers recover their money, not a
-  share of a bond.
+- **A challenge left unanswered freezes recent payouts:** once a challenge of the bond has gone unanswered for a first
+  window (6 hours), payouts whose debit comes after the challenged period's previous commitment wait. A good answer
+  releases them; a slash cancels them, and their money is in the distribution, since the customer's balance in the
+  last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing;
+  the payout delay is longer than a period, its deadline, a customer's check and this window together.
+- **On a slash,** the payouts debited at or before the last good commitment are paid first; then the vault's whole
+  remaining `held` goes into distributions over that commitment, as the bond's rest does, and each customer claims its
+  own leaf. The customers recover their money, not a share of a bond.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
-  final commitment, never to the owner: a bank that closes pays out what nobody withdrew, as a share each customer
-  claims. The bank's own money is a leaf like any customer's.
+  final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
 
-What changes in the bank when it lands: no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
-`withdraw` gains the customer's payout request and the delay (`withdraw_sent` when proposed, `withdraw_final` when paid,
-`withdraw_failed` if cancelled); the bond is sized for faults and liveness, not for deposits; the client shows a
-withdrawal's payout time and counts a bank as reserved only with a vault.
+**No balance lowered without its owner**
+
+A vault keeps money from leaving except as payouts, but a bank could still lower a customer's balance with an entry
+the customer never asked for and credit a key it made, which then withdraws. Today a challenge can't catch that: the
+bank answers it with its own later statement (PG020). So:
+
+- **A later statement that lowers a leaf answers a challenge only with the owner's authorization** for each lowering
+  step from the challenged statement to it: a signature, by the key whose Account ID rebuilds the leaf key (as a claim
+  proves it, PG017), over the step's previous statement sequence for that leaf and the decrease. Bound to the previous
+  statement, an authorization serves one step once. A rule on pp-ledger's `holds` answer, generic.
+- **The bank refuses a debit whose previous sequence isn't the leaf's latest;** the app re-signs. Credits need nothing.
+- **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
+  and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
+  account's debits and withdrawals and claims its shares. The identity key never reaches the ledger: a withdrawal or a
+  disputed answer shows only the bank key.
+
+Every kind that lowers a leaf, and what authorizes it:
+
+| Entry | Lowers | Authorized by |
+|---|---|---|
+| `transfer` | the payer's leaf | the payer's signature |
+| `withdraw_pending` | the account's leaf | its signature, the same request the vault pays out |
+| `hold` | the payer's leaf, into the hold's own leaf | the payer's signature |
+| `capture` | the hold's leaf | the payee the hold names, by its signature |
+| `release` (and a hold's expiry) | the hold's leaf | the matching credit to the payer's leaf in the same entry |
+| `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made |
+| a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise |
+| a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key |
+
+What changes in the bank when it lands:
+- no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
+- a leaf holds the account's available money; each hold has its own leaf (claimable by the payer); unfinal money is in
+  no leaf until final;
+- every debit request carries its leaf's previous sequence; `withdraw` adds the payout delay (`withdraw_sent` when
+  proposed, `withdraw_final` when paid, `withdraw_failed` if cancelled);
+- the bond no longer answers for the customers' money, which comes from the vault: it is the prover's reward, the base
+  of the grace's late fee, and the price of a fault, so it can be small;
+- the client shows a withdrawal's payout time, and counts a bank as reserved only with a vault.
 
 ## 7. Who runs banks
 
