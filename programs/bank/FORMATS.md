@@ -161,12 +161,12 @@ bond terms are:
 | `payTo` | none (0): the rest of a slash goes into distributions, to the customers |
 | `releaseDelaySlots`, `rentPeriods` | § 10 |
 
-- **Nothing slashed goes back to the bank** (pp-ledger PG029, accepted 2026-12-14): the ledger refuses a bond whose `onEnd` isn't
-  the recycle account, and sends to the recycle account whatever a slash can't pay its customers: the rest when there
-  is no good commitment to distribute over (a fault before the bank's first commitment, an unanswered challenge of its
-  first period, a total of 0), rounding, and unclaimed shares. `release` still pays the owner. A slash pays over the
-  last good commitment, so money that came after it isn't covered, and before the first commitment nothing is; the
-  bank still loses its whole bond.
+- **Nothing slashed goes back to the bank** (pp-ledger PG029, accepted 2026-12-14): the ledger refuses a bond whose
+  `onEnd` isn't the recycle account, and sends to the recycle account whatever a slash can't pay its customers: the rest
+  when there is no good commitment to distribute over (a fault before the bank's first commitment, an unanswered
+  challenge of its first period, a total of 0), rounding, and unclaimed shares. `release` still pays the owner. A slash
+  pays over the last good commitment, so money that came after it isn't covered, and before the first commitment nothing
+  is; the bank still loses its whole bond.
 - **The client counts a bank as bonded** (BA010) only when these hold: the bond is open, names the series the bank's
   `describe` gives, holds the keys that sign its receipts, slashes all three faults and has no `payTo`. Otherwise it
   is a bank without a bond, trusted only by the person's choice.
