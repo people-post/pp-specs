@@ -292,10 +292,16 @@ side, and the names, bytes and limits are pp-ledger's to design.
   last good commitment still holds it. An honest bank answers in minutes, so a challenge it can answer freezes nothing.
   The payout delay, counted from the commitment a customer checks, is longer than a customer's check and this window
   together.
+- **At most the bond leaves in a period:** the withdrawals the vault pays in one series period add up to at most its
+  bond's `held`; the rest wait, in order, for the next period. Returns to a deposit's sender don't count (they can only
+  go back where they came from). So a forged withdrawal that gets past every check takes at most the bond in a period,
+  and the slash pays the bond to the customers with the vault: a theft caught within a period is fully repaid. A bank
+  sizes its bond above its usual withdrawals in a period; a rush of withdrawals only queues, and the money waits in the
+  vault.
 - **On a slash,** deposits recorded after the last good commitment are refunded to their senders first (they are in no
   good tree), then the payouts debited at or before it are paid; then the vault's whole remaining `held` goes into
-  distributions over that commitment, as the bond's rest does, and each customer claims its
-  own leaf. The customers recover their money, not a share of a bond.
+  distributions over that commitment, with the bond's rest, and each customer claims its own leaf. The customers recover
+  their money, and the bond makes up what forged withdrawals took.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
@@ -344,8 +350,9 @@ What changes in the bank when it lands:
   no leaf until final;
 - every debit request carries the owner's authorization; `withdraw` adds the payout delay (`withdraw_sent` when
   proposed, `withdraw_final` when paid, `withdraw_failed` if cancelled);
-- the bond no longer answers for the customers' money, which comes from the vault: it is the prover's reward, the base
-  of the grace's late fee, and the price of a fault, so it can be small;
+- the bond is the vault's insurance: it caps the withdrawals paid in a period and makes up, on a slash, what forged
+  ones took; it is also the prover's reward, the base of the grace's late fee and the price of a fault. Any amount
+  above zero, sized by the bank to its usual withdrawals in a period;
 - the client shows a withdrawal's payout time, and counts a bank as reserved only with a vault.
 
 ## 7. Who runs banks
