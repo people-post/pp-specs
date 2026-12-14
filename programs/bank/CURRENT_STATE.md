@@ -27,6 +27,9 @@ follow once both are accepted.
 
 - **Dormant accounts** (BA016): a watcher that holds an account's seed and checks its proofs when the customer's app
   doesn't, within the payout delay.
+- **A balance lowered across a period** (BA016): a leaf's key changes each period and a challenge is judged in its
+  statement's period, so an account with no entry in a period can't challenge a lower leaf there. Asked of pp-ledger:
+  a challenge that carries the account's seed to link its two periods' leaves, with `debited` in the tree leaf.
 - **A credit the bank withholds** (BA016): a payee the bank never credits, the money left in the bank's own leaf. The
   payer's authorization names the payee; how a payee proves the credit it was owed is to design.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
