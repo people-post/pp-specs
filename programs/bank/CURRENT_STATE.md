@@ -11,15 +11,24 @@ BA001 one API, two profiles · BA002 signed calls, two bindings · BA003 every r
 signed receipts · BA005 a hash-chained journal · BA006 anchors, per-account proofs, the journal for auditors · BA010
 anyone may run a bank · BA011 `pp-bank`, its own repository · BA007 one token under a cap · BA008 deposits recent
 then final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FORMATS.md): BA002's names, BA006's period
-and BA012's formats, on pp-ledger's programs with PG018–PG021 (Hongwei, 2026-12-13).
+and BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in
+pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014
+`pp-bank` runs like a node, for one purpose (Hongwei, 2026-12-13).
 
 ## Open
 
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
+- **The client and the ledger** (BA013): how the client in pp-cpp-core reads the finalized ledger to check an anchor,
+  and where the ledger's statement and leaf formats it checks live (preferably moved down from pp-ledger into
+  pp-cpp-core or pp-cpp-crypto); decided when it is built.
+- **`pp-bank`'s version floor** (BA014): pp-node's comes from the relay's client-compat answer to registration and
+  heartbeat, which `pp-bank` doesn't call.
+- **A revoke reaching a bank** (BA014): how a provider's receipt revoke reaches a bank in another process sooner than
+  the receipt's 7 days.
 - **Legal:** custody of value, even small, before mainnet.
 
 ## Steps
 
 1. `contracts/bank`: the calls, refusals and receipts, with vectors.
-2. `pp-bank`: the journal and receipts, then deposits and withdrawals on the testnet, then anchors and proofs, then
-   `settle` and holds (DESIGN § 10).
+2. `pp-bank`'s engine and host, and the client in pp-cpp-core (BA013, BA014): the journal and receipts, then deposits
+   and withdrawals on the testnet, then anchors and proofs, then `settle` and holds (DESIGN § 10).

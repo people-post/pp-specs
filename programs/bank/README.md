@@ -31,7 +31,7 @@ exchange is live yet, so the API is designed here from the start and both kinds 
 | File | What's in it |
 |---|---|
 | [DESIGN.md](DESIGN.md) | The design: profiles, calls, the money model, deposits and withdrawals, paying for services, verifiability, limits, running a small bank |
-| [DECISIONS.md](DECISIONS.md) | BA001–BA012 |
+| [DECISIONS.md](DECISIONS.md) | BA001–BA014 |
 | [FORMATS.md](FORMATS.md) | The formats: names, periods, entries, receipts, the period's tree, the series and bond, faults and claims, parameters |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | What's settled, what's open, the steps |
 
