@@ -4,6 +4,8 @@ People Post's shared specifications: the contracts implemented by more than one 
 vectors, and the programs that span repositories. Every implementation (the app, pp-node, the relay, the libraries)
 pins a tag of this repository and tests against its vectors, instead of keeping its own copy.
 
+What all of it is for: [VISION.md](VISION.md).
+
 Decided in pp-browser's [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)
 (and CR010 before it).
 
