@@ -248,8 +248,7 @@ What a client does when a bank is late
 - **New money stops, withdrawals never do.** While the bank's series is anything but `current`, the client starts no
   deposit, transfer, hold or `settle` there. Withdrawals, moving to another bank, and a hold's release or refund go on
   in every standing: a late bank is the moment a customer may want its money out. With a vault (§ 6.7) the client
-  still asks for them, split into parts no larger than the vault's cap per period (§ 6.7); it is the vault's payment
-  that waits while the series is `late`, and the client shows that.
+  still asks for them; it is the vault's payment that waits while the series is `late`, and the client shows that.
 - **A payee refuses a late bank.** The payee's issuer check (§ 7) accepts a promise settled at a bank only while that
   bank's series is `current`, as it refuses a bank it doesn't trust.
 - **Late is shown apart from slashed.** Late says the bank may still catch up, and when its grace ends. Missed says it
@@ -296,19 +295,6 @@ side, and the names, bytes and limits are pp-ledger's to design.
   window, an answer window and the finality lag, however the challenges overlap. So a withdrawal waits at most about
   that long, and no one, the bank included, can stall it by challenging over and over. A bank that stops committing
   pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
-- **At most the bond, less the prover's share, leaves in a period:** the withdrawals the vault pays in one series
-  period (the period of the paying slot) add up to at most its bond's `held` at that moment less the prover's share a
-  slash would pay from it (pp-ledger PG037); the rest wait. Returns don't count (they can only go back where they came
-  from). So a forged withdrawal that gets past every check takes at most that much in a period while the bank keeps
-  running; a forged balance that has stood the check window is still paid by the distribution at a slash, uncapped.
-- **Who waits when the cap binds:** payouts are paid in debit order, which the bank can't change once it has
-  committed. A withdrawal larger than the cap is refused when proposed, since it could never be paid: the app splits
-  it. A bank that queues its own withdrawals first, under any keys, can only withdraw its own money (every customer's
-  balance is fully reserved), so it delays the customers by at most its own balance over the cap, in periods, and
-  takes nothing from them.
-- **Exit takes time in a run:** if everyone withdraws at once, emptying the vault takes about its `held` divided by
-  that cap, in periods (a 1,000,000 vault with a 10,000 bond and daily periods: about 100 days). Withdrawals are never
-  stopped (BA015), only split and queued; in a run they are slow, and the client shows how slow.
 - **On a slash** (PG038), the settlement waits until every kept commitment has had its check window, then takes as its
   **base** the newest commitment with no timely challenge left unanswered: never a tree the bank chose at the moment
   it failed. Deposits recorded after the base are refunded to their senders, the payouts the base covers are paid,
@@ -319,8 +305,10 @@ side, and the names, bytes and limits are pp-ledger's to design.
   moves the base back, so payments older than the check window and an answer window are final. Its challenger gets, from
   the bond only, the prover's share and the credits its leaf lost (its statement's `amount + debited` less the base
   leaf's, the leaf shown present in the base; an absent leaf proves nothing); never other customers' money, and no
-  correction for a debit, since with the bank gone nobody could show which debits the owner signed. A customer away
-  longer than the check window gets the bank punished and a share of the bond, not full restitution.
+  correction for a debit, since with the bank gone nobody could show which debits the owner signed. So a customer who
+  doesn't check within the check window is protected by a watcher that checks for it
+  ([CURRENT_STATE](CURRENT_STATE.md)), not by the bond: the bond punishes the bank and pays such a challenger what its
+  leaf is shown to have lost, no more.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
@@ -373,11 +361,11 @@ What changes in the bank when it lands:
   no leaf until final;
 - every debit request carries the owner's authorization; `withdraw` waits the check window (`withdraw_sent` when
   proposed, `withdraw_final` when paid; a refused payment stays owed until the owner redirects it);
-- the bond caps the withdrawals paid in a period, sets the check window, pays late challengers what their leaves lost,
-  and is the prover's reward (a share within the network's maximum, 10 %), the base of the grace's late fee and the
-  price of a fault. Any amount above zero, sized by the bank to its usual withdrawals in a period;
-- the client shows a withdrawal's payout time, counts a bank as reserved only with a vault, and shows beside it the
-  bank's **exit time**: its vault's `held` over its cap per period, and the queue waiting now, or that payouts are
+- the bond no longer covers the deposits: it is the prover's reward (a share within the network's maximum, 10 %), the
+  late challengers' fund, the base of the grace's late fee and the price of a fault. Any amount above zero. It sets the
+  check window, a bank's own dial: a longer one gives customers more time to check and makes every withdrawal wait
+  longer;
+- the client shows a withdrawal's payout time, counts a bank as reserved only with a vault, and shows when payouts are
   paused by an open challenge.
 
 ## 7. Who runs banks

@@ -284,16 +284,15 @@ disagree about one bank).
 
 **Date:** 2026-12-14  
 **Status:** Proposed (the direction is Hongwei's, 2026-12-14: a bank only takes deposits and pays withdrawals, and never
-moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: at most the bond
-leaves the vault in a period, and no deep rollback)  
+moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: no deep rollback,
+and no cap on a period's withdrawals)  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
 1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
    deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to a
    deposit's sender. A withdrawal is paid only once the commitment covering its debit has stood a check window (2 days
    by default), the series is `current` (or `closed` after a final commitment), and no timely challenge is open against
    that commitment or an earlier one. A commitment is covered by the vault less the pending payouts it covers, so a bank
-   is fully reserved, with no leverage. The withdrawals paid in a period add up to at most the bond less the prover's
-   share, in debit order, larger ones split. On a fault, the vault goes to the customers by their balances in the newest
+   is fully reserved, with no leverage. On a fault, the vault goes to the customers by their balances in the newest
    commitment that stood its check window unchallenged, never a tree chosen as the bank fails; payments older than that
    are final, and a later challenge is paid from the bond only.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, counted
@@ -303,7 +302,8 @@ leaves the vault in a period, and no deep rollback)
 
 The ledger's part is generic and pp-ledger's: PG033–PG038 (proposed, pp-ledger #218); the bank's formats follow it. Once
 accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and
-the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the vault's cap and the late challengers' fund.  
+the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the prover's reward, the late challengers' fund,
+the late fee's base and the price of a fault, no longer a cover for the deposits.  
 **Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and the
 customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of the
 deposits is affordable. A vault alone isn't enough: a bank could lower a balance with an entry nobody asked for, credit
@@ -312,18 +312,14 @@ once, so the vault paid out by it. With both rules and a settled base, the money
 payouts, a lowered balance is either the owner's doing or a slash, and a fault returns the reserves by a tree the
 customers had time to check.  
 **Costs accepted:** a withdrawal waits for the next commitment and the check window (2 to 3 days), longer while the bank
-is late, a timely challenge of its commitment is open, or a period's withdrawals pass the cap; in a run, emptying a
-vault takes its held over that cap, in periods (100 days for a vault a hundred times its bond with daily periods), which
-the client shows as the bank's exit time; a bank that queues its own withdrawals first delays the customers by at most
-its own balance over that cap, in periods; the cap bounds only what leaves while the bank keeps running (a forged
-balance that has stood the check window is paid by the distribution at a slash, uncapped); a customer away longer than
-the check window gets the bank punished, the prover's share and the credits its leaf in the base is shown to have lost,
-from the bond, not full restitution (a watcher that holds an account's salts and checks for it is the case to cover
-next); a debit that crosses a period boundary is signed again; an account deposits only after `open` gave it an opening
-statement; a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made
-(the payer is online then); one more ledger program and rules on answers and slashes; a disputed answer shows the bank
-key and its salt for that period, which links the account's later leaves and legs, so after one the account's next
-signed entry moves its balance to a leaf under a fresh salt.  
+is late or a timely challenge of its commitment or an earlier one is open; a customer who doesn't check within the check
+window is protected by a watcher that checks for it (the next design), not by the bond: from the bond it gets the bank
+punished, the prover's share and the credits its leaf in the base is shown to have lost, not full restitution; a debit
+that crosses a period boundary is signed again; an account deposits only after `open` gave it an opening statement; a
+hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is
+online then); one more ledger program and rules on answers and slashes; a disputed answer shows the bank key and its
+salt for that period, which links the account's later leaves and legs, so after one the account's next signed entry
+moves its balance to a leaf under a fresh salt.  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the
@@ -331,4 +327,6 @@ tree; it is the authorized debit that counts); a short freeze window after each 
 and then undone, and a slash pay out by a tree nobody had checked); pausing payouts while any challenge is open (a
 bank challenging itself could stall every withdrawal); deep rollback to a far-back challenge (Hongwei, 2026-12-14:
 it would undo a month of payments and let paid withdrawals be claimed twice); the identity key signing withdrawals (it
-would publish who withdraws where).
+would publish who withdraws where); a cap on a period's withdrawals at the bond (Hongwei, 2026-12-14: it only slowed
+a bank that kept running, since a slash pays a tree that stood its check window uncapped and, with no deep rollback,
+the delay recovered nothing, while it made every exit slow in a run).

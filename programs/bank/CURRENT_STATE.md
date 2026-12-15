@@ -21,14 +21,15 @@ pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updat
 BA016 reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in,
 withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault ([DESIGN §
 6.7](DESIGN.md#67-the-vault)). The ledger's side is pp-ledger's PG033–PG038 (proposed, pp-ledger #218): owners, the hold
-leaf, the vault, a challenge across periods by a salt chain, the cap on a period's payouts, and a slash settled from a
-commitment that stood its check window. FORMATS and BA008 follow once both are accepted: the salt chain replaces
-`pp-bank/salt/v1`, and `debited` joins the leaf statement and the tree leaf.
+leaf, the vault, a challenge across periods by a salt chain, and a slash settled from a commitment that stood its check
+window; no cap on a period's withdrawals (Hongwei, 2026-12-14). FORMATS and BA008 follow once both are accepted: the
+salt chain replaces `pp-bank/salt/v1`, and `debited` joins the leaf statement and the tree leaf.
 
 ## Open
 
-- **Dormant accounts** (BA016): a watcher that holds an account's seed and checks its proofs when the customer's app
-  doesn't, within the check window.
+- **A watcher for absent customers** (BA016), the next design: it holds an account's seed and checks its proofs when
+  the customer's app doesn't, within the check window. Without it, a customer who doesn't check in time is repaid only
+  from the bond. A longer check window stays a bank's own dial, trading withdrawal time for checking time.
 - **A credit the bank withholds** (BA016): a payee the bank never credits, the money left in the bank's own leaf. The
   payer's authorization names the payee; how a payee proves the credit it was owed is to design.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
