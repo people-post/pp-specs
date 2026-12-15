@@ -260,7 +260,7 @@ What a client does when a bank is late
 
 ### 6.7 The vault
 
-Proposed ([BA016](DECISIONS.md#ba016--reserves-sit-in-a-vault-the-bank-cant-spend)): a small bank only takes deposits
+Accepted ([BA016](DECISIONS.md#ba016--reserves-sit-in-a-vault-the-bank-cant-spend)): a small bank only takes deposits
 and pays withdrawals, so its reserves are kept where it can't spend them, and no balance can be lowered without its
 owner. It asks pp-ledger for one more generic program, the **vault**, and one rule on challenges; this is the bank's
 side, and the names, bytes and limits are pp-ledger's to design.

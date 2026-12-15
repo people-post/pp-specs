@@ -283,9 +283,9 @@ disagree about one bank).
 ## BA016 — Reserves sit in a vault the bank can't spend
 
 **Date:** 2026-12-14  
-**Status:** Proposed (the direction is Hongwei's, 2026-12-14: a bank only takes deposits and pays withdrawals, and never
-moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: no deep rollback,
-and no cap on a period's withdrawals)  
+**Status:** Accepted (Hongwei, 2026-12-14; the direction is his: a bank only takes deposits and pays withdrawals, and
+never moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: no deep
+rollback, and no cap on a period's withdrawals)  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
 1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
    deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to a
@@ -301,8 +301,8 @@ and no cap on a period's withdrawals)
    deposit the bank never credits is provable from its reference. Each account uses a key of its own for each bank, so
    the identity key never reaches the ledger.
 
-The ledger's part is generic and pp-ledger's: PG033–PG038 (proposed, pp-ledger #218); the bank's formats follow it. Once
-accepted, this replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and
+The ledger's part is generic and pp-ledger's: PG033–PG038 (accepted with it, pp-ledger #218); the bank's formats follow
+it. It replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and
 the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the prover's reward, the late challengers' fund,
 the late fee's base and the price of a fault, no longer a cover for the deposits.  
 **Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and the

@@ -14,17 +14,18 @@ then final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FOR
 and BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in
 pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014
 `pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on
-pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13).
+pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13) · BA016
+reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in, withdrawals
+the account's key signed out after a delay, the whole vault to the customers on a fault ([DESIGN §
+6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG033–PG038 (owners, the hold leaf, the vault, a challenge across
+periods by a salt chain, and a slash settled from a commitment that stood its check window), with no cap on a period's
+withdrawals (Hongwei, 2026-12-14).
 
-## Proposed
+## Next
 
-BA016 reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in,
-withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault ([DESIGN §
-6.7](DESIGN.md#67-the-vault)). The ledger's side is pp-ledger's PG033–PG038 (proposed, pp-ledger #218): owners, the hold
-leaf, the vault, a challenge across periods by a salt chain, and a slash settled from a commitment that stood its check
-window; no cap on a period's withdrawals (Hongwei, 2026-12-14). FORMATS and BA008 follow once both are accepted: the
-salt chain replaces `pp-bank/salt/v1`, `debited` joins the leaf statement and the tree leaf, and an unanswered
-challenge's prover's share goes to its opener (FORMATS § 8).
+FORMATS and BA008 follow BA016: the salt chain replaces `pp-bank/salt/v1`, `debited` joins the leaf statement and the
+tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8). The deposit accounts, the hot
+and cold accounts, the pledges and the cover ratio go.
 
 ## Open
 
