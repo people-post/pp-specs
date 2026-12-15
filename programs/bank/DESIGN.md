@@ -292,13 +292,15 @@ side, and the names, bytes and limits are pp-ledger's to design.
   the bank's default 2 days, so a withdrawal takes 2 to 3 days), the series is `current` (or `closed` after its final
   commitment), and no timely challenge is open against its covering commitment's period or an earlier one (pp-ledger
   PG038). While the series is `late` or `missed`, or such a challenge is open, payouts wait; a late challenge, or one
-  against a newer commitment, never holds them. So a withdrawal waits at most about the check window, an answer window
-  and the finality lag, and no one, the bank included, can stall it by challenging over and over. A bank that stops
-  committing pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
+  against a newer commitment, never holds them, and none holds a payout once its own commitment is older than the check
+  window, an answer window and the finality lag, however the challenges overlap. So a withdrawal waits at most about
+  that long, and no one, the bank included, can stall it by challenging over and over. A bank that stops committing
+  pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
 - **At most the bond, less the prover's share, leaves in a period:** the withdrawals the vault pays in one series
   period (the period of the paying slot) add up to at most its bond's `held` at that moment less the prover's share a
   slash would pay from it (pp-ledger PG037); the rest wait. Returns don't count (they can only go back where they came
-  from). So a forged withdrawal that gets past every check takes at most that much in a period.
+  from). So a forged withdrawal that gets past every check takes at most that much in a period while the bank keeps
+  running; a forged balance that has stood the check window is still paid by the distribution at a slash, uncapped.
 - **Who waits when the cap binds:** payouts are paid in debit order, which the bank can't change once it has
   committed. A withdrawal larger than the cap is refused when proposed, since it could never be paid: the app splits
   it. A bank that queues its own withdrawals first, under any keys, can only withdraw its own money (every customer's

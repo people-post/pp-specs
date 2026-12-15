@@ -315,18 +315,20 @@ customers had time to check.
 is late, a timely challenge of its commitment is open, or a period's withdrawals pass the cap; in a run, emptying a
 vault takes its held over that cap, in periods (100 days for a vault a hundred times its bond with daily periods), which
 the client shows as the bank's exit time; a bank that queues its own withdrawals first delays the customers by at most
-its own balance over that cap, in periods; a customer away longer than the check window gets the bank punished, the
-prover's share and the credits its leaf in the base is shown to have lost, from the bond, not full restitution (a
-watcher that holds an account's salts and checks for it is the case to cover next); a debit that crosses a period
-boundary is signed again; an account deposits only after `open` gave it an opening statement; a hold gets a leaf of its
-own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online then); one more
-ledger program and rules on answers and slashes; a disputed answer shows the bank key and its salt for that period,
-which links the account's later leaves and legs, so after one the account's next signed entry moves its balance to a
-leaf under a fresh salt.  
+its own balance over that cap, in periods; the cap bounds only what leaves while the bank keeps running (a forged
+balance that has stood the check window is paid by the distribution at a slash, uncapped); a customer away longer than
+the check window gets the bank punished, the prover's share and the credits its leaf in the base is shown to have lost,
+from the bond, not full restitution (a watcher that holds an account's salts and checks for it is the case to cover
+next); a debit that crosses a period boundary is signed again; an account deposits only after `open` gave it an opening
+statement; a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made
+(the payer is online then); one more ledger program and rules on answers and slashes; a disputed answer shows the bank
+key and its salt for that period, which links the account's later leaves and legs, so after one the account's next
+signed entry moves its balance to a leaf under a fresh salt.  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the
-tree; it is the authorized debit that counts); a short freeze window instead of pausing payouts while a challenge is
-open (it let a slash pay out by a tree nobody had checked); deep rollback to a far-back challenge (Hongwei, 2026-12-14:
+tree; it is the authorized debit that counts); a short freeze window after each commitment (it let a payout be paid
+and then undone, and a slash pay out by a tree nobody had checked); pausing payouts while any challenge is open (a
+bank challenging itself could stall every withdrawal); deep rollback to a far-back challenge (Hongwei, 2026-12-14:
 it would undo a month of payments and let paid withdrawals be claimed twice); the identity key signing withdrawals (it
 would publish who withdraws where).
