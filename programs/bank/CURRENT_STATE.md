@@ -21,23 +21,29 @@ the account's key signed out after a delay, the whole vault to the customers on 
 periods by a salt chain, and a slash settled from a commitment that stood its check window), with no cap on a period's
 withdrawals (Hongwei, 2026-12-14).
 
+## Proposed
+
+BA017 every credit is listed by its id: a debit's purpose names where its money goes, each leaf lists its period's
+credits, a deposit is listed by its number in the vault, and the payee checks its list from the payer's payment note
+([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG040 (proposed, pp-ledger #219).
+
 ## Next
 
 FORMATS and BA008 follow BA016: the salt chain replaces `pp-bank/salt/v1`, `debited` joins the leaf statement and the
-tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8). The deposit accounts, the hot
-and cold accounts, the pledges and the cover ratio go.
+tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8); the deposit accounts, the
+hot and cold accounts, the pledges and the cover ratio go. Once BA017 is accepted: the owned leaf gains
+`creditedBefore` and `creditsRoot`, the leaf statement `lastAuth`, `transfer` and the hold calls the credit purpose,
+the payee's receipt its credit's path, and the payment note its bytes.
 
 ## Open
 
-- **A watcher for absent customers** (BA016), the next design, in the bank contract and the app; the ledger adds
-  nothing (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, that period's salt and
-  the ids that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows
-  later periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the
-  check window. First as an add-on to the customer's own node or a friend's. Without one, a customer who doesn't check
-  in time is repaid only from the bond. A longer check window stays a bank's own dial, trading withdrawal time for
-  checking time.
-- **A credit the bank withholds** (BA016): a payee the bank never credits, the money left in the bank's own leaf. The
-  payer's authorization names the payee; how a payee proves the credit it was owed is to design.
+- **A watcher for absent customers** (BA016), the next design, in the bank contract and the app; the ledger adds nothing
+  (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, that period's salt and the ids
+  that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows later
+  periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the check
+  window; it checks credits only from the payment notes and deposit openings the app also sends it (BA017). First as an
+  add-on to the customer's own node or a friend's. Without one, a customer who doesn't check in time is repaid only from
+  the bond. A longer check window stays a bank's own dial, trading withdrawal time for checking time.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
   pricing's promise (P002) and its settlement field.
 

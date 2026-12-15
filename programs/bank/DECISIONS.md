@@ -331,3 +331,31 @@ it would undo a month of payments and let paid withdrawals be claimed twice); th
 would publish who withdraws where); a cap on a period's withdrawals at the bond (Hongwei, 2026-12-14; pp-ledger
 PG037: it only slowed a bank that kept running, since a slash pays a tree that stood its check window uncapped and,
 with no deep rollback, the delay recovered nothing, while it made every exit slow in a run).
+
+## BA017 — Every credit is listed by its id
+
+**Date:** 2026-12-14  
+**Status:** Proposed (Hongwei asked for it after BA016, 2026-12-14)  
+**Decision:** Each leaf in a commitment lists the credits it took in that period, each by its id with its amount, on
+pp-ledger's PG039–PG040 (proposed, pp-ledger #219) ([DESIGN § 6.7](DESIGN.md#67-the-vault)). Every debit's purpose
+names where its money goes: a `transfer` names the payee's bank-key Account ID, the amount credited and a nonce; a
+hold names its payer, payee and expiry; a capture, release, `settle` or move names the leaf it pays. The payee's leaf
+lists it by the authorization's hash in the debit's period, and the bank's fee is listed in the bank's own leaf by the
+same id. A deposit is listed by its number in the vault, at the latest in the first period that starts after it is
+final. A debit's receipt names the authorization it applied (`lastAuth`). The payer's app sends the payee a payment
+note (the authorization's hash, the amount credited and the nonce), never its receipt; the receipt leaves the payer
+only for a dispute. The app signs an account's next debit only after the last one's receipt. This amends BA016: no
+opening statement, and a deposit is checked by its own challenge.  
+**Rationale:** BA016 holds the bank to the debits an owner signs, but not to where the money went: a bank could debit
+a payer as asked and keep the money, telling neither side, and a deposit checked against the payee's lifetime total
+could be masked by another credit the payee hadn't heard of. A credit checked by its id can't be masked, and one path
+answers it however busy the leaf. Naming the payee's Account ID needs no invoice or published code and survives a move
+to a fresh salt. A payment note lets the payee check its list without seeing the payer's balance (§ 3.3).  
+**Costs accepted:** the bank keeps a credit list per leaf per period and gives each credit's path with its receipt;
+the payer's app waits for each receipt before signing the next debit, which serializes an account's payments across
+its devices; a dispute shows the payer's and payee's salts and that payment's link; a credit the payee was never told
+of is caught only if the payer, or whoever holds the receipt, challenges.  
+**Alternatives rejected:** the payee's lifetime total checked against the receipts it names (another credit masks a
+withheld one, and a busy payee would name nearly all of them); the answer accounting for the whole rise (megabytes for
+a busy merchant); a pay-to code or invoice the payee publishes (nothing the Account ID doesn't give); forwarding the
+receipt to the payee with every payment (it shows the payer's balance).
