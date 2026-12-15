@@ -1,6 +1,6 @@
 # Repository docs convention
 
-**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) RD001–RD009). Rollout state: [CURRENT_STATE.md](CURRENT_STATE.md)  
+**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) RD001–RD010). Rollout state: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** Every `people-post` repository. A private repository follows the same rules; its state is kept with it, not
 here  
 **Background:** pp-dude's doc system (its `AGENTS.md`, `docs/README.md` and `projects/README.md`) and pp-dude

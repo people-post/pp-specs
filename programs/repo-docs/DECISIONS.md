@@ -124,3 +124,12 @@ to the area lands in it.
 **Alternatives rejected:** asking for projects that never touch the same code (not possible, and it would push work
 into fewer, larger projects); no rule (a decision restated in two projects is two copies to keep equal, RD003).
 
+## RD010 — Out of draft means ready to merge; merge order is written on the pull request
+
+**Date:** 2026-12-15  
+**Status:** Accepted (Hongwei, 2026-12-15)  
+**Decision:** A pull request stays a draft until nothing more is coming and its CI is green. Taking it out of draft
+says "ready to merge" and needs no other message. A pull request that must merge after another says so at the top of
+its description: `Merge after <repository>#N`. Both are in the common guide's rule 11.  
+**Rationale:** The maintainer who merges works from one list: open, not draft, green. Asking in other places whether
+something is ready, or in which order, spends the scarcest attention on what the pull request can say itself.

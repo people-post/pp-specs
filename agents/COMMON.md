@@ -8,7 +8,7 @@ What the work is for: [VISION.md](../VISION.md). Read it once; it is the measure
 - **Rules** hold in every repository. A repository may be stricter; it never relaxes one.
 - **Suggestions** are defaults. A repository may replace one by saying so in its `AGENTS.md`.
 
-Why and how it was decided: [repo-docs](../programs/repo-docs/README.md) (RD001–RD009). This file is read on `main`;
+Why and how it was decided: [repo-docs](../programs/repo-docs/README.md) (RD001–RD010). This file is read on `main`;
 no repository keeps a copy.
 
 ## Rules
@@ -50,6 +50,10 @@ no repository keeps a copy.
     are merged by the maintainers, not by the agent that wrote them.
 11. **Run the cheap checks before asking for review:** every format, lint and doc check CI runs, with new files
     included. Then watch the pull request's CI. It is ready when the jobs ran and passed; a skipped job is not a pass.
+    - **Draft until ready.** A pull request stays a draft until nothing more is coming and its CI is green. Out of
+      draft means "ready to merge", and needs no further message to say so.
+    - **Order on the pull request.** If it must merge after another, its description starts with
+      `Merge after <repository>#N`.
 12. **Never weaken a check to get through:** no skipped hooks, no disabled or deleted failing test, no widened
     allowlist. Raise it instead.
 13. **A repository changes only itself.** A change needed in a dependency is made in that repository, released there,
