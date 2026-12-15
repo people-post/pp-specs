@@ -290,12 +290,12 @@ leaves the vault in a period, and no deep rollback)
 1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
    deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to a
    deposit's sender. A withdrawal is paid only once the commitment covering its debit has stood a check window (2 days
-   by default), the series is `current` (or `closed` after a final commitment), and no challenge is open. A commitment
-   is covered by the vault less the pending payouts it covers, so a bank is fully reserved, with no leverage. The
-   withdrawals paid in a period add up to at most the bond less the prover's share, in debit order, larger ones split.
-   On a fault, the vault goes to the customers by their balances in the newest commitment that stood its check window
-   unchallenged, never a tree chosen as the bank fails; payments older than that are final, and a later challenge is
-   paid from the bond only.
+   by default), the series is `current` (or `closed` after a final commitment), and no timely challenge is open against
+   that commitment or an earlier one. A commitment is covered by the vault less the pending payouts it covers, so a bank
+   is fully reserved, with no leverage. The withdrawals paid in a period add up to at most the bond less the prover's
+   share, in debit order, larger ones split. On a fault, the vault goes to the customers by their balances in the newest
+   commitment that stood its check window unchallenged, never a tree chosen as the bank fails; payments older than that
+   are final, and a later challenge is paid from the bond only.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, counted
    for its period only, and a challenge is answered by a lower later statement only with the owner's authorization; a
    deposit the bank never credits is provable from its reference. Each account uses a key of its own for each bank, so
@@ -312,16 +312,17 @@ once, so the vault paid out by it. With both rules and a settled base, the money
 payouts, a lowered balance is either the owner's doing or a slash, and a fault returns the reserves by a tree the
 customers had time to check.  
 **Costs accepted:** a withdrawal waits for the next commitment and the check window (2 to 3 days), longer while the bank
-is late, a challenge is open, or a period's withdrawals pass the cap; in a run, emptying a vault takes its held over
-that cap, in periods (100 days for a vault a hundred times its bond with daily periods), which the client shows as the
-bank's exit time; a bank that queues its own withdrawals first delays the customers by at most its own balance over that
-cap, in periods; a customer away longer than the check window gets the bank punished and a share of the bond, not full
-restitution (a watcher that holds an account's salts and checks for it is the case to cover next); a debit that crosses
-a period boundary is signed again; an account deposits only after `open` gave it an opening statement; a hold gets a
-leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online then);
-one more ledger program and rules on answers and slashes; a disputed answer shows the bank key and its salt for that
-period, which links the account's later leaves and legs, so after one the account's next signed entry moves its balance
-to a leaf under a fresh salt.  
+is late, a timely challenge of its commitment is open, or a period's withdrawals pass the cap; in a run, emptying a
+vault takes its held over that cap, in periods (100 days for a vault a hundred times its bond with daily periods), which
+the client shows as the bank's exit time; a bank that queues its own withdrawals first delays the customers by at most
+its own balance over that cap, in periods; a customer away longer than the check window gets the bank punished, the
+prover's share and the credits its leaf in the base is shown to have lost, from the bond, not full restitution (a
+watcher that holds an account's salts and checks for it is the case to cover next); a debit that crosses a period
+boundary is signed again; an account deposits only after `open` gave it an opening statement; a hold gets a leaf of its
+own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is online then); one more
+ledger program and rules on answers and slashes; a disputed answer shows the bank key and its salt for that period,
+which links the account's later leaves and legs, so after one the account's next signed entry moves its balance to a
+leaf under a fresh salt.  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the

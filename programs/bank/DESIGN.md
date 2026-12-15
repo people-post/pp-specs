@@ -271,8 +271,9 @@ side, and the names, bytes and limits are pp-ledger's to design.
 - **What it holds:** the reserves, in `held`, linked to the bank's series and bond (each names the others).
 - **In, a deposit:** anyone pays into the vault, at least the vault's least deposit (a term), with a reference
   `H("pp-ledger/deposit-ref/v1" ‖ accountId ‖ refNonce)` the bank gave the account: opaque to others, and openable by
-  the owner, so a deposit the bank never credits is provable (below). The vault records it until it is final and no
-  return on it is pending; a full record ring refuses deposits. That replaces the leased deposit accounts.
+  the owner, so a deposit the bank never credits is provable (below). The vault keeps its record until the first period
+  that can count it has stood the check window with no timely challenge open on it or an earlier one, and no return on
+  it is pending; a full record ring refuses deposits. That replaces the leased deposit accounts.
 - **An opening statement first:** `open` gives the account a signed statement of its leaf at 0, and the app deposits
   nothing before it holds one, so even a first deposit has a statement to challenge from.
 - **Out, a payout,** paid by the ledger, in one of two forms:
@@ -287,12 +288,13 @@ side, and the names, bytes and limits are pp-ledger's to design.
 - **Cover:** a commitment is refused when its total exceeds the vault's `held` less the pending payouts it covers
   (debited at or before its `lastSequence`); later ones are still in their leaves. So a bank can never owe more than its
   vault can pay: fully reserved, with no leverage.
-- **A payout is payable** once the commitment covering its debit has **stood a check window** (the bond's
-  `checkWindow`, the bank's default 2 days, so a withdrawal takes 2 to 3 days), the series is `current` (or `closed`
-  after its final commitment), and no challenge of the bond is open (pp-ledger PG038). While the series is `late` or
-  `missed`, or a challenge is open, payouts wait. An honest bank answers a challenge in minutes, and each idle
-  challenge costs its opener the deposit. So a bank that stops committing pays nothing new, and nothing is paid from a
-  tree its customers haven't had time to check.
+- **A payout is payable** once the commitment covering its debit has **stood a check window** (the bond's `checkWindow`,
+  the bank's default 2 days, so a withdrawal takes 2 to 3 days), the series is `current` (or `closed` after its final
+  commitment), and no timely challenge is open against its covering commitment's period or an earlier one (pp-ledger
+  PG038). While the series is `late` or `missed`, or such a challenge is open, payouts wait; a late challenge, or one
+  against a newer commitment, never holds them. So a withdrawal waits at most about the check window, an answer window
+  and the finality lag, and no one, the bank included, can stall it by challenging over and over. So a bank that stops
+  committing pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
 - **At most the bond, less the prover's share, leaves in a period:** the withdrawals the vault pays in one series
   period (the period of the paying slot) add up to at most its bond's `held` at that moment less the prover's share a
   slash would pay from it (pp-ledger PG037); the rest wait. Returns don't count (they can only go back where they came
@@ -314,9 +316,9 @@ side, and the names, bytes and limits are pp-ledger's to design.
 - **Older payments are final:** a challenge opened after its commitment's check window still slashes the bank but never
   moves the base back, so payments older than the check window and an answer window are final. Its challenger gets, from
   the bond only, the prover's share and the credits its leaf lost (its statement's `amount + debited` less the base
-  leaf's); never other customers' money, and no correction for a debit, since with the bank gone nobody could show which
-  debits the owner signed. A customer away longer than the check window gets the bank punished and a share of the bond,
-  not full restitution.
+  leaf's, the leaf shown present in the base; an absent leaf proves nothing); never other customers' money, and no
+  correction for a debit, since with the bank gone nobody could show which debits the owner signed. A customer away
+  longer than the check window gets the bank punished and a share of the bond, not full restitution.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
