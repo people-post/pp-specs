@@ -247,7 +247,8 @@ What a client does when a bank is late
   ([CURRENT_STATE](CURRENT_STATE.md)).
 - **New money stops, withdrawals never do.** While the bank's series is anything but `current`, the client starts no
   deposit, transfer, hold or `settle` there. Withdrawals, moving to another bank, and a hold's release or refund go on
-  in every standing: a late bank is the moment a customer may want its money out.
+  in every standing: a late bank is the moment a customer may want its money out. With a vault (§ 6.7) the client
+  still asks for them; it is the vault's payment that waits while the series is `late`, and the client shows that.
 - **A payee refuses a late bank.** The payee's issuer check (§ 7) accepts a promise settled at a bank only while that
   bank's series is `current`, as it refuses a bank it doesn't trust.
 - **Late is shown apart from slashed.** Late says the bank may still catch up, and when its grace ends. Missed says it
@@ -256,6 +257,116 @@ What a client does when a bank is late
   customer can still challenge its last tree.
 - **The payout time is shown,** in each of these, as a time, not a rule: the earliest the bond could pay out if the bank
   doesn't recover.
+
+### 6.7 The vault
+
+Accepted ([BA016](DECISIONS.md#ba016--reserves-sit-in-a-vault-the-bank-cant-spend)): a small bank only takes deposits
+and pays withdrawals, so its reserves are kept where it can't spend them, and no balance can be lowered without its
+owner. It asks pp-ledger for one more generic program, the **vault**, and one rule on challenges; this is the bank's
+side, and the names, bytes and limits are pp-ledger's to design.
+
+**The vault**
+
+- **What it holds:** the reserves, in `held`, linked to the bank's series and bond (each names the others).
+- **In, a deposit:** anyone pays into the vault, at least the vault's least deposit (a term), with a reference
+  `H("pp-ledger/deposit-ref/v1" ‖ accountId ‖ refNonce)` the bank gave the account: opaque to others, and openable by
+  the owner, so a deposit the bank never credits is provable (below). The vault keeps its record until the first period
+  that can count it has stood the check window with no timely challenge open on it or an earlier one, and no return on
+  it is pending; a full record ring refuses deposits. That replaces the leased deposit accounts.
+- **An opening statement first:** `open` gives the account a signed statement of its leaf at 0, and the app deposits
+  nothing before it holds one, so even a first deposit has a statement to challenge from.
+- **Out, a payout,** paid by the ledger, in one of two forms:
+  - **A withdrawal:** the debit's own authorization, which the account's key signed naming the vault, the amount and the
+    destination ledger account (which must exist). The bank proposes it with the debit's statement; if it doesn't,
+    the owner proposes it itself with its leaf and path in a commitment of the authorization's own period, the leaf
+    naming that authorization as its last. The ledger pays the destination, and only it, once, when it is
+    **payable** (below). A payment the destination refuses stays owed and is skipped; the owner points it elsewhere
+    by a signed redirect.
+  - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
+    (`return_excess`, BA007). The bank proposes it when the deposit is recent; payable like a withdrawal.
+- **Cover:** a commitment is refused when its total exceeds the vault's `held` less the pending payouts it covers
+  (debited at or before its `lastSequence`); later ones are still in their leaves. So a bank can never owe more than its
+  vault can pay: fully reserved, with no leverage.
+- **A payout is payable** once the commitment covering its debit has **stood a check window** (the bond's `checkWindow`,
+  the bank's default 2 days, so a withdrawal takes 2 to 3 days), the series is `current` (or `closed` after its final
+  commitment), and no timely challenge is open against its covering commitment's period or an earlier one (pp-ledger
+  PG038). While the series is `late` or `missed`, or such a challenge is open, payouts wait; a late challenge, or one
+  against a newer commitment, never holds them, and none holds a payout once its own commitment is older than the check
+  window, an answer window and the finality lag, however the challenges overlap. So a withdrawal waits at most about
+  that long, and no one, the bank included, can stall it by challenging over and over. A bank that stops committing
+  pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
+- **On a slash** (PG038), the settlement waits until every kept commitment has had its check window, then takes as its
+  **base** the newest commitment with no timely challenge left unanswered: never a tree the bank chose at the moment
+  it failed. Deposits recorded after the base are refunded to their senders, the payouts the base covers are paid,
+  and the rest of the vault goes into distributions over the base, with the bond's rest; each customer claims its own
+  leaf. A challenge opened in time thus moves the base back before a forged tree, and the customers recover their
+  money.
+- **Older payments are final:** a challenge opened after its commitment's check window still slashes the bank but never
+  moves the base back, so payments older than the check window and an answer window are final. From the bond only, its
+  opener gets the prover's share, and the leaf's owner (the key the challenge opens) the credits its leaf lost (its
+  statement's `amount + debited` less the base leaf's, the leaf shown present in the base; an absent leaf proves
+  nothing); never other customers' money, and no correction for a debit, since with the bank gone nobody could show
+  which debits the owner signed. So a customer who doesn't check within the check window is protected by a watcher that
+  checks for it ([CURRENT_STATE](CURRENT_STATE.md)), not by the bond: the bond punishes the bank, pays the watcher or
+  whoever opened the challenge its share, and the owner what its leaf is shown to have lost, no more.
+- **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
+  final commitment, never to the owner. The bank's own money is a leaf like any customer's.
+- **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
+
+**No balance lowered without its owner**
+
+A vault keeps money from leaving except as payouts, but a bank could still lower a customer's balance with an entry
+the customer never asked for and credit a key it made, which then withdraws. Today a challenge can't catch that: the
+bank answers it with its own later statement (PG020). So:
+
+- **A later statement that lowers a leaf answers a challenge only with the owner's authorization:** a signature, by the
+  key whose Account ID rebuilds the leaf key (as a claim proves it, PG017), that covers the decrease and can't be
+  used twice. A rule on pp-ledger's `holds` answer for claimable leaves, generic, with a bounded answer: one
+  authorization answers alone, whatever the account's activity (pp-ledger PG033). Each leaf carries a running total
+  of its debits, `debited`, and the owner signs the series, the leaf, its `debited` before, the decrease and the
+  debit's purpose, so credits never make it sign again. An answer may lower neither `debited` nor `amount + debited`
+  (everything ever credited), and must show the owner's final deposits it names. Credits need nothing.
+- **An authorization counts only for the leaf key it names,** so only in the period it was signed in: an entry that
+  slips past a period boundary is signed again. That keeps an owner's own withdrawal from being replayed later.
+- **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
+  credit or a debit it signed; otherwise it signs nothing and challenges.
+- **A challenge reaches across periods** (pp-ledger PG036): an account's period salts form a chain from the one it got
+  at `open`, so a challenge from its last receipt may name any later period still kept, and catches a leaf lowered in
+  a period the account made no entry in. The app checks its proof each period it can, within the check window to be
+  fully protected, and challenges the first period whose leaf it can't verify.
+  A dispute reveals that period's salt, which links the account's later leaves, so after one the account's next
+  signed entry is a **move**: its whole balance, by its own authorization, to a leaf under a fresh salt, leaving a 0
+  statement on the old chain that answers any receipt still out on it.
+- **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
+  and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
+  account's debits and withdrawals and claims its shares. The identity key never reaches the ledger: a withdrawal or a
+  disputed answer shows only the bank key.
+
+Every kind that lowers a leaf, and what authorizes it:
+
+| Entry | Lowers | Authorized by |
+|---|---|---|
+| `transfer` | the payer's leaf | the payer's signature |
+| `withdraw_pending` | the account's leaf | its signature, which names the vault, the amount and the destination; the vault pays out that same authorization |
+| `hold` | the payer's leaf, into the hold's own leaf | the payer's signature |
+| `capture` | the hold's leaf | the payee the hold names, by its signature |
+| `release` | the hold's leaf | the payee's signature at any time; the payer's after the hold's expiry (the app signs it when it places the hold) |
+| `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made |
+| a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise |
+| a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key |
+
+What changes in the bank when it lands:
+- no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
+- a leaf holds the account's available money; each hold has its own leaf (claimable by the payer); unfinal money is in
+  no leaf until final;
+- every debit request carries the owner's authorization; `withdraw` waits the check window (`withdraw_sent` when
+  proposed, `withdraw_final` when paid; a refused payment stays owed until the owner redirects it);
+- the bond no longer covers the deposits: it is the prover's reward (a share within the network's maximum, 10 %), the
+  late challengers' fund, the base of the grace's late fee and the price of a fault. Any amount above zero. It sets the
+  check window, a bank's own dial: a longer one gives customers more time to check and makes every withdrawal wait
+  longer;
+- the client shows a withdrawal's payout time, counts a bank as reserved only with a vault, and shows when payouts are
+  paused by an open challenge.
 
 ## 7. Who runs banks
 

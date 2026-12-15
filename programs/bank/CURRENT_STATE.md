@@ -14,9 +14,32 @@ then final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FOR
 and BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in
 pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014
 `pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on
-pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13).
+pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13) · BA016
+reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in, withdrawals
+the account's key signed out after a delay, the whole vault to the customers on a fault ([DESIGN §
+6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG033–PG038 (owners, the hold leaf, the vault, a challenge across
+periods by a salt chain, and a slash settled from a commitment that stood its check window), with no cap on a period's
+withdrawals (Hongwei, 2026-12-14).
+
+## Next
+
+FORMATS and BA008 follow BA016: the salt chain replaces `pp-bank/salt/v1`, `debited` joins the leaf statement and the
+tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8). The deposit accounts, the hot
+and cold accounts, the pledges and the cover ratio go.
 
 ## Open
+
+- **A watcher for absent customers** (BA016), the next design, in the bank contract and the app; the ledger adds
+  nothing (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, that period's salt and
+  the ids that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows
+  later periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the
+  check window. First as an add-on to the customer's own node or a friend's. Without one, a customer who doesn't check
+  in time is repaid only from the bond. A longer check window stays a bank's own dial, trading withdrawal time for
+  checking time.
+- **A credit the bank withholds** (BA016): a payee the bank never credits, the money left in the bank's own leaf. The
+  payer's authorization names the payee; how a payee proves the credit it was owed is to design.
+- **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
+  pricing's promise (P002) and its settlement field.
 
 - **The payment promise's settlement field** (NS009's consequence): its form and where it sits in the signed bytes.
 - **The client and the ledger** (BA013): how the client in pp-cpp-core reads the finalized ledger to check an anchor,
