@@ -315,12 +315,12 @@ customers had time to check.
 **Costs accepted:** a withdrawal waits for the next commitment and the check window (2 to 3 days), longer while the bank
 is late or a timely challenge of its commitment or an earlier one is open; a customer who doesn't check within the check
 window is protected by a watcher that checks for it (the next design), not by the bond: from the bond it gets the bank
-punished, the prover's share and the credits its leaf in the base is shown to have lost, not full restitution; a debit
-that crosses a period boundary is signed again; an account deposits only after `open` gave it an opening statement; a
-hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is
-online then); one more ledger program and rules on answers and slashes; a disputed answer shows the bank key and its
-salt for that period, which links the account's later leaves and legs, so after one the account's next signed entry
-moves its balance to a leaf under a fresh salt.  
+punished and the credits its leaf in the base is shown to have lost (the challenge's opener gets the prover's share),
+not full restitution; a debit that crosses a period boundary is signed again; an account deposits only after `open` gave
+it an opening statement; a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when
+it is made (the payer is online then); one more ledger program and rules on answers and slashes; a disputed answer shows
+the bank key and its salt for that period, which links the account's later leaves and legs, so after one the account's
+next signed entry moves its balance to a leaf under a fresh salt.  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the

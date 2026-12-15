@@ -23,7 +23,8 @@ withdrawals the account's key signed out after a delay, the whole vault to the c
 6.7](DESIGN.md#67-the-vault)). The ledger's side is pp-ledger's PG033–PG038 (proposed, pp-ledger #218): owners, the hold
 leaf, the vault, a challenge across periods by a salt chain, and a slash settled from a commitment that stood its check
 window; no cap on a period's withdrawals (Hongwei, 2026-12-14). FORMATS and BA008 follow once both are accepted: the
-salt chain replaces `pp-bank/salt/v1`, and `debited` joins the leaf statement and the tree leaf.
+salt chain replaces `pp-bank/salt/v1`, `debited` joins the leaf statement and the tree leaf, and an unanswered
+challenge's prover's share goes to its opener (FORMATS § 8).
 
 ## Open
 

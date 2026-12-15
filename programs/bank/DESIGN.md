@@ -302,13 +302,13 @@ side, and the names, bytes and limits are pp-ledger's to design.
   leaf. A challenge opened in time thus moves the base back before a forged tree, and the customers recover their
   money.
 - **Older payments are final:** a challenge opened after its commitment's check window still slashes the bank but never
-  moves the base back, so payments older than the check window and an answer window are final. Its challenger gets, from
-  the bond only, the prover's share and the credits its leaf lost (its statement's `amount + debited` less the base
-  leaf's, the leaf shown present in the base; an absent leaf proves nothing); never other customers' money, and no
-  correction for a debit, since with the bank gone nobody could show which debits the owner signed. So a customer who
-  doesn't check within the check window is protected by a watcher that checks for it
-  ([CURRENT_STATE](CURRENT_STATE.md)), not by the bond: the bond punishes the bank and pays such a challenger what its
-  leaf is shown to have lost, no more.
+  moves the base back, so payments older than the check window and an answer window are final. From the bond only, its
+  opener gets the prover's share, and the leaf's owner (the key the challenge opens) the credits its leaf lost (its
+  statement's `amount + debited` less the base leaf's, the leaf shown present in the base; an absent leaf proves
+  nothing); never other customers' money, and no correction for a debit, since with the bank gone nobody could show
+  which debits the owner signed. So a customer who doesn't check within the check window is protected by a watcher that
+  checks for it ([CURRENT_STATE](CURRENT_STATE.md)), not by the bond: the bond punishes the bank, pays the watcher or
+  whoever opened the challenge its share, and the owner what its leaf is shown to have lost, no more.
 - **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
   final commitment, never to the owner. The bank's own money is a leaf like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
