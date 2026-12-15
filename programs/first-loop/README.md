@@ -14,10 +14,10 @@ pp-ledger-apps' [wallet app](https://github.com/people-post/pp-ledger-apps/blob/
 
 ## 1. Why
 
-The aim of the whole work is a network that does not depend on one organisation: anyone can run the service, others
-can use it, and they can pay for it. Each of those pieces exists today, apart. A node relays messages and calls. The
-app can use a person's own node. The ledger moves tokens. But nobody has gone round the whole loop, and a person who
-is not an expert cannot start it at all.
+The aim of the whole work ([VISION.md](../../VISION.md)) is a network that does not depend on one organisation:
+anyone can run the service, others can use it, and they can pay for it. Each of those pieces exists today, apart. A
+node relays messages and calls. The app can use a person's own node. The ledger moves tokens. But nobody has gone
+round the whole loop, and a person who is not an expert cannot start it at all.
 
 One loop finished teaches more than many pieces half-finished, and it is the smallest thing that shows the aim is
 real. So this loop is finished before the work widens (FL001).

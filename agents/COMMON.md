@@ -3,6 +3,8 @@
 For an agent, or a person, starting work in any `people-post` repository. Read this first, then the repository's own
 `AGENTS.md`, which adds what is specific to it.
 
+What the work is for: [VISION.md](../VISION.md). Read it once; it is the measure to hold a design against.
+
 - **Rules** hold in every repository. A repository may be stricter; it never relaxes one.
 - **Suggestions** are defaults. A repository may replace one by saying so in its `AGENTS.md`.
 
