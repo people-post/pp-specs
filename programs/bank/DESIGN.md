@@ -377,10 +377,11 @@ deposit. So each leaf in a commitment lists the credits it took in that period, 
   and the nonce, and the payee's app finds that id in its own list. The receipt shows the payer's balance, so it stays
   with the payer and goes to the payee only if the payee's list lacks the credit. Neither side learns the other's
   balance (§ 3.3).
-- **Only the payee asks:** a `credited` challenge carries the payee's consent, its key's signature over the credit's
-  id (the owner's, for a deposit), since the answer shows the payee's leaf and balance; a payer of one unit can't make
-  the bank publish a merchant's balance. The payee challenges with the receipt it was handed, or a watcher does with
-  its consent.
+- **Only the payee asks:** a `credited` challenge carries the payee's consent, its key's signature over the credit's id
+  (the owner's, for a deposit), since the answer shows the payee's leaf and balance; a payer of one unit can't make the
+  bank publish a merchant's balance. The payee challenges with the receipt it was handed, or a watcher does with its
+  consent: a standing one, a delegation the account's key signs naming the series, the watcher's public key and an
+  expiry, which lets the watcher sign for any credit of that account until it expires and grants nothing else.
 - **One debit at a time:** the app signs an account's next debit only after the last one's receipt, or a commitment
   showing it as `lastAuth`, so every debit it signed has a proof. That serializes an account's payments across its
   devices; two devices signing at once is safe, since the bank refuses the stale one and a refused authorization is in
