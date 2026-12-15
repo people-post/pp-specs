@@ -42,10 +42,12 @@ the payee's consent its signing bytes.
   (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, its salt chain state (PG041) and
   the ids that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows
   later periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the check
-  window; it checks credits only from the payment notes and deposit openings the app also sends it, each with the
-  owner's consent to challenge for it, so it never needs a key (BA017). First as an add-on to the customer's own node or
-  a friend's. Without one, a customer who doesn't check in time is repaid only from the bond. A longer check window
-  stays a bank's own dial, trading withdrawal time for checking time.
+  window. It checks credits from the payment notes, which payers send to the payee's inbox: the customer's own node (or
+  a friend's) keeps that inbox while the app is away, so the watcher sees a payment's note when it arrives, and the app
+  forwards the deposit openings it makes; it challenges for them with the owner's consent, so it never needs a key
+  (BA017). First as an add-on to the customer's own node or a friend's. Without one, a customer who doesn't check in
+  time is repaid only from the bond. A longer check window stays a bank's own dial, trading withdrawal time for checking
+  time.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
   pricing's promise (P002) and its settlement field.
 

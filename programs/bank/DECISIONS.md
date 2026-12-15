@@ -285,7 +285,8 @@ disagree about one bank).
 **Date:** 2026-12-14  
 **Status:** Accepted (Hongwei, 2026-12-14; the direction is his: a bank only takes deposits and pays withdrawals, and
 never moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: no deep
-rollback, and no cap on a period's withdrawals)  
+rollback, and no cap on a period's withdrawals); the opening statement and how a deposit is checked amended by
+[BA017](#ba017--every-credit-is-listed-by-its-id)  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
 1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
    deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to a
