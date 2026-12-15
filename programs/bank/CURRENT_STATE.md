@@ -27,9 +27,13 @@ salt chain replaces `pp-bank/salt/v1`, and `debited` joins the leaf statement an
 
 ## Open
 
-- **A watcher for absent customers** (BA016), the next design: it holds an account's seed and checks its proofs when
-  the customer's app doesn't, within the check window. Without it, a customer who doesn't check in time is repaid only
-  from the bond. A longer check window stays a bank's own dial, trading withdrawal time for checking time.
+- **A watcher for absent customers** (BA016), the next design, in the bank contract and the app; the ledger adds
+  nothing (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, that period's salt and
+  the ids that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows
+  later periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the
+  check window. First as an add-on to the customer's own node or a friend's. Without one, a customer who doesn't check
+  in time is repaid only from the bond. A longer check window stays a bank's own dial, trading withdrawal time for
+  checking time.
 - **A credit the bank withholds** (BA016): a payee the bank never credits, the money left in the bank's own leaf. The
   payer's authorization names the payee; how a payee proves the credit it was owed is to design.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
