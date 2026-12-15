@@ -105,3 +105,22 @@ layout; then docs moved to the repository they describe; then the docs read agai
 architecture next, how-tos as they are touched.  
 **Rationale:** The first step is cheap and helps every agent at once. The last is the expensive one, so it starts
 where a difference costs most.
+
+## RD009 — Projects are independent of each other in their documents
+
+**Date:** 2026-12-15  
+**Status:** Proposed  
+**Decision:** A project is one change with an end, not an area. Each decision has one home; other projects cite it by
+id and never restate it. A project that changes an older decision writes its own entry naming the one it supersedes,
+and the older entry gets one line pointing at it. Dependence between projects is stated at the top of `DESIGN.md` and
+runs one way. A fact two projects need is promoted into `docs/` (or pp-specs), and both cite it there. Existing
+projects are not rewritten; the rule holds for new ones, and for an old one when it is promoted or archived.  
+**Rationale:** Projects cannot be fully independent in the code, since two of them may change the same module. They
+can be in their documents, and that is where independence pays: a design can be read, reviewed and accepted alone, and
+a project can be paused or dropped without leaving another's documents wrong. It is the rule the modules already
+follow, applied to documents: one owner for each fact, dependence in one direction, and what is shared pushed down to
+a place both can cite. A project named after an area breaks this first, because it never ends and every later change
+to the area lands in it.  
+**Alternatives rejected:** asking for projects that never touch the same code (not possible, and it would push work
+into fewer, larger projects); no rule (a decision restated in two projects is two copies to keep equal, RD003).
+

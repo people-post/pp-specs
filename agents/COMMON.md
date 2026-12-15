@@ -6,7 +6,7 @@ For an agent, or a person, starting work in any `people-post` repository. Read t
 - **Rules** hold in every repository. A repository may be stricter; it never relaxes one.
 - **Suggestions** are defaults. A repository may replace one by saying so in its `AGENTS.md`.
 
-Why and how it was decided: [repo-docs](../programs/repo-docs/README.md) (RD001–RD008). This file is read on `main`;
+Why and how it was decided: [repo-docs](../programs/repo-docs/README.md) (RD001–RD009). This file is read on `main`;
 no repository keeps a copy.
 
 ## Rules
@@ -70,6 +70,8 @@ no repository keeps a copy.
 - **Prefer the simpler design.** Say so when an accepted decision makes things more complex than they need to be, and
   offer the cleaner option even when it changes behaviour. Offer it; don't do it silently.
 - **A component is what it owns:** one state, one thread, one reason to change, a narrow surface, testable alone.
+- **A project is one change, with an end.** It cites other projects' decisions by id and never restates them, and it
+  says at the top of its design what it builds on.
 
 ### Work
 

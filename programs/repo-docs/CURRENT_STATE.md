@@ -2,7 +2,8 @@
 
 **As of:** 2026-12-15
 
-The convention is written ([README.md](README.md)). RD005, the common agent guide, waits for acceptance. No
+The convention is written ([README.md](README.md)). RD005, the common agent guide, and RD009, independent projects,
+wait for acceptance. No
 repository has started the rollout.
 
 ## Where each repository stands
@@ -33,5 +34,5 @@ step 1.
 
 ## Next
 
-1. Hongwei: accept or change RD005 and the common guide's rules and suggestions.
+1. Hongwei: accept or change RD005, the common guide's rules and suggestions, and RD009.
 2. Step 1 in every repository.

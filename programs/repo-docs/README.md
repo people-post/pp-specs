@@ -1,6 +1,7 @@
 # Repository docs convention
 
-**Status:** RD001–RD004 and RD006–RD008 accepted (Hongwei, 2026-12-15); RD005, the common agent guide, proposed
+**Status:** RD001–RD004 and RD006–RD008 accepted (Hongwei, 2026-12-15); RD005, the common agent guide, and RD009,
+independent projects, proposed
 ([DECISIONS.md](DECISIONS.md)). Rollout state: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** Every `people-post` repository. A private repository follows the same rules; its state is kept with it, not
 here  
@@ -74,6 +75,26 @@ A project moves through three stages, as in pp-dude:
 2. **Freeze.** The project's decisions are marked "superseded by" the doc in `docs/`. There is never a second copy to
    edit.
 3. **Archive.** When delivery ends, the folder moves to `projects/_archive/`. Its ids stay valid.
+
+### Projects are independent of each other (RD009)
+
+Full independence is not possible in the code: two projects can change the same module, and that work has to be put in
+an order. Their documents can be independent, and that is what this rule asks.
+
+- **A project is one change, with an end.** It is not an area. An area ("the mesh", "storage") never ends and collects
+  everything said about it; areas are described in `docs/`.
+- **Each decision has one home.** Another project cites it by id and never restates it. A project that changes an
+  older decision writes its own entry naming the one it supersedes, and the older entry gets one line pointing at it.
+  That line is the only edit one project makes in another.
+- **Dependence is stated and runs one way.** A project's `DESIGN.md` opens with what it builds on. Two projects that
+  need each other are one project, or they share a piece that belongs in `docs/`.
+- **Shared ground is promoted.** A fact two projects need (a format, an invariant) goes into `docs/`, or into pp-specs
+  when repositories share it, and both cite it there.
+- **The test.** A reader can review one project's design by reading only what it says it builds on. And a project can
+  stop without making another project's documents wrong.
+
+Existing projects are not rewritten for this. It holds for new projects, and for an old one when it is promoted or
+archived.
 
 ## 5. `AGENTS.md` and the common guide
 
