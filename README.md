@@ -14,6 +14,7 @@ Decided in pp-browser's [capability-repos CR025](https://github.com/people-post/
 | [`contracts/`](contracts/README.md) | A format or protocol that more than one repository implements: its bytes, fields, rules and refusal codes |
 | [`vectors/`](vectors/README.md) | The frozen `*_vectors.json` for those contracts, read byte for byte by every implementation's tests |
 | [`programs/`](programs/README.md) | Work that spans repositories (their design, decisions, phases and state) |
+| [`agents/`](agents/COMMON.md) | The common agent guide every repository's `AGENTS.md` points at, and the template for that file |
 
 What does not live here: a repository's own architecture, operations, API notes and design history (they stay with
 their code); plans and to-dos (pp-plan, private); anything about a private deployment (see below).

@@ -1,6 +1,7 @@
 # Agent guide for pp-specs
 
-Read [README.md](README.md) first: what lives here, the rules, and how implementations pin a tag.
+Read the [common agent guide](agents/COMMON.md) first, then [README.md](README.md): what lives here, the rules, and how
+implementations pin a tag. This file adds what is specific to this repository.
 
 - **Only shared things come here:** a contract implemented by more than one repository, its vectors, or a program that
   spans repositories. A repository's own design stays with its code.
