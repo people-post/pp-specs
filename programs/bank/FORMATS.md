@@ -144,13 +144,34 @@ A bank creates, from its own ledger account, two program accounts (programs § 9
   pledged to it, and none can be counted twice. A deposit account (BA008) is not pledged: the bank moves deposits into
   its pledged reserve accounts before each commitment, so they count. A commitment the pledged balance or the ratio
   doesn't cover is refused when written (PG012), so a bank that is short can't commit, and missing the deadline is then
-  a fault. The check holds at each commitment's block, not continuously: between
-  commitments, the bond and the ratio bound the bank.
+  a fault. The check holds at each commitment's block, not continuously: between commitments, the bond and the ratio
+  bound the bank.
 - **A bond,** answering for that series and the bank's receipt keys, slashed on all three faults (equivocation, a
   missed commitment, an unanswered challenge), its rest paid into **distributions** over the last good commitment.
 
-The series names the bond among its terms (so cover and the late fee read its `held`), with its `period`, `deadline`,
-`grace` and `lateFee` (§ 10).
+The series and the bond name each other (programs § 9.3): the series' terms name the bond (so cover and the late fee
+read its `held`), with its `period`, `deadline`, `grace` and `lateFee` (§ 10); the bond's name the series. A bank's
+bond terms are:
+
+| Term | A bank's value |
+|---|---|
+| keys | its receipt keys, raw ML-DSA-65, 1 to 8 |
+| faults | all three (equivocation, missed, unanswered) |
+| `proverShare` | § 10 |
+| `payTo` | none (0): the rest of a slash goes into distributions, to the customers |
+| `releaseDelaySlots`, `rentPeriods` | § 10 |
+
+- **Nothing slashed goes back to the bank** (pp-ledger PG029, accepted 2026-12-14): the ledger refuses a bond whose
+  `onEnd` isn't the recycle account, and sends to the recycle account whatever a slash can't pay its customers: the rest
+  when there is no good commitment to distribute over (a fault before the bank's first commitment, an unanswered
+  challenge of its first period, a total of 0), rounding, and unclaimed shares. `release` still pays the owner. A slash
+  pays over the last good commitment, so money that came after it isn't covered, and before the first commitment nothing
+  is; the bank still loses its whole bond.
+- **The client counts a bank as bonded** (BA010) only when these hold: the bond is open, names the series the bank's
+  `describe` gives, holds the keys that sign its receipts, slashes all three faults and has no `payTo`. Otherwise it
+  is a bank without a bond, trusted only by the person's choice.
+- **`pp-bank` funds the bond's rent above `held` at creation, and keeps it paid:** a program account whose rent
+  lapses ends, and a bond's stake is then recycled.
 
 Series and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that rotates a key
 creates a new series and bond, makes a **final commitment** on the old series (PG025), and releases the old bond once
@@ -167,10 +188,10 @@ All are the generic programs' (programs § 9.3–9.5); the bank adds only what i
 |---|---|---|
 | **Equivocation** | anyone with two receipts | two `pp-bank:balance` statements by one receipt key, one `sequence`, different `contentHash` |
 | **Missed commitment** | anyone | the series' next deadline + `grace` has passed with no commitment (lazily, at the finalized slot) |
-| **A balance left out** | the receipt's holder, through the bond's `challenge`, with the network's minimum deposit | the statement, and the preimage of its `contentHash` (leaf key, amount, `entry_hash`); its period is the ledger's to find (§ 6) |
-| **Answer** | the bank | that leaf, with at least that amount, and its sum-tree path to the period's root; or a later statement in the same period naming the same leaf key. The challenge ends, the deposit goes to the bank |
-| **Unanswered** | anyone, `slash` | the network's answer window (72 hours, PG026) passed with no answer; a late answer is refused: the prover's share to the caller, the rest into distributions, the deposit back to the challenger |
-| **A share** | each customer, `claim` | its balance leaf in the last good commitment: from a ledger account whose key signed (about 4.3 KB), or carrying the key, a destination and a signature (about 9.5 KB). Paid once per leaf, by its index |
+| **A balance left out** | the receipt's holder, through the bond's `challenge` (kind `holds`), the deposit as the call's amount | the statement, and the preimage of its `contentHash` (leaf key, amount, `entry_hash`); its period is the ledger's to find (§ 6) |
+| **Answer** | the bank | that leaf, with at least that amount, and its sum-tree path to the period's root; or a later statement in the same period naming the same leaf key. The challenge ends, its deposit goes to whoever answered |
+| **Unanswered** | anyone, `slash` | the network's answer window (72 hours, PG026) passed with no answer; a late answer is refused: the prover's share to the caller, the rest into distributions (§ 7 when there are none), the deposit back to the challenger |
+| **A share** | each customer, `claim` | its balance leaf in the last good commitment, `⌊pot × amount / total⌋`: from a ledger account whose key signed and names that key (about 4.3 KB), or carrying the key, a destination and a `pp-ledger:claim` signature (about 9.5 KB). Paid once per leaf, by its index |
 
 - **The answer "a later statement"** is the bank showing that another entry replaced the balance: the challenger can
   then challenge that statement, if it holds it, and so on to the period's last one.
