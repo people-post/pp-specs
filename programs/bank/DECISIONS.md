@@ -292,9 +292,10 @@ and no cap on a period's withdrawals)
    deposit's sender. A withdrawal is paid only once the commitment covering its debit has stood a check window (2 days
    by default), the series is `current` (or `closed` after a final commitment), and no timely challenge is open against
    that commitment or an earlier one. A commitment is covered by the vault less the pending payouts it covers, so a bank
-   is fully reserved, with no leverage. On a fault, the vault goes to the customers by their balances in the newest
-   commitment that stood its check window unchallenged, never a tree chosen as the bank fails; payments older than that
-   are final, and a later challenge is paid from the bond only.
+   is fully reserved, with no leverage. Every due payout is paid, in any order, with no cap on a period. On a fault, the
+   vault goes to the customers by their balances in the newest commitment that stood its check window unchallenged,
+   never a tree chosen as the bank fails; payments older than that are final, and a later challenge is paid from the
+   bond only.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, counted
    for its period only, and a challenge is answered by a lower later statement only with the owner's authorization; a
    deposit the bank never credits is provable from its reference. Each account uses a key of its own for each bank, so
@@ -327,6 +328,6 @@ tree; it is the authorized debit that counts); a short freeze window after each 
 and then undone, and a slash pay out by a tree nobody had checked); pausing payouts while any challenge is open (a
 bank challenging itself could stall every withdrawal); deep rollback to a far-back challenge (Hongwei, 2026-12-14:
 it would undo a month of payments and let paid withdrawals be claimed twice); the identity key signing withdrawals (it
-would publish who withdraws where); a cap on a period's withdrawals at the bond (Hongwei, 2026-12-14: it only slowed
-a bank that kept running, since a slash pays a tree that stood its check window uncapped and, with no deep rollback,
-the delay recovered nothing, while it made every exit slow in a run).
+would publish who withdraws where); a cap on a period's withdrawals at the bond (Hongwei, 2026-12-14; pp-ledger
+PG037: it only slowed a bank that kept running, since a slash pays a tree that stood its check window uncapped and,
+with no deep rollback, the delay recovered nothing, while it made every exit slow in a run).
