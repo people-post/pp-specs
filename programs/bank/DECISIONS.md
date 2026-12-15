@@ -355,8 +355,10 @@ fresh salt. A payment note lets the payee check its list without seeing the paye
 consent keeps its own balance, which an answer shows, from being published at a payer's or depositor's asking.  
 **Costs accepted:** the bank keeps a credit list per leaf per period and gives each credit's path with its receipt; the
 payer's app waits for each receipt before signing the next debit, which serializes an account's payments across its
-devices; a dispute shows the payer's and payee's salts and that payment's link; a credit the payee was never told of is
-caught only if the payer hands the payee its receipt; a payer can't challenge for a credit alone.  
+devices; a dispute shows the payer's and payee's salts for that period and that payment's link, and links nothing
+later; a payer can't challenge for a credit alone (its receipt already shows it paid), so a credit the payee was never
+told of is caught only if the payer hands the payee its receipt; a payee that doesn't check its list within the check
+window loses that credit, as a late `credited` challenge gets the prover's share only.  
 **Alternatives rejected:** the payee's lifetime total checked against the receipts it names (another credit masks a
 withheld one, and a busy payee would name nearly all of them); the answer accounting for the whole rise (megabytes for
 a busy merchant); a pay-to code or invoice the payee publishes (nothing the Account ID doesn't give); forwarding the

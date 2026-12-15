@@ -368,6 +368,9 @@ deposit. So each leaf in a commitment lists the credits it took in that period, 
   owner needs to claim or withdraw from it.
 - **A deposit is listed by its number in the vault,** in the period the bank credits it, at the latest the first one
   that starts after it is final; its reference's opening is the evidence. No opening statement is needed.
+- **The list adds up:** a leaf's `amount + debited` is its `creditedBefore` plus the list's total, and
+  `creditedBefore` is never below the leaf's `amount + debited` in an earlier period. A `holds` answer must pass both,
+  so a timely challenge also recovers a credit the bank hid by lowering what came before.
 - **A receipt names the authorization it applied:** a debit's leaf statement carries `lastAuth`, that authorization's
   hash (pp-ledger PG040), so it proves that one was applied and not another with the same numbers.
 - **A payment note, not the receipt:** the payer's app sends the payee the authorization's hash, the amount credited

@@ -32,16 +32,16 @@ credits, a deposit is listed by its number in the vault, and the payee checks it
 FORMATS and BA008 follow BA016: the salt chain (on a state, once PG041 is accepted) replaces `pp-bank/salt/v1`,
 `debited` joins the leaf statement and the tree leaf, and an unanswered challenge's prover's share goes to its opener
 (FORMATS § 8); the deposit accounts, the hot and cold accounts, the pledges and the cover ratio go. Once BA017 is
-accepted: the owned leaf gains `creditedBefore`, `creditsRoot` and `creditsTotal`, the leaf statement `lastAuth`,
+accepted: the owned leaf gains `creditedBefore` and `creditsRoot`, the leaf statement `lastAuth`,
 `transfer` and the hold calls the credit purpose, the payee's receipt its credit's path, the payment note its bytes, and
 the payee's consent its signing bytes.
 
 ## Open
 
 - **A watcher for absent customers** (BA016), the next design, in the bank contract and the app; the ledger adds nothing
-  (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, its salt chain state and the ids
-  that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows later
-  periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the check
+  (Hongwei, 2026-12-14). The app hands a watcher the account's latest signed statement, its salt chain state (PG041) and
+  the ids that rebuild its leaf key, never the seed or a key, and sends it each newer statement; the watcher follows
+  later periods by the salt chain, checks each leaf and every new debit's authorization, and challenges within the check
   window; it checks credits only from the payment notes and deposit openings the app also sends it, each with the
   owner's consent to challenge for it, so it never needs a key (BA017). First as an add-on to the customer's own node or
   a friend's. Without one, a customer who doesn't check in time is repaid only from the bond. A longer check window
