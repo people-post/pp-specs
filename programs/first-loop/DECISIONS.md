@@ -80,7 +80,8 @@ plain transfer is enough, and its limits are better stated than hidden.
 without a shell. Earlier phases show smaller things (PHASES).  
 **Rationale:** The loop exists for people, not for operators. A loop that works only from a shell would repeat what the
 tests already show.  
-**Cost:** it makes the node's packaging, first run and reachability part of the loop, which is most of the work.
+**Cost:** it makes the node's packaging, first run and reachability part of the loop, which is most of the work.  
+**Amended by:** FL010 (who the first owner is).
 
 ## FL008 — A home node becomes reachable without the person configuring a router
 
@@ -89,5 +90,37 @@ tests already show.
 **Decision:** A node behind an ordinary home router becomes reachable by itself, and tells the owner plainly when it
 cannot be reached. The way (the router's own port protocols, reach through a public node, or both) is a design by the
 mesh's and pp-node's maintainers, with its own decision. A public node used for reach is a default, not a dependency.  
+**Design:** pp-cpp-mesh home-reach HR001–HR007 and pp-node home-node HN007–HN008 (accepted, Hongwei, 2026-12-15).  
 **Rationale:** Most homes are behind such a router. A loop that starts with "forward a port" loses nearly everyone at
 the first step, and silently.
+
+## FL009 — In the first loop, messages go through the node; calls work as today
+
+**Date:** 2026-12-15  
+**Status:** Accepted (Hongwei, 2026-12-15)  
+**Decision:** "They talk through it" means messages. A call between the owner and the friend works as it does today.
+Making a call use their shared node is a later change of its own. The record of which relay carried a message stays in
+the loop, because it is what shows a person that the node was used.  
+**Amends:** the README's § 2 and § 4, which said messages and calls.  
+**Rationale:** The designs for the first phases found that nothing chooses the shared node as a call's hop, and that a
+call's state does not name the relay it used. Changing that is work on the call path, the code where a mistake costs
+most, in two repositories. What the friend pays for is the registration and its mailbox, which is messages. Calls keep
+working between the two either way.  
+**Alternatives rejected:** calls through the node in this loop (the largest and riskiest piece, for a loop whose point
+is to be finished).
+
+## FL010 — The first owner has a home server: the container path first
+
+**Date:** 2026-12-15  
+**Status:** Accepted (Hongwei, 2026-12-15)  
+**Decision:** In this loop the node is a container started from a home server's own screens. A ready image for a small
+box is decided after the loop has been walked once.  
+**Amends:** FL007. "Without a shell" holds. "A person who is not an expert" is, for this loop, one who has a home
+server that runs containers.  
+**Design:** pp-node home-node HN002.  
+**Rationale:** Installing anything on a box with no screen takes a shell, so the only path for a person with no such
+server is an operating-system image we would build for each release. Writing a new image to the box wipes the node's
+identity, so that image would also need its own update channel, a signing key and automatic node updates, which this
+program leaves out. A container has none of that: the server's "update" brings the new version and keeps the data.  
+**Cost:** the first owners are fewer. Whether the box is the real barrier is one of the things walking the loop will
+show.
