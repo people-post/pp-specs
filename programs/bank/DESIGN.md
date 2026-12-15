@@ -293,7 +293,7 @@ side, and the names, bytes and limits are pp-ledger's to design.
   commitment), and no timely challenge is open against its covering commitment's period or an earlier one (pp-ledger
   PG038). While the series is `late` or `missed`, or such a challenge is open, payouts wait; a late challenge, or one
   against a newer commitment, never holds them. So a withdrawal waits at most about the check window, an answer window
-  and the finality lag, and no one, the bank included, can stall it by challenging over and over. So a bank that stops
+  and the finality lag, and no one, the bank included, can stall it by challenging over and over. A bank that stops
   committing pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
 - **At most the bond, less the prover's share, leaves in a period:** the withdrawals the vault pays in one series
   period (the period of the paying slot) add up to at most its bond's `held` at that moment less the prover's share a
