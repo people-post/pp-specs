@@ -41,7 +41,7 @@ none of them today. The wallet app has them. Two apps are clumsy, and that is ac
 ## FL004 — Order: the app's screens, the node's start, reachability, payment
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** The phases run in the order of [PHASES.md](PHASES.md): the app's screens, getting and starting a node,
 reachability at home, payment, then the whole loop by two people. The first two run side by side; design for the later
 two may start early.  
@@ -52,7 +52,7 @@ connect.
 ## FL005 — The payment reference is signed by the paying account, and each transfer counts once
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** The reference in a transfer names the payer's account, the node and the period, and carries the payer's
 account signature over them. The node credits a transfer only with a valid reference for itself, and records each
 transfer so that it counts once. The reference's bytes are a contract in this repository.  
@@ -64,7 +64,7 @@ ledger key in the chat app, which FL003 leaves out for now); an unsigned referen
 ## FL006 — No refund, no metering and no privacy in the first loop
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** The first payment gives none of the three, and says so to the person paying. The loss from a node that
 disappears is bounded by one period's price. The transfer is public and links the payer's ledger account to the
 owner's.  
@@ -75,7 +75,7 @@ plain transfer is enough, and its limits are better stated than hidden.
 ## FL007 — Done means two people who are not experts, on home networks, without a shell
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** The program ends when two people who are not experts complete all three steps on ordinary home networks
 without a shell. Earlier phases show smaller things (PHASES).  
 **Rationale:** The loop exists for people, not for operators. A loop that works only from a shell would repeat what the
@@ -85,7 +85,7 @@ tests already show.
 ## FL008 — A home node becomes reachable without the person configuring a router
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** A node behind an ordinary home router becomes reachable by itself, and tells the owner plainly when it
 cannot be reached. The way (the router's own port protocols, reach through a public node, or both) is a design by the
 mesh's and pp-node's maintainers, with its own decision. A public node used for reach is a default, not a dependency.  

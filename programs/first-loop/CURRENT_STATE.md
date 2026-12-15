@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-15
 
-No phase has started. The rows below are what each repository's maintainers reported on 2026-12-15; each phase checks
+The design is accepted (FL001–FL008). No phase has started. The rows below are what each repository's maintainers reported on 2026-12-15; each phase checks
 its row against the code when it starts.
 
 | Step | Works today | Missing |
@@ -13,5 +13,4 @@ its row against the code when it starts.
 
 ## Next
 
-1. Hongwei: accept or change FL004–FL008.
-2. fl1 and fl2 start; the fl3 design starts beside them.
+1. fl1 and fl2 start; the fl3 design starts beside them.

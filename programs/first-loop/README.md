@@ -1,6 +1,6 @@
 # The first loop
 
-**Status:** Direction accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL003); FL004–FL008 proposed.
+**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL008).
 Order: [PHASES.md](PHASES.md). What is built: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** pp-node, pp-dude, pp-ledger, pp-ledger-apps, and the mesh for reachability  
 **Builds on:** pp-node [node-relay](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md)
