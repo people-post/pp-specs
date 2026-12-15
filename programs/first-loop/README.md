@@ -1,6 +1,6 @@
 # The first loop
 
-**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL008).
+**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL010).
 Order: [PHASES.md](PHASES.md). What is built: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** pp-node, pp-dude, pp-ledger, pp-ledger-apps, and the mesh for reachability  
 **Builds on:** pp-node [node-relay](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md)
@@ -8,7 +8,11 @@ Order: [PHASES.md](PHASES.md). What is built: [CURRENT_STATE.md](CURRENT_STATE.m
 [node-services](../node-services/DECISIONS.md) NS009 (the ledger token settles);
 [mesh-node-boundary](../mesh-node-boundary/DECISIONS.md) MB005 (the host's terms reach the quote); pp-ledger's
 [SERVICE_API](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/SERVICE_API.md) (finalized blocks);
-pp-ledger-apps' [wallet app](https://github.com/people-post/pp-ledger-apps/blob/main/projects/wallet-app/DESIGN.md)
+pp-ledger-apps' [wallet app](https://github.com/people-post/pp-ledger-apps/blob/main/projects/wallet-app/DESIGN.md)  
+**Designs made for it:** pp-node [home-node](https://github.com/people-post/pp-node/blob/main/projects/home-node/DECISIONS.md)
+(HN001–HN008: the container, the first run, the claim, the owner's status); pp-cpp-mesh
+[home-reach](https://github.com/people-post/pp-cpp-mesh/blob/main/projects/home-reach/DECISIONS.md) (HR001–HR007:
+reachability at home)
 
 ---
 
@@ -28,37 +32,53 @@ Two people, neither an expert:
 
 1. **The owner runs a node** at home.
 2. **They talk through it.** The owner's app uses the node. The owner invites a friend; the friend's app registers
-   with the node. Messages and calls between them go through it.
+   with the node. Messages between them go through it. Calls work as they do today (FL009).
 3. **The friend pays the owner.** The node states a price for a registration period. The friend pays it on the ledger,
    ahead of time. The node sees the payment and extends the friend's registration.
 
 **The loop is done** when two people who are not experts complete all three steps on ordinary home networks without a
-shell (FL007). Payments are in test tokens, which carry no value.
+shell (FL007). In this first loop the owner is someone with a home server that runs containers (FL010). Payments are
+in test tokens, which carry no value.
 
 ## 3. Step 1: the owner runs a node
 
-- **Getting it.** A package for the small machines people keep at home comes first: Linux arm64 beside today's amd64.
-  Other systems, an installer and automatic updates are not in this loop.
-- **First run.** A guided start instead of a config file and a shell: it creates the node's identity, asks for a PIN,
-  checks that the node can be reached, and shows the node's link as text and as a QR code.
-- **Reachability.** Most homes are behind a router that lets nothing in. The node must become reachable without the
-  person configuring the router, and must say plainly when it cannot be reached (FL008). How is a design of its own,
-  by the mesh's and pp-node's maintainers: a port opened through the router's own protocols, reach through a public
-  node, or both. A public node used this way is a default, not a dependency: any reachable node can do it.
-- **Status.** The owner can see that the node is up, reachable and in use.
+The design is pp-node's home-node project; this section says what the loop needs from it.
+
+- **Getting it.** A container image, for arm64 and amd64, started from the home server's own container screens. That
+  path needs no shell, and the server's own "update" keeps the node's identity and data. A ready image for a small box
+  is decided after the loop has been walked once (FL010). An installer, other systems and automatic updates are not in
+  this loop.
+- **First run.** A node with no identity serves a setup page on the home network: set a PIN, check that the node can
+  be reached, and show a claim code (home-node HN003).
+- **Claiming.** The owner's app scans or pastes the claim code. The app makes and keeps the operator's key, signs the
+  certificate that names the owner's account, and sends it to the node. A node is claimed once, and its page then shows
+  who owns it (home-node HN005). The claim code and the claim are a contract in
+  [`contracts/`](../../contracts/README.md), written with that phase.
+- **Reachability.** Most homes are behind a router that lets nothing in. The node tries three ways in order (FL008;
+  home-reach HR001–HR007): it is already reachable; it asks the router to open a port, and advertises the address only
+  after checking it from outside; it parks on two reachable nodes, which carry traffic to it. If none works, the owner
+  reads the reason and one thing to try. A public node used this way is a default, not a dependency: any reachable
+  node can do it, and the owner may name others. One limit (home-reach HR007): an app on an already released version
+  reaches a parked node only when it is parked on a relay that app already knows.
+- **Status.** The same page tells the owner, in words, that the node is up, reachable and in use.
 
 ## 4. Step 2: they talk through it
 
 The app's engine for a person's own node exists: a node is added by its link, the owner registers without an invite,
-friends join by an invite, and messages and calls can go through it. What is missing is everything a person touches:
+friends join by an invite, and messages go through it. What is missing is everything a person touches:
 
-- a screen to add the node by pasting its link or scanning its QR code;
-- inviting a friend to the node, and the friend's side of joining;
-- a plain sign that a message or a call went through the node.
+- a screen to claim the node, or to add one by its link, and to see its status;
+- inviting a friend to the node, and the friend's side of joining. Where this happens in the app is settled with the
+  app's design before it is built;
+- a plain sign that a message went through the node. The engine does not record which relay carried a message today;
+  that record is part of this step.
+
+**Calls are not part of this loop** (FL009). A call between the two works as it does today: directly when it can,
+through a relay otherwise. Nothing yet makes a call use their shared node, and a node that is itself reached through
+another node relays no call media (home-node HN007). Calls through the shared node are a later change of their own.
 
 **What still uses the organisation's relay** after this loop: files, push notifications, the directory and the
-assistant. The loop makes messages and calls independent of it, not everything. Each of the others is a later change
-of its own.
+assistant. The loop makes messages independent of it, not everything. Each of the others is a later change of its own.
 
 ## 5. Step 3: the friend pays the owner
 
@@ -91,5 +111,6 @@ needs it, not before.
 - The bank, and the ledger programs it stands on.
 - Per-use metering.
 - A wallet inside the chat app.
-- Node packages for macOS and Windows, an installer, automatic updates.
+- Calls through the shared node.
+- A ready image for a small box; node packages for macOS and Windows; an installer; automatic updates.
 - Moving files, push, the directory or the assistant off the organisation's relay.

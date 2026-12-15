@@ -5,14 +5,16 @@ Ordering only; status lives in [CURRENT_STATE.md](CURRENT_STATE.md). Design: [RE
 fl1 and fl2 are in different repositories and can run side by side. The design work of fl3 and the reference contract
 of fl4 can start early; their building follows the order below (FL004).
 
-- [ ] **fl1 The app's screens** (pp-dude). Add a node by its link (paste or scan), invite a friend and join, a sign
-  that a message or a call went through the node. *Shows:* two people talk through a node that an operator started
-  from a shell.
-- [ ] **fl2 Getting and starting a node** (pp-node). The Linux arm64 package; the guided first run; the link as a QR
-  code; a status the owner can read. *Shows:* a person who is not an expert starts a node, on a network where it can
-  already be reached.
-- [ ] **fl3 Reachability at home** (the mesh, pp-node). The design and its decision first, then the build, and the
-  plain "cannot be reached" check. *Shows:* the same person starts a node behind an ordinary home router.
+- [ ] **fl1 The app's screens** (pp-dude, and the engine's record in pp-cpp-comms). Claim a node or add one by its
+  link, and see its status; invite a friend and join, once the app's design has settled where; a sign that a message
+  went through the node, with the record of which relay carried it. *Shows:* two people exchange messages through a
+  node that an operator started from a shell.
+- [ ] **fl2 Getting and starting a node** (pp-node, and the claim contract here). The container image for arm64 and
+  amd64; the first-run page; the claim; the owner's status. *Shows:* a person who is not an expert starts a node from a
+  home server's screens and claims it from the app, on a network where it can already be reached.
+- [ ] **fl3 Reachability at home** (pp-cpp-mesh, pp-node, and the link contract here). The router's port protocols,
+  reach through two reachable nodes, the verdict with its reason; the node's link carries the names of the nodes it is
+  parked on. *Shows:* the same person starts a node behind an ordinary home router.
 - [ ] **fl4 Payment** (this repository, pp-node, pp-dude, pp-ledger-apps, pp-ledger). The reference contract here; the
   price, the watcher, the credit and admission in pp-node; "what to pay" in the app; scan and pay in the wallet app;
   what the ledger must add for a transfer to carry and be found by its reference. *Shows:* a friend's registration is
