@@ -273,8 +273,6 @@ side, and the names, bytes and limits are pp-ledger's to design.
   the owner, so a deposit the bank never credits is provable (below). The vault keeps its record until the first period
   that can count it has stood the check window with no timely challenge open on it or an earlier one, and no return on
   it is pending; a full record ring refuses deposits. That replaces the leased deposit accounts.
-- **An opening statement first:** `open` gives the account a signed statement of its leaf at 0, and the app deposits
-  nothing before it holds one, so even a first deposit has a statement to challenge from.
 - **Out, a payout,** paid by the ledger, in one of two forms:
   - **A withdrawal:** the debit's own authorization, which the account's key signed naming the vault, the amount and the
     destination ledger account (which must exist). The bank proposes it with the debit's statement; if it doesn't,
@@ -325,18 +323,19 @@ bank answers it with its own later statement (PG020). So:
   authorization answers alone, whatever the account's activity (pp-ledger PG033). Each leaf carries a running total
   of its debits, `debited`, and the owner signs the series, the leaf, its `debited` before, the decrease and the
   debit's purpose, so credits never make it sign again. An answer may lower neither `debited` nor `amount + debited`
-  (everything ever credited), and must show the owner's final deposits it names. Credits need nothing.
+  (everything ever credited). Credits need no signature; each is listed by its id (below).
 - **An authorization counts only for the leaf key it names,** so only in the period it was signed in: an entry that
   slips past a period boundary is signed again. That keeps an owner's own withdrawal from being replayed later.
 - **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
   credit or a debit it signed; otherwise it signs nothing and challenges.
-- **A challenge reaches across periods** (pp-ledger PG036): an account's period salts form a chain from the one it got
-  at `open`, so a challenge from its last receipt may name any later period still kept, and catches a leaf lowered in
-  a period the account made no entry in. The app checks its proof each period it can, within the check window to be
-  fully protected, and challenges the first period whose leaf it can't verify.
-  A dispute reveals that period's salt, which links the account's later leaves, so after one the account's next
-  signed entry is a **move**: its whole balance, by its own authorization, to a leaf under a fresh salt, leaving a 0
-  statement on the old chain that answers any receipt still out on it.
+- **A challenge reaches across periods** (pp-ledger PG036, PG041): an account's period salts come from a chain state
+  it got at `open`, each state hashed forward, so a challenge from its last receipt may name any later period still
+  kept, and catches a leaf lowered in a period the account made no entry in. The app checks its proof each period it
+  can, within the check window to be fully protected, and challenges the first period whose leaf it can't verify. A
+  claim, a withdrawal or an answer reveals one period's salt only, which links nothing; a challenge across periods
+  reveals the state, which links the account's later leaves, so after one the account's next signed entry is a
+  **move**: its whole balance, by its own authorization, to a leaf under a fresh state, leaving a 0 statement on the
+  old chain that answers any receipt still out on it.
 - **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
   and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
   account's debits and withdrawals and claims its shares. The identity key never reaches the ledger: a withdrawal or a
@@ -344,23 +343,58 @@ bank answers it with its own later statement (PG020). So:
 
 Every kind that lowers a leaf, and what authorizes it:
 
-| Entry | Lowers | Authorized by |
-|---|---|---|
-| `transfer` | the payer's leaf | the payer's signature |
-| `withdraw_pending` | the account's leaf | its signature, which names the vault, the amount and the destination; the vault pays out that same authorization |
-| `hold` | the payer's leaf, into the hold's own leaf | the payer's signature |
-| `capture` | the hold's leaf | the payee the hold names, by its signature |
-| `release` | the hold's leaf | the payee's signature at any time; the payer's after the hold's expiry (the app signs it when it places the hold) |
-| `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made |
-| a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise |
-| a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key |
+| Entry | Lowers | Authorized by | Credits (listed by the authorization's id) |
+|---|---|---|---|
+| `transfer` | the payer's leaf | the payer's signature | the payee's leaf, the purpose naming its Account ID |
+| `withdraw_pending` | the account's leaf | its signature, which names the vault, the amount and the destination; the vault pays out that same authorization | none: a payout |
+| `hold` | the payer's leaf, into the hold's own leaf | the payer's signature | the hold's leaf, the purpose naming its payer, payee and expiry |
+| `capture` | the hold's leaf | the payee the hold names, by its signature | the payee's leaf |
+| `release` | the hold's leaf | the payee's signature at any time; the payer's after the hold's expiry (the app signs it when it places the hold) | the payer's leaf |
+| `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made | the payee's leaf |
+| a move to a fresh salt | the account's old leaf | its signature | its new leaf |
+| a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise | the bank's own leaf, by the same id |
+| a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key | |
+
+**Every credit is checkable**
+
+Accepted ([BA017](DECISIONS.md#ba017--every-credit-is-listed-by-its-id)): a debit the owner signs must arrive
+somewhere, but a bank could debit a payer as asked and keep the money, telling neither side, or never credit a
+deposit. So each leaf in a commitment lists the credits it took in that period, each by its id with its amount, and a
+`credited` challenge holds the bank to one credit with one path, however busy the leaf (pp-ledger PG039):
+- **A debit's purpose names where it goes:** a `transfer`'s purpose names the payee's bank-key Account ID, the amount
+  credited and a nonce, which hides the payee until a dispute; the rest of the debit is the bank's fee. Every entry
+  that moves money between leaves does the same (the table above). The payee's leaf lists the credit by the
+  authorization's hash, in the debit's period; any leaf of that Account ID will do, and an answer's salt is all its
+  owner needs to claim or withdraw from it.
+- **A deposit is listed by its number in the vault,** in the period the bank credits it, at the latest the first one
+  that starts after it is final; its reference's opening is the evidence. No opening statement is needed.
+- **The list adds up:** a leaf's `amount + debited` is its `creditedBefore` plus the list's total, and
+  `creditedBefore` is never below the leaf's `amount + debited` in an earlier period. A `holds` answer must pass both,
+  so a timely challenge also recovers a credit the bank hid by lowering what came before.
+- **A receipt names the authorization it applied:** a debit's leaf statement carries `lastAuth`, that authorization's
+  hash (pp-ledger PG040), so it proves that one was applied and not another with the same numbers.
+- **A payment note, not the receipt:** the payer's app sends the payee the authorization's hash, the amount credited
+  and the nonce, and the payee's app finds that id in its own list. The receipt shows the payer's balance, so it stays
+  with the payer and goes to the payee only if the payee's list lacks the credit. Neither side learns the other's
+  balance (§ 3.3).
+- **Only the payee asks:** a `credited` challenge carries the payee's consent, its key's signature over the credit's id
+  (the owner's, for a deposit), since the answer shows the payee's leaf and balance; a payer of one unit can't make the
+  bank publish a merchant's balance. The payee challenges with the receipt it was handed, or a watcher does with its
+  consent: a standing one, a delegation the account's key signs naming the series, the watcher's public key and an
+  expiry, which lets the watcher sign for any credit of that account until it expires and grants nothing else.
+- **One debit at a time:** the app signs an account's next debit only after the last one's receipt, or a commitment
+  showing it as `lastAuth`, so every debit it signed has a proof. That serializes an account's payments across its
+  devices; two devices signing at once is safe, since the bank refuses the stale one and a refused authorization is in
+  no statement or leaf.
 
 What changes in the bank when it lands:
 - no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
 - a leaf holds the account's available money; each hold has its own leaf (claimable by the payer); unfinal money is in
   no leaf until final;
-- every debit request carries the owner's authorization; `withdraw` waits the check window (`withdraw_sent` when
-  proposed, `withdraw_final` when paid; a refused payment stays owed until the owner redirects it);
+- every debit request carries the owner's authorization, and its receipt names it (`lastAuth`); each leaf lists its
+  period's credits, and the client checks them against its payment notes and deposits and challenges a missing one;
+  `withdraw` waits the check window (`withdraw_sent` when proposed, `withdraw_final` when paid; a refused payment stays
+  owed until the owner redirects it);
 - the bond no longer covers the deposits: it is the prover's reward (a share within the network's maximum, 10 %), the
   late challengers' fund, the base of the grace's late fee and the price of a fault. Any amount above zero. It sets the
   check window, a bank's own dial: a longer one gives customers more time to check and makes every withdrawal wait
