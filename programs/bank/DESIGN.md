@@ -328,13 +328,14 @@ bank answers it with its own later statement (PG020). So:
   slips past a period boundary is signed again. That keeps an owner's own withdrawal from being replayed later.
 - **The app signs a debit only over a state it has checked:** every change to its leaf since its last receipt is a
   credit or a debit it signed; otherwise it signs nothing and challenges.
-- **A challenge reaches across periods** (pp-ledger PG036): an account's period salts form a chain from the one it got
-  at `open`, so a challenge from its last receipt may name any later period still kept, and catches a leaf lowered in
-  a period the account made no entry in. The app checks its proof each period it can, within the check window to be
-  fully protected, and challenges the first period whose leaf it can't verify.
-  A dispute reveals that period's salt, which links the account's later leaves, so after one the account's next
-  signed entry is a **move**: its whole balance, by its own authorization, to a leaf under a fresh salt, leaving a 0
-  statement on the old chain that answers any receipt still out on it.
+- **A challenge reaches across periods** (pp-ledger PG036, PG041): an account's period salts come from a chain state
+  it got at `open`, each state hashed forward, so a challenge from its last receipt may name any later period still
+  kept, and catches a leaf lowered in a period the account made no entry in. The app checks its proof each period it
+  can, within the check window to be fully protected, and challenges the first period whose leaf it can't verify. A
+  claim, a withdrawal or an answer reveals one period's salt only, which links nothing; a challenge across periods
+  reveals the state, which links the account's later leaves, so after one the account's next signed entry is a
+  **move**: its whole balance, by its own authorization, to a leaf under a fresh state, leaving a 0 statement on the
+  old chain that answers any receipt still out on it.
 - **A key per bank:** an account opens with a key of its own for that bank, derived from the person's identity seed
   and the bank's id (so a restored identity finds it again). Its leaf binds that key's Account ID; it signs the
   account's debits and withdrawals and claims its shares. The identity key never reaches the ledger: a withdrawal or a
@@ -371,8 +372,12 @@ deposit. So each leaf in a commitment lists the credits it took in that period, 
   hash (pp-ledger PG040), so it proves that one was applied and not another with the same numbers.
 - **A payment note, not the receipt:** the payer's app sends the payee the authorization's hash, the amount credited
   and the nonce, and the payee's app finds that id in its own list. The receipt shows the payer's balance, so it stays
-  with the payer, which challenges with it if the payee's list lacks the credit, or hands it over only then. Neither
-  side learns the other's balance (§ 3.3).
+  with the payer and goes to the payee only if the payee's list lacks the credit. Neither side learns the other's
+  balance (§ 3.3).
+- **Only the payee asks:** a `credited` challenge carries the payee's consent, its key's signature over the credit's
+  id (the owner's, for a deposit), since the answer shows the payee's leaf and balance; a payer of one unit can't make
+  the bank publish a merchant's balance. The payee challenges with the receipt it was handed, or a watcher does with
+  its consent.
 - **One debit at a time:** the app signs an account's next debit only after the last one's receipt, or a commitment
   showing it as `lastAuth`, so every debit it signed has a proof. That serializes an account's payments across its
   devices; two devices signing at once is safe, since the bank refuses the stale one and a refused authorization is in
