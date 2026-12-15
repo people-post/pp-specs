@@ -9,32 +9,27 @@ designed before this program and are not live; they take up the full profile whe
 
 BA001 one API, two profiles · BA002 signed calls, two bindings · BA003 every request signed · BA004 idempotent calls,
 signed receipts · BA005 a hash-chained journal · BA006 anchors, per-account proofs, the journal for auditors · BA010
-anyone may run a bank · BA011 `pp-bank`, its own repository · BA007 one token under a cap · BA008 deposits recent
-then final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FORMATS.md): BA002's names, BA006's period
-and BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in
-pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014
-`pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on
-pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13) · BA016
-reserves sit in a vault the bank can't spend, and no balance is lowered without its owner: deposits in, withdrawals
-the account's key signed out after a delay, the whole vault to the customers on a fault ([DESIGN §
-6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG033–PG038 (owners, the hold leaf, the vault, a challenge across
-periods by a salt chain, and a slash settled from a commitment that stood its check window), with no cap on a period's
-withdrawals (Hongwei, 2026-12-14).
-
-## Proposed
-
-BA017 every credit is listed by its id: a debit's purpose names where its money goes, each leaf lists its period's
-credits, a deposit is listed by its number in the vault, and the payee checks its list from the payer's payment note
-([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (proposed, pp-ledger #219).
+anyone may run a bank · BA011 `pp-bank`, its own repository · BA007 one token under a cap · BA008 deposits recent then
+final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FORMATS.md): BA002's names, BA006's period and
+BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in pp-cpp-core,
+the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014 `pp-bank` runs
+like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on pp-ledger's grace
+(PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13) · BA016 reserves sit in a vault
+the bank can't spend, and no balance is lowered without its owner: deposits in, withdrawals the account's key signed out
+after a delay, the whole vault to the customers on a fault ([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's
+PG033–PG038 (owners, the hold leaf, the vault, a challenge across periods by a salt chain, and a slash settled from a
+commitment that stood its check window), with no cap on a period's withdrawals (Hongwei, 2026-12-14) · BA017 every
+credit is listed by its id: a debit's purpose names where its money goes, each leaf lists its period's credits, a
+deposit is listed by its number in the vault, and the payee checks its list from the payer's payment note ([DESIGN §
+6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (pp-ledger #219) (Hongwei, 2026-12-14).
 
 ## Next
 
-FORMATS and BA008 follow BA016: the salt chain (on a state, once PG041 is accepted) replaces `pp-bank/salt/v1`,
-`debited` joins the leaf statement and the tree leaf, and an unanswered challenge's prover's share goes to its opener
-(FORMATS § 8); the deposit accounts, the hot and cold accounts, the pledges and the cover ratio go. Once BA017 is
-accepted: the owned leaf gains `creditedBefore` and `creditsRoot`, the leaf statement `lastAuth`,
-`transfer` and the hold calls the credit purpose, the payee's receipt its credit's path, the payment note its bytes, and
-the payee's consent its signing bytes.
+FORMATS and BA008 follow BA016: the salt chain (on a state, PG041) replaces `pp-bank/salt/v1`, `debited` joins the leaf
+statement and the tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8); the deposit
+accounts, the hot and cold accounts, the pledges and the cover ratio go. For BA017: the owned leaf gains
+`creditedBefore` and `creditsRoot`, the leaf statement `lastAuth`, `transfer` and the hold calls the credit purpose, the
+payee's receipt its credit's path, the payment note its bytes, and the payee's consent its signing bytes.
 
 ## Open
 

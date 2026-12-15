@@ -357,7 +357,7 @@ Every kind that lowers a leaf, and what authorizes it:
 
 **Every credit is checkable**
 
-Proposed ([BA017](DECISIONS.md#ba017--every-credit-is-listed-by-its-id)): a debit the owner signs must arrive
+Accepted ([BA017](DECISIONS.md#ba017--every-credit-is-listed-by-its-id)): a debit the owner signs must arrive
 somewhere, but a bank could debit a payer as asked and keep the money, telling neither side, or never credit a
 deposit. So each leaf in a commitment lists the credits it took in that period, each by its id with its amount, and a
 `credited` challenge holds the bank to one credit with one path, however busy the leaf (pp-ledger PG039):

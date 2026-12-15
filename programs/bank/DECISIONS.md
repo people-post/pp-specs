@@ -336,16 +336,16 @@ with no deep rollback, the delay recovered nothing, while it made every exit slo
 ## BA017 — Every credit is listed by its id
 
 **Date:** 2026-12-14  
-**Status:** Proposed (Hongwei asked for it after BA016, 2026-12-14)  
+**Status:** Accepted (Hongwei, 2026-12-14)  
 **Decision:** Each leaf in a commitment lists the credits it took in that period, each by its id with its amount, on
-pp-ledger's PG039–PG041 (proposed, pp-ledger #219) ([DESIGN § 6.7](DESIGN.md#67-the-vault)). Every debit's purpose names
-where its money goes: a `transfer` names the payee's bank-key Account ID, the amount credited and a nonce; a hold names
-its payer, payee and expiry; a capture, release, `settle` or move names the leaf it pays. The payee's leaf lists it by
-the authorization's hash in the debit's period, and the bank's fee is listed in the bank's own leaf by the same id. A
-deposit is listed by its number in the vault, at the latest in the first period that starts after it is final. A debit's
-receipt names the authorization it applied (`lastAuth`). The payer's app sends the payee a payment note (the
-authorization's hash, the amount credited and the nonce), never its receipt; the receipt leaves the payer only for a
-dispute, and only the payee, by its key's consent, can challenge for its credit. The app signs an account's next debit
+pp-ledger's PG039–PG041 (accepted with it, pp-ledger #219) ([DESIGN § 6.7](DESIGN.md#67-the-vault)). Every debit's
+purpose names where its money goes: a `transfer` names the payee's bank-key Account ID, the amount credited and a nonce;
+a hold names its payer, payee and expiry; a capture, release, `settle` or move names the leaf it pays. The payee's leaf
+lists it by the authorization's hash in the debit's period, and the bank's fee is listed in the bank's own leaf by the
+same id. A deposit is listed by its number in the vault, at the latest in the first period that starts after it is
+final. A debit's receipt names the authorization it applied (`lastAuth`). The payer's app sends the payee a payment note
+(the authorization's hash, the amount credited and the nonce), never its receipt; the receipt leaves the payer only for
+a dispute, and only the payee, by its key's consent, can challenge for its credit. The app signs an account's next debit
 only after the last one's receipt. This amends BA016: no opening statement, and a deposit is checked by its own
 challenge.  
 **Rationale:** BA016 holds the bank to the debits an owner signs, but not to where the money went: a bank could debit a
