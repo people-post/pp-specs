@@ -15,5 +15,5 @@ support-chat, push-notifications, relay-blob-upload and capability-repos.
 | [cpp-source-layout](cpp-source-layout/README.md) | Native bottom-up C++ source layout convention across all `people-post` repositories and migration order (accepted 2026-12-02) |
 | [mesh-node-boundary](mesh-node-boundary/README.md) | Where the code lives between the mesh and the serving node: mechanism in the mesh, running a service in pp-node, shared plumbing once (direction accepted, 2026-12-12) |
 | [node-services](node-services/README.md) | The services a network of nodes provides, from first principles: the grid, the four layers, groups by kind, banks (design) |
-| [repo-docs](repo-docs/README.md) | One doc system for every repository: where docs live, the layout, what happens when doc and code differ, and one agent guide per repository over a common one (accepted 2026-12-15; the common guide proposed) |
+| [repo-docs](repo-docs/README.md) | One doc system for every repository: where docs live, the layout, what happens when doc and code differ, and one agent guide per repository over a common one (accepted 2026-12-15) |
 | [traffic-classes](traffic-classes/README.md) | Classes for every byte a device sends, one scheduler per device across peers and paths, congestion control, relays with the same model (design accepted, 2026-12-10) |

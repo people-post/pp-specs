@@ -62,7 +62,7 @@ file once. Status in a guide goes stale; it has one home, `CURRENT_STATE.md`.
 ## RD005 — One common agent guide in pp-specs; rules bind, suggestions are defaults
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** [`agents/COMMON.md`](../../agents/COMMON.md) holds what is the same in every repository, in two parts.
 **Rules** hold everywhere: a repository may be stricter and never relaxes one. **Suggestions** are defaults: a
 repository may replace one by saying so in its `AGENTS.md`. Each `AGENTS.md` opens by pointing at the common guide and
@@ -109,7 +109,7 @@ where a difference costs most.
 ## RD009 — Projects are independent of each other in their documents
 
 **Date:** 2026-12-15  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-15)  
 **Decision:** A project is one change with an end, not an area. Each decision has one home; other projects cite it by
 id and never restate it. A project that changes an older decision writes its own entry naming the one it supersedes,
 and the older entry gets one line pointing at it. Dependence between projects is stated at the top of `DESIGN.md` and
