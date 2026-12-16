@@ -468,8 +468,8 @@ destroy on the owner's thread; no use after erase; observers do not own; stop an
 captures raw self goes through pp-cpp-common's `pp::Lifetime`. A repository keeps what is its own beside its code (its
 owners' threads, where the rules show up, its list of owners that capture raw self) and links to § 12 for the rules.  
 **Rationale:** The rules were written in the app's repository, and the repositories below it follow them: one cites
-them from its server code, which a lower repository may not do, and two keep a copy of their own. A rule every
-repository follows belongs where every repository may link. The type the last rule names is already in the lowest
+them from its server code, which a lower repository may not do, and another restates the first rule as a decision
+of its own. A rule every repository follows belongs where every repository may link. The type the last rule names is already in the lowest
 repository.  
 **Alternatives rejected:** a copy in each repository (they drift, and a reader cannot tell which one binds); the rules
 in pp-cpp-common beside `Lifetime` (six of the seven are about design, not about that type, and the convention's other
