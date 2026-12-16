@@ -47,6 +47,7 @@ All prefixed `pp-browser:`. The fields after the audience, in signing order:
 | `relay-api` | u8 op, timestamp, the op's fields (below) |
 | **`relay-invite-revoke`** (new, node relays) | account_id (the owner), invitee_account_id, u8 delete_mail, timestamp |
 | **`relay-receipt`** (new, a provider's registrar) | account_id, timestamp: renews the account's [provider receipt](PROVIDER_RECEIPT.md) |
+| **`relay-claim`** (proposed, an unclaimed node) | account_id, typed ML-DSA key (bytes), secret, certificate (bytes), timestamp: [CLAIM.md](CLAIM.md) |
 
 ### `relay-api` ops
 
@@ -75,6 +76,7 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 | `locker_get` (by locker id) | a stored locker record |
 | **`offers`** (new, node relays) | the owner's signed offers for this relay |
 | **`receipt-revoke`** (new) | takes a provider's signed receipt revoke ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)) |
+| **`claim_request`** (proposed, an unclaimed node) | its request card ([CLAIM.md](CLAIM.md)) |
 
 ## The order a relay checks a signed call
 
@@ -107,6 +109,7 @@ the code; the status says only its class.
 | `registration_mismatch`, `binding_mismatch` | 409 | The scope does not match |
 | `relay_identity_unavailable` | 503 | The relay cannot prove its identity now |
 | **`receipt_required`**, **`receipt_expired`**, **`invalid_receipt`**, **`receipt_revoked`**, **`invalid_revoke`** (new) | 403, 401, 401, 403, 400 | The provider receipt's: [PROVIDER_RECEIPT.md § Refusals](PROVIDER_RECEIPT.md#refusals) |
+| **`already_claimed`**, **`invalid_claim_secret`**, **`invalid_claim_certificate`** (proposed) | 409, 403, 400 | The claim's: [CLAIM.md § Refusals](CLAIM.md#refusals) |
 | **`busy`** (new) | 503 | The relay is full (a node relay past its limits, pp-node node-relay NR007): take nothing new there for a while; an answer may carry `retry_after_s` |
 
 The blob and file calls answer with their own codes (`FILE_TOO_LARGE`, `QUOTA_FILE_BYTES`, …): pp-dude
