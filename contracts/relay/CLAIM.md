@@ -106,8 +106,11 @@ certificate there is the one it signed (its relay id, its account as `owner`), t
 itself, from the claim code's `peer_id`, `addrs` and `relays` with that relay id, and carries on as above. Any other
 certificate means another account claimed the node first.
 
-- The app keeps the operator key as it keeps the account's other keys, and apart from the account key: the operator set
-  signs certificates, the account signs its card (NR011, NR012). One operator key may certify all of an account's nodes.
+- The operator key is apart from the account key: the operator set signs certificates, the account signs its card
+  (NR011, NR012). One operator key may certify all of an account's nodes. How the app makes it and keeps it is the
+  app's own: pp-dude derives it from the account's recovery seed (label `relay-operator`,
+  [`recovery_seed_vectors.json`](../../vectors/recovery_seed_vectors.json); own-node-screens ON008), so an account
+  restored on a new device still certifies its nodes; an account without a seed keeps a random key that has no backup.
 - The extension area carries later additions to the claim (non-critical, ignored by a node that does not know them).
 - Not claimed by this call: moving a node to another owner, or recovering one whose owner lost the app. Those are the
   operator's shell (`pp-node operator`) or a reset to first run (home-node HN003).

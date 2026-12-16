@@ -1,0 +1,46 @@
+{
+  "description": "A recovery seed's derivations (HKDF-SHA256, salt pp-browser-recovery-v1, one info label each; lengths 32, 64, 32, 32, 32): each label's output for fixed seeds, the seed's BIP-0039 phrase and the account the account-ml-dsa seed makes. Written by pp-cpp-core's recovery_seed_test.",
+  "version": 1,
+  "salt": "pp-browser-recovery-v1",
+  "cases": [
+    {
+      "name": "zeros",
+      "seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "derived_hex": {
+        "account-ml-dsa": "0a0a1eba94af84be6fb2a31e77ed86541d4fc6ce7e8fed142dea3bb0a6849bdf",
+        "account-ml-kem": "950db894480da7578a4d13956954c7842f7b7df660c3f64767a7df065604bf614207b7b9d0906c2e1a20641f63bec6814bf93de429ba9cbdbe97d9a62d8077ce",
+        "locker-key": "a902659c8070b2ad0d64fc45512fbe1d610ee07690ae30d1df8e866ac9b1c424",
+        "locker-signing": "0cd8a9269ec7bf6df8b47e4b636709c7f937cbd5af637a3cf7e826da074d5bd2",
+        "relay-operator": "d158d7ba1b76c9d3b8951f0e06cf27558146d101f80047f9ad54ca79ca1325be"
+      },
+      "account_id": "account:oNurptjkUw03Rmn4USJT7ArpZEx3DUaonxk9lZGIQV8"
+    },
+    {
+      "name": "0x42 repeated",
+      "seed_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+      "phrase": "drastic bamboo mountain loyal category cancel animal embark drastic bamboo mountain loyal category cancel animal embark drastic bamboo mountain loyal category cancel animal embark",
+      "derived_hex": {
+        "account-ml-dsa": "64c53e7747fed9af544f5c671ca2bc01a4cbdc6e6fc2f286a29e946f892824b4",
+        "account-ml-kem": "64d3d4d1acea8541bf3c1d0e56426200273fefa9ae003bd83e1fe7f42ef25026f5316572cd4002f50b4772107a5b53e00c6e8f5d5d4b250f49eec2497d9e3606",
+        "locker-key": "75228f69f1218bccd2132f966bd525d8057884fac39b6919edc40fe1caeee83b",
+        "locker-signing": "6b536c0ea4bcdd7965eef8dd9c9657ff9657c588c152ce60540be76bb36f832b",
+        "relay-operator": "6d44f69e2349a00e41263ce16f67e087151cef559217c8dece3368c8cd0db538"
+      },
+      "account_id": "account:alWfJwIEKPLkiJRpvOsltes0yx_ZtN4x8CfNuZ3zvjU"
+    },
+    {
+      "name": "00 01 … 1f",
+      "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "phrase": "abandon amount liar amount expire adjust cage candy arch gather drum bullet absurd math era live bid rhythm alien crouch range attend journey unaware",
+      "derived_hex": {
+        "account-ml-dsa": "916a35ddf1f0ae7e6a0a44651b8db052d9ca9f897539508988c7f96e1dbf18be",
+        "account-ml-kem": "9ceba55ef76c6a70b0aa6f452b61bf32f8490794bba2726917c8330af21c30a8208663bae564944d74ff3e9e81e937ffacea6c7ee6741e49308a96e51cedeba0",
+        "locker-key": "c35bb509e880990d1cff71a6f3cb12480a2776aab4151067d4d78aac84453cf2",
+        "locker-signing": "7a039d295e2adf20fc27beada218702a27e793beb0d3d99f1f1adecf29d57b67",
+        "relay-operator": "10eb1ef5fb8fbcf7267611082ecb6355fcd457cb3c140cbc0f5af479d9009bd8"
+      },
+      "account_id": "account:IjF55DMfcZanYV8mmYtw1RqluugQpCwCKcxOExnvuXg"
+    }
+  ]
+}
