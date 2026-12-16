@@ -80,6 +80,10 @@
       "imported_from": "pp-browser:capabilities/net/src/lib/net/tests/data/relay_certificate_vectors.json"
     },
     {
+      "file": "recovery_seed_vectors.json",
+      "sha256": "fd1caae47f608a084c4e566a968a1443997a96efe4e726d160fb20ebe9ddaae1"
+    },
+    {
       "file": "relay_certificate_v2_vectors.json",
       "sha256": "cfbbf7d5fcd48b19eb4aa0d855ec7bfdb89c1f0b14c17bf17c718e5cb8d76a0d"
     },
