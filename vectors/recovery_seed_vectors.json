@@ -1,5 +1,5 @@
 {
-  "description": "A recovery seed's derivations (HKDF-SHA256, salt pp-browser-recovery-v1, one info label each; lengths 32, 64, 32, 32, 32): each label's output for fixed seeds, the seed's BIP-0039 phrase and the account the account-ml-dsa seed makes. Written by pp-cpp-core's recovery_seed_test.",
+  "description": "A recovery seed's derivations (HKDF-SHA256, salt pp-browser-recovery-v1, one info label each; lengths 32, 64, 32, 32, 32): each label's output for fixed seeds, the seed's BIP-0039 phrase and the account the account-ml-dsa seed makes. The relay-operator label (one operator key for all of an account's nodes) is used by no app: each node's operator key is in relay_operator_per_node (info relay-operator: and the node's PeerId as a claim code carries it, 32 bytes). Written by pp-cpp-core's recovery_seed_test.",
   "version": 1,
   "salt": "pp-browser-recovery-v1",
   "cases": [
@@ -41,6 +41,29 @@
         "relay-operator": "10eb1ef5fb8fbcf7267611082ecb6355fcd457cb3c140cbc0f5af479d9009bd8"
       },
       "account_id": "account:IjF55DMfcZanYV8mmYtw1RqluugQpCwCKcxOExnvuXg"
+    }
+  ],
+  "relay_operator_per_node": [
+    {
+      "name": "0x42 repeated, node A",
+      "seed_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+      "peer_id": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "info": "relay-operator:QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "operator_seed_hex": "ca565408cc68c01b1872ac4aa6dac0d733bab2c403c6a4e68e55df9592a9afe5"
+    },
+    {
+      "name": "0x42 repeated, node B",
+      "seed_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+      "peer_id": "QmZyhSEd95N31Az5Fvr9ZJ9Ugarzy5B1pbFfuUXtxEC9Cv",
+      "info": "relay-operator:QmZyhSEd95N31Az5Fvr9ZJ9Ugarzy5B1pbFfuUXtxEC9Cv",
+      "operator_seed_hex": "164cc2c32dd552c75e67642f296639082be0bf03456cee83881f83106de28cb4"
+    },
+    {
+      "name": "00 01 … 1f, node A",
+      "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "peer_id": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "info": "relay-operator:QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "operator_seed_hex": "3f097c8723c05d437f063ee660efe86c5300b250e35f9664116bbbd26c0a428a"
     }
   ]
 }

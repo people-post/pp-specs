@@ -81,7 +81,7 @@
     },
     {
       "file": "recovery_seed_vectors.json",
-      "sha256": "fd1caae47f608a084c4e566a968a1443997a96efe4e726d160fb20ebe9ddaae1"
+      "sha256": "6532c7f91f04a9489984e484daa9a1fa2ad1cc6208b268fc7c31cec40262dd6c"
     },
     {
       "file": "relay_certificate_v2_vectors.json",
