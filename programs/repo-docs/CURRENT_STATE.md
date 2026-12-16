@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-16
 
-The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done in every repository listed below but pp-cpp-comms and pp-specs.
+The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done in every repository listed below but pp-specs.
 
 ## Where each repository stands
 
@@ -19,7 +19,7 @@ Read from each repository's `main` on 2026-12-16; a repository whose step 1 is d
 | pp-cpp-mesh | yes | flat, 6 files, and `contracts/` | at the root | done ([#72](https://github.com/people-post/pp-cpp-mesh/pull/72)) | | |
 | pp-cpp-core | yes | flat, 6 files | none | done ([#61](https://github.com/people-post/pp-cpp-core/pull/61)) | | |
 | pp-cpp-ui | yes | flat, 9 files | none | done ([#50](https://github.com/people-post/pp-cpp-ui/pull/50)) | | |
-| pp-cpp-comms | no | 2 files and `architecture/` | under `docs/projects/` | | | |
+| pp-cpp-comms | yes | 2 files and `architecture/` | at the root | done ([#73](https://github.com/people-post/pp-cpp-comms/pull/73)) | | |
 | pp-ledger | yes | tiers | at the root | done ([#222](https://github.com/people-post/pp-ledger/pull/222)) | | |
 | pp-ledger-apps | yes | flat, 6 files, and `guides/` | at the root | done ([#44](https://github.com/people-post/pp-ledger-apps/pull/44)) | | |
 | pp-node | yes | flat, 4 files, and `services/` | at the root | done ([#85](https://github.com/people-post/pp-node/pull/85)) | | |
