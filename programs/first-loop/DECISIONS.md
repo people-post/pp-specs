@@ -56,6 +56,7 @@ connect.
 **Decision:** The reference in a transfer names the payer's account, the node and the period, and carries the payer's
 account signature over them. The node credits a transfer only with a valid reference for itself, and records each
 transfer so that it counts once. The reference's bytes are a contract in this repository.  
+**Superseded in part by:** FL011 (proposed), for the form of the reference. That each transfer counts once stays.  
 **Rationale:** A transfer is public. Without the signature, anyone could point at another person's payment and claim
 its credit. Naming the node stops one payment being shown to two nodes.  
 **Alternatives rejected:** paying from a ledger key bound in the account's card (it needs the card binding and a
@@ -124,3 +125,23 @@ identity, so that image would also need its own update channel, a signing key an
 program leaves out. A container has none of that: the server's "update" brings the new version and keeps the data.  
 **Cost:** the first owners are fewer. Whether the box is the real barrier is one of the things walking the loop will
 show.
+
+## FL011 — The reference is a short id the node issued; the signed request stays off the ledger
+
+**Date:** 2026-12-16  
+**Status:** Proposed  
+**Decision:** The friend's app asks the node for a quote in a call signed by the friend's account. The node answers
+with a random reference it keeps for that account, the ledger account to pay, the amount and an end time. The transfer
+carries only the reference. The node credits the account it issued the reference to. Transfers for one reference add
+up, each counts once, and a late payment is still counted for 7 days. The bytes are the contract
+[Paying a relay](../../contracts/relay/PAYMENT.md).  
+**Supersedes:** FL005's form of the reference (the payer's account and its signature inside the transfer). FL005's
+aim stays: nobody can claim another person's payment.  
+**Rationale:** Writing the contract showed two faults in FL005's form. An account's signature is several kilobytes,
+far more than a payment reference should put on a ledger. And the ledger is public: a reference naming the account
+would tell everyone which account pays which node. A reference the node issues over a signed call gives the same
+guarantee, since it pays only for the account it was issued to, and the ledger learns nothing about that account.  
+**Cost:** one more call before paying, and the node keeps a small table of open quotes, bounded per account and in
+all.  
+**Alternatives rejected:** FL005's form (above); a reference the app chooses and registers with the node afterwards
+(the node would have to accept a claim on a payment already made, which is the lifting FL005 set out to prevent).

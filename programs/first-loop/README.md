@@ -1,6 +1,7 @@
 # The first loop
 
-**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL010).
+**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL010); FL011, the form of the payment
+reference, proposed.
 Order: [PHASES.md](PHASES.md). What is built: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** pp-node, pp-dude, pp-ledger, pp-ledger-apps, and the mesh for reachability  
 **Builds on:** pp-node [node-relay](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md)
@@ -84,24 +85,28 @@ assistant. The loop makes messages independent of it, not everything. Each of th
 
 A plain ledger transfer, paid ahead for a period (FL002). No bank, no hold and no promise.
 
-1. **The price.** The node states a price for a registration period (an amount for 30 days) with its other terms. The
-   owner sets it. A price of zero keeps today's behaviour: an invite is enough.
-2. **The reference.** The friend's app makes a payment reference: it names the friend's account, the node and the
-   period, and is signed by the friend's account key, so nobody can claim someone else's payment (FL005). Its bytes
-   become a contract in [`contracts/`](../../contracts/README.md) when the payment phase starts.
-3. **Paying.** The friend's app shows what to pay: the amount, the owner's ledger account and the reference, as text
-   and as a QR code. The ledger wallet app scans it and sends a plain transfer carrying the reference (FL003). The chat
-   app holds no ledger key in this loop.
-4. **Seeing it.** The node watches its own ledger account for finalized transfers. A transfer with a valid reference
-   adds to that account's credit at the node, and each transfer counts once.
-5. **Admission.** A registration or a renewal is extended by what was paid. Without credit the node refuses with
-   "payment required" and its price.
+The bytes are the contract [Paying a relay](../../contracts/relay/PAYMENT.md).
+
+1. **The price.** The node states a price for a registration period (an amount for 30 days). The owner sets it, and
+   gives the node the ledger account to be paid at. A price of zero keeps today's behaviour: an invite is enough. The
+   node holds no ledger key and no money.
+2. **The quote.** The friend's app asks the node for a quote, in a call signed by the friend's account. The node
+   answers with where to pay, how much, when the quote ends, and a short random reference it keeps for that account
+   (FL011).
+3. **Paying.** The friend's app shows the quote as a payment request, as text and as a QR code. The ledger wallet app
+   takes it and sends a plain transfer that carries only the reference (FL003). The chat app holds no ledger key in
+   this loop, and the friend's account never appears on the ledger.
+4. **Seeing it.** The node reads final transfers to the owner's ledger account. A transfer with a reference the node
+   issued adds to that quote; transfers add up, and each counts once.
+5. **Admission.** When the quote is paid, the friend's paid time moves forward, and a registration or a renewal runs
+   inside it. Without paid time the node refuses with "payment required" and its price.
 
 What this payment does not give, said plainly (FL006):
 
 - **No refund.** If the node disappears, the period paid for is lost. The loss is bounded by one period's price.
 - **No metering.** A price per period, not per minute or per message.
-- **No privacy.** The transfer is public and links the friend's ledger account to the owner's.
+- **No privacy.** The transfer is public and links the friend's ledger account to the owner's. It does not name the
+  friend's account in the app, but the owner's node learns which ledger account paid for it.
 
 Those three are what the [bank](../bank/README.md) is for (BA009, holds for metering). It is built when a paying use
 needs it, not before.
