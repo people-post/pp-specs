@@ -100,17 +100,28 @@ Then it installs the certificate, spends the secret and keeps `account_id` as it
 relay id to the account card's `owned_relays` ([CARD_ENTRIES.md](CARD_ENTRIES.md)), which completes the account's half
 of ownership. Then it registers as the owner, with no invite (NR008).
 
+After a claim takes, the node starts serving as the claimed relay. Until it does (about a second), its other calls may
+be refused `busy` with `retry_after_s`, and the app retries. `relay_identity` answers with the new certificate
+throughout.
+
 **A lost answer.** The node installs the certificate and spends the secret before it answers, so an app that sent
 `claim` and got no answer may find, on retrying, `already_claimed`. It then calls `relay_identity`: when the
 certificate there is the one it signed (its relay id, its account as `owner`), the claim took. The app builds the link
 itself, from the claim code's `peer_id`, `addrs` and `relays` with that relay id, and carries on as above. Any other
 certificate means another account claimed the node first.
 
+- **One operator key, one node.** A relay id is its founding operator set's hash, so a key that claimed a second node
+  would found the same relay twice: two certificates at the same sequence for one relay id, which readers refuse. A
+  node cannot see this, so it is the claimer's rule: it makes a new operator key for every node it claims.
 - The operator key is apart from the account key: the operator set signs certificates, the account signs its card
-  (NR011, NR012). One operator key may certify all of an account's nodes. How the app makes it and keeps it is the
-  app's own: pp-dude derives it from the account's recovery seed (label `relay-operator`,
-  [`recovery_seed_vectors.json`](../../vectors/recovery_seed_vectors.json); own-node-screens ON008), so an account
-  restored on a new device still certifies its nodes; an account without a seed keeps a random key that has no backup.
+  (NR011, NR012). How the app makes it and keeps it is the app's own. pp-dude derives it from the account's recovery
+  seed and the PeerId the node has when it is claimed (HKDF info `relay-operator:` and the PeerId's text;
+  [`recovery_seed_vectors.json`](../../vectors/recovery_seed_vectors.json); own-node-screens ON008, ON009).
+- **After a restore** on a new device, the app derives a node's operator key again once it knows the node's PeerId:
+  from the address hints of the account card's `amp_relays` entry when it has them
+  ([CARD_ENTRIES.md](CARD_ENTRIES.md)), else from the node's link, which the owner adds again from the node's status
+  page. The key proves itself: its operator set's hash must be a relay id in the card's `owned_relays`. An account
+  without a recovery seed keeps a random key for each node, which has no backup.
 - The extension area carries later additions to the claim (non-critical, ignored by a node that does not know them).
 - Not claimed by this call: moving a node to another owner, or recovering one whose owner lost the app. Those are the
   operator's shell (`pp-node operator`) or a reset to first run (home-node HN003).
