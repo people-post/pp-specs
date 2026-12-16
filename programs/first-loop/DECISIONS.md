@@ -130,18 +130,28 @@ show.
 
 **Date:** 2026-12-16  
 **Status:** Proposed  
-**Decision:** The friend's app asks the node for a quote in a call signed by the friend's account. The node answers
-with a random reference it keeps for that account, the ledger account to pay, the amount and an end time. The transfer
-carries only the reference. The node credits the account it issued the reference to. Transfers for one reference add
-up, each counts once, and a late payment is still counted for 7 days. The bytes are the contract
-[Paying a relay](../../contracts/relay/PAYMENT.md).  
+**Decision:**
+- **The price is the owner's signed offer** (node-relay NR011's record, its price above zero for the first time),
+  with one new entry naming the ledger network and the account to pay. The owner's app signs it and hands it to the
+  node. The node cannot change the price or where the money goes, and the friend's app checks both.
+- **The quote.** The friend's app asks the node for a quote in a call signed by the friend's account. The node
+  answers with a random reference it keeps for that account, the ledger account to pay, the amount and an end time.
+- **The transfer carries only the reference.** The node credits the account it issued the reference to. Transfers
+  for one reference add up, each counts once, and a late payment is still counted for 7 days.
+- **Paying buys time, not entry.** A friend needs the owner's invite as today (NR008), and paid time as well when the
+  node has a price. Paying as a way to get an invite stays with offers to anyone, later.
+
+The bytes are the contract [Paying a relay](../../contracts/relay/PAYMENT.md).  
 **Supersedes:** FL005's form of the reference (the payer's account and its signature inside the transfer). FL005's
 aim stays: nobody can claim another person's payment.  
 **Rationale:** Writing the contract showed two faults in FL005's form. An account's signature is several kilobytes,
 far more than a payment reference should put on a ledger. And the ledger is public: a reference naming the account
 would tell everyone which account pays which node. A reference the node issues over a signed call gives the same
 guarantee, since it pays only for the account it was issued to, and the ledger learns nothing about that account.  
+The price already had a signed home in the offer, so no new setting is needed, and a node that is broken into
+cannot send friends' money elsewhere.  
 **Cost:** one more call before paying, and the node keeps a small table of open quotes, bounded per account and in
-all.  
+all. An app from before this shows a plain failure when it registers with a priced node, so an owner who sets a price
+shuts out friends who have not updated. A node is free until its owner sets a price.  
 **Alternatives rejected:** FL005's form (above); a reference the app chooses and registers with the node afterwards
 (the node would have to accept a claim on a payment already made, which is the lifting FL005 set out to prevent).

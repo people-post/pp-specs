@@ -87,23 +87,23 @@ A plain ledger transfer, paid ahead for a period (FL002). No bank, no hold and n
 
 The bytes are the contract [Paying a relay](../../contracts/relay/PAYMENT.md).
 
-1. **The price.** The node states a price for a registration period (an amount for 30 days). The owner sets it, and
-   gives the node the ledger account to be paid at. A price of zero keeps today's behaviour: an invite is enough. The
-   node holds no ledger key and no money.
+1. **The price.** The owner's app signs an offer for the node: a price for 30 days and the ledger account to be paid
+   at. The node serves it and cannot change it. No offer, or a price of zero, keeps today's behaviour: an invite is
+   enough. The node holds no ledger key and no money.
 2. **The quote.** The friend's app asks the node for a quote, in a call signed by the friend's account. The node
    answers with where to pay, how much, when the quote ends, and a short random reference it keeps for that account
-   (FL011).
+   (FL011). The app checks the quote against the owner's offer.
 3. **Paying.** The friend's app shows the quote as a payment request, as text and as a QR code. The ledger wallet app
    takes it and sends a plain transfer that carries only the reference (FL003). The chat app holds no ledger key in
    this loop, and the friend's account never appears on the ledger.
 4. **Seeing it.** The node reads final transfers to the owner's ledger account. A transfer with a reference the node
    issued adds to that quote; transfers add up, and each counts once.
 5. **Admission.** When the quote is paid, the friend's paid time moves forward, and a registration or a renewal runs
-   inside it. Without paid time the node refuses with "payment required" and its price.
+   inside it. Without paid time the node refuses with "payment required". The invite is still needed, as today.
 
 What this payment does not give, said plainly (FL006):
 
-- **No refund.** If the node disappears, the period paid for is lost. The loss is bounded by one period's price.
+- **No refund.** If the node disappears, the time paid for is lost. The loss is bounded by what was paid ahead.
 - **No metering.** A price per period, not per minute or per message.
 - **No privacy.** The transfer is public and links the friend's ledger account to the owner's. It does not name the
   friend's account in the app, but the owner's node learns which ledger account paid for it.

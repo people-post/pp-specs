@@ -75,6 +75,7 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 | `mesh_nodes` | the mesh directory's node list |
 | `locker_get` (by locker id) | a stored locker record |
 | **`offers`** (new, node relays) | the owner's signed offers for this relay |
+| **`offer-set`** (new, proposed, node relays) | takes the owner's signed offer ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)) |
 | **`receipt-revoke`** (new) | takes a provider's signed receipt revoke ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)) |
 
 ## The order a relay checks a signed call

@@ -4,24 +4,44 @@
 sign version 4 and a new text form at version 1. Their bytes freeze when their first implementation publishes its
 vector file here.
 
-How an account pays a relay's provider for a registration period: the account asks the relay for a **quote**, a
-wallet pays it with a plain ledger transfer that carries the quote's **reference**, and the relay extends the
-account's admission when it sees the transfer final. Nothing here needs a bank or a ledger program.
+How an account pays a relay's provider for registration time: the provider's signed **offer** states the price and
+the ledger account to pay, the account asks the relay for a **quote**, a wallet pays it with a plain ledger transfer
+that carries the quote's **reference**, and the relay extends the account's paid time when it sees the transfer final.
+Nothing here needs a bank or a ledger program.
 
 - **The signed part stays off the ledger.** The ledger sees one account paying another, with a short random
   reference. It never sees the paying account's Account ID.
 - **Nobody can claim another's payment.** A reference pays only for the account the relay issued it to.
 - **The relay holds no money and no ledger key.** The transfer goes to the provider's own ledger account.
+- **The relay cannot change the price or where the money goes.** Both are signed by the provider in the offer, and the
+  app checks every quote against it.
+
+## The price
+
+The price is the provider's offer for the relay ([NODE_RELAY_RECORDS.md § Offer](NODE_RELAY_RECORDS.md#offer)):
+
+- `price.amount_minor` for one `period`, in `pp_credit`. One `pp_credit` minor unit is one smallest unit of the
+  ledger's native token ([node-services](../../programs/node-services/DECISIONS.md) NS009), so the amount is paid as
+  it is written. `month` is 30 days.
+- The offer's `pay_to` entry names the ledger network and the provider's account on it.
+- A relay with no offer, or an offer whose price is 0, is **free**: nothing here applies, and an invite is enough, as
+  before this contract.
+
+The owner's app signs the offer and gives it to the relay
+([§ Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)). Changing the price or the account is
+signing a new offer.
 
 ## The flow
 
-1. The app sends `relay-pay-quote` to the relay, signed by the account ([§ The quote call](#the-quote-call)).
-2. The relay answers with a quote: where to pay, how much, the reference, and when the quote ends.
-3. The app shows the quote as a payment request ([§ The payment request](#the-payment-request)). A wallet sends the
+1. The app reads the relay's offer (`offers`) and checks its signature against the relay's owner.
+2. The app sends `relay-pay-quote` to the relay, signed by the account ([§ The quote call](#the-quote-call)).
+3. The relay answers with a quote: where to pay, how much, the reference, and when the quote ends. The app checks it
+   against the offer.
+4. The app shows the quote as a payment request ([§ The payment request](#the-payment-request)). A wallet sends the
    transfer.
-4. The relay sees the transfer final on the ledger and credits the account
-   ([§ What the relay counts](#what-the-relay-counts)).
-5. The app registers or renews as today. The admission now runs until the paid time, and receipts are issued inside it
+5. The relay sees the transfer final on the ledger and credits the account
+   ([§ What the relay counts](#what-the-relay-counts)). The app learns it by asking for the status.
+6. The app registers or renews as today. Receipts are issued inside the paid time
    ([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md)).
 
 ## The quote call
@@ -33,33 +53,45 @@ A signed call ([PROTOCOL.md § Signed calls](PROTOCOL.md#signed-calls)) with its
 | `pp-browser:relay-pay-quote` | typed ML-DSA key (bytes), u64 periods, timestamp |
 
 - The account is the Account ID of the key in the call, as in `relay-register`: the payer need not be registered yet.
-- `periods` is 1 to 12. The relay refuses 0 and more than it allows (`invalid_request`).
-- The relay answers only an account it would admit but for payment: one with a usable invite from the provider, or one
-  already registered. Others get `invite_required`.
+- **`invite`** goes in the body beside the signed fields, as in `register/finish`. It is not signed by the call: it
+  signs itself, and the relay checks it as at registration
+  ([NODE_RELAY_RECORDS.md § Invite](NODE_RELAY_RECORDS.md#invite)). The relay answers an account that is registered
+  with it or that sends a usable invite. Others get `invite_required`.
+- **`periods` 1 to 12 asks for a quote.** If the account has a quote for the same `periods` that is `pending`, has not
+  ended, and was made under the offer now in force, the relay returns that one. Otherwise it makes a new one. That is
+  also how more time is bought after a quote was credited or has ended.
+- **`periods` 0 asks for the status** and makes nothing: the answer is the account's newest kept quote, or no quote
+  fields when it has none.
+- More than 12 is refused (`invalid_request`).
 
 The answer:
 
 | Field | What |
 |-------|------|
 | `schema_version` | 1 |
-| `state` | `free`, `pending`, `credited` or `expired` |
-| `network` | The ledger network's id: the wallet must pay on this network |
-| `pay_to` | The provider's ledger account, by its id: never a name that could later point at another account |
-| `amount` | What the quote costs, a decimal string in the native token's smallest unit |
+| `state` | `free`, `none`, `pending`, `credited` or `expired` |
+| `paid_until` | Unix milliseconds: the account's paid time today, or 0. Always present |
+| `network` | The ledger's `networkId`, from the offer's `pay_to` |
+| `pay_to` | The provider's ledger account number, a decimal string, from the offer's `pay_to` |
+| `amount` | What the quote costs: `periods` × the offer's price, a decimal string in the native token's smallest unit |
 | `received` | The sum of the counted transfers so far, same form |
-| `periods`, `period_s` | The periods bought and one period's length in seconds |
+| `periods` | The periods the quote buys |
 | `reference` | The transfer's `meta`, exactly ([§ The reference](#the-reference)) |
-| `expires_at` | Unix seconds: when the quote ends |
-| `paid_until` | Unix seconds: the account's paid time today, or 0 |
+| `expires_at` | Unix milliseconds: when the quote ends |
 
-- **`free`:** the relay's price is zero. No other field but `paid_until` is present, and registering needs no payment.
-- **The call is also the status.** While a quote is `pending` and not ended, asking again for the same `periods`
-  returns the same quote with its `received` so far. A request for other `periods` makes a new quote; the earlier
-  reference is still counted until its own keep time ends.
-- **A quote keeps what it said.** Its `pay_to`, `amount` and `period_s` do not change if the provider later changes its
-  account or its price; the relay counts transfers to the quote's own `pay_to` for as long as it keeps the reference.
+- **`free`:** the relay is free, or the account is the provider's own. Only `schema_version`, `state` and `paid_until`
+  are present.
+- **`none`:** the status of an account with no kept quote. The same three fields.
+- **A quote keeps what it said.** Its `pay_to`, `amount` and `periods` do not change if the provider later signs a new
+  offer. The relay counts transfers to the quote's own `pay_to` for as long as it keeps the reference, so money sent
+  to an earlier quote is not lost.
+- **The app checks the quote against the offer** before showing it: `network` and `pay_to` equal the offer's, and
+  `amount` is `periods` × its price. If they differ it reads the offer again once, then asks again; a quote that still
+  differs is not shown. A quote returned as the status may be from an earlier offer: the app shows what it received,
+  and offers payment only on a quote that matches.
 - **Bounds.** A relay keeps at most 4 references per account and a relay-wide number it chooses; past either it
   answers `busy`. A quote lasts at least 1 hour and at most 7 days. Ended quotes are dropped after the keep time below.
+- Times are in milliseconds, as in the node relay's records.
 
 ## The reference
 
@@ -86,60 +118,89 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 | `reference` | yes | The quote's `reference` |
 | `expires_at` | yes | The quote's `expires_at` |
 
-Unknown keys are ignored. A wallet shows all five to the person before sending, refuses a request for another network,
-and sends a plain transfer in the native token to `pay_to` for `amount` with `meta` set to `reference`. It should set
-the transfer's latest valid time to `expires_at`, so the ledger itself refuses a payment made too late.
+Unknown keys are ignored. A wallet:
+
+- **Pays only on a network it already holds.** It refuses a request unless it has a pinned network card with that
+  `networkId`. The string alone does not prove a network: two unrelated ledgers can choose the same one.
+- **Shows all five fields and the fee** before sending. The ledger's fee is paid on top: the person pays `amount`
+  plus the fee. The app's "what you will pay" says so too.
+- **Sends one kind of record:** a `T_DEFAULT` transfer of the native token (`tokenId` 0) to account `pay_to`, for
+  `amount`, with `meta` set to `reference` and nothing else. `pay_to` is an account number, never a domain: a domain
+  names an account through an assignment that can change.
+- **Ends the record's validity by `expires_at`.** Every transfer carries a validity window, and a network bounds how
+  long it may be (a day by default, less than a quote can last). The wallet sets the window's end to
+  `min(expires_at, the window's start + the network's maximum)`, so the ledger itself refuses a payment made too late.
+- **Resends the same record.** A retry keeps the first try's idempotent id and window, so the ledger refuses it as a
+  duplicate and the person does not pay twice.
 
 ## What the relay counts
 
 A transfer counts for a reference when all of these hold:
 
-1. It is final on the ledger.
-2. It is a plain transfer in the native token to the quote's `pay_to`.
+1. It is final on the ledger. The relay follows blocks in order and counts only up to the final height.
+2. It is a `T_DEFAULT` transfer of the native token (`type: "transfer"`, `tokenId: "0"` in the ledger's service API)
+   to the quote's `pay_to`. A record that opens an account does not count, though it also moves native funds and
+   carries a `meta`.
 3. Its `meta` equals a reference the relay still keeps, byte for byte.
-4. The relay has not counted it before. A transfer is named by its block height and its index in the block.
+4. The relay has not counted it before. A transfer is named by its block height and its index in the block, on one
+   network: the relay keeps what it counted per `networkId` and genesis.
 
 Then:
 
 - **Transfers add up.** The amounts of a reference's counted transfers are summed. When the sum reaches the quote's
-  `amount`, the account is credited once: its paid time moves forward by `periods × period_s`, from now or from its
+  `amount`, the account is credited once: its paid time moves forward by `periods` × 30 days, from now or from its
   present paid time, whichever is later. A short payment is completed by a second transfer with the same reference.
-- **Late is still paid.** A reference is kept, and counted at its quoted amount, for 7 days after `expires_at`. The
-  provider has the money either way.
+- **Late is still paid.** A reference is kept, and counted at its quoted amount, for 7 days after `expires_at`. A
+  wallet that follows this contract cannot pay late, and a transfer included in time is final well within the 7 days,
+  so the time covers a relay that was off or behind, and a wallet that set a longer window.
 - **What is not credited is not returned.** An amount past the quote's, a transfer after the reference is credited or
   dropped, and a transfer with an unknown reference stay with the provider. The app says so before the person pays.
 - **The relay's view of the ledger.** A relay reads final transfers through a ledger node its operator trusts, with
-  the network's genesis pinned. A wrong view can credit what was not paid (the provider's loss) or miss a payment (the
-  payer's, bounded by one quote; the transfer itself stays provable on the ledger).
+  the network's `networkId` and genesis pinned. A wrong view can credit what was not paid (the provider's loss) or
+  miss a payment (the payer's, bounded by one quote; the transfer itself stays provable on the ledger).
+- **When the relay stops.** It makes no quote and credits nothing, and answers `payment_unavailable`, while any of
+  these holds: it has no ledger node to read; the node serves another network or genesis than the offer's and the
+  pin; the ledger's service reports that its history is in doubt (a rewind at or below a final height, two histories,
+  a takeover in progress); or the `pay_to` account does not exist on the ledger. A ledger account whose own renewal
+  goes unpaid is ended and then refuses transfers, so the provider must keep it alive.
 
 ## Registering with a priced relay
 
-- `register` and the receipt's renewal on a relay whose price is not zero need paid time: the admission's end is the
-  earlier of the invite's and the paid time.
-- Without paid time they are refused with `payment_required` (402), new for these calls. The answer carries the
-  price: `{ amount, period_s }`, as in a quote. The app then asks for a quote.
+- **Paid time is one more condition.** On a relay whose offer has a price, `register` and the receipt's renewal need
+  paid time as well as what they need today. A receipt's end never passes the paid time. Nothing about invites
+  changes: an invite that has ended or was revoked ends the registration as before, paid time or not
+  ([§ What this does not give](#what-this-does-not-give)).
+- Without paid time they are refused with `payment_required` (402), new for these calls. The app then reads the offer
+  and asks for a quote.
 - The provider's own account pays nothing.
+- **Apps from before this contract** know `payment_required` only on `send`. On `register` they show a plain failure,
+  so pricing a relay shuts them out of registering with it until they update. A relay is free until its owner signs
+  an offer with a price.
 
 ## Refusals
 
 | Code | Status | Meaning; what the client does |
 |------|--------|-------------------------------|
-| `invite_required` | 403 | (quote) No usable invite and not registered: nothing to pay for |
+| `invite_required` | 403 | (quote) Not registered and no usable invite: nothing to pay for |
 | `payment_required` | 402 | (register, receipt) The relay has a price and the account has no paid time: ask for a quote |
-| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now: no ledger account is set, or it cannot read the ledger. Try later |
+| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later |
 | `busy` | 503 | Too many references kept |
 | `invalid_request` | 400 | `periods` out of range |
 
 ## What this does not give
 
-- **No refund.** A relay that disappears keeps what was paid. The loss is bounded by the periods bought.
+- **No refund.** A relay that disappears keeps what was paid, and so does an owner who revokes a paying friend's
+  invite. The loss is bounded by the periods bought.
 - **No metering.** A price per period, not per message or per minute.
 - **No privacy on the ledger.** The transfer is public and links the payer's ledger account to the provider's. It does
   not name the paying Account ID. The relay's provider does learn which ledger account paid for which Account ID.
+- **No payment as a way in.** Paying does not get an invite: the offer is to friends, who hold one. Offers to anyone,
+  where paying is what admits, come later (node-relay NR011).
 
-Those are the [bank](../../programs/bank/README.md)'s to give (BA009), when a use needs them.
+Refunds, metering and privacy are the [bank](../../programs/bank/README.md)'s to give (BA009), when a use needs them.
 
 ## Vector cases
 
 Written by the first implementation, as `relay_pay_vectors.json`: the signed bytes of `relay-pay-quote`; a reference
-and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one for another network refused.
+and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one for another network refused; an
+offer with a price and a `pay_to` entry, a quote that matches it and one that does not.

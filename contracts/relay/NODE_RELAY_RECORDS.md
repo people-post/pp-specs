@@ -19,6 +19,7 @@ Proven both ways; both halves must agree:
 |------|----------|------|---------|-------|
 | `0x0004` | no | `owner` | relay certificate | `LenUtf8 provider id` (`account:…`) |
 | `0x0005` | — | `authority` | invite, offer, revoke, [provider receipt and its revoke](PROVIDER_RECEIPT.md#who-signs) (reserved) | reserved for an organisation's chain of authority; defined with organisation accounts |
+| `0x0006` | no | `pay_to` | offer (proposed) | `LenUtf8 networkId ‖ u64 account number`: where a priced offer is paid ([PAYMENT.md](PAYMENT.md)) |
 
 The operator set signs the certificate; the owner's account signs its card: a relay's operator key is never the
 owner's account key.
@@ -90,6 +91,24 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   u64 in the signed bytes and JSON integers in the record, so 0 to 2⁶³ − 1 (the JSON form's integers are i64: a larger
   value is not written, and is refused when read). They are plain JSON numbers, never strings, fractions or exponents,
   and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
-- `price_minor` is 0 for now. A later paid offer is settled by the pricing project's payment promise, whose
-  `service_ref` names the offer (`offer:<relay id>:<issued_at>`); settling it gets the payer an invite.
+- `price_minor` is 0 on every relay today. **Proposed** (first-loop FL011): an offer to friends with a price above 0
+  is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and carries
+  a `pay_to` entry (`0x0006`) in its extension area: the ledger's `networkId` (1 to 256 bytes, no control character)
+  and the provider's account number on it. The entry is not critical: a reader from before it sees the price and
+  nowhere to pay. A relay refuses a priced offer without the entry, or with `period` `none`.
+- Later, an offer to anyone is settled by the pricing project's payment promise, whose `service_ref` names the offer
+  (`offer:<relay id>:<issued_at>`); settling it gets the payer an invite.
 - The limits are the relay's NR007 settings, so a recipient's app can say how long its relay keeps mail.
+
+### Giving a relay its offer
+
+**Proposed** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned call: over
+Amp `op: "offer-set"`, the body the offer's JSON. The offer signs itself, as a
+[receipt revoke](PROVIDER_RECEIPT.md#revoke) does.
+
+- The relay takes an offer for its own relay id, whose provider is its `owner`, signed by the provider's key, with
+  `issued_at` at most 5 minutes ahead of its clock and later than the `issued_at` of the offer it holds for the same
+  `who`. It then serves the new one in `offers`, and the old one is gone.
+- The offer it already holds, sent again, is answered as taken. An older one, or any it would not take, is refused
+  (`invalid_request`), so nobody can put an earlier price back.
+- A relay holds one offer per `who`. With none, it is free and `offers` answers an empty list.
