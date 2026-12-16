@@ -1,8 +1,8 @@
 # The first loop — current state
 
-**As of:** 2026-12-15
+**As of:** 2026-12-16
 
-The design is accepted (FL001–FL010). The designs of the first three phases are written and accepted (2026-12-15):
+The design is accepted (FL001–FL011). The designs of the first three phases are written and accepted (2026-12-15):
 pp-node's home-node, pp-cpp-mesh's home-reach, and pp-dude's screens. Nothing is built yet.
 
 The rows below are what each repository's maintainers reported on 2026-12-15, corrected by what the phase designs
@@ -17,5 +17,6 @@ found; each phase checks its row against the code when it starts.
 ## Next
 
 1. fl1 and fl2 are built; fl3 follows in the mesh's next two releases.
-2. The three contracts are written with their phases: the claim (fl2), the link with relay names (fl3), the payment
-   reference (fl4).
+2. The three contracts are written and accepted (2026-12-16): the
+   [claim](../../contracts/relay/CLAIM.md) (fl2), the [link](../../contracts/relay/LINK.md) with relay names (fl3),
+   and [paying a relay](../../contracts/relay/PAYMENT.md) (fl4). None is built yet.
