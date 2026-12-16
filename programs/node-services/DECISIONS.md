@@ -304,7 +304,7 @@ already anticipate its "VPN client". Its defaults:
 2. **An L4 proxy, not an L3 tunnel.** Each TCP connection is its own Amp stream and each UDP flow its own datagrams;
    the egress opens plain sockets for them. Amp's datagram is at most 1 232 B of UDP payload, and a direct link
    carries 1 203 B of payload, a nested link less (1 168 B; pp-cpp-amp
-   [A029](https://github.com/people-post/pp-cpp-amp/blob/main/docs/DECISIONS.md#a029--a-smaller-packet-one-sealed-header-derived-nonces-no-second-tag)):
+   [A029](https://github.com/people-post/pp-cpp-amp/blob/main/docs/architecture/DECISIONS.md#a029--a-smaller-packet-one-sealed-header-derived-nonces-no-second-tag)):
    below IPv6's 1 280 B minimum, so IP packets would not fit whole. L4 carries byte streams and needs no root on the
    egress (no TUN device, no raw sockets).
 3. **Who may use an egress:** the owner's own account first; then friends, by invite (PN node-relay

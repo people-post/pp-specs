@@ -2,23 +2,23 @@
 
 **As of:** 2026-12-15
 
-The convention is written and accepted ([README.md](README.md), RD001–RD009). No repository has started the rollout.
+The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done for pp-cpp-common, pp-cpp-crypto, pp-cpp-third-party, pp-cpp-sdl, pp-cpp-core, pp-cpp-ui, pp-cpp-mesh-types, pp-cpp-amp and pp-cpp-mesh; the other repositories have not started.
 
 ## Where each repository stands
 
-Read from each repository's `main` on 2026-12-15, before any step. Private repositories are not listed here.
+Read from each repository's `main` on 2026-12-15; a repository whose step 1 is done shows its layout after that step. Private repositories are not listed here.
 
 | Repository | `AGENTS.md` | `docs/` | Projects | Step 1 | Step 2 | Step 3 |
 |------------|-------------|---------|----------|--------|--------|--------|
-| pp-cpp-common | no | `BUILD.md` | none | | | |
-| pp-cpp-crypto | no | `BUILD.md` | none | | | |
-| pp-cpp-third-party | no | `BUILD.md` | none | | | |
-| pp-cpp-sdl | no | flat, 3 files | none | | | |
-| pp-cpp-mesh-types | yes | flat, 2 files | none | | | |
-| pp-cpp-amp | no | flat, 13 files, with its design, decisions and status among them | none | | | |
-| pp-cpp-mesh | no | flat, 6 files, and `contracts/` | under `docs/projects/` | | | |
-| pp-cpp-core | yes | `BUILD.md` and `capabilities/` | none | | | |
-| pp-cpp-ui | yes | flat, 8 files, and `plans/` | none | | | |
+| pp-cpp-common | yes | `BUILD.md` | none | done ([#45](https://github.com/people-post/pp-cpp-common/pull/45)) | | |
+| pp-cpp-crypto | yes | `BUILD.md` | none | done ([#18](https://github.com/people-post/pp-cpp-crypto/pull/18)) | | |
+| pp-cpp-third-party | yes | `BUILD.md` | none | done ([#3](https://github.com/people-post/pp-cpp-third-party/pull/3)) | | |
+| pp-cpp-sdl | yes | flat, 3 files | none | done ([#8](https://github.com/people-post/pp-cpp-sdl/pull/8)) | | |
+| pp-cpp-mesh-types | yes | flat, 2 files | none | done ([#10](https://github.com/people-post/pp-cpp-mesh-types/pull/10)) | | |
+| pp-cpp-amp | yes | tiers: `architecture/`, `ops/`, `testing/`, `contracts/`, and 2 files | at the root | done ([#114](https://github.com/people-post/pp-cpp-amp/pull/114)) | | |
+| pp-cpp-mesh | yes | flat, 6 files, and `contracts/` | at the root | done ([#72](https://github.com/people-post/pp-cpp-mesh/pull/72)) | | |
+| pp-cpp-core | yes | flat, 6 files | none | done ([#61](https://github.com/people-post/pp-cpp-core/pull/61)) | | |
+| pp-cpp-ui | yes | flat, 9 files | none | done ([#50](https://github.com/people-post/pp-cpp-ui/pull/50)) | | |
 | pp-cpp-comms | no | 2 files and `architecture/` | under `docs/projects/` | | | |
 | pp-ledger | yes | tiers | at the root | | | |
 | pp-ledger-apps | no | flat | at the root | | | |
@@ -32,4 +32,4 @@ step 1.
 
 ## Next
 
-1. Step 1 in every repository: the guide and the layout.
+1. Step 1 in the remaining repositories: the guide and the layout.
