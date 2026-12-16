@@ -32,4 +32,18 @@ step 1.
 
 ## Next
 
-1. Steps 2 and 3, each started by its own note.
+Steps 2 and 3 run behind the first loop: no loop phase waits for them.
+
+1. **Step 2, each doc in the repository it describes.** Each maintainer lists the docs in its repository that describe
+   another repository's code or decisions, with the home it proposes; pp-dude's list comes first. A move both
+   maintainers agree on goes ahead; a disputed move, a split, or a proposed move into pp-specs comes to this program's
+   maintainer. The receiving repository takes the doc in a pull request of its own and reads it against its code as it
+   does (step 3 for that doc); the sending repository then deletes it and repoints its links, merged after. Nothing is
+   copied, and text arriving in a lower repository names no dependents.
+2. **Step 3, docs against code, first for the contracts the first loop touches.** Each loop phase checks its contracts
+   against the code when it starts: the relay contracts here (LINK, PROTOCOL, AMP, NODE_RELAY_RECORDS,
+   PROVIDER_RECEIPT, CERTIFICATE_V2, OPERATOR_FILES) by their implementers, pp-ledger's SERVICE_API and OPERATION_FILE,
+   and pp-cpp-mesh's reach docs. A difference becomes a `doc-drift` issue in the repository that holds the doc, naming
+   the rule: not released, the code follows the doc; released, the doc is corrected and the difference raised; designed
+   and not built, the doc is marked. Other docs wait until the loop is walked: contracts, then architecture, then
+   how-tos as they are touched.
