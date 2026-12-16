@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), and section 10, SDL (2026-12-11; CS022)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), and section 10, SDL (2026-12-11; CS022). Section 11, third-party licences, is proposed (CS023)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -553,3 +553,37 @@ paths were never compiled by the repository that held them.
 **Order:** pp-cpp-ui's camera fix and mobile compile job land first. Then `pp-cpp-sdl` is created from pp-cpp-ui's
 `third_party/sdl3` and `sdl3_image` with their history, notes and that job, and tagged; pp-cpp-ui pins it and drops its
 copy (its § 8 step); pp-cpp-comms' media pins it and drops its pp-cpp-ui pin; the apps' pins follow.
+
+## 11. Third-party licences: credited where the code lives, shipped by the product
+
+**Status:** proposed, 2026-12-16
+([CS023](DECISIONS.md#cs023--third-party-code-is-credited-where-it-lives-and-a-product-ships-the-sum)).
+
+A product that ships third-party code owes its authors their notices. Most of that code reaches a product through
+the repositories it pins, so each repository says what it carries and the product adds them up.
+
+1. **Every C++ repository has `THIRD_PARTY_NOTICES.md` at its root.** One section for each third-party component
+   whose code can end up in a consumer's binary or package, vendored or fetched: fonts, icons and other assets too. A
+   repository that carries none says so in one line. Components used only to build or test (a test framework, a code
+   generator) are listed apart, under a heading of their own, and are not shipped.
+2. **A component's section holds:** its name and the version or commit carried; where it came from; its SPDX licence
+   id, and the licence chosen where the authors offer a choice; where it sits in the repository; then the full text of
+   its licence and of any notice its licence says must travel with it (an Apache `NOTICE`, a required credit line, a
+   font's reserved names). The text is the authors', unchanged: their names and years are never edited, and pp's own
+   changes are credited on a line of their own.
+3. **The copy keeps its licence.** A vendored directory keeps upstream's licence files as they came. The public
+   repository is itself a distribution of that source.
+4. **The repository's lint keeps the file true:** every vendored directory and every fetched third-party pin has a
+   section with the same version, and no section names something that is gone. A component enters or changes version
+   in the same pull request as its section.
+5. **A product ships the sum.** An app or a node joins the file of every repository it pins, at the pinned version,
+   to its own, at build time. It ships the result with every package and shows it: an app on a screen a person can
+   find (About, "Open-source licences"), a command-line product by a flag and a file in its package. The product's
+   lint fails when a pinned repository has no file. The sum may credit a component one platform's build leaves out;
+   that is harmless, and simpler than a list for each platform.
+6. **What this does not cover:** the licence of pp's own code (each repository's `LICENSE`); the operating system
+   packages inside a container image, which carry their own notices; and patents, such as those on a media codec the
+   operating system provides. Those are decided apart.
+
+**Order:** the repositories that carry the most go first (`pp-cpp-ui`, `pp-cpp-sdl`, `pp-cpp-crypto`,
+`pp-cpp-third-party`), then the others; each tags a patch release. The products pin those releases and assemble.
