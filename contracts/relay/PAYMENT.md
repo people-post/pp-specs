@@ -73,7 +73,7 @@ The answer:
 | `paid_until` | Unix milliseconds: the account's paid time today, or 0. Always present |
 | `network` | The ledger's `networkId`, from the offer's `pay_to` |
 | `pay_to` | The provider's ledger account number, a decimal string, from the offer's `pay_to` |
-| `amount` | What the quote costs: `periods` × the offer's price, a decimal string in the native token's smallest unit |
+| `amount` | What the quote costs: `periods` × the offer's `price.amount_minor`, a decimal string. The same number is the transfer's amount in the native token's smallest unit: 1 to 1, no rate ([§ The price](#the-price)) |
 | `received` | The sum of the counted transfers so far, same form |
 | `periods` | The periods the quote buys |
 | `reference` | The transfer's `meta`, exactly ([§ The reference](#the-reference)) |
@@ -175,6 +175,9 @@ Then:
 - Without paid time they are refused with `payment_required` (402), new for these calls. The app then reads the offer
   and asks for a quote.
 - The provider's own account pays nothing.
+- **Pricing a relay that already has friends.** From the first priced offer, each registered friend's next receipt
+  renewal needs paid time, so within a week every friend has paid or is off the relay. The owner's app says so, with
+  the number of friends, before it signs an offer that puts a price on a relay that was free.
 - **Apps from before this contract** know `payment_required` only on `send`. On `register` they show a plain failure,
   so pricing a relay shuts them out of registering with it until they update. A relay is free until its owner signs
   an offer with a price.
