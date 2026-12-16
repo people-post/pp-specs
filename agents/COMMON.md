@@ -65,10 +65,10 @@ no repository keeps a copy.
 15. **Deprecate before removing.** An API another repository calls is deprecated in its doc comment first and removed
     in a major version.
 16. **Third-party code:** a patch is documented in the repository that carries it. Nothing is offered to an upstream
-    project until that policy changes. Proposed
-    (cpp-source-layout [CS023](../programs/cpp-source-layout/DECISIONS.md)):
-    a component is listed in the repository's `THIRD_PARTY_NOTICES.md` in the pull request that adds or upgrades it,
-    and its authors' copyright lines are never edited.
+    project until that policy changes. A component is listed in the
+    repository's `THIRD_PARTY_NOTICES.md` in the pull request that adds or upgrades it. Its authors' copyright lines
+    and headers are never edited or removed, and code pp has changed still says whose work it is and that pp changed
+    it (cpp-source-layout [CS023](../programs/cpp-source-layout/DECISIONS.md)).
 
 ## Suggestions
 
