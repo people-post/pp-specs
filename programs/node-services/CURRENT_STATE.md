@@ -4,16 +4,16 @@
 
 Design only: discussed with Hongwei on 2026-11-29 and written down here, with each repository's part in its own
 project (pp-ledger ledger-services, pp-node node-services). Nothing is built for it yet. The existing services it
-places are the node relay (pp-node node-relay, the first mailbox), the circuit and media relays (pp-browser p2p-mesh) and the ledger
+places are the node relay (pp-node node-relay, the first mailbox), the circuit and media relays (pp-dude p2p-mesh) and the ledger
 (pp-ledger).
 
 ## Settled (Accepted)
 
 NS001 the grid · NS002 notifications on Move, mailbox and circuit/media relays · NS003 four layers · NS004 ledger first · NS005
-stateful services on pp-node-plus (amends pp-browser multi-device-account M023 §6) · NS006 groups by kind · NS008 banks
+stateful services on pp-node-plus (amends pp-dude multi-device-account M023 §6) · NS006 groups by kind · NS008 banks
 custodial first, bank first and ledger final · NS009 one unit, `pp_credit`, 1:1 with the ledger token, the issuer on the payment · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first · NS014 six user-facing types (Reach, Keep,
 Find, Help, Value, Host) · NS015 egress, a Reach add-on for a later VPN on Amp (L4, owner first, its own
-repository) · NS016 the provider receipt (as pp-browser PM014; signer and 7-day lifetime settled, format not frozen until vectors).
+repository) · NS016 the provider receipt (as pp-dude PM014; signer and 7-day lifetime settled, format not frozen until vectors).
 
 ## Proposed or open
 
@@ -34,5 +34,5 @@ repository) · NS016 the provider receipt (as pp-browser PM014; signer and 7-day
 2. Admission cost on bank deposits (the rail multi-relay MR005 waits for).
 3. Fill in the per-service form (pp-node node-services) for each tier-1 service.
 4. The provider receipt: pp-cpp-core implements it; its vectors are in pp-specs; then the relay role issues it
-   (pp-node), the app keeps and renews it (pp-browser), and the LLM gateway takes it (PM014's transition ends).
+   (pp-node), the app keeps and renews it (pp-dude), and the LLM gateway takes it (PM014's transition ends).
 5. Later, with a second app: the egress's form (NS015), then the VPN client's repository.

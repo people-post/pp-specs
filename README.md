@@ -6,7 +6,7 @@ pins a tag of this repository and tests against its vectors, instead of keeping 
 
 What all of it is for: [VISION.md](VISION.md).
 
-Decided in pp-browser's [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)
+Decided in pp-dude's [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)
 (and CR010 before it).
 
 ## What lives here
@@ -46,6 +46,6 @@ checkout during development. Never edit a fetched copy; change it here, release,
 
 ## Changes
 
-By pull request. A change to a contract the relay implements gets the relay's maintainer as a reviewer, as pp-browser's
+By pull request. A change to a contract the relay implements gets the relay's maintainer as a reviewer, as pp-dude's
 AGENTS.md asks for relay-facing changes. CI checks that every JSON file parses, that links between files resolve, and
 that no private infrastructure detail appears.

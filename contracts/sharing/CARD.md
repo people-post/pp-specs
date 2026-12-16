@@ -93,11 +93,11 @@ Where to reach the account in the app ([ACCOUNT_CARD](https://github.com/people-
 
 | Field | Required | What |
 |-------|----------|------|
-| `account_id` | yes | The Account ID, `account:` and the base64url of the 32-byte BLAKE2b-256 of the account's signing key |
+| `account_id` | yes | The Account ID, `account:` and the unpadded base64url (43 characters) of the 32-byte BLAKE2b-256 of the account's signing key |
 | `reach` | no | 0 to 8 hints, each an object with one key: `relay` (at most 4), `node_relay` (at most 4), `device` (at most 5) |
 | `account_card` | file form only | The account's card (account card v5), the JSON ACCOUNT_CARD defines |
 
-- `relay`: an `https://` relay's address, `origin` and `relay_id`, within the card's bounds (pp-browser multi-relay
+- `relay`: an `https://` relay's address, `origin` and `relay_id`, within the card's bounds (pp-dude multi-relay
   MR004, MR008); one outside them is dropped.
 - `node_relay`: a relay without an `https://` address, with the fields of the [node relay link](../relay/LINK.md) and
   at most 2 `addrs`.
@@ -124,12 +124,12 @@ A public key its holder signs for a role on a ledger network (pp-ledger; the led
 | Field | Required | What |
 |-------|----------|------|
 | `role` | yes | What the key is for ([§ Roles](#roles)) |
-| `public_key_b64` | yes | The key, typed (pp-browser SIGNED_FORMATS § 1.3). ML-DSA-65 |
+| `public_key_b64` | yes | The key, typed (pp-dude SIGNED_FORMATS § 1.3). ML-DSA-65 |
 | `issued_at` | yes | When the holder signed the entry: milliseconds since the Unix epoch |
 | `signature_b64` | yes | The key's own signature over the signing bytes below, typed |
 | `fingerprint` | no | Written for people reading the file; a reader recomputes it and refuses an entry where it differs |
 
-Signing bytes, in the pp binary wire profile (pp-browser WIRE_SCHEMAS, D088):
+Signing bytes, in the pp binary wire profile (pp-dude WIRE_SCHEMAS, D088):
 
 ```
 "pp-card:ledger-key" 00 ‖ u8 1 ‖ LenUtf8 name ‖ LenUtf8 role ‖ LenBytes public key (typed) ‖ i64 issued_at

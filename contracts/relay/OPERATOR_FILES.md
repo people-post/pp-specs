@@ -56,7 +56,7 @@ did not sign.
 ## The certificate (public)
 
 A certificate as a file: lines starting with `#` say what it is and are not read; the rest, whitespace dropped, is the
-certificate's standard base64. pp-browser's `config/relay-certs/*.cert` have the same shape.
+certificate's standard base64. pp-dude's `config/relay-certs/*.cert` have the same shape.
 
 ```
 # A pp-node-plus relay's certificate 2 (version 2, the Amp binding), for relay id

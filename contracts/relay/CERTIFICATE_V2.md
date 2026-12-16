@@ -1,6 +1,6 @@
 # Relay certificate version 2
 
-**Status:** Draft (pp-browser node-relay NR005), implemented in pp-cpp-core (net). Version 1 is pp-browser's
+**Status:** Draft (pp-node node-relay NR005), implemented in pp-cpp-core (net). Version 1 is pp-dude's
 release-compatibility SIGNED_FORMATS § 3.1, frozen in [`relay_certificate_vectors.json`](../../vectors/relay_certificate_vectors.json);
 version 2's cases are their own file, [`relay_certificate_v2_vectors.json`](../../vectors/relay_certificate_v2_vectors.json),
 each with the highest version its reader knows.
@@ -52,5 +52,5 @@ that knows the Amp binding (a relay, the app's Amp client) asks for version 2.
 
 ## Where the owner is named
 
-The relay's owner (pp-browser node-relay NR011) is a non-critical extension entry of the certificate, `owner`: see
+The relay's owner (pp-node node-relay NR011) is a non-critical extension entry of the certificate, `owner`: see
 [NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership).

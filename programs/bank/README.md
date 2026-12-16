@@ -2,7 +2,7 @@
 
 **Status:** Design accepted (2026-12-13); nothing here is built yet ([CURRENT_STATE.md](CURRENT_STATE.md)).  
 **Owner:** Hongwei + agents  
-**Home:** here, as a program that spans repositories (pp-browser
+**Home:** here, as a program that spans repositories (pp-dude
 [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
 **Parts:** a new `pp-bank` (C++, on pp-cpp-mesh, pp-cpp-amp, pp-cpp-core and pp-ledger's: the small bank), the full bank
 for institutions (private), pp-ledger (anchors, proof of reserves, bonds, the finality gateway), pp-cpp-core (the

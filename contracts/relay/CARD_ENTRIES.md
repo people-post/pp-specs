@@ -1,7 +1,7 @@
 # The account card's relay entries
 
-**Status:** Draft (pp-browser node-relay NR004, NR009, NR011). The first rows of the extension-type registry
-(pp-browser SIGNED_EXTENSIONS § Extension types, empty at release 1); the rows are added there with this draft's
+**Status:** Draft (pp-node node-relay NR004, NR009, NR011). The first rows of the extension-type registry
+(pp-dude SIGNED_EXTENSIONS § Extension types, empty at release 1); the rows are added there with this draft's
 acceptance, and move here with that file.
 
 All three are **non-critical**: an app or relay that does not know them skips them and keeps them, so the card's
@@ -26,7 +26,7 @@ value = u8 n ‖ n × ( 32 bytes relay id ‖ u8 h ‖ h × LenUtf8 address hint
 - `1 ≤ n ≤ 4`, preferred first; relay ids distinct, and none also in the card's `relays`.
 - `0 ≤ h ≤ 4` address hints per relay, each a multiaddr of at most 256 bytes. Hints are for dialling; the relay id and
   its certificate, not a hint, say who the relay is.
-- An app sends to these as pp-browser node-relay NR006 and NR009 say, after fetching each relay's certificate over Amp
+- An app sends to these as pp-node node-relay NR006 and NR009 say, after fetching each relay's certificate over Amp
   ([AMP.md](AMP.md), `relay_identity`).
 
 ## `delivery` (0x0002)

@@ -4,7 +4,7 @@ Rationale for [DESIGN.md](DESIGN.md). This program is direction, not shipped beh
 Hongwei agreed it, **Proposed** when it waits for him, **Open** when its answer is still to be designed. Decisions in
 other projects are cited with their project, since ids repeat.
 
-PB = pp-browser `projects/`, PN = pp-node `projects/`, PL = pp-ledger `projects/` (links are absolute, on `main`).
+PB = pp-dude (formerly pp-browser) `projects/`, PN = pp-node `projects/`, PL = pp-ledger `projects/` (links are absolute, on `main`).
 
 ## NS001 — A service is a cell of function × who × when
 
@@ -198,7 +198,7 @@ and watchtowers; they can wait.
 4. **Services price only in `pp_credit`.** Other tokens (issued on the ledger or elsewhere) do not price services. When
    they matter, the payer's side converts through an exchange (NS008) and the payee still receives `pp_credit`.
 
-**Consequence:** pp-browser's payment promise (pricing P002) carries `currency` but no issuer: it needs a settlement
+**Consequence:** pp-dude's payment promise (pricing P002) carries `currency` but no issuer: it needs a settlement
 field (the bank's id, or the ledger) before real payments ship, a signed-format change.  
 **Rationale:** Prices and balances need one stable unit apps can show; settlement needs the ledger's token. Keeping
 them apart lets the bank tier absorb the ledger's fees and finality. A credit at one bank is a claim on that bank, so
@@ -273,7 +273,7 @@ delays the essential services.
 **Status:** Accepted (Hongwei, 2026-11-29: "Keep all six")  
 **Decision:** Users see services as six types, each named by its promise: **Reach**, **Keep**, **Find**, **Help**,
 **Value**, and **Host** for owners (DESIGN § 4b). Every service names the one type it belongs to (pp-node node-services
-SV008). The app shows them two ways, by type and by provider (one registration per provider, pp-browser profile-model
+SV008). The app shows them two ways, by type and by provider (one registration per provider, pp-dude profile-model
 PM014), answers for each who provides it, what is promised and what it costs, and says in one line what a user loses
 while a type has no provider. The same types are what a node's owner offers.  
 **Rationale:** The grid is for designing services; users need a few promises they can choose providers for. Six
@@ -313,7 +313,7 @@ already anticipate its "VPN client". Its defaults:
    billed as NS008). The egress admits by the provider's receipt naming `egress` (NS016).
 4. **The VPN client is a new repository from day one,** pinning pp-cpp-core and pp-cpp-mesh (PB capability-repos
    [CR027](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr027--layered-repos-each-born-on-demand-instead-of-one-capabilities-repo):
-   repositories born on demand); not a target of pp-browser.
+   repositories born on demand); not a target of pp-dude.
 5. **Egress is type Reach** (NS014), its promise widened to reaching out ("People can reach me, even when I'm away,
    and I can reach the internet through a node I trust"), not a seventh type. Its cell is Move·self·live, and it is
    the first **bridge** (DESIGN § 2, primitive 10): to the internet outside the network.
@@ -341,7 +341,7 @@ process; the device side, which gets IP packets on mobile anyway, does the conve
 bytes between people; reaching out is the same promise from the other side, so users get no new type to learn.  
 **Alternatives rejected:** an L3 tunnel (packets above Amp's datagram, root on the egress); egress in core pp-node
 (core holds nothing and acts for no one, NS005); a third build now (NR001: not until its dependencies, size or
-security surface are of another order); "exit" as its name; a seventh type; the VPN client inside pp-browser.
+security surface are of another order); "exit" as its name; a seventh type; the VPN client inside pp-dude.
 
 ## NS016 — The provider receipt: one registration every service of the provider accepts
 

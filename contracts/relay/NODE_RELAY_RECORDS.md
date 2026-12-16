@@ -1,6 +1,6 @@
 # Node relay records: invites, revokes, offers and ownership
 
-**Status:** Draft (pp-browser node-relay NR008, NR011). New formats; their vectors come with their first
+**Status:** Draft (pp-node node-relay NR008, NR011). New formats; their vectors come with their first
 implementation (`pp-node-plus`, NR3; the app, NR4).
 
 Every record names its **provider** by an id (an Account ID today, `account:…`; an organisation's id later) and is

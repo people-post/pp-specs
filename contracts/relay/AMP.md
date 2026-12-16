@@ -1,6 +1,6 @@
 # The relay protocol over Amp
 
-**Status:** Draft (pp-browser node-relay NR002). New; its first implementation is the message relay of `pp-node-plus` (NR3) and the app's
+**Status:** Draft (pp-node node-relay NR002). New; its first implementation is the message relay of `pp-node-plus` (NR3) and the app's
 client (NR4), which bring its vectors.
 
 The same calls as [PROTOCOL.md](PROTOCOL.md), carried on the Amp mesh: one protocol of the `rpc` kind,
@@ -75,7 +75,7 @@ A held exchange so a connected device need not poll:
 - **Timeouts:** a call's answer is awaited for 8 s (the control channel's default read timeout); a client may retry a
   timed-out call once, like a transport failure over HTTPS.
 - **Busy:** a relay past its limits answers `busy` (503), optionally with `retry_after_s` in `body`, and its service
-  load level (pp-browser p2p-mesh N033) says so to clients already linked.
+  load level (pp-dude p2p-mesh N033) says so to clients already linked.
 
 ## A relay that serves both bindings
 

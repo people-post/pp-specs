@@ -39,7 +39,7 @@ Every service is a cell of function × who × when, or a composition of cells ([
 | **Compute** | personal agent, AI, transcoding | matching, negotiation | moderation, group automation | indexing, ranking, recommendation |
 | **Attest** | key custody and recovery, timestamps | receipts, settlement, contracts | membership, **ordering** | name ownership, key transparency, attested facts, the ledger |
 
-**How it relates to CR029.** pp-browser's
+**How it relates to CR029.** pp-dude's
 [capability-repos CR029](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr029--two-axes-audience-layers-and-planes-below-thin-products)
 already splits communication on two axes: plane (records | live) and audience (known members | open audience). The
 grid agrees with it: *live* is the live plane; *deferred* and *durable* are the records plane; *pair* and *group* are
@@ -247,9 +247,9 @@ Users never see cells. They see six types, each named by what it promises, each 
 | **Value** | "I can pay, trade and prove things" | bank, exchange, the ledger, credentials, keepers, watchtowers |
 | **Host** (for owners) | "I can run a community" | sequencer, shared state, moderation |
 
-- **Two views of the same services.** By type ("My services": for each type, who serves me and how well; pp-browser's
+- **Two views of the same services.** By type ("My services": for each type, who serves me and how well; pp-dude's
   "My relays" is the Reach page) and by provider ("My providers": who I'm registered with, once per provider, what each
-  gives and what I pay; pp-browser profile-model PM014).
+  gives and what I pay; pp-dude profile-model PM014).
 - **Three questions per type,** answered in the app from each service's form: who provides it (myself, a friend, the
   org by default, a paid provider), what is promised (durability, availability, what the operator sees), what it costs.
 - **A missing type is never silent:** the app says in one line what is lost ("You get messages only while the app is

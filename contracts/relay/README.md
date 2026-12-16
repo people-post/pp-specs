@@ -1,6 +1,6 @@
 # The relay protocol
 
-**Status:** Draft (pp-browser [node-relay](https://github.com/people-post/pp-dude/blob/main/projects/node-relay/DESIGN.md)
+**Status:** Draft (pp-node [node-relay](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DESIGN.md)
 NR1). The calls and their bytes are today's; the Amp binding, certificate version 2 and the node-relay records are new
 and get their vectors with their first implementation (node-relay NR3, NR4).
 
@@ -16,7 +16,7 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009) |
 | [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) | Invites, revokes, offers and ownership (NR008, NR011) |
 | [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
-| [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-browser profile-model PM014; proposed) |
+| [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-dude profile-model PM014; proposed) |
 
 ## Names
 
@@ -39,7 +39,7 @@ is a capability of its own (`mailbox`: `MailboxStore`, `<profile dir>/mailbox/ma
 ## Where the rest still lives
 
 Until capability-repos CR025 step 2 moves them here, the detailed bodies and answers of
-each call are in pp-browser's [SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md),
+each call are in pp-dude's [SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md),
 the signed formats in its [release-compatibility SIGNED_FORMATS](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md),
 and the extension area and its type registry in its [SIGNED_EXTENSIONS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SIGNED_EXTENSIONS.md).
 This folder names them where it relies on them, and adds only what is new.

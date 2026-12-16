@@ -107,7 +107,7 @@ the code; the status says only its class.
 | `registration_mismatch`, `binding_mismatch` | 409 | The scope does not match |
 | `relay_identity_unavailable` | 503 | The relay cannot prove its identity now |
 | **`receipt_required`**, **`receipt_expired`**, **`invalid_receipt`**, **`receipt_revoked`**, **`invalid_revoke`** (new) | 403, 401, 401, 403, 400 | The provider receipt's: [PROVIDER_RECEIPT.md § Refusals](PROVIDER_RECEIPT.md#refusals) |
-| **`busy`** (new) | 503 | The relay is full (a node relay past its limits, pp-browser node-relay NR007): take nothing new there for a while; an answer may carry `retry_after_s` |
+| **`busy`** (new) | 503 | The relay is full (a node relay past its limits, pp-node node-relay NR007): take nothing new there for a while; an answer may carry `retry_after_s` |
 
-The blob and file calls answer with their own codes (`FILE_TOO_LARGE`, `QUOTA_FILE_BYTES`, …): pp-browser
+The blob and file calls answer with their own codes (`FILE_TOO_LARGE`, `QUOTA_FILE_BYTES`, …): pp-dude
 SERVICE_ENDPOINTS § HTTP relay files.
