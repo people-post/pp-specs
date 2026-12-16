@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), and section 11, third-party licences (2026-12-16; CS023)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023). Proposed: section 12, ownership and lifetime (CS024)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -77,8 +77,8 @@ Putting every other repository under `pp::<ns>` gives two immediate wins:
 | `pp-cpp-core` | `pbr` | `pp::core` | Retires `pbr` and `PbrCompat.h` |
 | `pp-node` | `pbr`, `pbr::{ledger,mailbox,relay}` | `pp::node`, `pp::node::{ledger,mailbox,relay}` | Retires `pbr` |
 | `pp-ledger-apps` | `apps`, `apps::*`, `op` | `apps` (keep as-is) | App-private; nothing links `pp-ledger-apps` |
-| `pp-dude` (`modules/`) | `pbr` | `pp::<module>` | Kept in whichever repository the module moves to, alone or in a bundle (`pp::media`, `pp::live`, `pp::delivery`, ...) |
-| `pp-dude` (`src/`) | `pbr` | `pp::dude` | Retires `pbr` |
+| `pp-dude` (`modules/`) | `pbr` | `pp::<module>` | Kept in whichever repository the module moves to, alone or in a bundle. Most have moved (`pp::media`, `pp::live`, `pp::delivery`, ...); `pp::broadcast` and `pp::social` remain |
+| `pp-dude` (`src/`) | `pbr` | `pp::dude::<module>` | One namespace per app module (`pp::dude::view`, `pp::dude::storage`). Retires `pbr` |
 
 Namespace renames happen incrementally alongside each repository's layout migration (or on a repo's next major release) rather than all at once.
 
@@ -281,60 +281,66 @@ pp-node/
 **Current state:** Already native (`src/{core,net,online,operator,ui,apps/<name>}/`, `tests/`).  
 **Target convention:** Keep as-is — reference example of a multi-binary application repository.
 
-### 5.10 `pp-dude` (application repo, `pp::<module>` + `pp::dude`)
+### 5.10 `pp-dude` (application repo)
 
-**Current state:** Two parallel trees — `capabilities/<cap>/src/{common,lib,domain,feature}/` and `src/{common,foundation,lib,domain,feature,gui,app}/` (`src/domain/` is already empty).
+**Current state:** Most capabilities have left for the library repositories. What remains is two trees still in tiers: `capabilities/{broadcast,social}/src/{lib,feature}/` and `src/{common,foundation,lib,domain,feature,gui,app}/`, in `namespace pbr`, with a `compat/` folder of bridge headers.
 
-**Target layout (`modules/` + `src/`):**
-
-`modules/` holds reusable, headless modules that will move into new library repositories later; `src/` holds Dude-only application code. A module reaches storage only through ports; the SQLite implementations live in `src/storage/`. That is not true of every capability yet: delivery's sessions, envelopes and relay client keep their state in the profile's SQLite (so headless configures skip them), and messaging and conversation lean on storage too. Each moves behind ports before it moves into `modules/` ([CS006](DECISIONS.md#cs006--pp-dude-moves-one-module-at-a-time-storage-behind-ports-first)).
+**Target layout (`modules/` + `src/`):** pp-dude's own [SRC_LAYOUT](https://github.com/people-post/pp-dude/blob/main/docs/architecture/SRC_LAYOUT.md) holds the detail and the steps; this is the shape the convention asks for.
 
 ```text
 pp-dude/
-  modules/                 # reusable, headless, storage through ports; strict DAG; moves to new repos later
-    content/               # types/, CasStore, CasLibrary, PrivateContent, testing/, tests/
-    social/                # PostEntry, PostAuthor, IPostStore, testing/, tests/
-    media/                 # types/, MediaDeviceArbiter, codecs/, MediaEngine, tests/
-    live/                  # types/, transport/ (call_media legs & relay attach),
-                           # LiveSession, LiveEngineHandle, CallMediaSeat, SfuKeyRing,
-                           # path/mobility/adaptation logic, testing/, tests/
-    delivery/              # types/, wire/, transport/, outbox/, peer_access/, relay_access/, testing/, tests/
-    pricing/               # codecs, promises, control families, tests/
-    conversation/          # types/ (Thread, IThreadStore), groups/, keys/, admission/, testing/, tests/
-    account/               # locator, OwnAccount, KnownPeople, locker/, PeopleSearch, tests/
-    messaging/             # inbox/, attachments/, voice/, ConversationsHub, testing/, tests/
-    calls/                 # audio/, CallSessionManager, CallStack, CallControlCodec, testing/, tests/
-    broadcast/             # tickets/, announce/, BroadcastHub, viewer/broadcaster workflows, tests/
+  modules/                 # headless, own namespace and prefix, never include src/; ready to leave the repository
+    broadcast/             # tickets, the announce feed, relay media; hub/ holds BroadcastHub and the workflows
+    social/                # posts, heads, IPostStore, PostAuthor
 
-  src/                     # Dude-only application code (no redundant lib/ or feature/ wrapper)
-    platform/              # Dude OS hooks, app config, i18n catalogs, SDL/Rml window host
-    storage/               # SQLite schemas, migrations, SqliteThreadStore, CasIndex, at-rest binding
-    ai/                    # LLM client, TurnPlanner, TurnExecutor, AgentSession, mcp/, tools/
-    scan/                  # QrScanner, QrDecode
-    ui/                    # theme, catalogs, ShellLayout, gestures, view models (replaces lib/ui + gui_view)
-    presenters/            # headless presenters (ChatPresenter, CallPresenter, SettingsCommands)
-    gui/                   # RmlUi controllers & screens (shell/, chat/, contacts/, onboarding/, scan/, avatar/)
-    app/                   # main, Application, ProductStack, Bootstrap, probes/
+  src/                     # the app's own code: pp::dude::<module>, #include "<module>/Foo.h", target pp_dude_<module>
+    view/                  # the pure UI library: documents, their data models and listeners, view models, ports
+    platform/              # OS adapters, paths, assets, notifications, branding, the window host
+    i18n/                  # the text catalogs
+    config/                # config, preferences, profiles, session, secrets
+    storage/               # SQLite, filling the libraries' store ports
+    scan/                  # QR
+    ai/                    # the AI client and tools; hub/ holds its sessions and turn pool
+    product/               # the headless product stack
+    present/               # presenters, settings commands, the wiring between product and view
+    app/                   # the composition root
 
   tests/                   # cross-module / integration tests
   android/  ios/  assets/  packaging/  cmake/  scripts/  docs/
 ```
 
-**Module DAG** (matches `pp-dude`'s `PpBrowserCapabilities.cmake`, with flatter paths):
+**Dependency rows,** lowest first; a module includes only rows above its own, and the modules of `modules/` never include `src/`:
 
 ```text
-pp-cpp-core (types, base, product, people, net, node)
-  ├─► media ─► live (+ people, net)
-  ├─► social (+ people)
-  └─► content (+ people, net) ─► delivery ─┬─► account
-                                           ├─► pricing ─► conversation ─┬─► messaging (+ account, media)
-                                           │                            └─► calls (+ media, live)
-                                           └─► broadcast (+ media, live)
-
-src/* (Dude app) may depend on modules/*; modules/* never include src/*.
+view
+platform
+i18n, config
+storage, scan, ai
+modules/ (broadcast, social)
+product
+present
+app
 ```
 
-`cmake -S modules -DPP_MODULES=calls` continues to work for standalone headless sub-builds, replacing `cmake -S capabilities -DPP_CAPABILITIES=calls`.
+`check_module_deps.py` checks the rows and replaces the tier checks. It also fails when a `src/` or `modules/` prefix
+equals an include prefix a pinned repository exposes (§ 2 rule 1).
+
+**The GUI is two parts.** The name `ui` is not used: that prefix is pp-cpp-ui's.
+
+- **`view/` is a library that knows no pp product code.** A file under `src/view/` includes only `view/` itself,
+  pp-cpp-ui (`"ui/…"`, `<RmlUi/…>`), pp-cpp-common (`"common/…"`) and the C++ standard library; its target links only
+  those two repositories' targets. A check run as lint and as a test keeps it so. Text, haptics, assets, the clock,
+  the system theme and the window chrome reach it through ports it declares, which `app/` fills from `i18n/` and
+  `platform/`. Text goes through the port by catalog key; the view keeps no second list of keys.
+- **View models are plain structs in `view/<screen>/`,** filled by `present/` and handed over on the UI thread. Each
+  screen declares one actions interface in `view/`, which `present/` implements. The view calls nothing else.
+- **`present/` is the only GUI code that includes the libraries** (pp-cpp-comms, pp-cpp-core, pp-node). Only `present/`
+  and `app/` include `view/`; only `app/` includes `present/`.
+
+**What keeps its old name:** bytes on the wire and data on disk. The signed and domain strings that begin
+`pp-browser`, the `ppbrowser://` link scheme, file and folder names on disk, the `PP_BROWSER_*` environment variables
+(CS011) and the bundle and package ids stay as they are. `namespace pbr`, `compat/` and the `pp_browser_*` CMake helper
+and test names go.
 
 ---
 
@@ -347,9 +353,9 @@ Migrate bottom-up, never as a single cross-repo rewrite:
 3. **`pp-cpp-core` (major release, e.g. `v1.0.0`):** move `capabilities/*/src/{common,foundation,lib,domain}/*` to their `core/<mod>/` paths (headers beside their sources at first, CS005; the public `include/core/` split module by module after), adopt `namespace pp::core`, replace `pp_browser_*` with `pp_core_*`, add `scripts/check/check_module_deps.py`. Only three consumers (`pp-node`, `pp-dude`, `pp-ledger-apps`) need an include/namespace update when bumping the pin.
 4. **`pp-node`:** bump to `pp-cpp-core` `v1.0.0`, adopt `namespace pp::node`, and move `capabilities/{ledger,mailbox,relay}/src/domain/*/` into `include/node/<service>/` + `src/<service>/` and `apps/node/src/app/node/` into `src/app/` in one PR.
 5. **`pp-ledger` (when convenient):** drop the `lib/` wrapper (`common/`, `cli/`, `http/`) and adopt `namespace pp::ledger` on a major release.
-6. **`pp-dude`:** bump to `pp-cpp-core` `v1.0.0`, then flatten one capability at a time into `modules/<name>/` with `namespace pp::<name>` (smallest first: `pricing`, `social`, `content`, `media`, `broadcast`, `account`, `live`, `conversation`, `delivery`, `calls`, `messaging`), each once its storage is behind ports, and finally remove the `lib/` / `domain/` / `feature/` wrappers inside `src/` under `namespace pp::dude`. The `src/gui/` and `src/ui/` part is agreed with their owner (Kenneth) before it starts.
+6. **`pp-dude`:** in steps, each a scripted commit: the two modules into `modules/`; then `platform`, `config` and `i18n`; then `storage`, `scan` and `ai`; then `product`; then `view` and `present` as folders, with the old UI library's platform and text calls behind view ports. Those land together. Then the GUI is split screen by screen until no file under `view/` includes a library, with a list of files not yet split that only shrinks and ends empty. Last, `pbr`, `compat/` and the `pp_browser_*` names go.
 
-**How each move lands** ([CS006](DECISIONS.md#cs006--pp-dude-moves-one-module-at-a-time-storage-behind-ports-first)): one PR per module, made by a script (`git mv` plus an include and namespace rewrite) that is committed with it, with no hand edits mixed in; its commit goes into `.git-blame-ignore-revs`; it lands at an announced time, after the open PRs that touch the module are merged or rebased, so nobody resolves a rename by hand.
+**How each move lands** ([CS006](DECISIONS.md#cs006--pp-dude-moves-one-module-at-a-time-storage-behind-ports-first)): a move is made by a script (`git mv` plus an include and namespace rewrite) that is committed with it, with no hand edits mixed in; its commit goes into `.git-blame-ignore-revs`; it lands at an announced time, after the open PRs that touch the code are merged or rebased, so nobody resolves a rename by hand.
 
 ---
 
@@ -598,3 +604,46 @@ the repositories it pins, so each repository says what it carries and the produc
 **Order:** what is wrong today is put right first: an authors' notice that was edited or dropped. Then the
 repositories that carry the most (`pp-cpp-ui`, `pp-cpp-sdl`, `pp-cpp-crypto`, `pp-cpp-third-party`), then the others;
 each tags a patch release. The products pin those releases and assemble.
+
+---
+
+## 12. Ownership and lifetime
+
+Who may destroy what is one convention across the C++ repositories
+([CS024](DECISIONS.md#cs024--ownership-rules-are-one-convention-written-once)). The layout carries half of it: a
+module's lifecycle owners sit in `hub/` (§ 2 rule 6). These rules say how an owner holds and ends what it owns. A
+repository keeps its own notes beside its code (which owner runs on which thread, where the rules show up, its list
+under rule 7) and links here for the rules themselves.
+
+1. **Only the parent destroys a child.** A child or a callback may ask to stop: close, return false from a handler,
+   notify "closed", post "teardown needed" to the owner's thread. It never drops the durable owner while its own code is
+   still on the stack: no reset of the owning pointer, no erase of the owning container entry, no unbinding of what the
+   parent registered. A child freeing its own resources in its destructor is fine.
+2. **One durable owner; a pin is short.** The durable owner is the one slot that defines the lifetime: a member, a map
+   entry, a test fixture's member. A shared pointer held for the length of one callback keeps the object alive through
+   that callback and no longer. It is not a co-owner, and it is not what makes "erase from inside the callback" right.
+   The parent drops the child after the dispatch returns, or on the owner thread's next turn.
+3. **Destroy on the owner's thread.** Teardown is posted to the thread that owns the object. It is never run from a
+   worker or from a callback on another thread.
+4. **No use after erase.** Copy what is needed out of a container element, then erase by key. Nothing touches the
+   object, or a reference into it, after its container destroyed it.
+5. **Observers do not own.** A callback or listener holds a weak pointer, a raw pointer under a parent lifetime that is
+   written down, or an id it looks up. No strong cycle from child to parent.
+6. **Stop and join before destroy.** What owns a thread ends in order: request stop, drain, join, destroy. When a join
+   times out, the object is leaked until the process exits. It is never destroyed under a thread that may still run.
+7. **Queued work that captures raw self goes through a lifetime ticket.** When an owner must post work that captures
+   its own raw pointer onto another queue, and teardown can race that queue, it posts and binds through `pp::Lifetime`
+   (pp-cpp-common [`common/Lifetime.h`](https://github.com/people-post/pp-cpp-common/blob/main/include/common/Lifetime.h)):
+   - `Invalidate()` on stop, clear or abort. Queued callbacks whose ticket no longer matches do nothing. No task is
+     pulled out of a queue.
+   - Posts made after an `Invalidate()` work until the next one. Destroying the `Lifetime` invalidates too.
+     `InvalidateAndWait()` also waits for a bound call running on another thread, for an owner stopped from a thread
+     other than the one its bound work runs on.
+   - An owner that aborts mid-life while it keeps running holds two tickets: one for deferred work, which an abort
+     cancels, and one for its ticks and handlers, which only stop cancels.
+   - Each repository lists the owners that capture raw self this way. A new one enters the list in the pull request
+     that adds the capture. Everything else uses rules 1–5, a weak pointer, or a finish callback that does not capture
+     the owner.
+
+**Review questions:** Who is the durable owner, and is destroy only on its path? Can a callback drop the last owner
+before it returns? Is teardown posted to the right thread? Does any code use an object after an erase or reset?
