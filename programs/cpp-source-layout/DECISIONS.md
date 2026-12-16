@@ -110,7 +110,7 @@ in one review).
 ## CS006 — pp-dude moves one module at a time, storage behind ports first
 
 **Date:** 2026-12-02  
-**Status:** Accepted (Hongwei, 2026-12-02); amendment proposed 2026-12-16 (below)  
+**Status:** Accepted (Hongwei, 2026-12-02); amended (Hongwei, 2026-12-16)  
 **Decision:**
 - A capability moves into `modules/` only once it reaches storage through ports (`IThreadStore`, `IObjectIndex`). The
   SQLite implementations stay in the app's `src/storage/`. Delivery's sessions, envelopes and relay client, and parts of
@@ -126,7 +126,7 @@ hand.
 **Alternatives rejected:** moving every capability in one PR (no review, and every open PR conflicts); hand-edited moves
 (a rename and a behavior change mixed in one diff).
 
-**Amendment (proposed 2026-12-16):** most capabilities left pp-dude for the library repositories before this layout
+**Amended 2026-12-16 (Hongwei):** most capabilities left pp-dude for the library repositories before this layout
 reached it, so what remains is smaller and is decided for pp-dude as follows
 ([§ 5.10](README.md#510-pp-dude-application-repo)):
 - `broadcast` and `social` stay separate modules under `modules/`, ready to leave. The app's own code is
@@ -461,7 +461,7 @@ list for each platform (more to keep true, for no obligation: crediting a compon
 ## CS024 — Ownership rules are one convention, written once
 
 **Date:** 2026-12-16  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-16)  
 **Decision:** The rules for who may destroy what are one convention for every C++ repository, written in
 [§ 12](README.md#12-ownership-and-lifetime): only the parent destroys a child; one durable owner, with short pins;
 destroy on the owner's thread; no use after erase; observers do not own; stop and join before destroy; queued work that
