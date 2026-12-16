@@ -47,7 +47,7 @@ All prefixed `pp-browser:`. The fields after the audience, in signing order:
 | `relay-api` | u8 op, timestamp, the op's fields (below) |
 | **`relay-invite-revoke`** (new, node relays) | account_id (the owner), invitee_account_id, u8 delete_mail, timestamp |
 | **`relay-receipt`** (new, a provider's registrar) | account_id, timestamp: renews the account's [provider receipt](PROVIDER_RECEIPT.md) |
-| **`relay-pay-quote`** (new, proposed) | typed ML-DSA key (bytes), u64 periods, timestamp: asks for a payment quote ([PAYMENT.md](PAYMENT.md)) |
+| **`relay-pay-quote`** (new) | typed ML-DSA key (bytes), u64 periods, timestamp: asks for a payment quote ([PAYMENT.md](PAYMENT.md)) |
 
 ### `relay-api` ops
 
@@ -75,7 +75,7 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 | `mesh_nodes` | the mesh directory's node list |
 | `locker_get` (by locker id) | a stored locker record |
 | **`offers`** (new, node relays) | the owner's signed offers for this relay |
-| **`offer-set`** (new, proposed, node relays) | takes the owner's signed offer ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)) |
+| **`offer-set`** (new, node relays) | takes the owner's signed offer ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)) |
 | **`receipt-revoke`** (new) | takes a provider's signed receipt revoke ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)) |
 
 ## The order a relay checks a signed call
@@ -104,7 +104,7 @@ the code; the status says only its class.
 | `sender_key_required` | 401 | (send) Send once more with the sender's key |
 | `grant_expired`, `invalid_grant` | 401 | (send) Drop the grant, ask for a new one, send as a stranger |
 | `payment_required` | 402 | (send) The recipient's price (`initiation_floor` in the answer) |
-| **`payment_required`** on register and receipt, **`payment_unavailable`** (new, proposed) | 402, 503 | Paying a relay: [PAYMENT.md § Refusals](PAYMENT.md#refusals) |
+| **`payment_required`** on register and receipt, **`payment_unavailable`** (new) | 402, 503 | Paying a relay: [PAYMENT.md § Refusals](PAYMENT.md#refusals) |
 | `stranger_quota_exceeded` | 429 | (send) Wait and try again |
 | `rate_limited` | 429 | Wait and try again |
 | `registration_mismatch`, `binding_mismatch` | 409 | The scope does not match |

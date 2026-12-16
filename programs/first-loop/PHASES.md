@@ -15,9 +15,11 @@ of fl4 can start early; their building follows the order below (FL004).
 - [ ] **fl3 Reachability at home** (pp-cpp-mesh, pp-node, and the link contract here). The router's port protocols,
   reach through two reachable nodes, the verdict with its reason; the node's link carries the names of the nodes it is
   parked on. *Shows:* the same person starts a node behind an ordinary home router.
-- [ ] **fl4 Payment** (this repository, pp-node, pp-dude, pp-ledger-apps, pp-ledger). The reference contract here; the
-  price, the watcher, the credit and admission in pp-node; "what to pay" in the app; scan and pay in the wallet app;
-  what the ledger must add for a transfer to carry and be found by its reference. *Shows:* a friend's registration is
+- [ ] **fl4 Payment** (this repository, pp-cpp-core, pp-node, pp-dude, pp-ledger-apps, pp-ledger). The contract here
+  ([paying a relay](../../contracts/relay/PAYMENT.md), FL011); its codecs and client calls in pp-cpp-core; serving
+  the owner's offer, the quote, the watcher, the paid time and admission in pp-node; the owner's price and the
+  friend's "what to pay" in the app; taking the payment request in the wallet app; what the ledger must add for a
+  transfer to carry and be found by its reference. *Shows:* a friend's registration is
   extended once the payment is final, and refused without it.
 - [ ] **fl5 The whole loop.** Two people who are not experts go round it without a shell. What was hard is written
   down, and the next loop is chosen from it.

@@ -19,7 +19,7 @@ Proven both ways; both halves must agree:
 |------|----------|------|---------|-------|
 | `0x0004` | no | `owner` | relay certificate | `LenUtf8 provider id` (`account:…`) |
 | `0x0005` | — | `authority` | invite, offer, revoke, [provider receipt and its revoke](PROVIDER_RECEIPT.md#who-signs) (reserved) | reserved for an organisation's chain of authority; defined with organisation accounts |
-| `0x0006` | no | `pay_to` | offer (proposed) | `LenUtf8 networkId ‖ u64 account number`: where a priced offer is paid ([PAYMENT.md](PAYMENT.md)) |
+| `0x0006` | no | `pay_to` | offer (new, not built yet) | `LenUtf8 networkId ‖ u64 account number`: where a priced offer is paid ([PAYMENT.md](PAYMENT.md)) |
 
 The operator set signs the certificate; the owner's account signs its card: a relay's operator key is never the
 owner's account key.
@@ -91,8 +91,8 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   u64 in the signed bytes and JSON integers in the record, so 0 to 2⁶³ − 1 (the JSON form's integers are i64: a larger
   value is not written, and is refused when read). They are plain JSON numbers, never strings, fractions or exponents,
   and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
-- `price_minor` is 0 on every relay today. **Proposed** (first-loop FL011): an offer to friends with a price above 0
-  is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and carries
+- `price_minor` is 0 on every relay today. **New, not built yet** (first-loop FL011): an offer to friends with a price
+  above 0 is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and carries
   a `pay_to` entry (`0x0006`) in its extension area: the ledger's `networkId` (1 to 256 bytes, no control character)
   and the provider's account number on it. The entry is not critical: a reader from before it sees the price and
   nowhere to pay. A relay refuses a priced offer without the entry, or with `period` `none`.
@@ -102,7 +102,7 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
 
 ### Giving a relay its offer
 
-**Proposed** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned call: over
+**New, not built yet** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned call: over
 Amp `op: "offer-set"`, the body the offer's JSON. The offer signs itself, as a
 [receipt revoke](PROVIDER_RECEIPT.md#revoke) does.
 

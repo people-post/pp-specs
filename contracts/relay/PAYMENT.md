@@ -1,8 +1,8 @@
 # Paying a relay
 
-**Status:** Proposed, not frozen ([first-loop](../../programs/first-loop/README.md) FL002, FL011). A new signed call at
-sign version 4 and a new text form at version 1. Their bytes freeze when their first implementation publishes its
-vector file here.
+**Status:** Accepted ([first-loop](../../programs/first-loop/README.md) FL002, FL011; Hongwei, 2026-12-16). Not built
+yet and not frozen: a new signed call at sign version 4 and a new text form at version 1, whose bytes freeze when
+their first implementation publishes its vector file here.
 
 How an account pays a relay's provider for registration time: the provider's signed **offer** states the price and
 the ledger account to pay, the account asks the relay for a **quote**, a wallet pays it with a plain ledger transfer

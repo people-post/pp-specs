@@ -56,7 +56,7 @@ connect.
 **Decision:** The reference in a transfer names the payer's account, the node and the period, and carries the payer's
 account signature over them. The node credits a transfer only with a valid reference for itself, and records each
 transfer so that it counts once. The reference's bytes are a contract in this repository.  
-**Superseded in part by:** FL011 (proposed), for the form of the reference. That each transfer counts once stays.  
+**Superseded in part by:** FL011, for the form of the reference. That each transfer counts once stays.  
 **Rationale:** A transfer is public. Without the signature, anyone could point at another person's payment and claim
 its credit. Naming the node stops one payment being shown to two nodes.  
 **Alternatives rejected:** paying from a ledger key bound in the account's card (it needs the card binding and a
@@ -129,7 +129,7 @@ show.
 ## FL011 — The reference is a short id the node issued; the signed request stays off the ledger
 
 **Date:** 2026-12-16  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-16)  
 **Decision:**
 - **The price is the owner's signed offer** (node-relay NR011's record, its price above zero for the first time),
   with one new entry naming the ledger network and the account to pay. The owner's app signs it and hands it to the
