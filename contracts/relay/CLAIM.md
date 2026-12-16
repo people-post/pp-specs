@@ -37,7 +37,9 @@ pp-node-claim-v1:<base64url, unpadded, of the JSON below>
 
 - The node makes a secret when it shows a claim code and keeps it in memory only. It works **once**, for **30 minutes**,
   and only until the node stops. Then the node makes a new one and shows a new code.
-- After 5 `claim` calls with a wrong secret, the node drops the secret and makes a new one.
+- A wrong secret changes nothing: the secret is 128 random bits, so guessing it is no threat, and a node that dropped
+  it after wrong tries would let anyone who reaches it spoil the code its owner is reading. A node may cap `claim`
+  calls per minute and answer `busy` past the cap.
 - It travels only inside the Amp session the app opened to `peer_id`, which proves the node is the one the code names.
 - Who holds the code during its window may claim the node. That is the trust of the first run (home-node HN003): the
   code is shown on the home network only, the claim is shown afterwards, and a reset on the box undoes it.
@@ -80,8 +82,7 @@ The node checks, after [PROTOCOL.md § The order a relay checks a signed call](P
 (the audience is the node's own PeerId; the signature by `public_key_b64`, whose hash must be `account_id`):
 
 1. **Unclaimed**, else `already_claimed`.
-2. **The secret:** a live one and equal (compared in constant time), else `invalid_claim_secret`. A wrong one counts
-   towards the 5.
+2. **The secret:** a live one and equal (compared in constant time), else `invalid_claim_secret`.
 3. **The certificate,** read as its clients will and as `pp-node operator install` reads it
    ([OPERATOR_FILES.md § The certificate](OPERATOR_FILES.md#the-certificate-public)): version 2 for the Amp binding,
    certifying this node's transport key and its own signing key; else `invalid_claim_certificate`.
@@ -98,10 +99,15 @@ Then it installs the certificate, spends the secret and keeps `account_id` as it
 relay id to the account card's `owned_relays` ([CARD_ENTRIES.md](CARD_ENTRIES.md)), which completes the account's half
 of ownership. Then it registers as the owner, with no invite (NR008).
 
+**A lost answer.** The node installs the certificate and spends the secret before it answers, so an app that sent
+`claim` and got no answer may find, on retrying, `already_claimed`. It then calls `relay_identity`: when the
+certificate there is the one it signed (its relay id, its account as `owner`), the claim took. The app builds the link
+itself, from the claim code's `peer_id`, `addrs` and `relays` with that relay id, and carries on as above. Any other
+certificate means another account claimed the node first.
+
 - The app keeps the operator key as it keeps the account's other keys, and apart from the account key: the operator set
   signs certificates, the account signs its card (NR011, NR012). One operator key may certify all of an account's nodes.
-- The extension area carries later additions to the claim (non-critical, ignored by a node that does not know them), as
-  the owner's ledger account for payments (first-loop FL005) may be.
+- The extension area carries later additions to the claim (non-critical, ignored by a node that does not know them).
 - Not claimed by this call: moving a node to another owner, or recovering one whose owner lost the app. Those are the
   operator's shell (`pp-node operator`) or a reset to first run (home-node HN003).
 
@@ -111,7 +117,7 @@ Added to [PROTOCOL.md § Refusals](PROTOCOL.md#refusals):
 
 | Code | Status | Meaning; what the client does |
 |------|--------|-------------------------------|
-| `already_claimed` | 409 | The node has an owner. Show it; ask the owner for the node's link instead |
+| `already_claimed` | 409 | The node has an owner. Check `relay_identity` first (§ A lost answer): the owner may be this account; else show it and ask the owner for the node's link |
 | `invalid_claim_secret` | 403 | The code is old or wrong. Read the code the node shows now |
 | `invalid_claim_certificate` | 400 | The certificate does not certify this node for this account. A client defect: say so |
 
