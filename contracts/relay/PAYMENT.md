@@ -128,10 +128,12 @@ Unknown keys are ignored. A wallet:
   `amount`, with `meta` set to `reference` and nothing else. `pay_to` is an account number, never a domain: a domain
   names an account through an assignment that can change.
 - **Ends the record's validity by `expires_at`.** Every transfer carries a validity window, and a network bounds how
-  long it may be (a day by default, less than a quote can last). The wallet sets the window's end to
-  `min(expires_at, the window's start + the network's maximum)`, so the ledger itself refuses a payment made too late.
+  long it may be (a day by default, less than a quote can last). The ledger's window is in seconds: the wallet sets
+  its end to `min(floor(expires_at / 1000), the window's start + the network's maximum)`, so the ledger itself refuses
+  a payment made too late.
 - **Resends the same record.** A retry keeps the first try's idempotent id and window, so the ledger refuses it as a
-  duplicate and the person does not pay twice.
+  duplicate and the person does not pay twice. A duplicate refusal is not a failure: the first try may already be in
+  a block, so the wallet shows "sent, waiting" and looks for the transfer.
 
 ## What the relay counts
 
