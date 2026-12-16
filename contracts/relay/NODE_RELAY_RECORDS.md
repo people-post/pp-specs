@@ -92,18 +92,18 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   value is not written, and is refused when read). They are plain JSON numbers, never strings, fractions or exponents,
   and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
 - `price_minor` is 0 on every relay today. **New, not built yet** (first-loop FL011): an offer to friends with a price
-  above 0 is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and carries
-  a `pay_to` entry (`0x0006`) in its extension area: the ledger's `networkId` (1 to 256 bytes, no control character)
-  and the provider's account number on it. The entry is not critical: a reader from before it sees the price and
-  nowhere to pay. A relay refuses a priced offer without the entry, or with `period` `none`.
+  above 0 is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and
+  carries a `pay_to` entry (`0x0006`) in its extension area: the ledger's `networkId` (1 to 256 bytes, no control
+  character) and the provider's account number on it. The entry is not critical: a reader from before it sees the
+  price and nowhere to pay. A relay refuses a priced offer without the entry, or with `period` `none`.
 - Later, an offer to anyone is settled by the pricing project's payment promise, whose `service_ref` names the offer
   (`offer:<relay id>:<issued_at>`); settling it gets the payer an invite.
 - The limits are the relay's NR007 settings, so a recipient's app can say how long its relay keeps mail.
 
 ### Giving a relay its offer
 
-**New, not built yet** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned call: over
-Amp `op: "offer-set"`, the body the offer's JSON. The offer signs itself, as a
+**New, not built yet** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned
+call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs itself, as a
 [receipt revoke](PROVIDER_RECEIPT.md#revoke) does.
 
 - The relay takes an offer for its own relay id, whose provider is its `owner`, signed by the provider's key, with
