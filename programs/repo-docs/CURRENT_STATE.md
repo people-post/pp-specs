@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-16
 
-The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done in every repository listed below but pp-specs.
+The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done in every repository listed below.
 
 ## Where each repository stands
 
@@ -24,7 +24,7 @@ Read from each repository's `main` on 2026-12-16; a repository whose step 1 is d
 | pp-ledger-apps | yes | flat, 6 files, and `guides/` | at the root | done ([#44](https://github.com/people-post/pp-ledger-apps/pull/44)) | | |
 | pp-node | yes | flat, 4 files, and `services/` | at the root | done ([#85](https://github.com/people-post/pp-node/pull/85)) | | |
 | pp-dude | yes | tiers | at the root | done ([#1046](https://github.com/people-post/pp-dude/pull/1046)) | | |
-| pp-specs | yes | does not apply (contracts, vectors, programs) | `programs/` | | | |
+| pp-specs | yes | does not apply (contracts, vectors, programs) | `programs/` | done ([#68](https://github.com/people-post/pp-specs/pull/68)) | | |
 
 The steps are in [README.md § 7](README.md#7-rollout): 1 the guide and the layout, 2 docs in the right repository,
 3 doc against code. An existing `AGENTS.md` still takes the template's headings and the pointer to the common guide in
@@ -32,4 +32,4 @@ step 1.
 
 ## Next
 
-1. Step 1 in the remaining repositories: the guide and the layout.
+1. Steps 2 and 3, each started by its own note.
