@@ -1,6 +1,6 @@
 # Claiming a node: the claim code and `claim`
 
-**Status:** Proposed (pp-node home-node
+**Status:** Accepted (Hongwei, 2026-12-16), not built yet (pp-node home-node
 [HN005](https://github.com/people-post/pp-node/blob/main/projects/home-node/DECISIONS.md#hn005--the-owners-app-claims-the-node-and-is-its-operator);
 first-loop fl2). New formats; their vectors come with their first implementation (pp-cpp-core's codec and client, the
 node's side in pp-node).
