@@ -2,8 +2,9 @@
 
 **Status:** Accepted (Hongwei, 2026-12-16), not built yet (pp-node home-node
 [HN005](https://github.com/people-post/pp-node/blob/main/projects/home-node/DECISIONS.md#hn005--the-owners-app-claims-the-node-and-is-its-operator);
-first-loop fl2). New formats; their vectors come with their first implementation (pp-cpp-core's codec and client, the
-node's side in pp-node).
+first-loop fl2). New formats; the claim code's cases and `claim`'s signed bytes are in
+[`relay_link_vectors.json`](../../vectors/relay_link_vectors.json) (written by pp-cpp-core's codec and client; the
+node's side in pp-node reads them).
 
 How a person's app becomes the operator and owner of a new `pp-node-plus` without a shell. The node, in its first run,
 shows a **claim code**. The app reads it, gets the node's request card, makes an operator key the first time, signs a

@@ -1,0 +1,354 @@
+{
+  "description": "pp-specs contracts/relay/LINK.md and CLAIM.md: texts read (`read`: the fields; `refused`), fields written (`form` text or qr), and the claim call's signed bytes. Written by pp-cpp-core's relay_link_vectors_test.",
+  "version": 1,
+  "links": [
+    {
+      "name": "LINK.md's example",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsImFkZHJzIjpbIi9pcDQvMTkyLjE2OC4xLjIwL3VkcC80MDAxL3F1aWMtdjEvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [],
+        "addrs": [
+          "/ip4/192.168.1.20/udp/4001/quic-v1/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      }
+    },
+    {
+      "name": "LINK.md's largest link: every field at its maximum",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInJlbGF5cyI6WyJRbVhzcXBTR0pCdzNjNm56UVQ0b2lmdGI3dWNtRXI5M3RmaTNRc2pSTFBEempSIiwiUW1VQkV2bzhqcGJVbUJtSG9vaFJXb3M3b0NiZmp1dk1pUlVhbVZpRXN5QlU1NyIsIlFtU2hVOWltVkF3cmFuWWlwU1ByeTlhWkJUNlFYUTZwQ3c4QTNmWWc0dXplU1giLCJRbVFpN0o2WEpHdmtodXFkc0ExWkJXZEtNaExWY3ExaUprWEFOZTF1YW8yVXVvIl0sImFkZHJzIjpbIi9kbnM0L2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS5hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciLCIvZG5zNC9iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIuYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3IiwiL2RuczQvY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjLmNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYy5jY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsIi9kbnM0L2RkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZC5kZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQuZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZC5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      }
+    },
+    {
+      "name": "inside a chat line",
+      "text": "Add my relay: pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsImFkZHJzIjpbIi9pcDQvMTkyLjE2OC4xLjIwL3VkcC80MDAxL3F1aWMtdjEvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0. Thanks!",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [],
+        "addrs": [
+          "/ip4/192.168.1.20/udp/4001/quic-v1/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      }
+    },
+    {
+      "name": "relays: not a PeerId, the node itself, a repeat and the fifth on dropped",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInJlbGF5cyI6WyJRbU5vdEFQZWVySWQiLCJRbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3IiwiUW1Yc3FwU0dKQnczYzZuelFUNG9pZnRiN3VjbUVyOTN0ZmkzUXNqUkxQRHpqUiIsIlFtWHNxcFNHSkJ3M2M2bnpRVDRvaWZ0Yjd1Y21FcjkzdGZpM1FzalJMUER6alIiLCJRbVVCRXZvOGpwYlVtQm1Ib29oUldvczdvQ2JmanV2TWlSVWFtVmlFc3lCVTU3IiwiUW1TaFU5aW1WQXdyYW5ZaXBTUHJ5OWFaQlQ2UVhRNnBDdzhBM2ZZZzR1emVTWCIsIlFtUWk3SjZYSkd2a2h1cWRzQTFaQldkS01oTFZjcTFpSmtYQU5lMXVhbzJVdW8iLCJRbVVCRXZvOGpwYlVtQm1Ib29oUldvczdvQ2JmanV2TWlSVWFtVmlFc3lCVTU3IiwxXX0",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": []
+      }
+    },
+    {
+      "name": "relays not an array: none",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInJlbGF5cyI6IngifQ",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [],
+        "addrs": []
+      }
+    },
+    {
+      "name": "unknown keys ignored; an address without /p2p/ gets it; another relay's dropped",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsImFkZHJzIjpbIi9pcDQvMTAuMC4wLjIvdWRwLzQwMDEvcXVpYy12MSIsIi9pcDQvMTAuMC4wLjMvdGNwLzEvcDJwL1FtWHNxcFNHSkJ3M2M2bnpRVDRvaWZ0Yjd1Y21FcjkzdGZpM1FzalJMUER6alIiXSwiaW52aXRlIjp7IngiOjF9fQ",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [],
+        "addrs": [
+          "/ip4/10.0.0.2/udp/4001/quic-v1/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      }
+    },
+    {
+      "name": "refused: no PeerId",
+      "text": "pp-relay-v1:eyJyZWxheV9pZCI6InJlbGF5Okh0TzJDcUp2eTZaVnFWLW8zQXFsZmFYdy0tWEstZEZTNFpxUWRnek0tYWsifQ",
+      "refused": true
+    },
+    {
+      "name": "refused: not a relay id",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoiUW1Ob3RBUmVsYXlJZCJ9",
+      "refused": true
+    },
+    {
+      "name": "refused: not a JSON object",
+      "text": "pp-relay-v1:WzFd",
+      "refused": true
+    },
+    {
+      "name": "refused: does not decode",
+      "text": "pp-relay-v1:!!!",
+      "refused": true
+    },
+    {
+      "name": "refused: over 1536 bytes of JSON",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInBhZCI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9",
+      "refused": true
+    },
+    {
+      "name": "refused: a claim code is not a link",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJhZGRycyI6W119",
+      "refused": true
+    }
+  ],
+  "link_writes": [
+    {
+      "name": "LINK.md's example: no relays, written as before them",
+      "fields": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [],
+        "addrs": [
+          "/ip4/192.168.1.20/udp/4001/quic-v1/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      },
+      "form": "text",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsImFkZHJzIjpbIi9pcDQvMTkyLjE2OC4xLjIwL3VkcC80MDAxL3F1aWMtdjEvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0"
+    },
+    {
+      "name": "LINK.md's largest link, text: all of it",
+      "fields": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      },
+      "form": "text",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInJlbGF5cyI6WyJRbVhzcXBTR0pCdzNjNm56UVQ0b2lmdGI3dWNtRXI5M3RmaTNRc2pSTFBEempSIiwiUW1VQkV2bzhqcGJVbUJtSG9vaFJXb3M3b0NiZmp1dk1pUlVhbVZpRXN5QlU1NyIsIlFtU2hVOWltVkF3cmFuWWlwU1ByeTlhWkJUNlFYUTZwQ3c4QTNmWWc0dXplU1giLCJRbVFpN0o2WEpHdmtodXFkc0ExWkJXZEtNaExWY3ExaUprWEFOZTF1YW8yVXVvIl0sImFkZHJzIjpbIi9kbnM0L2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS5hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciLCIvZG5zNC9iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIuYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3IiwiL2RuczQvY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjLmNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYy5jY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsIi9kbnM0L2RkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZC5kZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQuZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZC5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0"
+    },
+    {
+      "name": "LINK.md's largest link, QR: 2 relays, 2 addresses",
+      "fields": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      },
+      "form": "qr",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInJlbGF5cyI6WyJRbVhzcXBTR0pCdzNjNm56UVQ0b2lmdGI3dWNtRXI5M3RmaTNRc2pSTFBEempSIiwiUW1VQkV2bzhqcGJVbUJtSG9vaFJXb3M3b0NiZmp1dk1pUlVhbVZpRXN5QlU1NyJdLCJhZGRycyI6WyIvZG5zNC9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhLmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3IiwiL2RuczQvYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYi5iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyJdfQ"
+    },
+    {
+      "name": "relays first; the last address left out to stay within 1536 bytes",
+      "fields": {
+        "peer_id": "Qmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "relay_id": "relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaa.example/udp/443/adp/2/p2p/Qmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "/dns4/bbbbbb.example/udp/443/adp/2/p2p/Qmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "/dns4/cccccc.example/udp/443/adp/2/p2p/Qmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "/dns4/dddddd.example/udp/443/adp/2/p2p/Qmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        ]
+      },
+      "form": "text",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW16enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6eiIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsInJlbGF5cyI6WyJRbVhzcXBTR0pCdzNjNm56UVQ0b2lmdGI3dWNtRXI5M3RmaTNRc2pSTFBEempSIiwiUW1VQkV2bzhqcGJVbUJtSG9vaFJXb3M3b0NiZmp1dk1pUlVhbVZpRXN5QlU1NyIsIlFtU2hVOWltVkF3cmFuWWlwU1ByeTlhWkJUNlFYUTZwQ3c4QTNmWWc0dXplU1giLCJRbVFpN0o2WEpHdmtodXFkc0ExWkJXZEtNaExWY3ExaUprWEFOZTF1YW8yVXVvIl0sImFkZHJzIjpbIi9kbnM0L2FhYWFhYS5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1Ftenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enoiLCIvZG5zNC9iYmJiYmIuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbXp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6IiwiL2RuczQvY2NjY2NjLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW16enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6eiJdfQ"
+    }
+  ],
+  "claim_codes": [
+    {
+      "name": "CLAIM.md's example",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJhZGRycyI6WyIvaXA0LzE5Mi4xNjguMS4yMC91ZHAvMTg1MTcvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+        "relays": [],
+        "addrs": [
+          "/ip4/192.168.1.20/udp/18517/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      }
+    },
+    {
+      "name": "every field at its maximum",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJyZWxheXMiOlsiUW1Yc3FwU0dKQnczYzZuelFUNG9pZnRiN3VjbUVyOTN0ZmkzUXNqUkxQRHpqUiIsIlFtVUJFdm84anBiVW1CbUhvb2hSV29zN29DYmZqdXZNaVJVYW1WaUVzeUJVNTciLCJRbVNoVTlpbVZBd3JhbllpcFNQcnk5YVpCVDZRWFE2cEN3OEEzZllnNHV6ZVNYIiwiUW1RaTdKNlhKR3ZraHVxZHNBMVpCV2RLTWhMVmNxMWlKa1hBTmUxdWFvMlV1byJdLCJhZGRycyI6WyIvZG5zNC9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhLmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3IiwiL2RuczQvYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYi5iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsIi9kbnM0L2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYy5jY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MuY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYy5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciLCIvZG5zNC9kZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQuZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkLmRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3Il19",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      }
+    },
+    {
+      "name": "unknown keys ignored",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJsYXRlciI6dHJ1ZX0",
+      "read": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+        "relays": [],
+        "addrs": []
+      }
+    },
+    {
+      "name": "refused: no secret",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyJ9",
+      "refused": true
+    },
+    {
+      "name": "refused: a secret of 15 bytes",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIIn0",
+      "refused": true
+    },
+    {
+      "name": "refused: a secret of 17 bytes",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjIn0",
+      "refused": true
+    },
+    {
+      "name": "refused: a padded secret",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0E9PSJ9",
+      "refused": true
+    },
+    {
+      "name": "refused: no PeerId",
+      "text": "pp-node-claim-v1:eyJzZWNyZXQiOiJxM1ZiMHhNMmNZcDhONGRLZTdUZ1dBIn0",
+      "refused": true
+    },
+    {
+      "name": "refused: not a JSON object",
+      "text": "pp-node-claim-v1:Ingi",
+      "refused": true
+    },
+    {
+      "name": "refused: a link is not a claim code",
+      "text": "pp-relay-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInJlbGF5X2lkIjoicmVsYXk6SHRPMkNxSnZ5NlpWcVYtbzNBcWxmYVh3LS1YSy1kRlM0WnFRZGd6TS1hayIsImFkZHJzIjpbIi9pcDQvMTkyLjE2OC4xLjIwL3VkcC80MDAxL3F1aWMtdjEvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0",
+      "refused": true
+    }
+  ],
+  "claim_code_writes": [
+    {
+      "name": "CLAIM.md's example",
+      "fields": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+        "relays": [],
+        "addrs": [
+          "/ip4/192.168.1.20/udp/18517/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      },
+      "form": "text",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJhZGRycyI6WyIvaXA0LzE5Mi4xNjguMS4yMC91ZHAvMTg1MTcvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0"
+    },
+    {
+      "name": "every field at its maximum, text",
+      "fields": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      },
+      "form": "text",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJyZWxheXMiOlsiUW1Yc3FwU0dKQnczYzZuelFUNG9pZnRiN3VjbUVyOTN0ZmkzUXNqUkxQRHpqUiIsIlFtVUJFdm84anBiVW1CbUhvb2hSV29zN29DYmZqdXZNaVJVYW1WaUVzeUJVNTciLCJRbVNoVTlpbVZBd3JhbllpcFNQcnk5YVpCVDZRWFE2cEN3OEEzZllnNHV6ZVNYIiwiUW1RaTdKNlhKR3ZraHVxZHNBMVpCV2RLTWhMVmNxMWlKa1hBTmUxdWFvMlV1byJdLCJhZGRycyI6WyIvZG5zNC9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhLmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3IiwiL2RuczQvYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYi5iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsIi9kbnM0L2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYy5jY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MuY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYy5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciLCIvZG5zNC9kZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQuZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkLmRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQuZXhhbXBsZS91ZHAvNDQzL2FkcC8yL3AycC9RbVpLNXpNTUtldGRDNjFWWFJtZG5SeG5WaGJmamVyUGdDYnlvMWFaaW95dVU3Il19"
+    },
+    {
+      "name": "every field at its maximum, QR: 2 relays, 2 addresses",
+      "fields": {
+        "peer_id": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+        "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+        "relays": [
+          "QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR",
+          "QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57",
+          "QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX",
+          "QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"
+        ],
+        "addrs": [
+          "/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+          "/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"
+        ]
+      },
+      "form": "qr",
+      "text": "pp-node-claim-v1:eyJwZWVyX2lkIjoiUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsInNlY3JldCI6InEzVmIweE0yY1lwOE40ZEtlN1RnV0EiLCJyZWxheXMiOlsiUW1Yc3FwU0dKQnczYzZuelFUNG9pZnRiN3VjbUVyOTN0ZmkzUXNqUkxQRHpqUiIsIlFtVUJFdm84anBiVW1CbUhvb2hSV29zN29DYmZqdXZNaVJVYW1WaUVzeUJVNTciXSwiYWRkcnMiOlsiL2RuczQvYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhLmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS5hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhLmV4YW1wbGUvdWRwLzQ0My9hZHAvMi9wMnAvUW1aSzV6TU1LZXRkQzYxVlhSbWRuUnhuVmhiZmplclBnQ2J5bzFhWmlveXVVNyIsIi9kbnM0L2JiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYi5iYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIuYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYi5leGFtcGxlL3VkcC80NDMvYWRwLzIvcDJwL1FtWks1ek1NS2V0ZEM2MVZYUm1kblJ4blZoYmZqZXJQZ0NieW8xYVppb3l1VTciXX0"
+    }
+  ],
+  "claim_sign_bytes": [
+    {
+      "name": "claim",
+      "audience": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+      "account_id": "account:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "public_key_b64": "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",
+      "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+      "certificate_b64": "AgABAgM=",
+      "timestamp": 1796342400000,
+      "signed_bytes_hex": "70702d62726f777365723a72656c61792d636c61696d0004000000000000002e516d5a4b357a4d4d4b6574644336315658526d646e52786e566862666a657250674362796f31615a696f7975553700000000000000336163636f756e743a41414543417751464267634943516f4c4441304f4478415245684d554652595847426b614778776448683800000000000007a101669405f393549306a969d17956e1755539fd2c2331ee2557bd677e5cd462480c046f1647b67102c1e4f5a99944097f80e08590a8e3bef1a85c3430b07ef9f87f6755cf395d6f7898a6229128232ed71245a79092a3b1f496bb1c6c1625b601a8fc338ee8a0c6d1dee7de18249ac8a985ed9916b70927c4f6dd9c513459773ef325a0bb9a4b4dea77d92a2cb770fb3aa3e72f56e9f010055fb3d7da0c4f0fbcebb4935ad037f8c8deade9d8d97a0ce58d69d4d350d63f61661e9153dbb6df0c82e9b44240d617df6fb19d56182521effe4cc955f00e50acae271b721e59e69e261d4c04126f6fbc235a25f996baf44a1230de6d3bea439490dba36372249ad63e8f612692fed6a608c51cbd1799e821030ddc967144ce3d33753e2004ab5c52c1655b125f882a4763bf7ef44c77cad88df6e370d7a932f7458cde8c900542c26447ad9bc662dd41c96bffc50943b2670f803c52d87909b8b8c4477c0304b8cde3e8fce78fa4081628cffa725aa4661c4e3aa61cea7446b3e6d27a2084f643b58a5b6c41d5898c0bc67d08ab4e979a5a94ad0ee440fd632058ee2f5dfc8509fc9e70e2d89037646335648edfc10cc54b8182ff5f723f607041905383f8af5bc7a3f239e47b336923d2fad6545abc6d5d77a0a07b88aca483b5bbfc540ad3dd42784ff40465237eed5590c7a213968bea87fc5b7774ad2c7500f6cb43d8684ca15b51830735f8eb2de7f5def8ca5a7b24e5a7638cef8b7d369915982f8b90e92d163ea72c898f0c13aaa7406689a9b603806c6d0a2b000baed8f2c9332494888ad75d87f7d7ff31f6ac6a2b78080974afc577870de8b6c479cd6efad6600d4847fb486b6743c68f3ca6ed745aaf36186cce2021daee95d53f71f8859ceb43c3e346d8e3ac58919a3955f3fa6f8b0efe57025a41c81ec636584802c9c4300742cb17e584a0a2007f1f9668a2b4394b2e3becd7d836390e59581a8076a20b2421e01b797571820dd67c52077c9e172b733f0330a9ea6350761ae81dcc3119a8fa2d06101247645b25f1aa6b08ac35fde0e9a290ea3084911f1e7ca2e978f107cc745aebd5762d4088f31107ab1b9355e66fd6fca0c4deb45ab197593a0e543ce277bec7e150c7c15d3b92916876eac71a386cdf3faced75ebb2e415a9ef33342ff730b2de620e82c7cbb89691bcdf8a4cce75d7cf7f2054340dd9243d08047cd906290760d9b166353b4257e340eca162d78b5af84af8111029e1971c52a98ce03508185f6d9e1a629d081cbb37ed7e8578baa83cb0b5e5f9c56f7b912329b31e3d7fd0556af8bdfa5871ab75c3ef5309471721ba159a02077c7d5461ac4d9c07068322ce827fc5281cb2fe1e01d4417128faecf7944c8103ac135670ef3be481a5133c5514ec005d3f9c1579a22eaf51764f22b4356a33aef29c689e3700d6e6c4da35bed35d1de6d854ddaaf92bd7a93e01a3af6ea9158e96535318b41a1daf853a498b63c27b1ee62180303fd08691484a9eeebb43bf442d36d2209bc14d0e5ce19fbbe9d744b170a93207211116a99cb07f125eed32c4b2e706330c60ee83e3dc4703a6f003f7d757d5bb23940d0af90d706420b70bb75991cac4207b6093ad88ecbeb7ff16ca81ebee93231239c6e43eec5b1a85b2eb1ada6204e17832062e74c1cd100aae4ef33619ba4b652c250a604caf68ef07fbc9ba89cdf7251ac71d3ca6f229f62273482464d0007a905bf80caae04745851511dff7e99b2f7b242663dae5c9ea606a4bd596c6742c77208e00ef16be13777563096e699617b66d075b8e69901553abbfa0b2286e764f93e984b0e23eb226976bca961a2d8ace61a8042174ad5158f136d4e5dfd671a12a3de6b985dd6cb50fb60572687de956b5a16194571ccbc387a4bd6b27344abca51b6924ba241152090f3b2bffcb6af71c7d38f703a550633a3273ea86a7175f500ef6e395d89958b249f2830540e4b4bb279343b0d028b10607ad8e994a13f6b71018e1e6476fe0d6c149b7b27bbf6c5d844c729407461aa14a2ffb747097392240dc65a5cacfdc4b3bf4ae6c2efd156dff5c68f6b323464d0e81b7c296930a65fd4fbadc280d3b7bf5b55ae202fa87b047fc41b2b277a7db06ec1f6ef78def9bc7b0bd9f721c7adaab6e9aec6c5bac9c3c6976935b49b0915757baba78ce1ea52c27634819c8e43aeaa5112adb5e38f2daacf440b3bde2249fe228b78962d965ba7b14711da0533da23a3845cced6397d314dcbcc175795b4270cf788812f80f0ff697d5ef6d757b158ce3feb24a3e9c8a66ea7eace7512c5cfb62218dde27f4f0caf84df8bf3a3ce2f4802e2731e7682f907eac6080c095a8c8615f0b81c20177585a0ee0f8cc25ce23f2b7644dd6859e621ab2d36792a09deea10f9615c7bda1a094f1c6ebf3ded81c0a0dc85d58c38c88c62d0b596509d9bd6e909f43a148f68010445f6203bfbf889e5f2f7f947d6340486d6db545042bed9b636bd4438377d9f9e281d82e1e8d8c92c98c4c94b8e1a969028d660a3277ac9923461c3b0062cdb70eb2d9e7ca48b5b69a53963e0b24767d67741bc64378cb92304ee553e9e5647fa7d1dfc0ea0a6ca41276b738a46f4bdc7ae89fcce1f4c5f43cd02bf3efa91790f5d4ee414c0954fa5f44d094e9644822f02c351f9bd580ee3f88815e633b83251a184aba0032f1b06d9e8d75d914600096a29fe854519963a1130b8882c34aedfef0649523f96d49d26e0994a03dbd00000000000000167133566230784d32635970384e34644b65375467574100000000000000050200010203000001a23e59c4000000000000000000"
+    },
+    {
+      "name": "claim with an extension entry",
+      "audience": "QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7",
+      "account_id": "account:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "public_key_b64": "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",
+      "secret": "q3Vb0xM2cYp8N4dKe7TgWA",
+      "certificate_b64": "AgABAgM=",
+      "timestamp": 1796342400000,
+      "ext_b64": "AEIAAAACyv4=",
+      "signed_bytes_hex": "70702d62726f777365723a72656c61792d636c61696d0004000000000000002e516d5a4b357a4d4d4b6574644336315658526d646e52786e566862666a657250674362796f31615a696f7975553700000000000000336163636f756e743a41414543417751464267634943516f4c4441304f4478415245684d554652595847426b614778776448683800000000000007a101669405f393549306a969d17956e1755539fd2c2331ee2557bd677e5cd462480c046f1647b67102c1e4f5a99944097f80e08590a8e3bef1a85c3430b07ef9f87f6755cf395d6f7898a6229128232ed71245a79092a3b1f496bb1c6c1625b601a8fc338ee8a0c6d1dee7de18249ac8a985ed9916b70927c4f6dd9c513459773ef325a0bb9a4b4dea77d92a2cb770fb3aa3e72f56e9f010055fb3d7da0c4f0fbcebb4935ad037f8c8deade9d8d97a0ce58d69d4d350d63f61661e9153dbb6df0c82e9b44240d617df6fb19d56182521effe4cc955f00e50acae271b721e59e69e261d4c04126f6fbc235a25f996baf44a1230de6d3bea439490dba36372249ad63e8f612692fed6a608c51cbd1799e821030ddc967144ce3d33753e2004ab5c52c1655b125f882a4763bf7ef44c77cad88df6e370d7a932f7458cde8c900542c26447ad9bc662dd41c96bffc50943b2670f803c52d87909b8b8c4477c0304b8cde3e8fce78fa4081628cffa725aa4661c4e3aa61cea7446b3e6d27a2084f643b58a5b6c41d5898c0bc67d08ab4e979a5a94ad0ee440fd632058ee2f5dfc8509fc9e70e2d89037646335648edfc10cc54b8182ff5f723f607041905383f8af5bc7a3f239e47b336923d2fad6545abc6d5d77a0a07b88aca483b5bbfc540ad3dd42784ff40465237eed5590c7a213968bea87fc5b7774ad2c7500f6cb43d8684ca15b51830735f8eb2de7f5def8ca5a7b24e5a7638cef8b7d369915982f8b90e92d163ea72c898f0c13aaa7406689a9b603806c6d0a2b000baed8f2c9332494888ad75d87f7d7ff31f6ac6a2b78080974afc577870de8b6c479cd6efad6600d4847fb486b6743c68f3ca6ed745aaf36186cce2021daee95d53f71f8859ceb43c3e346d8e3ac58919a3955f3fa6f8b0efe57025a41c81ec636584802c9c4300742cb17e584a0a2007f1f9668a2b4394b2e3becd7d836390e59581a8076a20b2421e01b797571820dd67c52077c9e172b733f0330a9ea6350761ae81dcc3119a8fa2d06101247645b25f1aa6b08ac35fde0e9a290ea3084911f1e7ca2e978f107cc745aebd5762d4088f31107ab1b9355e66fd6fca0c4deb45ab197593a0e543ce277bec7e150c7c15d3b92916876eac71a386cdf3faced75ebb2e415a9ef33342ff730b2de620e82c7cbb89691bcdf8a4cce75d7cf7f2054340dd9243d08047cd906290760d9b166353b4257e340eca162d78b5af84af8111029e1971c52a98ce03508185f6d9e1a629d081cbb37ed7e8578baa83cb0b5e5f9c56f7b912329b31e3d7fd0556af8bdfa5871ab75c3ef5309471721ba159a02077c7d5461ac4d9c07068322ce827fc5281cb2fe1e01d4417128faecf7944c8103ac135670ef3be481a5133c5514ec005d3f9c1579a22eaf51764f22b4356a33aef29c689e3700d6e6c4da35bed35d1de6d854ddaaf92bd7a93e01a3af6ea9158e96535318b41a1daf853a498b63c27b1ee62180303fd08691484a9eeebb43bf442d36d2209bc14d0e5ce19fbbe9d744b170a93207211116a99cb07f125eed32c4b2e706330c60ee83e3dc4703a6f003f7d757d5bb23940d0af90d706420b70bb75991cac4207b6093ad88ecbeb7ff16ca81ebee93231239c6e43eec5b1a85b2eb1ada6204e17832062e74c1cd100aae4ef33619ba4b652c250a604caf68ef07fbc9ba89cdf7251ac71d3ca6f229f62273482464d0007a905bf80caae04745851511dff7e99b2f7b242663dae5c9ea606a4bd596c6742c77208e00ef16be13777563096e699617b66d075b8e69901553abbfa0b2286e764f93e984b0e23eb226976bca961a2d8ace61a8042174ad5158f136d4e5dfd671a12a3de6b985dd6cb50fb60572687de956b5a16194571ccbc387a4bd6b27344abca51b6924ba241152090f3b2bffcb6af71c7d38f703a550633a3273ea86a7175f500ef6e395d89958b249f2830540e4b4bb279343b0d028b10607ad8e994a13f6b71018e1e6476fe0d6c149b7b27bbf6c5d844c729407461aa14a2ffb747097392240dc65a5cacfdc4b3bf4ae6c2efd156dff5c68f6b323464d0e81b7c296930a65fd4fbadc280d3b7bf5b55ae202fa87b047fc41b2b277a7db06ec1f6ef78def9bc7b0bd9f721c7adaab6e9aec6c5bac9c3c6976935b49b0915757baba78ce1ea52c27634819c8e43aeaa5112adb5e38f2daacf440b3bde2249fe228b78962d965ba7b14711da0533da23a3845cced6397d314dcbcc175795b4270cf788812f80f0ff697d5ef6d757b158ce3feb24a3e9c8a66ea7eace7512c5cfb62218dde27f4f0caf84df8bf3a3ce2f4802e2731e7682f907eac6080c095a8c8615f0b81c20177585a0ee0f8cc25ce23f2b7644dd6859e621ab2d36792a09deea10f9615c7bda1a094f1c6ebf3ded81c0a0dc85d58c38c88c62d0b596509d9bd6e909f43a148f68010445f6203bfbf889e5f2f7f947d6340486d6db545042bed9b636bd4438377d9f9e281d82e1e8d8c92c98c4c94b8e1a969028d660a3277ac9923461c3b0062cdb70eb2d9e7ca48b5b69a53963e0b24767d67741bc64378cb92304ee553e9e5647fa7d1dfc0ea0a6ca41276b738a46f4bdc7ae89fcce1f4c5f43cd02bf3efa91790f5d4ee414c0954fa5f44d094e9644822f02c351f9bd580ee3f88815e633b83251a184aba0032f1b06d9e8d75d914600096a29fe854519963a1130b8882c34aedfef0649523f96d49d26e0994a03dbd00000000000000167133566230784d32635970384e34644b65375467574100000000000000050200010203000001a23e59c4000000000000000008004200000002cafe"
+    }
+  ]
+}
