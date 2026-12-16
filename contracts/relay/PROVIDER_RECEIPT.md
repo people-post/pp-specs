@@ -1,10 +1,10 @@
 # The provider receipt
 
-**Status:** Proposed, not frozen (pp-browser [profile-model PM014](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider);
+**Status:** Proposed, not frozen (pp-dude [profile-model PM014](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider);
 [node-services](../../programs/node-services/README.md) NS016).
 A new signed format at version 1. Its first implementation is pp-cpp-core, which wrote its vector file
 ([§ Vector cases](#vector-cases)); its bytes freeze when that file is published here, and change after that only by a
-version 2 (pp-browser [SIGNED_FORMATS § 1.1](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#11-version-outside-and-inside-the-receivers-order),
+version 2 (pp-dude [SIGNED_FORMATS § 1.1](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#11-version-outside-and-inside-the-receivers-order),
 [README § Rules](../../README.md#rules) rule 4).
 
 ## Purpose

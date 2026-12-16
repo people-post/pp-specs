@@ -127,7 +127,7 @@ Checking a `messaging` entry's account card stays in pp-cpp-core's account card 
 **Rationale:** pp-cpp-core is already the library the app and the ledger's apps share (pp-ledger-apps operator-app
 OP008), and holds the account card. pp-specs holds contracts and vectors any implementation pins, the JavaScript relay
 included; code here would tie the spec to one implementation and need its builds and releases. A new repository is
-made only when no existing one fits (pp-browser capability-repos CR027).  
+made only when no existing one fits (pp-dude capability-repos CR027).  
 **Alternatives rejected:** code in pp-specs; a new `pp-cpp-cards` repository; a copy per repository kept equal by the
 vectors.
 **Note (2026-12-05, Hongwei):** the target's code needed only pp-cpp-common and pp-cpp-crypto, but its closure reached

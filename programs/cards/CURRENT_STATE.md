@@ -3,7 +3,7 @@
 **As of:** 2026-12-05
 
 Steps 1 to 4 and 6 are done; the app (5) is next. Before the cards, what existed: the app's contact
-locator, QR code, scanner and share sheet (pp-browser ACCOUNT_CARD § Locator), the ledger apps' key card, operation and
+locator, QR code, scanner and share sheet (pp-dude ACCOUNT_CARD § Locator), the ledger apps' key card, operation and
 certificate operation files, and the relay operator files.
 
 - **The contract and its vectors:** [contracts/sharing](../../contracts/sharing/README.md), with

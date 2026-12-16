@@ -31,6 +31,6 @@ an answer is JSON with the refusal's status as the HTTP status and `{ error, cod
 | `relay-receipt` (new, [provider receipt](PROVIDER_RECEIPT.md)) | `POST /v1/receipts/renew` |
 | `receipt-revoke` (new, provider receipt) | `POST /v1/receipts/revoke` |
 
-The bodies, answers and per-call rules: pp-browser
+The bodies, answers and per-call rules: pp-dude
 [SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md), until
 capability-repos CR025 step 2 moves them here.

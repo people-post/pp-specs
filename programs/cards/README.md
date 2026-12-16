@@ -2,7 +2,7 @@
 
 **Status:** Design, in review; nothing here is built yet ([CURRENT_STATE.md](CURRENT_STATE.md)).  
 **Owner:** Hongwei + agents  
-**Home:** here, as a program that spans repositories (pp-browser
+**Home:** here, as a program that spans repositories (pp-dude
 [capability-repos CR025](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md#cr025--documentation-lives-with-what-it-describes-pp-specs-public-holds-shared-contracts-vectors-and-cross-repo-programs)).  
 **Parts:** the app (pp-dude: sharing a contact), the ledger's apps (pp-ledger-apps: key cards, operations,
 certificates), pp-ledger (`pp-client`), pp-node (operator files).

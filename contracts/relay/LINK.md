@@ -1,6 +1,6 @@
 # The node relay link
 
-**Status:** Draft (pp-browser node-relay NR4; Hongwei, 2026-12-02). Its first writer is `pp-node operator link`, its
+**Status:** Draft (pp-node node-relay NR4; Hongwei, 2026-12-02). Its first writer is `pp-node operator link`, its
 first reader the app's "Add a relay" (My relays).
 
 How a relay that has no `https://` address, a `pp-node-plus` reached over Amp ([AMP.md](AMP.md)), is handed to
