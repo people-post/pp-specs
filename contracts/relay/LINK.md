@@ -1,7 +1,7 @@
 # The node relay link
 
-**Status:** Draft (pp-node node-relay NR4; Hongwei, 2026-12-02); `relays` and § Writing it proposed (first-loop
-fl3, pp-node home-node). Its first writer is `pp-node operator link`, its first reader the app's "Add a relay" (My
+**Status:** Draft (pp-node node-relay NR4; Hongwei, 2026-12-02); `relays` and § Writing it accepted (Hongwei, 2026-12-16;
+first-loop fl3, pp-node home-node), not written by any build yet. Its first writer is `pp-node operator link`, its first reader the app's "Add a relay" (My
 relays). A node's [claim code](CLAIM.md) carries the same address fields.
 
 How a relay that has no `https://` address, a `pp-node-plus` reached over Amp ([AMP.md](AMP.md)), is handed to
