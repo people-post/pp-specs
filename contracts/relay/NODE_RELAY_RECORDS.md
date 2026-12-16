@@ -1,7 +1,8 @@
 # Node relay records: invites, revokes, offers and ownership
 
-**Status:** Draft (pp-node node-relay NR008, NR011). New formats; their vectors come with their first
-implementation (`pp-node-plus`, NR3; the app, NR4).
+**Status:** Draft (pp-node node-relay NR008, NR011). The codecs and the invite check are pp-cpp-core's; the invite in
+a registration and `invite-revoke` are sent over Amp by pp-cpp-comms and taken by pp-node. **No vector file yet:**
+pp-cpp-core, the codecs' first implementation, writes it with the offer's `pay_to` (first-loop fl4).
 
 Every record names its **provider** by an id (an Account ID today, `account:…`; an organisation's id later) and is
 checked as **signed with the provider's authority**: today, by the account's signing key (its Account ID is that key's
@@ -60,7 +61,8 @@ The owner's signed call to its own relay, ending an invite at once (NR008). A si
 |--------|---------------------------|
 | `pp-browser:relay-invite-revoke` | account_id (the owner), invitee_account_id, u8 delete_mail (0 or 1), i64 timestamp |
 
-Over HTTPS `POST /v1/invites/revoke`; over Amp `op: "invite-revoke"`. After it the relay takes no new mail for the
+Over Amp `op: "invite-revoke"`. The HTTPS form, `POST /v1/invites/revoke`, has no client yet: node relays are
+reached over Amp. After it the relay takes no new mail for the
 invitee; with `delete_mail` 0, mail already waiting stays fetchable until it expires (collect-only); with 1, it is
 deleted at once ("remove and delete their mail now"). Revoking the owner's own account is refused.
 

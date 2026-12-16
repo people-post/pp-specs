@@ -18,13 +18,14 @@ pp-relay-v1:<base64url, unpadded, of the JSON below>
 | --- | --- | --- |
 | `peer_id` | yes | The relay's PeerId: the one Amp dials, and the one its certificate's transport key must give |
 | `relay_id` | yes | Its relay id, written `relay:…` (the founding operator set's hash) |
-| `addrs` | no | 0 to 4 address hints, each a multiaddr of at most 256 bytes |
+| `addrs` | no | 0 to 4 address hints, each a multiaddr of at most 256 bytes as dialled: with its `/p2p/<peer_id>` |
 | `relays` | no | 0 to 4 PeerIds of relays holding the node's reservations, best first (pp-cpp-mesh home-reach HR005; first-loop fl3) |
 
-- An `addrs` entry ends in `/p2p/<peer_id>`, or is read as if it did; one naming another PeerId is dropped, as are
-  entries past the fourth. With none, the reader reaches the relay by what its mesh already knows of the PeerId.
-- A `relays` entry that is not a PeerId, is `peer_id` itself or repeats an earlier one is dropped, as are entries
-  past the fourth. A reader that knows them dials, in order: the addresses, then the named relays by `peer_id` (then a
+- An `addrs` entry ends in `/p2p/<peer_id>`, or is read as if it did, and the 256 bytes are counted with it. One
+  naming another PeerId, or too long, is dropped; of those kept, the first 4 are used, so a dropped entry takes no
+  place. With none, the reader reaches the relay by what its mesh already knows of the PeerId.
+- A `relays` entry that is not a PeerId, is `peer_id` itself or repeats an earlier one is dropped; of those kept, the
+  first 4 are used. A reader that knows them dials, in order: the addresses, then the named relays by `peer_id` (then a
   punch through the relay), then a lookup of `peer_id` (HR005).
 - Unknown keys are ignored: later versions of the app add to the JSON (a friend's invite, NR008) without a new prefix.
   A new prefix (`pp-relay-v2:`) is only for a change an older reader must not misread. A reader from before `relays`
