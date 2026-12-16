@@ -1,12 +1,12 @@
 # Repository docs — current state
 
-**As of:** 2026-12-15
+**As of:** 2026-12-16
 
-The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done for pp-cpp-common, pp-cpp-crypto, pp-cpp-third-party, pp-cpp-sdl, pp-cpp-core, pp-cpp-ui, pp-cpp-mesh-types, pp-cpp-amp and pp-cpp-mesh; the other repositories have not started.
+The convention is written and accepted ([README.md](README.md), RD001–RD009). Step 1 is done in every repository listed below but pp-cpp-comms and pp-specs.
 
 ## Where each repository stands
 
-Read from each repository's `main` on 2026-12-15; a repository whose step 1 is done shows its layout after that step. Private repositories are not listed here.
+Read from each repository's `main` on 2026-12-16; a repository whose step 1 is done shows its layout after that step. Private repositories are not listed here.
 
 | Repository | `AGENTS.md` | `docs/` | Projects | Step 1 | Step 2 | Step 3 |
 |------------|-------------|---------|----------|--------|--------|--------|
@@ -20,10 +20,10 @@ Read from each repository's `main` on 2026-12-15; a repository whose step 1 is d
 | pp-cpp-core | yes | flat, 6 files | none | done ([#61](https://github.com/people-post/pp-cpp-core/pull/61)) | | |
 | pp-cpp-ui | yes | flat, 9 files | none | done ([#50](https://github.com/people-post/pp-cpp-ui/pull/50)) | | |
 | pp-cpp-comms | no | 2 files and `architecture/` | under `docs/projects/` | | | |
-| pp-ledger | yes | tiers | at the root | | | |
-| pp-ledger-apps | no | flat | at the root | | | |
-| pp-node | no | flat, 4 files, and `services/` | at the root | | | |
-| pp-dude | yes | tiers | at the root | | | |
+| pp-ledger | yes | tiers | at the root | done ([#222](https://github.com/people-post/pp-ledger/pull/222)) | | |
+| pp-ledger-apps | yes | flat, 6 files, and `guides/` | at the root | done ([#44](https://github.com/people-post/pp-ledger-apps/pull/44)) | | |
+| pp-node | yes | flat, 4 files, and `services/` | at the root | done ([#85](https://github.com/people-post/pp-node/pull/85)) | | |
+| pp-dude | yes | tiers | at the root | done ([#1046](https://github.com/people-post/pp-dude/pull/1046)) | | |
 | pp-specs | yes | does not apply (contracts, vectors, programs) | `programs/` | | | |
 
 The steps are in [README.md § 7](README.md#7-rollout): 1 the guide and the layout, 2 docs in the right repository,
