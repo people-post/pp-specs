@@ -121,17 +121,17 @@ node would take on durability duties unasked).
 - A **private group** is today's group: pairwise ciphertexts (PB e2e
   [E022](https://github.com/people-post/pp-dude/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
   the owner-signed roster (comms group-chat
-  [G012](https://github.com/people-post/pp-cpp-comms/blob/main/docs/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it),
-  [G018](https://github.com/people-post/pp-cpp-comms/blob/main/docs/projects/group-chat/DECISIONS.md#g018--members-and-admins-sign-roster-changes-on-top-of-the-owners-statement)),
+  [G012](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it),
+  [G018](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g018--members-and-admins-sign-roster-changes-on-top-of-the-owners-statement)),
   per-sender order (`sender_seq`, comms group-chat
-  [G006](https://github.com/people-post/pp-cpp-comms/blob/main/docs/projects/group-chat/DECISIONS.md#g006--membership-authority-vs-message-sync)),
+  [G006](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g006--membership-authority-vs-message-sync)),
   no sequencer, no anchor, and
-  [G014](https://github.com/people-post/pp-cpp-comms/blob/main/docs/projects/group-chat/DECISIONS.md#g014--group-size-limit-50-and-refused-accept)'s
+  [G014](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g014--group-size-limit-50-and-refused-accept)'s
   limit of 50 (Kenneth's; a change is his). Causal order across senders is later work.
 - A **community** is sequenced by a node (NS005) from the start, its log anchored on the ledger; its membership and
   activity may be visible or public, and it may have a public directory and public join. For communities only, this
   lifts comms group-chat
-  [G017](https://github.com/people-post/pp-cpp-comms/blob/main/docs/projects/group-chat/DECISIONS.md#g017--open-groups-roles-and-two-presets)'s
+  [G017](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g017--open-groups-roles-and-two-presets)'s
   "no group directory or public join, for now" and G006's rejection of a sync authority.
 - Growing past the limit is explicit: the owner proposes turning the group into a community, the app says what
   changes (the node will see who's in it), and members consent or leave. Until then, G014's refusal stands.
