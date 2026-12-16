@@ -60,8 +60,8 @@ that names one relay and dials another is refused there.
 ## The largest link
 
 Every field at its maximum: 4 relays and 4 addresses of 256 bytes. 1376 JSON bytes, within 1536. A reader takes it
-whole, and a writer never has to drop an address for relays. The vector's file comes with the codec's change in
-pp-cpp-core.
+whole, and a writer never has to drop an address for relays. Its vectors, with the other cases of reading and writing
+a link: [`relay_link_vectors.json`](../../vectors/relay_link_vectors.json).
 
 ```json
 {"peer_id":"QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7","relay_id":"relay:HtO2CqJvy6ZVqV-o3AqlfaXw--XK-dFS4ZqQdgzM-ak","relays":["QmXsqpSGJBw3c6nzQT4oiftb7ucmEr93tfi3QsjRLPDzjR","QmUBEvo8jpbUmBmHoohRWos7oCbfjuvMiRUamViEsyBU57","QmShU9imVAwranYipSPry9aZBT6QXQ6pCw8A3fYg4uzeSX","QmQi7J6XJGvkhuqdsA1ZBWdKMhLVcq1iJkXANe1uao2Uuo"],"addrs":["/dns4/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7","/dns4/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7","/dns4/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ccccccccccccccccccccccccccccccccccccccccccccccccc.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7","/dns4/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ddddddddddddddddddddddddddddddddddddddddddddddddd.example/udp/443/adp/2/p2p/QmZK5zMMKetdC61VXRmdnRxnVhbfjerPgCbyo1aZioyuU7"]}

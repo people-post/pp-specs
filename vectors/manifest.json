@@ -89,6 +89,10 @@
       "imported_from": "pp-browser:capabilities/delivery/src/lib/delivery/tests/data/relay_grant_vectors.json"
     },
     {
+      "file": "relay_link_vectors.json",
+      "sha256": "f63965bdf0d8f546178d1bd13e166d7c2226c9c4c097a0e2dff36113a6669060"
+    },
+    {
       "file": "relay_sign_vectors.json",
       "sha256": "adf035bcd32b8b616563f697c333b1b987fe8ecbcb6d63b89e8fd23c17396625",
       "imported_from": "pp-browser:capabilities/delivery/src/lib/delivery/tests/data/relay_sign_vectors.json"
