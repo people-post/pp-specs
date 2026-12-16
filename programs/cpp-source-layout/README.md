@@ -329,7 +329,9 @@ equals an include prefix a pinned repository exposes (§ 2 rule 1).
 
 - **`view/` is a library that knows no pp product code.** A file under `src/view/` includes only `view/` itself,
   pp-cpp-ui (`"ui/…"`, `<RmlUi/…>`), pp-cpp-common (`"common/…"`) and the C++ standard library; its target links only
-  those two repositories' targets. A check run as lint and as a test keeps it so. Text, haptics, assets, the clock,
+  those two repositories' targets. A check run as lint and as a test keeps it so. The check may name third-party
+  libraries of pure computation (no I/O, no threads, no system access) that the view also includes, each with its
+  reason; the QR code generator is the only one. Adding a name is a decision, not a lint fix. Text, haptics, assets, the clock,
   the system theme and the window chrome reach it through ports it declares, which `app/` fills from `i18n/` and
   `platform/`. Text goes through the port by catalog key; the view keeps no second list of keys.
 - **View models are plain structs in `view/<screen>/`,** filled by `present/` and handed over on the UI thread. Each
