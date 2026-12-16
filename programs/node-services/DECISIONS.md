@@ -119,7 +119,7 @@ node would take on durability duties unasked).
 **Status:** Accepted (Hongwei, 2026-11-29)  
 **Decision:** A group's kind is chosen at creation and never changes silently.
 - A **private group** is today's group: pairwise ciphertexts (PB e2e
-  [E022](https://github.com/people-post/pp-dude/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
+  [E022](https://github.com/people-post/pp-cpp-comms/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
   the owner-signed roster (comms group-chat
   [G012](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it),
   [G018](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g018--members-and-admins-sign-roster-changes-on-top-of-the-owners-statement)),

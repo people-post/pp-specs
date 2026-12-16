@@ -189,7 +189,7 @@ The kind of group is chosen at creation and never changes silently
 ([NS006](DECISIONS.md#ns006--groups-by-kind-private-groups-and-communities)).
 
 - A **private group** is what groups are today: pairwise between peers
-  ([e2e E022](https://github.com/people-post/pp-dude/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
+  ([e2e E022](https://github.com/people-post/pp-cpp-comms/blob/main/projects/e2e-message-crypto/DECISIONS.md#e022--group-e2e-pairwise-sender-keys)),
   state on devices, the owner-signed roster
   ([group-chat G012](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md#g012--owner-signed-roster-statement-any-online-member-can-relay-it)),
   each sender ordering its own messages (`sender_seq`; causal order across senders is later work), no sequencer and
