@@ -1,10 +1,9 @@
 # The provider receipt
 
-**Status:** Proposed, not frozen (pp-dude [profile-model PM014](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider);
+**Status:** Version 1, frozen by its vector file, published here 2026-11-30 (pp-dude [profile-model PM014](https://github.com/people-post/pp-dude/blob/main/projects/profile-model/DECISIONS.md#pm014--providers-run-services-an-account-registers-once-per-provider);
 [node-services](../../programs/node-services/README.md) NS016).
-A new signed format at version 1. Its first implementation is pp-cpp-core, which wrote its vector file
-([§ Vector cases](#vector-cases)); its bytes freeze when that file is published here, and change after that only by a
-version 2 (pp-dude [SIGNED_FORMATS § 1.1](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#11-version-outside-and-inside-the-receivers-order),
+Its first implementation is pp-cpp-core, which wrote the vector file ([§ Vector cases](#vector-cases)). Its bytes
+change only by a version 2 (pp-dude [SIGNED_FORMATS § 1.1](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md#11-version-outside-and-inside-the-receivers-order),
 [README § Rules](../../README.md#rules) rule 4).
 
 ## Purpose
@@ -235,7 +234,8 @@ after each renewal, and a registration admitted by a receipt ends when its last 
 still ends it at once.
 
 A service presents the receipt where its own calls say: the relay protocol takes `receipt` in register/finish's body,
-in place of `invite` when the account is already admitted by its provider; another service (the LLM gateway, an
+in place of `invite` when the account is already admitted by its provider (pp-node's relay takes it; no app sends it
+yet: an app registers with its invite and keeps the receipt the answer carries); another service (the LLM gateway, an
 egress) takes `receipt` beside the fields of its first signed call, and keeps it.
 
 ## Refusals
@@ -247,7 +247,7 @@ Beside [PROTOCOL.md § Refusals](PROTOCOL.md#refusals) (`client_upgrade_required
 |------|--------|-------------------------------|
 | `receipt_required` | 403 | No usable receipt from this provider covering this service: get one at the registrar (renew), then retry |
 | `receipt_expired` | 401 | The receipt ran out: renew, then retry |
-| `invalid_receipt` | 401 | Another provider's, another account's, an unknown signer, a bad signature or bounds: drop it, renew, retry once |
+| `invalid_receipt` | 401 | Another provider's, another account's, an unknown signer, a bad signature or bounds: renew and retry once. The renewal replaces the held receipt; when the renewal fails the held one is kept, since the provider's other services may still take it |
 | `receipt_revoked` | 403 | The provider revoked this account: stop renewing; the app drops the provider's services (as an ended invite) |
 | `invalid_revoke` | 400 | (receipt-revoke) The record does not parse or verify, is more than 5 minutes ahead, or revokes the provider's own account (an unknown version, algorithm or critical entry answers the upgrade codes instead) |
 | `registrar_unavailable` | 503 | (renew) The registrar cannot sign a receipt now: it holds no key its newest certificate certifies, or that certificate has expired. Keep the current receipt while it lasts and retry later; the answer may carry `retry_after_s` |

@@ -17,7 +17,7 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009) |
 | [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) | Invites, revokes, offers and ownership (NR008, NR011) |
 | [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
-| [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-dude profile-model PM014; proposed) |
+| [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-dude profile-model PM014; version 1, frozen) |
 | [PAYMENT.md](PAYMENT.md) | Paying a relay's provider for registration time: the price in the offer, the quote call, the reference a ledger transfer carries, the payment request (`pp-pay-v1:`) and what the relay counts ([first-loop](../../programs/first-loop/README.md) FL011; not built yet) |
 
 ## Names

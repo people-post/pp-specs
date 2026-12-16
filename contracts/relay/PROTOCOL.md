@@ -3,7 +3,7 @@
 **Status:** Draft. Every byte here is today's relay calls (release 1, sign version 4), except what is marked **new**:
 the `busy` and `invite_required` refusals and the node relay's `relay-invite-revoke` and `offers` calls
 ([NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md)), and the provider receipt's calls and refusals
-([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md), proposed).
+([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md)).
 
 A relay call is a request a client (the app, pp-node) makes to a relay, and the relay's answer. A call is the same
 whatever carries it: its signed bytes, its fields, the order the relay checks them in and its refusals are defined
@@ -91,14 +91,16 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 
 ## Refusals
 
-Every refusal is a **status** (the HTTP number, carried as a number by every binding) and a **code**. Clients act on
-the code; the status says only its class.
+Every refusal is a **status** (the HTTP number, carried as a number by every binding) and a **code**. A client acts
+on a code only under the status this table gives it: the same code under another status is that status's plain
+refusal. Released clients match this way, so a relay sends each code with its status.
 
 | Code | Status | Meaning; what the client does |
 |------|--------|-------------------------------|
 | `wrong_audience` | 401 | Signed for another relay: fetch its certificate again; a send moves to the next relay |
 | `client_upgrade_required` | 426 | This client is too old for the relay |
 | `relay_upgrade_required` | 400 | The relay is older than this client (or an unknown critical entry) |
+| `unsupported_sign_version` | 400 | An older relay's form of `relay_upgrade_required`: handled the same |
 | `invalid_account_card`, `account_card_mismatch`, `account_card_too_large`, `invalid_card_relays` | 400 | The card was refused |
 | `not_registered`, `registration_expired` | 403 / 404 | Register again |
 | **`invite_required`** (new) | 403 | (register, node relays) No usable invite from the relay's owner |
