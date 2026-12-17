@@ -92,8 +92,8 @@ The bytes are the contract [Paying a relay](../../contracts/relay/PAYMENT.md).
 2. **The quote.** The friend's app asks the node for a quote, in a call signed by the friend's account. The node
    answers with where to pay, how much, when the quote ends, and a short random reference it keeps for that account
    (FL011). The app checks the quote against the owner's offer.
-3. **Paying.** The friend's app shows the quote as a payment request, as text and as a QR code. The ledger wallet app
-   takes it and sends a plain transfer that carries only the reference (FL003). The chat app holds no ledger key in
+3. **Paying.** The friend's app shows the quote as a payment request, as text to copy. The ledger wallet app
+   takes it by paste and sends a plain transfer that carries only the reference (FL003). The chat app holds no ledger key in
    this loop, and the friend's account never appears on the ledger.
 4. **Seeing it.** The node reads final transfers to the owner's ledger account. A transfer with a reference the node
    issued adds to that quote; transfers add up, and each counts once.

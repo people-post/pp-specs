@@ -26,6 +26,10 @@ The price is the provider's offer for the relay ([NODE_RELAY_RECORDS.md § Offer
 - The offer's `pay_to` entry names the ledger network and the provider's account on it.
 - A relay with no offer, or an offer whose price is 0, is **free**: nothing here applies, and an invite is enough, as
   before this contract.
+- **A priced offer that can be paid** has a price above 0 and at most ⌊(2⁶⁴ − 1) / 12⌋, the currency `pp_credit`, the
+  period `month`, and a well-formed `pay_to` entry. The bound keeps every quote inside the ledger's 64-bit amounts. A
+  relay takes no other priced offer as its own, and an app pays no other
+  ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)).
 
 The owner's app signs the offer and gives it to the relay
 ([§ Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)). Changing the price or the account is
@@ -51,6 +55,15 @@ A signed call ([PROTOCOL.md § Signed calls](PROTOCOL.md#signed-calls)) with its
 | Domain | Fields after the audience |
 |--------|---------------------------|
 | `pp-browser:relay-pay-quote` | typed ML-DSA key (bytes), u64 periods, timestamp |
+
+Over Amp it is `op: "pay-quote"` ([AMP.md](AMP.md)); it has no HTTPS path. The signed bytes:
+
+```
+pp-browser:relay-pay-quote ‖ 00 ‖ u8 4 ‖ LenUtf8 audience ‖ LenBytes typed ML-DSA key ‖ u64 periods ‖ i64 timestamp ‖ ext area
+```
+
+The body carries the signed-call fields, `public_key` (the typed ML-DSA key in standard base64, as in
+`register/finish`), `periods` (a JSON integer) and, when the account has one, `invite`.
 
 - The account is the Account ID of the key in the call, as in `relay-register`: the payer need not be registered yet.
 - **`invite`** goes in the body beside the signed fields, as in `register/finish`. It is not signed by the call: it
@@ -92,6 +105,9 @@ The answer:
 - **Bounds.** A relay keeps at most 4 references per account and a relay-wide number it chooses; past either it
   answers `busy`. A quote lasts at least 1 hour and at most 7 days. Ended quotes are dropped after the keep time below.
 - Times are in milliseconds, as in the node relay's records.
+- **A decimal string** here and in the payment request is digits only, with no leading zero except `0` itself, and at
+  most 2⁶⁴ − 1. A reader refuses any other form.
+- The answer's fields are flat in the body.
 
 ## The reference
 
@@ -118,7 +134,8 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 | `reference` | yes | The quote's `reference` |
 | `expires_at` | yes | The quote's `expires_at` |
 
-Unknown keys are ignored. A wallet:
+Unknown keys are ignored. The app makes no request once `received` has reached `amount`, and a reader refuses a
+request whose `amount` is `0`. A wallet:
 
 - **Pays only on a network it already holds.** It refuses a request unless it has a pinned network card with that
   `networkId`. The string alone does not prove a network: two unrelated ledgers can choose the same one.
@@ -158,7 +175,9 @@ Then:
 - **What is not credited is not returned.** An amount past the quote's, a transfer after the reference is credited or
   dropped, and a transfer with an unknown reference stay with the provider. The app says so before the person pays.
 - **The relay's view of the ledger.** A relay reads final transfers through a ledger node its operator trusts, with
-  the network's `networkId` and genesis pinned. A wrong view can credit what was not paid (the provider's loss) or
+  the network's `networkId` and genesis pinned. Both come from the operator: a network card (the network's id, its
+  genesis hash and nodes to ask, the same card a wallet pins) or the relay's settings. A relay never pins what an
+  unknown node first tells it. A wrong view can credit what was not paid (the provider's loss) or
   miss a payment (the payer's, bounded by one quote; the transfer itself stays provable on the ledger).
 - **When the relay stops.** It makes no quote and credits nothing, and answers `payment_unavailable`, while any of
   these holds: it has no ledger node to read; the node serves another network or genesis than the offer's and the
@@ -188,7 +207,7 @@ Then:
 |------|--------|-------------------------------|
 | `invite_required` | 403 | (quote) Not registered and no usable invite: nothing to pay for |
 | `payment_required` | 402 | (register, receipt) The relay has a price and the account has no paid time: ask for a quote |
-| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later |
+| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later. On `offer-set`: the relay has no pinned ledger network for the offer's `pay_to`, so the price is not taken |
 | `busy` | 503 | Too many references kept |
 | `invalid_request` | 400 | `periods` out of range |
 
@@ -206,6 +225,8 @@ Refunds, metering and privacy are the [bank](../../programs/bank/README.md)'s to
 
 ## Vector cases
 
-Written by the first implementation, as `relay_pay_vectors.json`: the signed bytes of `relay-pay-quote`; a reference
-and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one for another network refused; an
-offer with a price and a `pay_to` entry, a quote that matches it and one that does not.
+Written by the first implementation, in `node_relay_vectors.json` with the node relay's records: the signed bytes of
+`relay-pay-quote`; a reference and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one
+for another network refused; an offer with a price and a `pay_to` entry, a quote that matches it and one that does
+not; an offer one above the price bound, and a priced offer in another currency, neither payable; a quote fully
+received, for which no request is made.
