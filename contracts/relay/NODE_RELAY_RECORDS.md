@@ -1,9 +1,10 @@
 # Node relay records: invites, revokes, offers and ownership
 
 **Status:** Draft (pp-node node-relay NR008, NR011). The codecs and the invite check are pp-cpp-core's; the invite in
-a registration and `invite-revoke` are sent over Amp by pp-cpp-comms and taken by pp-node. **No vector file yet:**
-pp-cpp-core, the codecs' first implementation, writes `node_relay_vectors.json` with the offer's `pay_to` and the
-payment cases (first-loop fl4).
+a registration and `invite-revoke` are sent over Amp by pp-cpp-comms and taken by pp-node. Their bytes are frozen by
+[`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), written by pp-cpp-core and published here
+2026-12-17 (pp-specs v1.6.0). The priced offer, its `pay_to` entry and the `offer-set` check are built in pp-cpp-core;
+no relay serves a priced offer or takes `offer-set` yet (first-loop fl4).
 
 Every record names its **provider** by an id (an Account ID today, `account:…`; an organisation's id later) and is
 checked as **signed with the provider's authority**: today, by the account's signing key (its Account ID is that key's
@@ -21,7 +22,7 @@ Proven both ways; both halves must agree:
 |------|----------|------|---------|-------|
 | `0x0004` | no | `owner` | relay certificate | `LenUtf8 provider id` (`account:…`) |
 | `0x0005` | — | `authority` | invite, offer, revoke, [provider receipt and its revoke](PROVIDER_RECEIPT.md#who-signs) (reserved) | reserved for an organisation's chain of authority; defined with organisation accounts |
-| `0x0006` | no | `pay_to` | offer (new, not built yet) | `LenUtf8 networkId ‖ u64 account number`: where a priced offer is paid ([PAYMENT.md](PAYMENT.md)) |
+| `0x0006` | no | `pay_to` | offer (new) | `LenUtf8 networkId ‖ u64 account number`: where a priced offer is paid ([PAYMENT.md](PAYMENT.md)) |
 
 The operator set signs the certificate; the owner's account signs its card: a relay's operator key is never the
 owner's account key.
@@ -94,7 +95,7 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   u64 in the signed bytes and JSON integers in the record, so 0 to 2⁶³ − 1 (the JSON form's integers are i64: a larger
   value is not written, and is refused when read). They are plain JSON numbers, never strings, fractions or exponents,
   and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
-- `price_minor` is 0 on every relay today. **New, not built yet** (first-loop FL011): an offer to friends with a price
+- `price_minor` is 0 on every relay today. **New** (first-loop FL011): an offer to friends with a price
   above 0 is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and
   carries a `pay_to` entry (`0x0006`) in its extension area: the ledger's `networkId` (1 to 256 bytes, no control
   character) and the provider's account number on it. The entry is not critical: a reader from before it sees the
@@ -105,7 +106,7 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
 
 ### Giving a relay its offer
 
-**New, not built yet** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned
+**New** (first-loop FL011); no relay takes the call yet. The owner's app signs the offer and sends it to the relay in an unsigned
 call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs itself, as a
 [receipt revoke](PROVIDER_RECEIPT.md#revoke) does.
 
