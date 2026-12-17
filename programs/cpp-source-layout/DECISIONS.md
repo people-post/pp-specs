@@ -475,3 +475,26 @@ repository.
 in pp-cpp-common beside `Lifetime` (six of the seven are about design, not about that type, and the convention's other
 rules for C++ are here); moving the threading document too (it describes one app's threads; only the stop order is
 general, and rule 6 carries it).
+
+## CS025 — Inherit to be substituted, not to share code
+
+**Date:** 2026-12-17  
+**Status:** Accepted (Hongwei, 2026-12-17)  
+**Decision:** Inheritance is the right tool when callers hold the base and do not care which derived class they were
+given, and [§ 13](README.md#13-inheritance) says so in those words: interfaces, ports, and a base with code whose data
+is private are welcome. One level is the default, a second is explained in a sentence, and more needs a decision.
+Capability bases (`pp::Module`, `std::enable_shared_from_this`, a no-copy marker) are a known few. Inheritance is not
+used to borrow code, to hold variants that differ only in values, or to mirror products. The section also names what
+avoiding inheritance looks like (a struct of callbacks set together, a repeated `switch` on a kind, copied code), as
+smells of the same weight. It is checked by review questions, not by a script, and existing code is held to it only
+when it is next changed.  
+**Rationale:** Nothing general was written. Two decisions about one design say "composition, not inheritance", and
+agents read them as a rule for all C++; the usual wording, "prefer composition", is read as "never inherit" and
+produces callback structs and repeated switches. The code already inherits where it should: most derived classes
+implement an interface that has several implementations, protected sections are rare, and classes derived from
+concrete classes are few. A test that names both the right use and both ways of getting it wrong keeps that, and lets
+an agent choose inheritance without arguing for it.  
+**Alternatives rejected:** leaving it unwritten (the pressure stays, and its strength depends on which decision an
+agent read last); "prefer composition" as a suggestion (too vague to review against, and it pushes one way only); a
+lint on depth or on `protected` (it would count the allowed cases too, and the question is what a caller holds, which
+a script cannot see); a sweep of existing code (churn with no use behind it).
