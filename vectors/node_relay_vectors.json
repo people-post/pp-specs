@@ -329,6 +329,7 @@
   },
   "offers": {
     "domain": "pp-browser:relay-offer",
+    "offer_set_answers": "taken and already_held are one answer on the wire, 200 {}; invalid_request (400), payment_unavailable (503) and relay_upgrade_required (400) are refusals with that code",
     "pay_to_entry_type": 6,
     "max_price_minor": "1537228672809129301",
     "sign_bytes": [
