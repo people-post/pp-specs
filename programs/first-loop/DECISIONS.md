@@ -30,13 +30,18 @@ period's credit, for no gain over paying ahead).
 ## FL003 — The ledger wallet app pays; the chat app shows what to pay
 
 **Date:** 2026-12-15  
-**Status:** Accepted (Hongwei, 2026-12-15)  
+**Status:** Accepted (Hongwei, 2026-12-15); amended (Hongwei, 2026-12-16)  
 **Decision:** In this loop the chat app holds no ledger key. It shows the amount, the owner's ledger account and the
 signed reference, as text and as a QR code. The ledger wallet app scans it and sends the transfer. A wallet inside the
 chat app comes later.  
 **Rationale:** A wallet in the chat app means ledger keys, their backup, fees and a ledger client in an app that has
 none of them today. The wallet app has them. Two apps are clumsy, and that is accepted to prove the loop first.  
-**Cost:** a person needs both apps to pay.
+**Cost:** a person needs both apps to pay.  
+**Amended 2026-12-16 (Hongwei):** the wallet app runs on a desktop and has no camera and no QR reader. In this loop it
+takes the payment request by paste, and the chat app shows the request as text with a copy button and no QR code: a
+code that nothing can scan would mislead the person paying. Scanning, and the QR code with it, come when the wallet
+can read an image. A request copied on a phone has to reach the desktop by the person's own means; that is part of
+the cost above.
 
 ## FL004 — Order: the app's screens, the node's start, reachability, payment
 

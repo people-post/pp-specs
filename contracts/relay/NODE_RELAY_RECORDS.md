@@ -2,7 +2,8 @@
 
 **Status:** Draft (pp-node node-relay NR008, NR011). The codecs and the invite check are pp-cpp-core's; the invite in
 a registration and `invite-revoke` are sent over Amp by pp-cpp-comms and taken by pp-node. **No vector file yet:**
-pp-cpp-core, the codecs' first implementation, writes it with the offer's `pay_to` (first-loop fl4).
+pp-cpp-core, the codecs' first implementation, writes `node_relay_vectors.json` with the offer's `pay_to` and the
+payment cases (first-loop fl4).
 
 Every record names its **provider** by an id (an Account ID today, `account:…`; an organisation's id later) and is
 checked as **signed with the provider's authority**: today, by the account's signing key (its Account ID is that key's
@@ -114,3 +115,12 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 - The offer it already holds, sent again, is answered as taken. An older one, or any it would not take, is refused
   (`invalid_request`), so nobody can put an earlier price back.
 - A relay holds one offer per `who`. With none, it is free and `offers` answers an empty list.
+- **A priced offer** is taken only if it can be paid ([PAYMENT.md § The price](PAYMENT.md#the-price)): currency
+  `pp_credit`, period `month`, a well-formed `pay_to`, and a price within the bound. Any other is refused
+  (`invalid_request`).
+- **A priced offer for a ledger network the relay cannot read** is refused with `payment_unavailable`: the relay has
+  no network card and no setting for the `pay_to` network. This keeps an owner from putting a price on a relay that
+  could never see a payment. A ledger node that is only out of reach for now does not refuse the offer.
+- **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
+  `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client checks each offer (the relay's
+  id, its owner as provider, the signature) and ignores one that fails: it reads as no offer, not as an error.
