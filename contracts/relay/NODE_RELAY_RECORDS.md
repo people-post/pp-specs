@@ -122,16 +122,17 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   no network card and no setting for the `pay_to` network. This keeps an owner from putting a price on a relay that
   could never see a payment. A ledger node that is only out of reach for now does not refuse the offer.
 - **Three more refusals.** An offer of a newer version, with a signature algorithm the relay does not know, or with a
-  critical extension entry it does not know, is refused with `relay_upgrade_required`, as a signed call would be. An offer to `anyone` is refused
-  (`invalid_request`): such offers are not taken until they are designed. A relay that holds no key of its owner
-  (never claimed, and its owner never registered with it) cannot check an offer and refuses it (`invalid_request`).
+  critical extension entry it does not know, is refused with `relay_upgrade_required`, as a signed call would be. An
+  offer to `anyone` is refused (`invalid_request`): such offers are not taken until they are designed. A relay that
+  holds no key of its owner (never claimed, and its owner never registered with it) cannot check an offer and refuses
+  it (`invalid_request`).
 - **The order of the checks,** so every relay gives the same answer to the same offer: the relay holds its owner's
   key; the record's version and signature algorithm (`relay_upgrade_required`); the record and its signature; its
   critical entries (`relay_upgrade_required`), read only once the signature holds, as every signed record is; the
   relay's own id and its owner as provider; `who` is `friends`; `issued_at` at most 5 minutes ahead; a priced offer
   that cannot be paid (`invalid_request`); the offer already held (taken); one not newer than the held offer for its
-  `who` (`invalid_request`); a priced offer on a network the relay cannot read (`payment_unavailable`); then taken.
-  So an older priced offer for an unknown network reads `invalid_request`. A check that names no code refuses with
+  `who` (`invalid_request`); a priced offer on a network the relay cannot read (`payment_unavailable`); then taken. So
+  an older priced offer for an unknown network reads `invalid_request`. A check that names no code refuses with
   `invalid_request`.
 - **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
   `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client checks each offer (the relay's
