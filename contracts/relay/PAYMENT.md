@@ -1,8 +1,9 @@
 # Paying a relay
 
-**Status:** Accepted ([first-loop](../../programs/first-loop/README.md) FL002, FL011; Hongwei, 2026-12-16). Not built
-yet and not frozen: a new signed call at sign version 4 and a new text form at version 1, whose bytes freeze when
-their first implementation publishes its vector file here.
+**Status:** Accepted ([first-loop](../../programs/first-loop/README.md) FL002, FL011; Hongwei, 2026-12-16). A new
+signed call at sign version 4 and a new text form at version 1, frozen by their vector file
+([`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), published here 2026-12-17, pp-specs v1.6.0). The
+codecs and the app's calls are built in pp-cpp-core. The relay's side and the wallet's are not built yet.
 
 How an account pays a relay's provider for registration time: the provider's signed **offer** states the price and
 the ledger account to pay, the account asks the relay for a **quote**, a wallet pays it with a plain ledger transfer
@@ -225,7 +226,7 @@ Refunds, metering and privacy are the [bank](../../programs/bank/README.md)'s to
 
 ## Vector cases
 
-Written by the first implementation, in `node_relay_vectors.json` with the node relay's records: the signed bytes of
+In [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), with the node relay's records: the signed bytes of
 `relay-pay-quote`; a reference and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one
 for another network refused; an offer with a price and a `pay_to` entry, a quote that matches it and one that does
 not; an offer one above the price bound, and a priced offer in another currency, neither payable; a quote fully
