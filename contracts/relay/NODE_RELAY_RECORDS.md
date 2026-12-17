@@ -121,6 +121,11 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 - **A priced offer for a ledger network the relay cannot read** is refused with `payment_unavailable`: the relay has
   no network card and no setting for the `pay_to` network. This keeps an owner from putting a price on a relay that
   could never see a payment. A ledger node that is only out of reach for now does not refuse the offer.
+- **The order of the checks,** so every relay gives the same answer to the same offer: the record and its signature;
+  the relay's own id and its owner as provider; `issued_at` at most 5 minutes ahead; a priced offer that cannot be
+  paid (`invalid_request`); the offer already held (taken); one not newer than the held offer for its `who`
+  (`invalid_request`); a priced offer on a network the relay cannot read (`payment_unavailable`); then taken. So an
+  older priced offer for an unknown network reads `invalid_request`.
 - **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
   `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client checks each offer (the relay's
   id, its owner as provider, the signature) and ignores one that fails: it reads as no offer, not as an error.
