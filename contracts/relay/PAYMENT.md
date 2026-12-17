@@ -263,5 +263,5 @@ In [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), with the 
 `relay-pay-quote`; a reference and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one
 for another network refused; an offer with a price and a `pay_to` entry, a quote that matches it and one that does
 not; an offer one above the price bound, and a priced offer in another currency, neither payable; a quote fully
-received, for which no request is made. To add with the next writer: a quote with `seen`, whose request is for what
-remains; one fully seen, for which no request is made.
+received, for which no request is made; a quote with `seen`, whose request is for what remains; one fully seen, for
+which no request is made.
