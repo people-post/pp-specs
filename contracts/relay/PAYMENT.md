@@ -203,7 +203,9 @@ A ledger's finality is a time, an hour at the least and a day by default. A paye
   the finality time of the newest block that holds a seen transfer for the reference. The hour lets the credit take
   over before admission ends. A registration or a receipt made under admission ends no later than the admission.
 - **Nothing is credited on sight.** Paid time moves only when the transfers are final, once, as above. The quote
-  stays `pending`, and its answer carries `seen` and `admitted_until`.
+  keeps its state, and its answer carries `seen` (a decimal string, above 0) and `admitted_until`. Both appear only on
+  a quote that is `pending`, or `expired` and still kept (a late payment is still paid); `admitted_until` only while
+  the account is admitted. A `credited` quote carries neither.
 - **A dropped block needs no undoing.** If the ledger drops the block, the transfer is no longer seen. Admission
   ends when what remains no longer reaches the amount, or at its time. Nothing was credited, so nothing is taken
   back; what was issued under admission runs out by itself.
