@@ -1,6 +1,7 @@
 # Paying a relay
 
-**Status:** Accepted ([first-loop](../../programs/first-loop/README.md) FL002, FL011; Hongwei, 2026-12-16). A new
+**Status:** Accepted ([first-loop](../../programs/first-loop/README.md) FL002, FL011, FL012; Hongwei, 2026-12-16 and
+2026-12-17). [§ Admitted before it is final](#admitted-before-it-is-final) is new and not built yet. A new
 signed call at sign version 4 and a new text form at version 1, frozen by their vector file
 ([`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), published here 2026-12-17, pp-specs v1.6.0). The
 codecs and the app's calls are built in pp-cpp-core. The relay's side and the wallet's are not built yet.
@@ -44,9 +45,10 @@ signing a new offer.
    against the offer.
 4. The app shows the quote as a payment request ([§ The payment request](#the-payment-request)). A wallet sends the
    transfer.
-5. The relay sees the transfer final on the ledger and credits the account
-   ([§ What the relay counts](#what-the-relay-counts)). The app learns it by asking for the status.
-6. The app registers or renews as today. Receipts are issued inside the paid time
+5. The relay sees the transfer in a block and admits the account at once
+   ([§ Admitted before it is final](#admitted-before-it-is-final)). When the transfer is final it credits the account
+   ([§ What the relay counts](#what-the-relay-counts)). The app learns both by asking for the status.
+6. The app registers or renews as today. Receipts are issued inside the paid time, or inside the admission
    ([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md)).
 
 ## The quote call
@@ -89,6 +91,8 @@ The answer:
 | `pay_to` | The provider's ledger account number, a decimal string, from the offer's `pay_to` |
 | `amount` | What the quote costs: `periods` × the offer's `price.amount_minor`, a decimal string. The same number is the transfer's amount in the native token's smallest unit: 1 to 1, no rate ([§ The price](#the-price)) |
 | `received` | The sum of the counted transfers so far, same form |
+| `seen` | Optional. The sum of the transfers in a block but not yet final, same form ([§ Admitted before it is final](#admitted-before-it-is-final)). Absent when 0 or when the relay does not read ahead of finality |
+| `admitted_until` | Optional. Unix milliseconds: present while the account is admitted on what is seen |
 | `periods` | The periods the quote buys |
 | `reference` | The transfer's `meta`, exactly ([§ The reference](#the-reference)) |
 | `expires_at` | Unix milliseconds: when the quote ends |
@@ -135,8 +139,9 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 | `reference` | yes | The quote's `reference` |
 | `expires_at` | yes | The quote's `expires_at` |
 
-Unknown keys are ignored. The app makes no request once `received` has reached `amount`, and a reader refuses a
-request whose `amount` is `0`. A wallet:
+Unknown keys are ignored. The request's `amount` is the quote's `amount` less its `received` and less its `seen`: the
+app makes no request once those two together have reached `amount`, so a person who has paid is not asked again
+while the payment settles. A reader refuses a request whose `amount` is `0`. A wallet:
 
 - **Pays only on a network it already holds.** It refuses a request unless it has a pinned network card with that
   `networkId`. The string alone does not prove a network: two unrelated ledgers can choose the same one.
@@ -186,10 +191,36 @@ Then:
   a takeover in progress); or the `pay_to` account does not exist on the ledger. A ledger account whose own renewal
   goes unpaid is ended and then refuses transfers, so the provider must keep it alive.
 
+## Admitted before it is final
+
+A ledger's finality is a time, an hour at the least and a day by default. A payer does not wait for it
+([first-loop](../../programs/first-loop/DECISIONS.md) FL012):
+
+- **Seen.** A transfer is seen for a reference when it meets conditions 2 and 3 above and is in a block that is not
+  yet final. The relay reads such blocks from the same ledger node, with each transfer's block's finality time.
+- **Admitted.** While a reference's counted and seen transfers together reach its quote's `amount`, the account is
+  admitted: `register` and the receipt's renewal succeed as if it had paid time. Admission lasts until one hour after
+  the finality time of the newest block that holds a seen transfer for the reference. The hour lets the credit take
+  over before admission ends. A registration or a receipt made under admission ends no later than the admission.
+- **Nothing is credited on sight.** Paid time moves only when the transfers are final, once, as above. The quote
+  stays `pending`, and its answer carries `seen` and `admitted_until`.
+- **A dropped block needs no undoing.** If the ledger drops the block, the transfer is no longer seen. Admission
+  ends when what remains no longer reaches the amount, or at its time. Nothing was credited, so nothing is taken
+  back; what was issued under admission runs out by itself.
+- **By reference, at its newest place.** A wallet's resend can put the same transfer in a later block. Admission
+  follows the reference and takes the later finality time; a transfer is never seen twice.
+- **What the provider risks.** Service for at most the ledger's finality bound and an hour, on a payment that never
+  becomes final. That needs the ledger to drop a block, which a payer cannot bring about. What is seen is the ledger
+  node's word, as what is final is.
+- **A relay that cannot read ahead** (a ledger node from before this read) admits nobody early and says no `seen`.
+  It credits at finality, as before.
+
 ## Registering with a priced relay
 
 - **Paid time is one more condition.** On a relay whose offer has a price, `register` and the receipt's renewal need
-  paid time as well as what they need today. A receipt's end never passes the paid time. Nothing about invites
+  paid time as well as what they need today, or an admission
+  ([§ Admitted before it is final](#admitted-before-it-is-final)). A receipt's end never passes the paid time, or the
+  admission's end for an account admitted on what is seen. Nothing about invites
   changes: an invite that has ended or was revoked ends the registration as before, paid time or not
   ([§ What this does not give](#what-this-does-not-give)).
 - Without paid time they are refused with `payment_required` (402), new for these calls. The app then reads the offer
@@ -230,4 +261,5 @@ In [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), with the 
 `relay-pay-quote`; a reference and its 16 bytes; a payment request and its JSON, with one unknown key ignored and one
 for another network refused; an offer with a price and a `pay_to` entry, a quote that matches it and one that does
 not; an offer one above the price bound, and a priced offer in another currency, neither payable; a quote fully
-received, for which no request is made.
+received, for which no request is made. To add with the next writer: a quote with `seen`, whose request is for what
+remains; one fully seen, for which no request is made.

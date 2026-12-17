@@ -95,9 +95,10 @@ The bytes are the contract [Paying a relay](../../contracts/relay/PAYMENT.md).
 3. **Paying.** The friend's app shows the quote as a payment request, as text to copy. The ledger wallet app
    takes it by paste and sends a plain transfer that carries only the reference (FL003). The chat app holds no ledger key in
    this loop, and the friend's account never appears on the ledger.
-4. **Seeing it.** The node reads final transfers to the owner's ledger account. A transfer with a reference the node
-   issued adds to that quote; transfers add up, and each counts once.
-5. **Admission.** When the quote is paid, the friend's paid time moves forward, and a registration or a renewal runs
+4. **Seeing it.** The node reads transfers to the owner's ledger account. A transfer with a reference the node
+   issued adds to that quote; transfers add up, and each counts once, when it is final.
+5. **Admission.** The friend is admitted as soon as the payment is in a block, without waiting for it to be final
+   (FL012). When it is final, the friend's paid time moves forward, and a registration or a renewal runs
    inside it. Without paid time the node refuses with "payment required". The invite is still needed, as today.
 
 What this payment does not give, said plainly (FL006):
