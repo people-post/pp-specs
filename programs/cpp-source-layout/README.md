@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), and section 12, ownership and lifetime (2026-12-16; CS024)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), and section 12, ownership and lifetime (2026-12-16; CS024). Proposed: section 13, inheritance (CS025)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -650,3 +650,64 @@ under rule 7) and links here for the rules themselves.
 
 **Review questions:** Who is the durable owner, and is destroy only on its path? Can a callback drop the last owner
 before it returns? Is teardown posted to the right thread? Does any code use an object after an erase or reset?
+
+## 13. Inheritance
+
+**Status:** proposed ([CS025](DECISIONS.md#cs025--inherit-to-be-substituted-not-to-share-code)).
+
+Inheritance has one job here: **inherit to be substituted, not to share code.** Used for that job it is the right
+tool, and nobody needs to apologise for it.
+
+**The test: what does the caller hold?** If callers hold the base and do not care which derived class they were
+given, inherit. If no caller holds the base, and the gain is code that two classes share, use a member or a function.
+
+1. **An interface is welcome** wherever there is more than one implementation, or one and a test fake: a platform
+   backend, a codec, a transport, a store, a kind in a family that one dispatcher calls (a handler per record type, an
+   element per tag). An interface has pure virtual functions and no data.
+2. **A port is an interface with a reason of its own.** A lower module declares what it needs and a higher one
+   provides it (§ 2 rule 4). A port is right with a single implementation.
+3. **A base with code is allowed** when callers hold it and every derived class needs what it does. Its data is
+   private. Derived classes reach its state through its functions, never through protected data.
+4. **One level by default:** every concrete class derives directly from the class its callers hold, and is `final`.
+   A second level (a class between the two) carries one sentence in its header: what every class below it shares, and
+   why a member would not do. A design that needs more than two levels gets a decision in its repository first.
+5. **A capability base is one of a known few.** Some bases give a class one capability and are held by no caller:
+   `pp::Module` (the class's logger), `std::enable_shared_from_this`, a marker that forbids copying. They are fine, and
+   they do not count as a level. A new one is a decision of the repository that would own it, never a choice made in
+   a pull request that only wants the code.
+6. **A class implements as many interfaces as it has callers of different kinds.** It derives from at most one base
+   with code, apart from the capability bases of rule 5.
+
+**Not inheritance's job:**
+
+- **Borrowing helper code.** Hold the helper as a member, or call a function.
+- **Variants that differ only in values.** One class and data.
+- **A tree that mirrors products or features.** Products are siblings on shared parts.
+- **An interface "for later".** One implementation, no fake and no port: add the interface when the second
+  implementation arrives.
+- **A base that was never written as one:** a standard container, another module's concrete class. A test may derive
+  from a production class that has virtual functions to make it fail; a fake of the interface is better when there is
+  one.
+
+**Avoiding inheritance has its own smells.** Each of these is an interface someone did not write:
+
+- A struct of `std::function` fields that are always set together. A callback is right for one operation or one
+  notification; three that travel together are an interface.
+- The same `switch` on a kind in more than one place. One `switch`, or a `std::variant` handled in one place, is fine
+  for a closed set; the second copy asks for a virtual function.
+- The same code copied into sibling classes.
+
+**The other tools, and when they fit:** a member, for behaviour a class uses; a function or one callback, for a single
+operation; `std::variant`, for a closed set handled in one place; a template, for a choice made at compile time that
+never changes at run time.
+
+**Existing code** is not swept. A class is held to these rules when it is next changed for another reason. A
+repository's own decision may be stricter for one design, and binds that design only: pp-cpp-comms'
+[L001](https://github.com/people-post/pp-cpp-comms/blob/main/projects/media-client-layers/DECISIONS.md#l001--broadcast-is-a-sibling-feature-of-calls-not-part-of-the-call-path)
+and
+[LS001](https://github.com/people-post/pp-cpp-comms/blob/main/projects/live-sessions/DECISIONS.md#ls001--one-live-session-engine-in-live-by-composition-policy-stays-per-product)
+say "not a class hierarchy" about calls and broadcast, not about C++.
+
+**Review questions:** What does the caller hold? Is there a second implementation, a fake, or a port? Is any data
+protected? How many levels are there, and is the second explained? Would the code without inheritance show one of the
+three smells?

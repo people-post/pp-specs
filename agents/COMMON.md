@@ -79,6 +79,9 @@ no repository keeps a copy.
 - **Prefer the simpler design.** Say so when an accepted decision makes things more complex than they need to be, and
   offer the cleaner option even when it changes behaviour. Offer it; don't do it silently.
 - **A component is what it owns:** one state, one thread, one reason to change, a narrow surface, testable alone.
+- **In C++, inherit to be substituted, not to share code.** An interface with several implementations is welcome; a
+  struct of callbacks standing in for one is not better
+  ([cpp-source-layout § 13](../programs/cpp-source-layout/README.md#13-inheritance)).
 - **A project is one change, with an end.** It cites other projects' decisions by id and never restates them, and it
   says at the top of its design what it builds on.
 

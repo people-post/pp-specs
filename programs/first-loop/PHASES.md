@@ -6,9 +6,9 @@ fl1 and fl2 are in different repositories and can run side by side. The design w
 of fl4 can start early; their building follows the order below (FL004).
 
 - [ ] **fl1 The app's screens** (pp-dude, and the engine's record in pp-cpp-comms). Claim a node or add one by its
-  link, and see its status; invite a friend and join, once the app's design has settled where; a sign that a message
-  went through the node, with the record of which relay carried it. *Shows:* two people exchange messages through a
-  node that an operator started from a shell.
+  link, and see its status; invite a friend and join, built plain first and arranged by the app's design after; a sign
+  that a message went through the node, with the record of which relay carried it. *Shows:* two people exchange
+  messages through a node that an operator started from a shell.
 - [ ] **fl2 Getting and starting a node** (pp-node, and the claim contract here). The container image for arm64 and
   amd64; the first-run page; the claim; the owner's status. *Shows:* a person who is not an expert starts a node from a
   home server's screens and claims it from the app, on a network where it can already be reached.
