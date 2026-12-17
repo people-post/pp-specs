@@ -479,7 +479,7 @@ general, and rule 6 carries it).
 ## CS025 — Inherit to be substituted, not to share code
 
 **Date:** 2026-12-17  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-17)  
 **Decision:** Inheritance is the right tool when callers hold the base and do not care which derived class they were
 given, and [§ 13](README.md#13-inheritance) says so in those words: interfaces, ports, and a base with code whose data
 is private are welcome. One level is the default, a second is explained in a sentence, and more needs a decision.

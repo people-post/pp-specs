@@ -12,7 +12,7 @@ support-chat, push-notifications, relay-blob-upload and capability-repos.
 |---------|--------|
 | [bank](bank/README.md) | One bank API in two profiles: a full bank for institutions and a small one anyone runs beside a node (`pp-bank`), with signed receipts and anchored proofs (design, 2026-12-10) |
 | [cards](cards/README.md) | One card for people and keys (`.ppcard`), and the shared files for what people sign and certify (design, 2026-12-04) |
-| [cpp-source-layout](cpp-source-layout/README.md) | Native bottom-up C++ source layout convention across all `people-post` repositories and migration order (accepted 2026-12-02); third-party licence notices (CS023); ownership and lifetime rules (CS024); inheritance (CS025, proposed) |
+| [cpp-source-layout](cpp-source-layout/README.md) | Native bottom-up C++ source layout convention across all `people-post` repositories and migration order (accepted 2026-12-02); third-party licence notices (CS023); ownership and lifetime rules (CS024); inheritance (CS025) |
 | [first-loop](first-loop/README.md) | The one loop finished before the work widens: a person runs a node, people talk through it, and one pays the other by a plain ledger transfer (accepted 2026-12-15) |
 | [mesh-node-boundary](mesh-node-boundary/README.md) | Where the code lives between the mesh and the serving node: mechanism in the mesh, running a service in pp-node, shared plumbing once (direction accepted, 2026-12-12) |
 | [node-services](node-services/README.md) | The services a network of nodes provides, from first principles: the grid, the four layers, groups by kind, banks (design) |
