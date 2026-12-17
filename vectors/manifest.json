@@ -56,6 +56,10 @@
       "imported_from": "pp-browser:capabilities/base/src/foundation/crypto/tests/data/link_handshake_vectors.json"
     },
     {
+      "file": "node_relay_vectors.json",
+      "sha256": "2364f2c708a62193c0a74b4ee4147ff97cfee55786a7f02485bb6165b1bdde35"
+    },
+    {
       "file": "peer_announce_tip_vectors.json",
       "sha256": "2922b7c69b6a0a9c99e76999e283ad73aedaeb9b94d6f06caf3b947e3c83a426",
       "imported_from": "pp-browser:capabilities/broadcast/src/lib/broadcast/tests/data/peer_announce_tip_vectors.json"
