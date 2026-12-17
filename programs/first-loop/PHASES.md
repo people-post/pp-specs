@@ -19,7 +19,7 @@ of fl4 can start early; their building follows the order below (FL004).
   ([paying a relay](../../contracts/relay/PAYMENT.md), FL011); its codecs and client calls in pp-cpp-core; serving
   the owner's offer, the quote, the watcher, the paid time and admission in pp-node; the owner's price and the
   friend's "what to pay" in the app; taking the payment request in the wallet app; what the ledger must add for a
-  transfer to carry and be found by its reference. *Shows:* a friend's registration is
-  extended once the payment is final, and refused without it.
+  transfer to carry and be found by its reference. *Shows:* a friend is admitted once the
+  payment is in a block, the registration is extended once it is final, and it is refused without a payment.
 - [ ] **fl5 The whole loop.** Two people who are not experts go round it without a shell. What was hard is written
   down, and the next loop is chosen from it.

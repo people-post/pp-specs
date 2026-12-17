@@ -160,3 +160,22 @@ all. An app from before this shows a plain failure when it registers with a pric
 shuts out friends who have not updated. A node is free until its owner sets a price.  
 **Alternatives rejected:** FL005's form (above); a reference the app chooses and registers with the node afterwards
 (the node would have to accept a claim on a payment already made, which is the lifting FL005 set out to prevent).
+
+## FL012 — A payer is admitted when the payment is in a block; it is credited when final
+
+**Date:** 2026-12-17  
+**Status:** Accepted (Hongwei, 2026-12-17)  
+**Decision:** The node admits a friend as soon as the payment is in a block of the ledger, until an hour after that
+block's finality time. Credit stays as it was: once, when the payment is final, and never taken back. If the ledger
+drops the block, the admission runs out and nothing has to be undone
+([PAYMENT.md § Admitted before it is final](../../contracts/relay/PAYMENT.md#admitted-before-it-is-final)).  
+**Rationale:** A ledger's finality is a time bound, an hour at the least and a day by default. Counting only final
+payments, as the contract first said, made a friend who had paid wait that long to use the node; building the node's
+side showed it. A relay's service is delivered over a month, so what the owner risks by not waiting is small: service
+for the finality bound, on a payment that never settles, and a payer cannot make the ledger drop a block.  
+**Cost:** the ledger's read of transfers reaches blocks that are not final yet, for a reader that asks; the node
+keeps a second, provisional view; the quote's answer says what is seen.  
+**Alternatives rejected:** accepting the wait and shortening the networks' finality (a network's security setting
+chosen for one feature, and still an hour); crediting on sight and taking it back on a rewind (paid time,
+registrations and receipts to undo, for the same speed).
+
