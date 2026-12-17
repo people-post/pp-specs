@@ -113,8 +113,11 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 - The relay takes an offer for its own relay id, whose provider is its `owner`, signed by the provider's key, with
   `issued_at` at most 5 minutes ahead of its clock and later than the `issued_at` of the offer it holds for the same
   `who`. It then serves the new one in `offers`, and the old one is gone.
-- The offer it already holds, sent again, is answered as taken. An older one, or any it would not take, is refused
-  (`invalid_request`), so nobody can put an earlier price back.
+- The offer it already holds, sent again, is answered as taken: the same record byte for byte, its signature
+  included. The same terms signed again are a new record, because a signature differs each time it is made, and a
+  new record needs a later `issued_at`. So an app that retries sends the record it kept, and an app that signs again
+  uses the present time. An older one, or any it would not take, is refused (`invalid_request`), so nobody can put an
+  earlier price back.
 - A relay holds one offer per `who`. With none, it is free and `offers` answers an empty list.
 - **A priced offer** is taken only if it can be paid ([PAYMENT.md § The price](PAYMENT.md#the-price)): currency
   `pp_credit`, period `month`, a well-formed `pay_to`, and a price within the bound. Any other is refused
