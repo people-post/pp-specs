@@ -141,6 +141,19 @@ checks a signed open as any signed call
 answers it as the relay protocol answers: `{ "status", "code"?, "body" }`. The messages that follow are not signed:
 they ride the session the open was checked on.
 
+**Messages on the channel.**
+
+- **The relay's every JSON message** is a relay protocol answer, `{ "status", "code"?, "body" }`. The objects shown
+  below are the `body` of a 200 answer.
+- **A refusal that names a chunk** (`bad_chunk`, `blob_damaged`) has `chunk` in its `body`. It refuses that chunk
+  only, and the channel stays open.
+- **A refusal that names no chunk** ends the transfer: the relay closes the channel after it.
+- **The client's messages after the open are bare:** `{ "chunk", "proof" }` followed by the chunk's bytes, and
+  `{ "chunk" }`. They have no `op` and no frame.
+- **Answers are matched by `chunk`,** not by order: with several chunks in flight, the relay may answer them in any
+  order.
+- **On a get, a bytes message follows only a 200 answer.** A refused chunk is not followed by bytes.
+
 **Putting** (`put`, by an account that holds the blob):
 
 1. The open is answered `{ "byte_length", "chunk_count", "need" }`, or `{ "state": "complete" }` when nothing is
@@ -332,7 +345,9 @@ card entry that says a device understands such a reference is
 
 ## Vector cases
 
-To add to [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json) by the first writer:
+In [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json): `store`, `end_notices` and
+`device_features`, and the new rows of `offers.offer_set`. pp-cpp-core writes them (its
+`PP_WRITE_NODE_RELAY_VECTORS` test):
 
 - **The blob id** of 0 bytes, 1 byte, exactly 1 MiB, 1 MiB and 1 byte, 3 MiB and 5 MiB. A vector blob's bytes
   are given by a rule, not written out: byte `k` is `k mod 251`, so no chunk repeats another. The file carries each
