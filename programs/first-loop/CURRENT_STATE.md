@@ -1,26 +1,27 @@
 # The first loop — current state
 
-**As of:** 2026-12-16
+**As of:** 2026-12-18
 
-The design is accepted (FL001–FL011). The designs of the first three phases are written and accepted (2026-12-15):
-pp-node's home-node, pp-cpp-mesh's home-reach, and pp-dude's screens. Building has started; the rows below are what is
-merged on each repository's main as of this date. Each phase checks its row against the code when it starts.
+The design is accepted (FL001–FL012). fl1 to fl4 are built: every step of the loop has its code merged on each
+repository's main and tagged. What is left before the walk (fl5) is releases and a ledger network to pay on. The rows
+below are what is merged as of this date.
 
 | Step | Works today | Missing |
 |------|-------------|---------|
-| The owner runs a node | One binary in two builds; the relay role with invites, receipts and a mailbox; packages for amd64 and arm64 on Debian 12 with one container manifest (pp-node hn1); the node's link and its certificate made from a shell; the first-run page with its PIN, reset and claim code as text and QR, and the claim at the node (pp-node hn2); the claim from the app, with an operator key per node derived from the recovery seed (pp-dude on5, ON008, ON009; pp-cpp-core v7.4.0); the router mapping and its reachability verdict in pp-cpp-mesh v14.1.0 (home-reach minor A) | The relayed rung for a node no router maps (pp-cpp-mesh minor B); a status the owner can read (pp-node hn3) |
-| They talk through it | The app's engine: a node added by its link, the owner registered without an invite, friends by an invite, messages through the node; the record of which relays carried a message (pp-cpp-comms) and its sign in the chat, "Via your node" (pp-dude on2, on3); the screens to add, list and claim your own nodes (pp-dude on1, on5) | Inviting and joining (pp-dude on4, its flow still to be chosen); the arranged layouts (on6). Calls do not use the shared node and are outside this loop (FL009) |
-| The friend pays the owner | The ledger's plain transfer with a free reference field and a guard against duplicates; finality that a service can read; a wallet app | A price at the node; the payment reference; the node's watcher, credit and admission; "what to pay" in the app; scan and pay in the wallet app. No payment is checked anywhere today |
+| The owner runs a node | One binary in two builds; the relay role with invites, receipts and a mailbox; packages for amd64 and arm64 on Debian 12 with one container manifest (pp-node hn1); the first-run page with its PIN, reset and claim code, and the claim at the node (pp-node hn2); the claim from the app, with an operator key per node (pp-dude on5; pp-cpp-core v7.4.0); reach at home: the router mapping and its verdict, the relayed rung for a node no router maps, and the node's relays published in its directory row, its link and its claim code (pp-cpp-mesh v14.2.0, pp-cpp-core v7.7.0, pp-node hn5 in lib-v3.7.0). Released for operators: pp-node v11.0.0 | A product release with home reach and payment (pp-node 11.1.0, on main); a status the owner can read (pp-node hn3) |
+| They talk through it | The app's engine: a node added by its link, the owner registered without an invite, friends by an invite, messages through the node, the record of which relays carried a message, and a home node dialled through the relays its claim code or link names (pp-cpp-comms v0.36.0); the screens to add, list and claim your own nodes, "Via your node", and inviting and joining, built plain (pp-dude on1–on5; in pp-dude 1.2.0-rc.3) | The arranged layouts (on6). Calls do not use the shared node and are outside this loop (FL009) |
+| The friend pays the owner | The contract, [paying a relay](../../contracts/relay/PAYMENT.md) (FL011, FL012), with its vectors in pp-specs v1.7.0; its codecs, client calls and the `payment` registration state in pp-cpp-core v7.9.0; the owner's signed offer, the quote, the watcher, the credit at finality and admission once the payment is in a block in pp-node (lib-v3.7.1); the ledger's read of transfers to an account, final and not yet final, and a named code for a duplicate (pp-ledger lib-v4.5.0); the app's calls (pp-cpp-comms v0.37.0) and screens: the owner's price, the friend's "what to pay" as text to copy, "waiting for a payment" (pp-dude 1.2.0-rc.3); the wallet takes a pasted payment request (pp-ledger-apps main) | A ledger network on the lib-v4 format to pay on, with a one-hour finality bound; a wallet candidate built for it, with copy for its account number and network id; the product release above. Locally the whole payment has run end to end on a throwaway ledger (pp-node's relay-payment smoke): admitted about half a minute after paying, credited an hour later |
 
 ## Next
 
-1. fl2 is built (the node's first run and its claim from the app). fl1 has the invite and the join left (on4), then
-   the arrangement (on6). fl3 follows in the mesh's second release (the relayed rung) and the node's pin to both; the
-   owner's status page (hn3) follows on the node.
-2. The three contracts are written and accepted (2026-12-16): the
-   [claim](../../contracts/relay/CLAIM.md) (fl2), the [link](../../contracts/relay/LINK.md) with relay names (fl3),
-   and [paying a relay](../../contracts/relay/PAYMENT.md) (fl4). The claim and the link's relays are built in
-   pp-cpp-core v7.2.0, with their vectors in [`relay_link_vectors.json`](../../vectors/relay_link_vectors.json); the
-   operator key per node is in v7.4.0, with its vectors in
-   [`recovery_seed_vectors.json`](../../vectors/recovery_seed_vectors.json). Paying a relay is not built yet; the
-   ledger's read of transfers to an account is in pp-ledger lib-v4.1.0.
+1. The walk (fl5) waits on: the ledger network's new genesis on lib-v4; the wallet candidate that pays on it; pp-node
+   11.1.0 for operators; and the owner's status page (hn3). pp-dude's release candidate with the app's side is out
+   (1.2.0-rc.3).
+2. The walk's ledger accounts come from people the friend already knows, by the chain's own record for a new user
+   account, with no faucet and no shell: the wallet gets "Open an account for someone" (pick the person's key card, a
+   free number and an amount; sign from your own account), in the same candidate. The operator's wallet account is
+   topped up once from the reserve with the Reserve app and opens the owner's account; the owner opens the friend's.
+3. After the walk, one contract change folds three items found while building: the relay says which ledger network
+   it takes payment on (the owner then types only the account number), `offer-set` refuses a `pay_to` account that
+   does not exist, and the relay reports its limits, together with the limits of the next phase's files (today an
+   app shows the held offer's limits or NR007's defaults).
