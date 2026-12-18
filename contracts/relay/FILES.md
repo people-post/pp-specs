@@ -98,7 +98,8 @@ they ride the session the open was checked on.
 
 **Resume.** A transfer survives a broken link, a phone in the background and an app restart. For an upload, a fresh
 channel's open answers `received_bytes` and the client goes on from there. For a fetch, a fresh open is followed by
-requests for the offsets still wanted. The client writes what it received before it counts it.
+requests for the offsets still wanted. The client writes what it received before it counts it. A new `file-put` open
+for a file replaces one still held: the relay closes the old channel, so two channels never write one file.
 
 **Timeouts.** Each side waits 8 s for the next message, counted afresh from each message. A side that waits longer
 closes the channel; the transfer resumes on a new one.
@@ -112,8 +113,9 @@ closes the channel; the transfer resumes on a new one.
 - **A file lives inside its uploader's registration.** It is served while it is within its keep time and its
   uploader is registered. When the registration ends, by a revoke or by paid time or admission running out, the
   uploader's files go.
-- **One answer for a file that cannot be had.** A wrong token, an unknown `blob_id`, a file that expired, was
-  deleted, or was fetched too often by this account: all are `BLOB_NOT_FOUND`. A token cannot be probed.
+- **One answer for a file that cannot be had.** A wrong token, an unknown `blob_id`, a file not completed yet, one
+  that expired or was deleted, or one fetched too often by this account: all are `BLOB_NOT_FOUND`. A token cannot be
+  probed.
 - **Every refusal of `file-get` means: use another path.** The app does not show it as an error of its own.
 
 ## Limits
@@ -128,7 +130,7 @@ Each relay sets its own, and reports them to its accounts in `file-list`'s `usag
 | `max_downloads` | How often one account may fetch one file. A fetch counts when offset 0 is served | 10 |
 | `max_pending` | Uploads one account may have started and not completed. A pending upload is dropped after a day | 4 |
 | `serving` | Whether the relay would serve files on the link this call arrived on | |
-| `why_not` | When `serving` is false: `relayed`, `full`, `disk` or `off` | |
+| `why_not` | When `serving` is false: `relayed`, `full` or `off` | |
 
 A relay also bounds all its files together, and keeps a reserve of free disk that files never use, so that a full
 files store stops neither the mailbox nor the node. Those two are the operator's and are not reported.
@@ -140,8 +142,9 @@ end's network made it so. A relayed hop is another operator's bandwidth, which n
 
 - **The client** checks the kind of the link it would use when it opens the transfer. On a relayed link it does not
   open one.
-- **The relay** checks the link each call arrives on. `file-start`, `file-put` and `file-get` arriving on a relayed
-  link are refused `files_unavailable` with reason `relayed`, and `usage.serving` describes the asker's link.
+- **The relay** checks the link `file-start`, `file-put` and `file-get` arrive on. On a relayed link they are
+  refused `files_unavailable` with reason `relayed`, and `usage.serving` describes the asker's link. The other calls
+  move no bytes and are taken on any link.
 - A link can become direct after it was relayed. A call refused as `relayed` may be tried once more on a new link;
   after that the app uses another path.
 
