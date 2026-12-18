@@ -13,9 +13,12 @@ signature still verifies and every release-1 reader accepts the card. Values are
 | `0x0001` | no | `amp_relays` | account card | the relays the account receives on that have no `https://` address |
 | `0x0002` | no | `delivery` | account card | how contacts deliver to the account: `first` or `all` |
 | `0x0003` | no | `owned_relays` | account card | the relays the account owns (its half of ownership) |
+| `0x0007` | no | `device_features` (new, not built) | account card | what each of the account's devices can do |
 
 The certificate's half of ownership and the reserved authority entry are in
-[NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md).
+[NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md), with types `0x0004` to `0x0006`. The types are one registry for every
+signed object, so `device_features` takes the next free one. It is not a relay entry; it is listed here because the
+registry is.
 
 ## `amp_relays` (0x0001)
 
@@ -47,3 +50,32 @@ value = u8 n ‖ n × 32 bytes relay id         1 ≤ n ≤ 8, distinct
 ```
 
 The account's half of ownership: the relay's certificate names the account in its `owner` entry, and both must agree.
+
+## `device_features` (0x0007)
+
+**New** with [STORE.md](STORE.md) (accepted 2026-12-18); not built. What each device of the account can do, so a contact's app knows
+before it sends whether every device will understand.
+
+```
+value = u8 n ‖ n × u32 BE features
+```
+
+- **`n`** is the number of devices on the same card, and the i-th `features` is the card's i-th device's. An entry
+  whose `n` is not the card's device count reads as no entry.
+- **Bits**, bit 0 the lowest:
+
+  | Bit | The device |
+  |-----|------------|
+  | 0 | reads a message's file reference of version 2, and fetches a blob from a store by its id ([STORE.md](STORE.md)) |
+  | 1 | speaks the file ask: asks for a file it cannot get, answers such an ask, and keeps the place it is told |
+
+  The others are reserved: written as 0 and ignored when read. What bits 0 and 1 name between apps is pp-cpp-comms'
+  ([file-delivery](https://github.com/people-post/pp-cpp-comms/blob/main/projects/file-delivery/DESIGN.md)).
+- **An account has a feature** when its newest card has the entry and every device's bit is set. With no entry, or
+  one device without the bit, it has not. A device from before the entry is such a device, so nothing is claimed for
+  it.
+- **The device that issues the card writes the entry**: its own bits, and each other device's as that device told
+  it. A device tells it again when its bits change, after an update for one. How devices tell each other is theirs
+  and not part of this contract.
+- **This is how a new wire version arrives without breaking a released app:** a sender uses it only for an account
+  that has the feature, and otherwise sends what it sent before.

@@ -41,7 +41,8 @@ cover communication; services also keep, find, compute and attest).
    and [N018](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on)
    already split them. Files through a relay (PN node-relay
    [NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own))
-   are deferred Move.
+   are deferred Move. *(Amended 2026-12-18, [NS017](#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold):
+   a file waiting to be fetched is a blob in the store with an expiry; there is no separate files service.)*
 3. Names (amended 2026-11-29, Hongwei; [contracts/relay § Names](../../contracts/relay/README.md#names); DESIGN § 7):
    a **relay** is a provider's serving endpoint that accounts register with; the **mailbox** is one of its services
    (store-and-forward; "message relay" is retired); **circuit relay**, **media relay** and **ledger relay** are always
@@ -376,3 +377,47 @@ format to certify it.
 **Alternatives rejected:** an invite-length receipt (90 days: a revoke that misses a service would last months);
 NR008's revoke call for every service (it names one relay); a new delegation record now (the certificate already
 certifies a hot key; organisations get theirs in the `authority` entry).
+
+## NS017 — One store: opaque blobs, holders, a lifetime and a read rule per hold
+
+**Date:** 2026-12-18  
+**Status:** Accepted (Hongwei, 2026-12-18). The bytes are [contracts/relay/STORE.md](../../contracts/relay/STORE.md),
+accepted the same day  
+**Decision:** Keeping data on a node is one service, the **store**, whatever the data is for. It does not know the
+use: a file waiting to be fetched, a person's own files and a public photo are the same thing to it.
+1. **The node stores blobs only.** A blob is immutable, opaque bytes. The node never knows or asks whether they are
+   sealed. A **file** is an app's record that points at a blob (a name, a type, a key); the node holds no such record.
+   Anything that changes (a current picture, a folder) is a signed record that points at blobs, never a blob.
+2. **One id rule.** A blob's id is a hash of its bytes as stored, which the node checks when it takes them. The hash
+   is a tree over fixed chunks, so one chunk can be checked against the id alone: a reader checks what it gets as it
+   arrives, and a holder checks that a provider still has a blob by asking for one chunk.
+3. **Holders.** An account holds a blob for a lifetime (an expiry, or until it lets go) against its quota. Holding
+   bytes the node already has needs no upload. A blob lives while anyone holds it.
+4. **One read rule per hold:** the provider's accounts, or anyone. An operator decides whether its node lets anyone
+   be chosen at all (nobody by default, the owner, or its accounts). The operator's duties (withholding a blob,
+   taking reports, a bound on what strangers fetch) attach only to holds that anyone may read.
+5. **What the uses get without the node knowing them.** Sealed data has a fresh key, so its bytes and its id are its
+   own, known only to those told. Public data with the same bytes has the same id and is stored once however many
+   hold it; a signature belongs to the record that points at the blob, not to the blob.
+6. **Plans by quota.** A provider's price covers a quota; nothing is metered. "Until it lets go" means no expiry
+   while the holder's time with the provider is paid, not a promise that a node lasts.
+7. **When it ends.** An account whose paid time ended, or that was removed, adds nothing more and can still read and
+   let go for a grace period the provider states; then its holds end. A provider that stops says when, in a signed
+   notice. A node lost without notice loses what only it held: an app that wants a blob safe keeps it with more
+   than one provider and checks them.
+8. **One contract, two transports.** It is written apart from its transport, as the relay protocol is. A node serves
+   it over Amp first.
+
+**Rationale:** A node that holds sealed bytes for an account for a time does one thing; how long, who may read and
+who pays are settings of a hold, not different services. One contract means one engine on a node, one client in an
+app, and a reference that names content and not a place, so moving to another provider is putting the blob there
+again. Cloud object stores work this way; what is added here is that the id proves the bytes, so a provider need not
+be trusted for them.  
+**Alternatives rejected:** a files service for delivery and a personal store apart (two engines and two contracts
+for one mechanism, and a file a reader wants to keep must be uploaded again); two kinds of blob, sealed and public,
+with their own id rules (the node would know the use); the key made from the content, so that equal private files
+share storage (a node could test who holds a known file); an id made from a file's key, to leave a released
+message's reference unchanged (a workaround in every call; a new reference version carries the id instead, sent only
+when every reader understands it); one blob per part of a large file (the tree hash already lets a reader check and
+resume by chunk).
+

@@ -1,7 +1,7 @@
 # The first loop
 
 **Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL010, FL011 on 2026-12-16, FL012 on
-2026-12-17 and FL013 on 2026-12-18).
+2026-12-17, FL013 and FL014 on 2026-12-18).
 Order: [PHASES.md](PHASES.md). What is built: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** pp-node, pp-dude, pp-ledger, pp-ledger-apps, and the mesh for reachability  
 **Builds on:** pp-node [node-relay](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md)
@@ -127,25 +127,29 @@ needs it, not before.
 ## 7. Files through the node
 
 The phase after payment (fl6,
-[FL013](DECISIONS.md#fl013--files-through-the-node-are-the-next-phase-the-walk-does-not-wait)). Today a message between the two goes through the owner's node, and a file does not: it goes from device to device
+[FL013](DECISIONS.md#fl013--files-through-the-node-are-the-next-phase-the-walk-does-not-wait),
+[FL014](DECISIONS.md#fl014--files-through-the-node-are-the-stores-first-use-a-new-reference-carries-the-blobs-id)).
+Today a message between the two goes through the owner's node, and a file does not: it goes from device to device
 when both are online, and otherwise through the sender's relay at the organisation, with the message carrying only a
 reference. This phase lets the shared node keep the file until the friend fetches it.
 
-What the first cut is:
+- **The node's store keeps it.** The store holds opaque blobs for its accounts, each with a lifetime
+  ([node-services NS017](../node-services/DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold)).
+  A file in a message is a sealed blob the sender holds there for some days. The node cannot read it.
+- **The reference names the blob, not a place.** A new version of the message's file reference carries the blob's
+  id. The friend's app asks the node the two share for that id.
+- **Between updated apps.** The new reference is sent only when every device that will read it understands it.
+  Otherwise the message goes exactly as it does today.
+- **Limits of its own:** how much an account may keep and how large a blob may be. The node reports them, and they
+  are not the mailbox's.
+- **Covered by the monthly price.** A plan is a quota; nothing is metered
+  ([§ 5](#5-step-3-the-friend-pays-the-owner), FL006). Paid time and admission gate the store as they gate the
+  mailbox.
+- **When the node cannot serve a file** (it is full, out of reach, or reached only through other nodes), the app
+  uses the organisation's relay as it does today, and a reader who can get a file nowhere can ask the sender's
+  device for it.
 
-- **One node holds the file:** the one both people are registered on. The sender puts it there and the message's
-  reference says so.
-- **Sealed bytes only.** The node cannot read a file, as the organisation's relay cannot.
-- **Limits of its own:** the size of a file, the total an account may keep, how long a file is kept and how often it
-  may be fetched. The node reports them. They are not the mailbox's limits.
-- **Covered by the monthly price.** Nothing is metered ([§ 5](#5-step-3-the-friend-pays-the-owner), FL006). Paid
-  time and admission gate files as they gate the mailbox.
-- **Today's path stays.** When the node cannot serve a file (it is full, out of reach, or the friend's app is too
-  old to fetch from a node), the app sends and fetches as it does today.
+A person's own storage in the app (what to keep, copies with more than one provider, getting it back) is not in this
+loop. It is a project of its own on the same store.
 
-It is not a personal store. A file is kept for delivery and then goes; nothing is promised to last.
-
-The contract is written here beside [paying a relay](../../contracts/relay/PAYMENT.md) once the node's design and the
-engine's needs are known. Three things are open until then: whether a node that is itself reached through other nodes
-serves files, since the bytes would cross those nodes; the limits' values; and what a released app does with a
-reference that names a node.
+The contract is [the store](../../contracts/relay/STORE.md), beside [paying a relay](../../contracts/relay/PAYMENT.md).

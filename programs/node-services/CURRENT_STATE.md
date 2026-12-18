@@ -13,7 +13,9 @@ NS001 the grid · NS002 notifications on Move, mailbox and circuit/media relays 
 stateful services on pp-node-plus (amends pp-dude multi-device-account M023 §6) · NS006 groups by kind · NS008 banks
 custodial first, bank first and ledger final · NS009 one unit, `pp_credit`, 1:1 with the ledger token, the issuer on the payment · NS010 deadlines in layers · NS011 reputation local · NS013 simplest first · NS014 six user-facing types (Reach, Keep,
 Find, Help, Value, Host) · NS015 egress, a Reach add-on for a later VPN on Amp (L4, owner first, its own
-repository) · NS016 the provider receipt (as pp-dude PM014; signer and 7-day lifetime settled, format not frozen until vectors).
+repository) · NS016 the provider receipt (as pp-dude PM014; signer and 7-day lifetime settled, format not frozen until vectors) ·
+NS017 one store: opaque blobs, the id a hash of the bytes, holders, a lifetime and a read rule per hold (2026-12-18; its
+contract accepted, nothing built).
 
 ## Proposed or open
 

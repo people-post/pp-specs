@@ -197,7 +197,9 @@ first cut:
   the mailbox;
 - when the node cannot serve a file, the app uses today's path, so nothing that works today stops working.
 
-It is not a personal store: nothing is promised to be kept beyond delivery.  
+It is not a personal store: nothing is promised to be kept beyond delivery.
+*(Amended 2026-12-18, [FL014](#fl014--files-through-the-node-are-the-stores-first-use-a-new-reference-carries-the-blobs-id):
+no first cut, and the node keeps the file in its one store, which also keeps without an expiry.)*  
 **Rationale:** In this loop a message goes through the owner's node while its picture goes between the two devices or
 through the organisation's relay. It is the first thing two people who send each other photos would notice. Files
 after the mailbox is already pp-node's order (NR010). The loop's building is done and waits on a network and on
@@ -208,3 +210,38 @@ released app does with a reference that names a node.
 it is nearly ready); leaving the choice to the walk's findings (this finding is known in advance); a personal store (a
 promise to keep, and a question of what happens when an owner stops, for something messaging does not need); push
 notifications first (they need the platforms' credentials and a gateway, a larger design).
+
+## FL014 — Files through the node are the store's first use; a new reference carries the blob's id
+
+**Date:** 2026-12-18  
+**Status:** Accepted (Hongwei, 2026-12-18); amends FL013  
+**Decision:**
+1. **No first cut.** The phase is designed for the best service and gives way only to limitations that exist, never
+   to the schedule. The limitations it gives way to are named where they bite.
+2. **The node keeps a file in its store** ([node-services NS017](../node-services/DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold)):
+   a blob with an expiry, held by the sender. The same store keeps a blob with no expiry, so FL013's "not a personal
+   store" no longer describes the node. What this loop uses is the hold with an expiry. A person's own storage in
+   the app is a project of its own, after the walk, on the same contract.
+3. **The message's file reference gets a new version** that carries the blob's id, names how the file is sealed, and
+   ends with room to grow. It is sent only when every device that will read it says, on its account's card, that it
+   understands it. Otherwise the message goes exactly as it does today, and the node is not used for it.
+4. FL013's order stands: this is fl6, the walk does not wait for it, and it does not wait for the walk.
+
+5. **A file goes to the node alone** when every reader can get it there: every recipient is registered on the node,
+   every device that will read it understands the new reference and can ask for a file again, every recipient's
+   delivery setting is the default, and the node says it can be reached directly. Otherwise the organisation's relay
+   keeps a copy as well. The rule's detail is pp-cpp-comms'
+   ([file-delivery](https://github.com/people-post/pp-cpp-comms/blob/main/projects/file-delivery/DECISIONS.md)).
+6. **Two costs are accepted.** With the node alone, a reader waits when the node is off or out of its reach and the
+   sender's devices are off too; it can then ask the sender's device for the file. And a device linked later, or a
+   member who joins a group later, with an app from before the new reference sees "update the app to view" for such
+   a file until it updates.  
+**Rationale:** A delivery-only files service would have shipped assumptions that a store must then undo: one owner
+per file, a fixed keep time, a fetch counted per file. A released app's reference holds the hash of the file before
+sealing and cannot gain a field, so the first design found the file by an id made from its key; that is a workaround
+in every call. A reference version sent only between apps that understand it needs none.  
+**Alternatives rejected:** both copies always (chosen first for the schedule; it is never worse than today, but
+every file is uploaded twice and the organisation still carries every file, so the node's service adds little); the id made from the key
+(above); a file reference that is the name of a place (it stops working when the file moves; the new reference is
+the blob's id, and may say where the sender put it as a hint).
+

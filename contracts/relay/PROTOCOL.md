@@ -49,6 +49,7 @@ All prefixed `pp-browser:`. The fields after the audience, in signing order:
 | **`relay-receipt`** (new, a provider's registrar) | account_id, timestamp: renews the account's [provider receipt](PROVIDER_RECEIPT.md) |
 | **`relay-pay-quote`** (new) | typed ML-DSA key (bytes), u64 periods, timestamp: asks for a payment quote ([PAYMENT.md](PAYMENT.md)) |
 | **`relay-claim`** (new, an unclaimed node) | account_id, typed ML-DSA key (bytes), secret, certificate (bytes), timestamp: [CLAIM.md](CLAIM.md) |
+| **`relay-store-hold`**, **`relay-store-release`**, **`relay-store-list`**, **`relay-store-put`**, **`relay-store-get`** (new, a relay's store) | The store's five signed calls: [STORE.md § The calls](STORE.md#the-calls) |
 
 ### `relay-api` ops
 
@@ -75,8 +76,9 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 | `account_card` (by Account ID) | the account's stored card, or not registered |
 | `mesh_nodes` | the mesh directory's node list |
 | `locker_get` (by locker id) | a stored locker record |
-| **`offers`** (new, node relays) | `{ schema_version: 1, offers: […] }`: the owner's signed offers for this relay, at most one per `who` |
+| **`offers`** (new, node relays) | `{ schema_version: 1, offers: […] }`: the owner's signed offers for this relay, at most one per `who`; and, new with the store, the relay's `payment_networks` and `limits` ([NODE_RELAY_RECORDS.md § What the relay says of itself](NODE_RELAY_RECORDS.md#what-the-relay-says-of-itself)) |
 | **`offer-set`** (new, node relays) | takes the owner's signed offer, the body being the offer's JSON, and answers `{}` ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)) |
+| **`end-set`** (new, node relays) | takes the provider's signed end notice and answers `{}` ([NODE_RELAY_RECORDS.md § The end notice](NODE_RELAY_RECORDS.md#the-end-notice)) |
 | **`receipt-revoke`** (new) | takes a provider's signed receipt revoke ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)) |
 | **`claim_request`** (new, an unclaimed node) | its request card ([CLAIM.md](CLAIM.md)) |
 
@@ -116,6 +118,8 @@ refusal. Released clients match this way, so a relay sends each code with its st
 | **`receipt_required`**, **`receipt_expired`**, **`invalid_receipt`**, **`receipt_revoked`**, **`invalid_revoke`** (new) | 403, 401, 401, 403, 400 | The provider receipt's: [PROVIDER_RECEIPT.md § Refusals](PROVIDER_RECEIPT.md#refusals) |
 | **`already_claimed`**, **`invalid_claim_secret`**, **`invalid_claim_certificate`** (new) | 409, 403, 400 | The claim's: [CLAIM.md § Refusals](CLAIM.md#refusals) |
 | **`busy`** (new) | 503 | The relay is full (a node relay past its limits, pp-node node-relay NR007): take nothing new there for a while; an answer may carry `retry_after_s` |
+| **`store_unavailable`**, **`blob_not_found`**, **`blob_too_large`**, **`quota_exceeded`**, **`pending_limit`**, **`read_only`**, **`not_offered`**, **`bad_chunk`**, **`blob_damaged`**, **`read_limit`**, **`blob_withheld`** (new) | | A relay's store: [STORE.md § Refusals](STORE.md#refusals) |
 
 The blob and file calls answer with their own codes (`FILE_TOO_LARGE`, `QUOTA_FILE_BYTES`, …): pp-dude
-SERVICE_ENDPOINTS § HTTP relay files.
+SERVICE_ENDPOINTS § HTTP relay files. A relay's store has codes of its own
+([STORE.md § Refusals](STORE.md#refusals)).

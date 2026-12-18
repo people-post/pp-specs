@@ -14,11 +14,12 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [CERTIFICATE_V2.md](CERTIFICATE_V2.md) | Relay certificate version 2: a relay with no `https://` origin (NR005) |
 | [LINK.md](LINK.md) | The node relay link `pp-relay-v1:`: how a relay without an `https://` address is handed to someone (QR code, chat) |
 | [CLAIM.md](CLAIM.md) | The claim code `pp-node-claim-v1:` and `claim`: how a person's app becomes a new node's operator and owner |
-| [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009) |
+| [CARD_ENTRIES.md](CARD_ENTRIES.md) | The account card's `amp_relays` and `delivery` entries (NR004, NR009), and `device_features` (new, not built) |
 | [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) | Invites, revokes, offers and ownership (NR008, NR011) |
 | [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
 | [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-dude profile-model PM014; version 1, frozen) |
 | [PAYMENT.md](PAYMENT.md) | Paying a relay's provider for registration time: the price in the offer, the quote call, the reference a ledger transfer carries, the payment request (`pp-pay-v1:`) and what the relay counts ([first-loop](../../programs/first-loop/README.md) FL011; not built yet) |
+| [STORE.md](STORE.md) | The store: opaque blobs whose id proves their bytes, holds with an end and a read rule, the calls and the bytes' own Amp protocol (`/pp/relay-store/1.0.0`), standing and the grace period, limits and refusals ([node-services](../../programs/node-services/DECISIONS.md) NS017, [first-loop](../../programs/first-loop/README.md) FL014; accepted 2026-12-18, not built) |
 
 ## Names
 

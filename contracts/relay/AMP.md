@@ -27,7 +27,10 @@ request id is needed. `watch` (below) is the one exchange that stays open.
   `pp-browser:relay-` prefix (`register`, `revoke`, `profile`, `locker-put`, …), or an unsigned call
   (`register_start`, `relay_identity`, `client_compat`, `account_card`, `locker_get`, `offers`), and `watch`. An
   unclaimed node takes `claim_request` and `claim` ([CLAIM.md](CLAIM.md), Amp only). A node relay also takes
-  `invite-revoke` and `offer-set` from its owner, and `pay-quote` ([PAYMENT.md](PAYMENT.md), Amp only); a provider's
+  `invite-revoke` and `offer-set` from its owner, and `pay-quote` ([PAYMENT.md](PAYMENT.md), Amp only); one with the
+  store takes `store-hold`, `store-release`, `store-list` and `store-report` here, and moves a blob's bytes on a
+  protocol of their own ([STORE.md](STORE.md)); a node relay takes its provider's end notice by `end-set`
+  ([NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md#the-end-notice)); a provider's
   registrar takes `receipt` and `receipt-revoke` ([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md)).
 - `body` is exactly the HTTPS request's JSON body for that call: the same fields, the same signed envelope fields
   (`sign_version`, `audience`, `timestamp`, `ext_b64`, `signature`). The same bytes are signed and checked.
