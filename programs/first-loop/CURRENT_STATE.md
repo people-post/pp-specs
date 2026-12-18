@@ -17,7 +17,11 @@ below are what is merged as of this date.
 1. The walk (fl5) waits on: the ledger network's new genesis on lib-v4; the wallet candidate that pays on it; pp-node
    11.1.0 for operators; and the owner's status page (hn3). pp-dude's release candidate with the app's side is out
    (1.2.0-rc.3).
-2. After the walk, one contract change folds three items found while building: the relay says which ledger network
+2. The walk's ledger accounts come from people the friend already knows, by the chain's own record for a new user
+   account, with no faucet and no shell: the wallet gets "Open an account for someone" (pick the person's key card, a
+   free number and an amount; sign from your own account), in the same candidate. The operator's wallet account is
+   topped up once from the reserve with the Reserve app and opens the owner's account; the owner opens the friend's.
+3. After the walk, one contract change folds three items found while building: the relay says which ledger network
    it takes payment on (the owner then types only the account number), `offer-set` refuses a `pay_to` account that
    does not exist, and the relay reports its limits, together with the limits of the next phase's files (today an
    app shows the held offer's limits or NR007's defaults).
