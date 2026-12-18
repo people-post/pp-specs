@@ -3,8 +3,8 @@
 **Status:** Proposed ([first-loop](../../programs/first-loop/README.md) FL013; pp-node
 [relay-files](https://github.com/people-post/pp-node/blob/main/projects/relay-files/DECISIONS.md) RF001–RF012). New
 and not built: two signed calls at sign version 4, one Amp protocol for the bytes, and a fetch handle both ends derive
-from the file's key. A message does not change. [§ Where a file goes](#where-a-file-goes) names a card entry and an
-ask between apps whose bytes are not fixed yet.
+from the file's key, and one card entry ([CARD_ENTRIES.md](CARD_ENTRIES.md)). A message does
+not change.
 
 How a file sent in a chat is kept on a node relay until the people it was sent to fetch it. The relay's **files**
 service is a service of its own beside the mailbox ([README § Names](README.md#names)): a message carries a small
@@ -226,8 +226,9 @@ either way.
 **The sender puts the file on the node relay alone** when all of these hold:
 
 1. It and every recipient are registered on the relay, which it knows from their cards and its own registrations.
-2. Every device of every recipient says, on its account's card, that it reads files from a node relay and speaks
-   the file ask (below). A device from before this contract says neither.
+2. Every recipient's account has both features of the card's `device_features` entry
+   ([CARD_ENTRIES.md](CARD_ENTRIES.md)): each of its devices reads files from a node relay
+   and speaks the file ask (below). A device from before this contract has neither.
 3. Every recipient's `delivery` is `first` ([CARD_ENTRIES.md](CARD_ENTRIES.md#delivery-0x0002)). A recipient whose
    card says `all` has asked for a copy on every path, and gets the HTTPS copy as well.
 4. The relay's `usage` says `serving`, and `reach` `direct` checked within the last hour.
@@ -248,7 +249,9 @@ on the device and the sender's device come in that order is the app's, as before
 file. That device seals the file again with the same key, so the bytes, the hash and the handle are the ones the
 message names. It puts them on a node relay the asker can reach on a direct or punched link now, or else on its
 HTTPS relay, and answers with the place. This also brings back a file whose HTTPS copy has expired. The ask and the
-answer travel between the two accounts' devices, not through a relay call, and are not part of this contract.
+answer travel between the two accounts' devices, not through a relay call. Their bytes are pp-cpp-comms'
+([file-delivery](https://github.com/people-post/pp-cpp-comms/blob/main/projects/file-delivery/DESIGN.md)), not this
+contract's.
 
 **What this costs.** A file kept on the node relay alone cannot be had while the relay is off, or the reader is on a
 network the relay cannot be reached from, and the sender's devices are off as well. The reader waits for one of them.
@@ -263,6 +266,7 @@ relay as it deletes an HTTPS copy, and an account at its quota frees its oldest 
 
 To add to [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json) by the first writer: the signed bytes of
 `relay-file-put` and `relay-file-get`; a file key and a relay id with the token and the `fetch_id` they give; the same
-key with another relay id, giving another pair. And for `offer-set`: an offer whose limits pass the relay's, with
-the refusal and its `body.limits`; a priced offer whose `pay_to` account does not exist; the same offer when no ledger
-node answers.
+key with another relay id, giving another pair. A card with a `device_features` entry, one whose count does not match
+the card's devices, and the features each gives the account. And for `offer-set`: an offer whose limits pass the
+relay's, with the refusal and its `body.limits`; a priced offer whose `pay_to` account does not exist; the same offer
+when no ledger node answers.
