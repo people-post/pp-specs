@@ -238,18 +238,19 @@ relay in common it goes to the HTTPS relay alone, as before this contract. A sen
 files uses the node relay alone.
 
 - **A node relay that refuses or fails an upload** is left out, and the HTTPS copy is made at once.
-- **A group** counts every member as a recipient. One member elsewhere, or on an older app, and the HTTPS copy is
-  made.
+- **A group** counts every member as a recipient. A member who is not on the relay: the HTTPS relay alone. A
+  member on an older app: the node relay and the HTTPS relay.
 
 **The reader** asks each node relay it shares with the sender, by the derived handle, before it uses the reference's
 HTTPS link. It waits only briefly for a relay's first answer and never fetches from two places at once. Where a copy
 on the device and the sender's device come in that order is the app's, as before.
 
-**The file ask.** A reader who can get a file nowhere may ask the device that sent it, when its person asks for the
-file. That device seals the file again with the same key, so the bytes, the hash and the handle are the ones the
-message names. It puts them on a node relay the asker can reach on a direct or punched link now, or else on its
-HTTPS relay, and answers with the place. This also brings back a file whose HTTPS copy has expired. The ask and the
-answer travel between the two accounts' devices, not through a relay call. Their bytes are pp-cpp-comms'
+**The file ask.** A reader who can get a file nowhere may ask the sender's account for it, when its person asks for
+the file. One device answers: the one that sent the message, or the account's main device when that one is no longer
+among the account's devices. It seals the file again with the same key, so the bytes, the hash and the handle are the
+ones the message names. It puts them on a node relay the asker can reach on a direct or punched link now, or else on
+its HTTPS relay, and answers with the place. This also brings back a file whose HTTPS copy has expired. The ask and
+the answer travel between the two accounts' devices, not through a relay call. Their bytes are pp-cpp-comms'
 ([file-delivery](https://github.com/people-post/pp-cpp-comms/blob/main/projects/file-delivery/DESIGN.md)), not this
 contract's.
 
