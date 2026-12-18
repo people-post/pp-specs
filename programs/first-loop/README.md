@@ -1,6 +1,7 @@
 # The first loop
 
-**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL010, and FL011 on 2026-12-16).
+**Status:** Accepted (Hongwei, 2026-12-15; [DECISIONS.md](DECISIONS.md) FL001–FL010, FL011 on 2026-12-16, FL012 on
+2026-12-17 and FL013 on 2026-12-18).
 Order: [PHASES.md](PHASES.md). What is built: [CURRENT_STATE.md](CURRENT_STATE.md)  
 **Scope:** pp-node, pp-dude, pp-ledger, pp-ledger-apps, and the mesh for reachability  
 **Builds on:** pp-node [node-relay](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md)
@@ -68,8 +69,8 @@ The app's engine for a person's own node exists: a node is added by its link, th
 friends join by an invite, and messages go through it. What is missing is everything a person touches:
 
 - a screen to claim the node, or to add one by its link, and to see its status;
-- inviting a friend to the node, and the friend's side of joining. Where this happens in the app is settled with the
-  app's design before it is built;
+- inviting a friend to the node, and the friend's side of joining. They are built plain first, and the app's design
+  arranges them after;
 - a plain sign that a message went through the node. The engine does not record which relay carried a message today;
   that record is part of this step.
 
@@ -78,7 +79,8 @@ through a relay otherwise. Nothing yet makes a call use their shared node, and a
 another node relays no call media (home-node HN007). Calls through the shared node are a later change of their own.
 
 **What still uses the organisation's relay** after this loop: files, push notifications, the directory and the
-assistant. The loop makes messages independent of it, not everything. Each of the others is a later change of its own.
+assistant. The loop makes messages independent of it, not everything. Files are next ([§ 7](#7-files-through-the-node),
+FL013); each of the others is a later change of its own.
 
 ## 5. Step 3: the friend pays the owner
 
@@ -118,4 +120,32 @@ needs it, not before.
 - A wallet inside the chat app.
 - Calls through the shared node.
 - A ready image for a small box; node packages for macOS and Windows; an installer; automatic updates.
-- Moving files, push, the directory or the assistant off the organisation's relay.
+- Moving push, the directory or the assistant off the organisation's relay. Files are phase fl6
+  ([§ 7](#7-files-through-the-node)).
+- A personal store on the node: backups, history for a new device, anything promised to be kept.
+
+## 7. Files through the node
+
+The phase after payment (fl6,
+[FL013](DECISIONS.md#fl013--files-through-the-node-are-the-next-phase-the-walk-does-not-wait)). Today a message between the two goes through the owner's node, and a file does not: it goes from device to device
+when both are online, and otherwise through the sender's relay at the organisation, with the message carrying only a
+reference. This phase lets the shared node keep the file until the friend fetches it.
+
+What the first cut is:
+
+- **One node holds the file:** the one both people are registered on. The sender puts it there and the message's
+  reference says so.
+- **Sealed bytes only.** The node cannot read a file, as the organisation's relay cannot.
+- **Limits of its own:** the size of a file, the total an account may keep, how long a file is kept and how often it
+  may be fetched. The node reports them. They are not the mailbox's limits.
+- **Covered by the monthly price.** Nothing is metered ([§ 5](#5-step-3-the-friend-pays-the-owner), FL006). Paid
+  time and admission gate files as they gate the mailbox.
+- **Today's path stays.** When the node cannot serve a file (it is full, out of reach, or the friend's app is too
+  old to fetch from a node), the app sends and fetches as it does today.
+
+It is not a personal store. A file is kept for delivery and then goes; nothing is promised to last.
+
+The contract is written here beside [paying a relay](../../contracts/relay/PAYMENT.md) once the node's design and the
+engine's needs are known. Three things are open until then: whether a node that is itself reached through other nodes
+serves files, since the bytes would cross those nodes; the limits' values; and what a released app does with a
+reference that names a node.
