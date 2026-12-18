@@ -3,7 +3,8 @@
 Ordering only; status lives in [CURRENT_STATE.md](CURRENT_STATE.md). Design: [README.md](README.md).
 
 fl1 and fl2 are in different repositories and can run side by side. The design work of fl3 and the reference contract
-of fl4 can start early; their building follows the order below (FL004).
+of fl4 can start early; their building follows the order below (FL004). fl6 is designed while fl4 and fl5 finish;
+it neither waits for fl5 nor holds it (FL013).
 
 - [ ] **fl1 The app's screens** (pp-dude, and the engine's record in pp-cpp-comms). Claim a node or add one by its
   link, and see its status; invite a friend and join, built plain first and arranged by the app's design after; a sign
@@ -23,3 +24,7 @@ of fl4 can start early; their building follows the order below (FL004).
   payment is in a block, the registration is extended once it is final, and it is refused without a payment.
 - [ ] **fl5 The whole loop.** Two people who are not experts go round it without a shell. What was hard is written
   down, and the next loop is chosen from it.
+- [ ] **fl6 Files through the node** (the contract here, pp-node, pp-cpp-core, pp-cpp-comms, pp-dude; FL013). The
+  node's files service with its own limits; the calls to put, fetch and remove a file over the node's transport; the
+  app's choice of where a file goes and its fall back to today's path. *Shows:* a photo sent between the two is
+  fetched from their node while the sender is offline, and still arrives when the node cannot serve it.

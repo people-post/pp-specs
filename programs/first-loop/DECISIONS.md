@@ -179,3 +179,32 @@ keeps a second, provisional view; the quote's answer says what is seen.
 chosen for one feature, and still an hour); crediting on sight and taking it back on a rewind (paid time,
 registrations and receipts to undo, for the same speed).
 
+## FL013 — Files through the node are the next phase; the walk does not wait
+
+**Date:** 2026-12-18  
+**Status:** Accepted (Hongwei, 2026-12-18)  
+**Decision:** After messages, the next thing the loop moves to a person's node is files: an attachment is kept on the
+node the two share until the friend fetches it (pp-node
+[NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own)'s
+files service). It is phase fl6 and its design starts now. The walk (fl5) does not wait for it, and it does not wait
+for the walk: whichever is ready first goes first, and files is in the first walk only if it is ready by then. The
+first cut:
+
+- one node holds the file, the one both people are registered on;
+- the node sees sealed bytes only;
+- files have limits of their own, which the node reports;
+- the monthly price covers files too, with no metering (FL006), and paid time and admission gate them as they gate
+  the mailbox;
+- when the node cannot serve a file, the app uses today's path, so nothing that works today stops working.
+
+It is not a personal store: nothing is promised to be kept beyond delivery.  
+**Rationale:** In this loop a message goes through the owner's node while its picture goes between the two devices or
+through the organisation's relay. It is the first thing two people who send each other photos would notice. Files
+after the mailbox is already pp-node's order (NR010). The loop's building is done and waits on a network and on
+releases, so the design costs the walk nothing.  
+**Open in the design:** whether a node that is itself reached through other nodes serves files; the limits; what a
+released app does with a reference that names a node.  
+**Alternatives rejected:** holding the walk until files is built (the walk is there to learn from two real people, and
+it is nearly ready); leaving the choice to the walk's findings (this finding is known in advance); a personal store (a
+promise to keep, and a question of what happens when an owner stops, for something messaging does not need); push
+notifications first (they need the platforms' credentials and a gateway, a larger design).
