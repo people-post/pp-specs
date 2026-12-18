@@ -15,7 +15,7 @@ custodial first, bank first and ledger final · NS009 one unit, `pp_credit`, 1:1
 Find, Help, Value, Host) · NS015 egress, a Reach add-on for a later VPN on Amp (L4, owner first, its own
 repository) · NS016 the provider receipt (as pp-dude PM014; signer and 7-day lifetime settled, format not frozen until vectors) ·
 NS017 one store: opaque blobs, the id a hash of the bytes, holders, a lifetime and a read rule per hold (2026-12-18; its
-contract proposed).
+contract accepted, nothing built).
 
 ## Proposed or open
 

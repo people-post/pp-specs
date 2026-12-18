@@ -1,9 +1,9 @@
 # The store
 
-**Status:** Proposed. The model is accepted ([node-services](../../programs/node-services/DECISIONS.md) NS017,
-[first-loop](../../programs/first-loop/DECISIONS.md) FL014; Hongwei, 2026-12-18); the bytes here are not, and nothing
-is built. New: five signed calls at sign version 4, one Amp protocol for the bytes, the blob id, and a provider's end
-notice.
+**Status:** Accepted (Hongwei, 2026-12-18; [node-services](../../programs/node-services/DECISIONS.md) NS017,
+[first-loop](../../programs/first-loop/DECISIONS.md) FL014). Not built, and not frozen until its vectors are
+published here. New: five signed calls at sign version 4, one Amp protocol for the bytes, the blob id, and a
+provider's end notice.
 
 How a relay keeps data for its accounts. The **store** is a service of its own beside the mailbox
 ([README § Names](README.md#names)). It does not know what the data is for.

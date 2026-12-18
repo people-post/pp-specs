@@ -227,13 +227,21 @@ notifications first (they need the platforms' credentials and a gateway, a large
    understands it. Otherwise the message goes exactly as it does today, and the node is not used for it.
 4. FL013's order stands: this is fl6, the walk does not wait for it, and it does not wait for the walk.
 
-Proposed with the contract ([STORE.md](../../contracts/relay/STORE.md)) and accepted with it: when a file goes to the
-node alone, and when the organisation's relay keeps a copy as well.  
+5. **A file goes to the node alone** when every reader can get it there: every recipient is registered on the node,
+   every device that will read it understands the new reference and can ask for a file again, every recipient's
+   delivery setting is the default, and the node says it can be reached directly. Otherwise the organisation's relay
+   keeps a copy as well. The rule's detail is pp-cpp-comms'
+   ([file-delivery](https://github.com/people-post/pp-cpp-comms/blob/main/projects/file-delivery/DECISIONS.md)).
+6. **Two costs are accepted.** With the node alone, a reader waits when the node is off or out of its reach and the
+   sender's devices are off too; it can then ask the sender's device for the file. And a device linked later, or a
+   member who joins a group later, with an app from before the new reference sees "update the app to view" for such
+   a file until it updates.  
 **Rationale:** A delivery-only files service would have shipped assumptions that a store must then undo: one owner
 per file, a fixed keep time, a fetch counted per file. A released app's reference holds the hash of the file before
 sealing and cannot gain a field, so the first design found the file by an id made from its key; that is a workaround
 in every call. A reference version sent only between apps that understand it needs none.  
-**Alternatives rejected:** both copies always, as a first cut (chosen for the schedule); the id made from the key
+**Alternatives rejected:** both copies always (chosen first for the schedule; it is never worse than today, but
+every file is uploaded twice and the organisation still carries every file, so the node's service adds little); the id made from the key
 (above); a file reference that is the name of a place (it stops working when the file moves; the new reference is
 the blob's id, and may say where the sender put it as a hint).
 

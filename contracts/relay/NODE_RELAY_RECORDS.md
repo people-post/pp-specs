@@ -4,7 +4,7 @@
 a registration and `invite-revoke` are sent over Amp by pp-cpp-comms and taken by pp-node. Their bytes are frozen by
 [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), written by pp-cpp-core and published here
 2026-12-17 (pp-specs v1.6.0). The priced offer, its `pay_to` entry and the `offer-set` check are built in pp-cpp-core,
-and pp-node serves a priced offer and takes `offer-set` (first-loop fl4). What is marked **proposed** is not built.
+and pp-node serves a priced offer and takes `offer-set` (first-loop fl4). What is marked **new with the store** (accepted 2026-12-18) is not built.
 
 Every record names its **provider** by an id (an Account ID today, `account:…`; an organisation's id later) and is
 checked as **signed with the provider's authority**: today, by the account's signing key (its Account ID is that key's
@@ -68,7 +68,7 @@ reached over Amp. After it the relay takes no new mail for the
 invitee; with `delete_mail` 0, mail already waiting stays fetchable until it expires (collect-only); with 1, it is
 deleted at once ("remove and delete their mail now"). Revoking the owner's own account is refused.
 
-**Proposed** with [STORE.md](STORE.md): on a relay with a store, `delete_mail` 1 also ends the invitee's holds at
+**New with the store** ([STORE.md](STORE.md)): on a relay with a store, `delete_mail` 1 also ends the invitee's holds at
 once, and with 0 the invitee has the store's grace period
 ([STORE.md § When it ends](STORE.md#when-it-ends)). The call's bytes do not change: "delete now" covers what the
 relay keeps for the account, mail and blobs alike.
@@ -129,13 +129,13 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 - **A priced offer** is taken only if it can be paid ([PAYMENT.md § The price](PAYMENT.md#the-price)): currency
   `pp_credit`, period `month`, a well-formed `pay_to`, and a price within the bound. Any other is refused
   (`invalid_request`).
-- **An offer that promises more than the relay enforces** (**new**, proposed with [STORE.md](STORE.md)) is refused
+- **An offer that promises more than the relay enforces** (**new with the store**, [STORE.md](STORE.md)) is refused
   (`invalid_request`): `retention_days`, `max_records` or `max_bytes` above the relay's own. The refusal's `body`
   holds `limits`, the relay's, so the app builds the offer again from them. Promising less is allowed.
 - **A priced offer for a ledger network the relay cannot read** is refused with `payment_unavailable` (reason
   `no_network`): the relay has no network card and no setting for the `pay_to` network. This keeps an owner from
   putting a price on a relay that could never see a payment.
-- **A priced offer is taken only once the relay has read that its `pay_to` account exists** (**new**, proposed) on
+- **A priced offer is taken only once the relay has read that its `pay_to` account exists** (**new with the store**) on
   that ledger. An account that does not exist is refused `payment_unavailable` (reason `no_account`). So is an offer
   the relay could not check because no ledger node answered (reason `ledger_unreachable`); the owner's app tries
   again. A relay never takes a price unchecked: friends would get quotes that can never be credited.
@@ -160,7 +160,7 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 
 ### What the relay says of itself
 
-**New** (proposed with [STORE.md](STORE.md)). Beside `offers`, the same answer carries two keys of the relay's own,
+**New with the store** ([STORE.md](STORE.md)). Beside `offers`, the same answer carries two keys of the relay's own,
 and its provider's end notice when there is one ([§ The end notice](#the-end-notice)). The two keys are the relay's
 word, unsigned, and open to anyone before registering, as the answer is. A reader from before them ignores them.
 
@@ -188,7 +188,7 @@ word, unsigned, and open to anyone before registering, as the answer is. A reade
 
 ## The end notice
 
-**New** (proposed with [STORE.md](STORE.md); node-services NS017). A provider that stops a relay says when, ahead of
+**New with the store** ([STORE.md](STORE.md); node-services NS017). A provider that stops a relay says when, ahead of
 time, so that the people on it can move what it keeps for them. It covers the whole relay, the mailbox too.
 
 ```json

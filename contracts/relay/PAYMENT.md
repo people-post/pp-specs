@@ -241,7 +241,7 @@ A ledger's finality is a time, an hour at the least and a day by default. A paye
 |------|--------|-------------------------------|
 | `invite_required` | 403 | (quote) Not registered and no usable invite: nothing to pay for |
 | `payment_required` | 402 | (register, receipt) The relay has a price and the account has no paid time: ask for a quote |
-| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later. On `offer-set`: the relay cannot read the offer's `pay_to` network, or could not confirm the account there, so the price is not taken. `body.reason` (proposed) says why, on both calls: `no_network`, `ledger_unreachable`, `wrong_network`, `history_in_doubt`, `no_account` |
+| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later. On `offer-set`: the relay cannot read the offer's `pay_to` network, or could not confirm the account there, so the price is not taken. `body.reason` (new, not built) says why, on both calls: `no_network`, `ledger_unreachable`, `wrong_network`, `history_in_doubt`, `no_account` |
 | `busy` | 503 | Too many references kept |
 | `invalid_request` | 400 | `periods` out of range |
 

@@ -382,7 +382,7 @@ certifies a hot key; organisations get theirs in the `authority` entry).
 
 **Date:** 2026-12-18  
 **Status:** Accepted (Hongwei, 2026-12-18). The bytes are [contracts/relay/STORE.md](../../contracts/relay/STORE.md),
-proposed  
+accepted the same day  
 **Decision:** Keeping data on a node is one service, the **store**, whatever the data is for. It does not know the
 use: a file waiting to be fetched, a person's own files and a public photo are the same thing to it.
 1. **The node stores blobs only.** A blob is immutable, opaque bytes. The node never knows or asks whether they are

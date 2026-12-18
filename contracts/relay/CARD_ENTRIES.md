@@ -13,7 +13,7 @@ signature still verifies and every release-1 reader accepts the card. Values are
 | `0x0001` | no | `amp_relays` | account card | the relays the account receives on that have no `https://` address |
 | `0x0002` | no | `delivery` | account card | how contacts deliver to the account: `first` or `all` |
 | `0x0003` | no | `owned_relays` | account card | the relays the account owns (its half of ownership) |
-| `0x0007` | no | `device_features` (proposed) | account card | what each of the account's devices can do |
+| `0x0007` | no | `device_features` (new, not built) | account card | what each of the account's devices can do |
 
 The certificate's half of ownership and the reserved authority entry are in
 [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md), with types `0x0004` to `0x0006`. The types are one registry for every
@@ -53,7 +53,7 @@ The account's half of ownership: the relay's certificate names the account in it
 
 ## `device_features` (0x0007)
 
-**Proposed** with [STORE.md](STORE.md); not built. What each device of the account can do, so a contact's app knows
+**New** with [STORE.md](STORE.md) (accepted 2026-12-18); not built. What each device of the account can do, so a contact's app knows
 before it sends whether every device will understand.
 
 ```
