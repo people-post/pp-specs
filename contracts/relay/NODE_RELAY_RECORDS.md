@@ -68,6 +68,11 @@ reached over Amp. After it the relay takes no new mail for the
 invitee; with `delete_mail` 0, mail already waiting stays fetchable until it expires (collect-only); with 1, it is
 deleted at once ("remove and delete their mail now"). Revoking the owner's own account is refused.
 
+**Proposed** with [STORE.md](STORE.md): on a relay with a store, `delete_mail` 1 also ends the invitee's holds at
+once, and with 0 the invitee has the store's grace period
+([STORE.md § When it ends](STORE.md#when-it-ends)). The call's bytes do not change: "delete now" covers what the
+relay keeps for the account, mail and blobs alike.
+
 ## Offer
 
 What the owner offers on a relay (NR011). JSON, served by the relay (`op: "offers"` over Amp, `GET /v1/offers` over
@@ -155,21 +160,55 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 
 ### What the relay says of itself
 
-**New** (proposed with [STORE.md](STORE.md)). Beside `offers`, the same answer carries two keys. They are the relay's
+**New** (proposed with [STORE.md](STORE.md)). Beside `offers`, the same answer carries two keys of the relay's own,
+and its provider's end notice when there is one ([§ The end notice](#the-end-notice)). The two keys are the relay's
 word, unsigned, and open to anyone before registering, as the answer is. A reader from before them ignores them.
 
 ```json
 { "schema_version": 1, "offers": [ … ],
   "payment_networks": [ "…" ],
   "limits": { "mailbox": { "retention_days": 7, "max_records": 1000, "max_bytes": 16777216 },
-              "store":   { "quota_bytes": 268435456, "max_blob_bytes": 67108864, "max_keep_s": 2592000,
-                           "keeps_until_released": true, "grace_s": 2592000, "max_pending": 4 } } }
+              "store":   { "quota_bytes": 268435456, "max_blob_bytes": 268435456, "max_hold_s": 0,
+                           "max_pending": 4, "pending_s": 86400, "read_bytes_per_day": 4294967296,
+                           "grace_s": 2592000, "anyone_by": "nobody" } },
+  "end": { …the end notice… } }
 ```
 
 - **`payment_networks`**: the `networkId` of each ledger network the relay can read, the ones a priced offer's
   `pay_to` may name. Empty when it reads none. The owner's app offers these instead of asking the owner to type one.
 - **`limits`**: what the relay enforces now. `mailbox` has the three an offer promises. `store` is there only while
   the relay's store is on, with the names and units of `store-list`'s `usage`
-  ([STORE.md § Limits](STORE.md#limits)). What bounds the whole relay is the operator's and is not reported.
+  ([STORE.md § Limits](STORE.md#limits)); `anyone_by` is `nobody`, `owner` or `accounts`. What bounds the whole
+  relay is the operator's and is not reported.
 - An offer signed earlier keeps its limits when the relay's settings change. An owner who lowers the relay's limits
   signs a new offer; a friend's app shows the relay's own `limits` where they are lower than the offer's.
+
+## The end notice
+
+**New** (proposed with [STORE.md](STORE.md); node-services NS017). A provider that stops a relay says when, ahead of
+time, so that the people on it can move what it keeps for them. It covers the whole relay, the mailbox too.
+
+```json
+{ "end_version": 1, "provider": "account:…", "relay_id": "relay:…", "issued_at": 1764201600000,
+  "ends_at": 1766793600000, "ext_b64": "<optional>", "signature": "<typed, base64>" }
+```
+
+```
+signed = "pp-browser:relay-end" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes relay id ‖ i64 issued_at ‖ i64 ends_at
+         ‖ ext area
+```
+
+- **`ends_at`** is when the relay stops, in Unix milliseconds. `0` withdraws an earlier notice.
+- **Giving it to the relay** is an unsigned call that carries the record, as an offer is given: over Amp
+  `op: "end-set"`, the body the record's JSON, answered `{}`. The relay takes it under the checks of
+  [§ Giving a relay its offer](#giving-a-relay-its-offer) that apply to it: it holds its owner's key; the record's
+  version and algorithm (`relay_upgrade_required`); the record and its signature; its critical entries; its own id
+  and its owner as provider; `issued_at` at most 5 minutes ahead; the notice already held (taken); one not newer
+  than the notice held (`invalid_request`).
+- **At least a grace period ahead.** A notice whose `ends_at` is not 0 and is earlier than `issued_at` plus the
+  store's `grace_s` is refused (`invalid_request`), so every account has at least that long to move.
+- **Served to anyone** as `end` in `offers`' answer, and to accounts as `usage.ends_at` in `store-list`. A client
+  checks the record as it checks an offer and ignores one that fails.
+- **The relay cuts nothing early.** Holds keep their ends, and reads and releases go on until `ends_at`.
+- An app that sees a notice tells its person, and moves what it holds there to another provider.
+

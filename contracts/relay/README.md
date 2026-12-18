@@ -19,7 +19,7 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
 | [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-dude profile-model PM014; version 1, frozen) |
 | [PAYMENT.md](PAYMENT.md) | Paying a relay's provider for registration time: the price in the offer, the quote call, the reference a ledger transfer carries, the payment request (`pp-pay-v1:`) and what the relay counts ([first-loop](../../programs/first-loop/README.md) FL011; not built yet) |
-| [STORE.md](STORE.md) | The store: opaque blobs whose id proves their bytes, holds with a lifetime and a read rule, the calls and the bytes' own Amp protocol (`/pp/store/1.0.0`), gates, limits and refusals ([node-services](../../programs/node-services/DECISIONS.md) NS017, [first-loop](../../programs/first-loop/README.md) FL014; proposed) |
+| [STORE.md](STORE.md) | The store: opaque blobs whose id proves their bytes, holds with an end and a read rule, the calls and the bytes' own Amp protocol (`/pp/relay-store/1.0.0`), standing and the grace period, limits and refusals ([node-services](../../programs/node-services/DECISIONS.md) NS017, [first-loop](../../programs/first-loop/README.md) FL014; proposed) |
 
 ## Names
 
