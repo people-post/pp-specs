@@ -19,7 +19,7 @@ What a relay is to the app and to pp-node, written once and apart from how it tr
 | [OPERATOR_FILES.md](OPERATOR_FILES.md) | The operator key, the host's request and the certificate file: how a relay gets certified (NR012) |
 | [PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md) | The provider receipt and its revoke: one registration that every service of a provider accepts (pp-dude profile-model PM014; version 1, frozen) |
 | [PAYMENT.md](PAYMENT.md) | Paying a relay's provider for registration time: the price in the offer, the quote call, the reference a ledger transfer carries, the payment request (`pp-pay-v1:`) and what the relay counts ([first-loop](../../programs/first-loop/README.md) FL011; not built yet) |
-| [FILES.md](FILES.md) | Files on a node relay: the files service's calls, the bytes' own Amp protocol (`/pp/relay-file/1.0.0`), its gates, limits and refusals, and the `sources` list in a message's file reference ([first-loop](../../programs/first-loop/README.md) FL013; proposed) |
+| [FILES.md](FILES.md) | Files on a node relay: the files service's calls, the bytes' own Amp protocol (`/pp/relay-file/1.0.0`), its gates, limits and refusals, and the fetch handle both ends derive from the file's key ([first-loop](../../programs/first-loop/README.md) FL013; proposed) |
 
 ## Names
 

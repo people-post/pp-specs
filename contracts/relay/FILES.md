@@ -2,8 +2,9 @@
 
 **Status:** Proposed ([first-loop](../../programs/first-loop/README.md) FL013; pp-node
 [relay-files](https://github.com/people-post/pp-node/blob/main/projects/relay-files/DECISIONS.md) RF001–RF010). New
-and not built: two signed calls at sign version 4, one Amp protocol for the bytes, and a `sources` list in a message's
-file reference. [§ Where a file goes](#where-a-file-goes) waits for a choice of its own.
+and not built: two signed calls at sign version 4, one Amp protocol for the bytes, and a fetch handle both ends derive
+from the file's key. A message does not change. [§ Where a file goes](#where-a-file-goes) waits for a choice of its
+own.
 
 How a file sent in a chat is kept on a node relay until the people it was sent to fetch it. The relay's **files**
 service is a service of its own beside the mailbox ([README § Names](README.md#names)): a message carries a small
@@ -31,17 +32,18 @@ have ([PROTOCOL.md § Domains](PROTOCOL.md#domains)); the audience is the node's
 | `op` | Body, beside the signed envelope | Answer `body` |
 |------|----------------------------------|---------------|
 | `file-start` | `account_id`, `byte_length` | `{ "blob_id", "chunk_bytes", "pending_expires_at" }` |
-| `file-complete` | `account_id`, `blob_id` | `{ "blob_id", "token", "expires_at" }`, once |
+| `file-complete` | `account_id`, `blob_id` | `{ "blob_id", "expires_at" }` |
 | `file-delete` | `account_id`, `blob_id` | `{ "success": true }` |
 | `file-list` | `account_id`, `status` (`""`, `pending`, `complete`) | `{ "files": [ … ], "usage": { … } }` ([§ Limits](#limits)) |
 
 - **`byte_length`** is the length of the sealed file, a JSON integer. The relay reserves it against the account's
   and its own limits when it answers `file-start`, so an upload that began can finish.
-- **`blob_id`** names the file on this relay. It is not a secret.
+- **`blob_id`** is the uploader's name for the file on this relay, used by start, put, complete, delete and list.
+  It is not a secret, and nobody fetches by it.
 - **`chunk_bytes`** is the largest chunk the relay takes and gives for this file: at most 1048576 (1 MiB). A relay
   may answer less. A client never sends or asks for more.
-- **`token`** is a bearer secret for fetching, given once by `file-complete`. The uploader puts it in the sealed
-  message; the relay keeps only its hash. Logs and metrics carry the `blob_id`, never the token.
+- **`file-list`**'s rows carry each file's `fetch_id` ([§ The fetch handle](#the-fetch-handle)), so another device
+  of the uploader, which knows the file's key and not its `blob_id`, can find the file to delete it.
 - **`pending_expires_at`** and **`expires_at`** are Unix milliseconds: until when an upload may still be completed,
   and until when the file is kept.
 - **`file-delete`** is the uploader's. The file stops being served at once. Deleting what is already gone succeeds.
@@ -58,14 +60,14 @@ length prefix and no base64.
 ([AMP.md § Frames](AMP.md#frames)):
 
 ```json
-{ "op": "file-put", "body": { "account_id": "…", "blob_id": "…", "sign_version": 4, "audience": "…", "timestamp": 0, "signature": "…" } }
-{ "op": "file-get", "body": { "account_id": "…", "blob_id": "…", "token": "…", "sign_version": 4, "audience": "…", "timestamp": 0, "signature": "…" } }
+{ "op": "file-put", "body": { "account_id": "…", "blob_id": "…", "fetch_id": "…", "sign_version": 4, "audience": "…", "timestamp": 0, "signature": "…" } }
+{ "op": "file-get", "body": { "account_id": "…", "fetch_id": "…", "token": "…", "sign_version": 4, "audience": "…", "timestamp": 0, "signature": "…" } }
 ```
 
 | Domain (prefixed `pp-browser:`) | Signed fields, after the audience |
 |---------------------------------|-----------------------------------|
-| **`relay-file-put`** (new) | account_id, blob_id, timestamp |
-| **`relay-file-get`** (new) | account_id, blob_id, timestamp |
+| **`relay-file-put`** (new) | account_id, blob_id, fetch_id, timestamp |
+| **`relay-file-get`** (new) | account_id, fetch_id, timestamp |
 
 The `token` is beside the signed fields and is not signed, as an invite is beside `register/finish`. The relay checks
 an open as any signed call
@@ -75,8 +77,9 @@ they ride the session the open was checked on.
 
 **Putting a file** (`file-put`, by the account that started it):
 
-1. The open is answered `{ "byte_length", "received_bytes" }`: the bytes the relay has written for this file, 0 for a
-   new one.
+1. The open names the file's `fetch_id`, which the relay keeps with the file. It is answered
+   `{ "byte_length", "received_bytes" }`: the bytes the relay has written for this file, 0 for a new one. A later
+   open for the same `blob_id` gives the same `fetch_id`, or is refused (`invalid_request`).
 2. The client sends chunks in order. A chunk is a JSON message `{ "offset": n }` followed by a message of at most
    `chunk_bytes` bytes. Its `offset` is the relay's `received_bytes`.
 3. The relay writes the chunk, then answers `{ "received_bytes": n }`.
@@ -86,9 +89,9 @@ they ride the session the open was checked on.
 6. When `received_bytes` equals `byte_length`, the client calls `file-complete`. Before that, `file-complete` is
    refused (`UPLOAD_INCOMPLETE`).
 
-**Fetching a file** (`file-get`, by an account that holds the token):
+**Fetching a file** (`file-get`, by an account that holds the file's key):
 
-1. The open is answered `{ "byte_length", "expires_at" }`.
+1. The open names the `fetch_id` and carries the `token`. It is answered `{ "byte_length", "expires_at" }`.
 2. The client asks `{ "offset": n, "length": m }`, with `m` at most 1048576, and keeps at most 4 requests
    unanswered.
 3. Each is answered by a JSON message `{ "offset": n }` followed by a message of the bytes: `m` of them, or fewer at
@@ -109,13 +112,17 @@ closes the channel; the transfer resumes on a new one.
 - **Uploading** (`file-start`, `file-put`, `file-complete`) needs the account registered on the relay and, on a
   relay with a price, paid time or admission ([PAYMENT.md](PAYMENT.md)). The provider's own account pays nothing.
 - **Fetching** (`file-get`) needs the fetching account registered on the relay, signed by any of its devices, and
-  the file's token. A relay serves its own accounts, never whoever holds a reference.
+  a token that hashes to the `fetch_id`. A relay serves its own accounts, never whoever holds a reference. It checks
+  in this order: the signature; the registration (`not_registered`); the link
+  ([§ Only on a direct link](#only-on-a-direct-link)); then the `fetch_id` and the token. An account asking on a
+  relayed link learns nothing about the file.
 - **A file lives inside its uploader's registration.** It is served while it is within its keep time and its
   uploader is registered. When the registration ends, by a revoke or by paid time or admission running out, the
   uploader's files go.
-- **One answer for a file that cannot be had.** A wrong token, an unknown `blob_id`, a file not completed yet, one
+- **One answer for a file that cannot be had.** A wrong token, an unknown `fetch_id`, a file not completed yet, one
   that expired or was deleted, or one fetched too often by this account: all are `BLOB_NOT_FOUND`. A token cannot be
-  probed.
+  probed. A fetcher often asks without knowing whether a copy is there, so this is an ordinary answer: it reads no
+  file and counts as no download.
 - **Every refusal of `file-get` means: use another path.** The app does not show it as an error of its own.
 
 ## Limits
@@ -153,32 +160,42 @@ end's network made it so. A relayed hop is another operator's bandwidth, which n
 The file calls answer with the HTTPS file calls' codes where the meaning is the same (`FILE_TOO_LARGE`,
 `QUOTA_FILE_BYTES`, `QUOTA_PENDING_COUNT`, `BLOB_NOT_FOUND`, `BLOB_NOT_OWNED`, `BLOB_NOT_PENDING`,
 `INVALID_BYTE_LENGTH`, `UPLOAD_INCOMPLETE`), each under the status that binding gives it, and with the relay
-protocol's own ([PROTOCOL.md § Refusals](PROTOCOL.md#refusals): `not_registered`, `payment_required`, …). Two are new:
+protocol's own ([PROTOCOL.md § Refusals](PROTOCOL.md#refusals): `not_registered`, `payment_required`, …). Three are
+new:
 
 | Code | Status | Meaning; what the client does |
 |------|--------|-------------------------------|
 | **`files_unavailable`** (new) | 503 | The relay cannot take or serve files now. `body.reason` says why: `relayed` (this link runs through another node), `full` (the relay's files are at their bound), `disk` (a write failed; the upload is gone), `off` (the service is switched off). The app uses another path at once; only `relayed` is worth one more try on a new link |
+| **`fetch_id_taken`** (new) | 409 | (`file-put`) Another file on this relay already has this `fetch_id`. When that file is the asking account's own, `body` holds its `blob_id` and `status` (`pending` or `complete`): the client resumes it or takes it as done. Otherwise the client leaves this relay out for this file and goes on |
 | **`bad_offset`** (new) | 400 | A chunk or a request at an offset the relay does not expect. `body.received_bytes` says where an upload stands; the client goes on from there |
 
 `BLOB_NOT_PENDING` on `file-put` or `file-complete` means the upload expired or was already completed: the client
 starts again from `file-start`.
 
-## The reference in a message
+## The fetch handle
 
-A message's file reference keeps its fields and gains an optional ordered list, `sources`. The message is sealed end
-to end, so a relay never sees a reference.
+A message does not change. Its file reference already holds the file's key, a random 32 bytes that only the message's
+readers have. The sender and every reader derive from it what a fetch needs, for one relay:
 
-```json
-"sources": [ { "kind": "node", "relay_id": "relay:…", "blob_id": "…", "token": "…" } ]
+```
+token    = HKDF-SHA256(key = the file's key, salt = none, info = "pp-browser:relay-file-token" ‖ 00 ‖ relay id, 32 bytes)
+fetch_id = SHA-256("pp-browser:relay-file-id" ‖ 00 ‖ token)
 ```
 
-- **`url`** keeps its meaning: the HTTPS link to the sender's relay, or empty. It never holds anything else.
-- **`sources`** names other places the same sealed bytes can be fetched from, in the order to try them. `kind`
-  `node` is a node relay's files service: the app dials the relay by its id, as for the mailbox, and calls
-  `file-get`.
-- A reader ignores a source whose `kind` it does not know, and a reference without `sources` reads as before.
-  Released apps ignore `sources` altogether and use `url`.
-- The file's key, hash and length are the reference's own fields and are the same for every source.
+- **`relay id`** is the relay's id as text (`relay:…`), in UTF-8. Tying the token to the relay means two relays that
+  hold the same file cannot tell, and a token a relay has seen is of no use at another.
+- **`token`** and **`fetch_id`** travel as base64url without padding. The `fetch_id` is signed as a string.
+- **The relay holds no secret.** The uploader gives it the `fetch_id`. It sees a token only when a file is fetched,
+  and checks it by hashing. Logs and metrics carry the `blob_id` and the `fetch_id`, never a token.
+- **One file per `fetch_id` on a relay.** The first file to name it holds it, pending or complete, until it is
+  deleted or expires; another is refused `fetch_id_taken`.
+- **The relay does not vouch for the bytes.** A reader who holds the key could put other bytes under a free
+  `fetch_id`. A fetcher checks what it got against the reference's hash and with its key, as it does for any source,
+  and on a failure uses another path.
+- **Whom the app asks.** Only a node relay that it and the message's sender are both registered on, which it knows
+  from the sender's card and its own registrations. It never asks every relay it knows.
+- **What a relay learns from being asked.** That an account it serves looked for some file at that time, even when
+  the file was never put there. It cannot tell which file or from whom.
 
 ## Where a file goes
 
@@ -186,18 +203,20 @@ to end, so a relay never sees a reference.
 
 - **The sender uses a node relay** only where it and every recipient are registered on the same one. A group with a
   member elsewhere sends as today.
-- **Both copies.** The file is uploaded to the node relay and to the sender's HTTPS relay side by side. The message
-  carries `url` and the node source. A node relay that refuses or fails is left out, and the message goes with `url`
-  alone, exactly as today.
+- **Both copies.** The file is uploaded to the node relay and to the sender's HTTPS relay side by side, and the
+  message is the one sent today. A node relay that refuses or fails is simply not used.
 - **The HTTPS copy is not skipped because it is slow or failing.** A send whose HTTPS upload fails for now stays
-  waiting, as today. The node source goes alone only when the sender has no HTTPS relay that takes files at all.
-- **The recipient** tries, in order: a copy already on the device, the listed sources, `url`, and the sender's
-  device.
+  waiting, as today. A message goes with the node copy alone only when the sender has no HTTPS relay that takes
+  files at all.
+- **The recipient** asks the shared node relay before it uses the reference's HTTPS link, and waits only briefly
+  for its first answer. It does not fetch from both at once. Where the sender's device comes in that order is the
+  app's, as today.
 - **Cleanup** covers every copy: cancelling a send or deleting a message for everyone calls `file-delete` on the
-  node relay as it deletes the HTTPS copy.
+  node relay as it deletes the HTTPS copy, and an account at its quota frees its oldest files there the same way
+  (`file-list`, then `file-delete`).
 
 ## Vector cases
 
 To add to [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json) by the first writer: the signed bytes of
-`relay-file-put` and `relay-file-get`; a file reference with a node source and its JSON; one with a source of an
-unknown kind, which a reader ignores.
+`relay-file-put` and `relay-file-get`; a file key and a relay id with the token and the `fetch_id` they give; the same
+key with another relay id, giving another pair.
