@@ -46,10 +46,12 @@ blob id  = 01 ‖ SHA-256( 02 ‖ u64 BE byte_length ‖ root )            33 by
 **Checking one chunk.** A chunk comes with its index and its audit path: the sibling hashes from its leaf up to the
 root, in RFC 6962's order. The checker:
 
-1. takes `n` from `byte_length`, and refuses an index at or past `n` before hashing anything;
+1. takes `n` from `byte_length` (`byte_length / 1048576`, and one more when there is a remainder, so that nothing
+   overflows), and refuses an index at or past `n` before hashing anything;
 2. requires the chunk's exact size: 1048576, or for the last `byte_length − (n − 1) × 1048576`;
-3. rebuilds the root along the path for that index and `n`, and compares `01 ‖ SHA-256(02 ‖ byte_length ‖ root)`
-   with the id.
+3. requires the path to have exactly the number of hashes that this index and `n` need: one more or one fewer is
+   refused;
+4. rebuilds the root along the path, and compares `01 ‖ SHA-256(02 ‖ byte_length ‖ root)` with the id.
 
 So a reader checks a blob as it arrives and can stop at the first wrong chunk, and a holder checks that a relay
 still has a blob by asking for one chunk it picks.
@@ -146,7 +148,8 @@ There is no call to complete an upload: the bytes complete it.
 
 **Getting a blob** (`blob-get`):
 
-1. The open is answered `{ "byte_length" }`.
+1. The open is answered `{ "byte_length" }`. The number is the relay's word until the first chunk checks against
+   the id, so a client that would not take a blob of that length stops here, before it sets any space aside.
 2. The client asks `{ "index": i }`, and keeps at most 4 requests unanswered. It may ask for any chunks, in any
    order.
 3. Each is answered by a JSON message `{ "index": i, "path": [ "…", … ] }` followed by a message of the chunk's
@@ -293,10 +296,12 @@ card entry that says a device understands such a reference is
 
 To add to [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json) by the first writer:
 
-- **The blob id** of 0 bytes, 1 byte, exactly 1 MiB, 1 MiB and 1 byte, 3 MiB and 5 MiB.
-- **A chunk's proof** for each index of the 5 MiB blob.
-- **Proofs refused:** a chunk of the wrong size, an index past the end, one changed hash in the path, an id with a
-  scheme byte that is not known.
+- **The blob id** of 0 bytes, 1 byte, exactly 1 MiB, 1 MiB and 1 byte, 3 MiB and 5 MiB. A vector blob's bytes
+  are given by a rule, not written out: byte `k` is `k mod 251`, so no chunk repeats another. The file carries each
+  blob's `byte_length`, its leaf hashes, its root and its id.
+- **A chunk's proof** for each index of the 5 MiB blob: the index, the path and the leaf.
+- **Proofs refused:** a chunk of the wrong size, an index past the end, one changed hash in the path, a path of
+  another length, an id with a scheme byte that is not known.
 - **The signed bytes** of `relay-store-hold`, `relay-store-release`, `relay-store-list`, `relay-store-put` and
   `relay-store-get`.
 - A card with a `device_features` entry, one whose count does not match the card's devices, and the features each
