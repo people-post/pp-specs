@@ -10,6 +10,6 @@ bindings ([node-relay](https://github.com/people-post/pp-node/blob/main/projects
 
 | Contract | Status |
 |----------|--------|
-| [`relay/`](relay/README.md): the relay protocol (calls, HTTPS and Amp bindings, certificate v2, card entries, node-relay records, the provider receipt, paying a relay, files on a node relay) | Draft (the provider receipt: version 1, frozen) |
+| [`relay/`](relay/README.md): the relay protocol (calls, HTTPS and Amp bindings, certificate v2, card entries, node-relay records, the provider receipt, paying a relay, the store) | Draft (the provider receipt: version 1, frozen) |
 | [`sharing/`](sharing/README.md): the card (`.ppcard`, `pp-card-v1:`) and the shared files (`.ppop`, `.ppcert`) | Draft |
 | [`media/`](media/README.md): the channel byte, the media frame, the data track's frames and repairs, the media relay's control | Accepted (2026-12-11) |

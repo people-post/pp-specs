@@ -49,8 +49,7 @@ All prefixed `pp-browser:`. The fields after the audience, in signing order:
 | **`relay-receipt`** (new, a provider's registrar) | account_id, timestamp: renews the account's [provider receipt](PROVIDER_RECEIPT.md) |
 | **`relay-pay-quote`** (new) | typed ML-DSA key (bytes), u64 periods, timestamp: asks for a payment quote ([PAYMENT.md](PAYMENT.md)) |
 | **`relay-claim`** (new, an unclaimed node) | account_id, typed ML-DSA key (bytes), secret, certificate (bytes), timestamp: [CLAIM.md](CLAIM.md) |
-| **`relay-file-put`** (new, a relay's files service over Amp) | account_id, blob_id, fetch_id, timestamp: opens an upload of a file's bytes ([FILES.md](FILES.md)) |
-| **`relay-file-get`** (new, a relay's files service over Amp) | account_id, fetch_id, timestamp: opens a fetch |
+| **`relay-store-hold`**, **`relay-store-release`**, **`relay-store-list`**, **`relay-store-put`**, **`relay-store-get`** (new, a relay's store) | The store's five signed calls: [STORE.md § The calls](STORE.md#the-calls) |
 
 ### `relay-api` ops
 
@@ -118,8 +117,8 @@ refusal. Released clients match this way, so a relay sends each code with its st
 | **`receipt_required`**, **`receipt_expired`**, **`invalid_receipt`**, **`receipt_revoked`**, **`invalid_revoke`** (new) | 403, 401, 401, 403, 400 | The provider receipt's: [PROVIDER_RECEIPT.md § Refusals](PROVIDER_RECEIPT.md#refusals) |
 | **`already_claimed`**, **`invalid_claim_secret`**, **`invalid_claim_certificate`** (new) | 409, 403, 400 | The claim's: [CLAIM.md § Refusals](CLAIM.md#refusals) |
 | **`busy`** (new) | 503 | The relay is full (a node relay past its limits, pp-node node-relay NR007): take nothing new there for a while; an answer may carry `retry_after_s` |
-| **`files_unavailable`**, **`fetch_id_taken`**, **`bad_offset`** (new) | 503, 409, 400 | A relay's files service over Amp: [FILES.md § Refusals](FILES.md#refusals) |
+| **`store_unavailable`**, **`hash_mismatch`**, **`bad_chunk`**, **`read_limit`**, **`not_offered`**, **`blob_withheld`** (new) | 503, 422, 400, 429, 403, 451 | A relay's store: [STORE.md § Refusals](STORE.md#refusals) |
 
 The blob and file calls answer with their own codes (`FILE_TOO_LARGE`, `QUOTA_FILE_BYTES`, …): pp-dude
-SERVICE_ENDPOINTS § HTTP relay files. A node relay's files service answers with the same codes
-([FILES.md § Refusals](FILES.md#refusals)).
+SERVICE_ENDPOINTS § HTTP relay files. A relay's store answers with the same codes where the meaning is the same
+([STORE.md § Refusals](STORE.md#refusals)).

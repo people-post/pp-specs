@@ -124,7 +124,7 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 - **A priced offer** is taken only if it can be paid ([PAYMENT.md § The price](PAYMENT.md#the-price)): currency
   `pp_credit`, period `month`, a well-formed `pay_to`, and a price within the bound. Any other is refused
   (`invalid_request`).
-- **An offer that promises more than the relay enforces** (**new**, proposed with [FILES.md](FILES.md)) is refused
+- **An offer that promises more than the relay enforces** (**new**, proposed with [STORE.md](STORE.md)) is refused
   (`invalid_request`): `retention_days`, `max_records` or `max_bytes` above the relay's own. The refusal's `body`
   holds `limits`, the relay's, so the app builds the offer again from them. Promising less is allowed.
 - **A priced offer for a ledger network the relay cannot read** is refused with `payment_unavailable` (reason
@@ -155,21 +155,21 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 
 ### What the relay says of itself
 
-**New** (proposed with [FILES.md](FILES.md)). Beside `offers`, the same answer carries two keys. They are the relay's
+**New** (proposed with [STORE.md](STORE.md)). Beside `offers`, the same answer carries two keys. They are the relay's
 word, unsigned, and open to anyone before registering, as the answer is. A reader from before them ignores them.
 
 ```json
 { "schema_version": 1, "offers": [ … ],
   "payment_networks": [ "…" ],
   "limits": { "mailbox": { "retention_days": 7, "max_records": 1000, "max_bytes": 16777216 },
-              "files":   { "max_file_bytes": 67108864, "quota_bytes": 268435456, "keep_s": 604800,
-                           "max_downloads": 10, "max_pending": 4 } } }
+              "store":   { "quota_bytes": 268435456, "max_blob_bytes": 67108864, "max_keep_s": 2592000,
+                           "keeps_until_released": true, "grace_s": 2592000, "max_pending": 4 } } }
 ```
 
 - **`payment_networks`**: the `networkId` of each ledger network the relay can read, the ones a priced offer's
   `pay_to` may name. Empty when it reads none. The owner's app offers these instead of asking the owner to type one.
-- **`limits`**: what the relay enforces now. `mailbox` has the three an offer promises. `files` is there only while
-  the relay's files service is on, with the names and units of `file-list`'s `usage`
-  ([FILES.md § Limits](FILES.md#limits)). What bounds the whole relay is the operator's and is not reported.
+- **`limits`**: what the relay enforces now. `mailbox` has the three an offer promises. `store` is there only while
+  the relay's store is on, with the names and units of `store-list`'s `usage`
+  ([STORE.md § Limits](STORE.md#limits)). What bounds the whole relay is the operator's and is not reported.
 - An offer signed earlier keeps its limits when the relay's settings change. An owner who lowers the relay's limits
   signs a new offer; a friend's app shows the relay's own `limits` where they are lower than the offer's.

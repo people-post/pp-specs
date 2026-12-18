@@ -64,11 +64,13 @@ Three consequences of the grid ([NS002](DECISIONS.md#ns002--notifications-are-a-
   [N018](https://github.com/people-post/pp-dude/blob/main/projects/p2p-mesh/DECISIONS.md#n018--blind-mediarelay-bandwidth-budgets-volunteer-default-on))
   and the node relay's limits
   ([node-relay NR007](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr007--light-by-default-and-every-limit-a-setting)).
-  Files sent through a relay
+  A file sent through a relay
   ([NR010](https://github.com/people-post/pp-node/blob/main/projects/node-relay/DECISIONS.md#nr010--messages-carry-no-files-files-are-a-relay-service-of-their-own))
-  are deferred Move, not Keep: the relay delivers, the devices keep.
-- **Storage is a whole row, not one service.** Self storage is paid by the owner for bytes × time; group storage is
-  shared, with membership deciding access; public hosting is paid by the publisher while readers cost bandwidth.
+  is a blob the store keeps with an expiry
+  ([NS017](DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold)).
+- **Storage is a whole row, served by one store.** The cells differ in who holds, how long and who may read: a
+  person's own things kept until they let go, a file shared with an expiry, a group's files, a public photo. Those
+  are settings of a hold. The store itself holds opaque blobs and does not know which cell it serves (NS017).
 
 ## 2. Checking the grid is complete: decomposing products
 
@@ -240,8 +242,8 @@ Users never see cells. They see six types, each named by what it promises, each 
 
 | Type | The promise | Cells underneath |
 |---|---|---|
-| **Reach** | "People can reach me, even when I'm away, and I can reach out" | mailbox, files waiting to be fetched ([FILES.md](../../contracts/relay/FILES.md)), wake, circuit and media relays, presence; egress, the exit of a VPN on Amp ([NS015](DECISIONS.md#ns015--egress-a-reach-service-for-a-vpn-on-amp)) |
-| **Keep** | "My things are safe, and I can share them" | personal store, account backup, files, group files, hosting |
+| **Reach** | "People can reach me, even when I'm away, and I can reach out" | mailbox, wake, circuit and media relays, presence; egress, the exit of a VPN on Amp ([NS015](DECISIONS.md#ns015--egress-a-reach-service-for-a-vpn-on-amp)) |
+| **Keep** | "My things are safe, and I can share them" | the store ([STORE.md](../../contracts/relay/STORE.md), NS017): files waiting to be fetched, a person's own files, account backup, group files, hosting |
 | **Find** | "People can find me; I can find things" | names, directory, listings and search |
 | **Help** | "Something works for me while I'm away" | assistant (AI), scheduled actions, delegates, transcoding |
 | **Value** | "I can pay, trade and prove things" | bank, exchange, the ledger, credentials, keepers, watchtowers |

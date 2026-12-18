@@ -53,7 +53,7 @@ The account's half of ownership: the relay's certificate names the account in it
 
 ## `device_features` (0x0007)
 
-**Proposed** with [FILES.md](FILES.md); not built. What each device of the account can do, so a contact's app knows
+**Proposed** with [STORE.md](STORE.md); not built. What each device of the account can do, so a contact's app knows
 before it sends whether every device will understand.
 
 ```
@@ -66,13 +66,16 @@ value = u8 n ‖ n × u32 BE features
 
   | Bit | The device |
   |-----|------------|
-  | 0 | reads a file from a node relay by its derived handle ([FILES.md § The fetch handle](FILES.md#the-fetch-handle)) |
-  | 1 | speaks the file ask: asks for a file it cannot get, answers such an ask, and keeps the place it is told ([FILES.md § Where a file goes](FILES.md#where-a-file-goes)) |
+  | 0 | reads a message's file reference of version 2, and fetches a blob from a store by its id ([STORE.md](STORE.md)) |
+  | 1 | speaks the file ask: asks for a file it cannot get, answers such an ask, and keeps the place it is told |
 
-  The others are reserved: written as 0 and ignored when read.
+  The others are reserved: written as 0 and ignored when read. What bits 0 and 1 name between apps is pp-cpp-comms'
+  ([file-delivery](https://github.com/people-post/pp-cpp-comms/blob/main/projects/file-delivery/DESIGN.md)).
 - **An account has a feature** when its newest card has the entry and every device's bit is set. With no entry, or
   one device without the bit, it has not. A device from before the entry is such a device, so nothing is claimed for
   it.
 - **The device that issues the card writes the entry**: its own bits, and each other device's as that device told
   it. A device tells it again when its bits change, after an update for one. How devices tell each other is theirs
   and not part of this contract.
+- **This is how a new wire version arrives without breaking a released app:** a sender uses it only for an account
+  that has the feature, and otherwise sends what it sent before.
