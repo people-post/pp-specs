@@ -63,7 +63,7 @@ A hold is an account's claim on a blob at a relay:
 | `blob_id` | The blob |
 | `byte_length` | Its length, which counts against the holder's quota while the hold lasts |
 | `keep_s` | The lifetime: seconds from when the hold is taken or changed, or `0` for until the holder lets go |
-| `read` | Who may read the blob on this hold's account: `accounts` (the relay's registered accounts) or `anyone` |
+| `read` | Who this holder lets read the blob: `accounts` (the relay's registered accounts) or `anyone` |
 
 - **A blob lives while anyone holds it.** When its last hold ends, the relay removes it.
 - **Holding what is there needs no upload.** A hold on a blob the relay already has takes effect at once. Knowing
