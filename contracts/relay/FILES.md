@@ -1,10 +1,10 @@
 # Files on a node relay
 
 **Status:** Proposed ([first-loop](../../programs/first-loop/README.md) FL013; pp-node
-[relay-files](https://github.com/people-post/pp-node/blob/main/projects/relay-files/DECISIONS.md) RF001–RF010). New
+[relay-files](https://github.com/people-post/pp-node/blob/main/projects/relay-files/DECISIONS.md) RF001–RF012). New
 and not built: two signed calls at sign version 4, one Amp protocol for the bytes, and a fetch handle both ends derive
-from the file's key. A message does not change. [§ Where a file goes](#where-a-file-goes) waits for a choice of its
-own.
+from the file's key. A message does not change. [§ Where a file goes](#where-a-file-goes) names a card entry and an
+ask between apps whose bytes are not fixed yet.
 
 How a file sent in a chat is kept on a node relay until the people it was sent to fetch it. The relay's **files**
 service is a service of its own beside the mailbox ([README § Names](README.md#names)): a message carries a small
@@ -17,8 +17,10 @@ reference, and the file's bytes travel apart.
 - **For the relay's own accounts.** The uploader and the fetcher are both registered on the relay.
 - **Limits of its own**, which the relay reports. They are not the mailbox's.
 - **Covered by the relay's price.** Nothing is metered ([PAYMENT.md](PAYMENT.md)).
-- **Today's path stays.** A relay that cannot serve a file says so at once, and the app sends or fetches as it does
-  without this service.
+- **Alone when every reader can get it there.** Between people on one node relay a file goes through that relay
+  and nowhere else. The sender's HTTPS relay holds a copy only for a reader who cannot get it there
+  ([§ Where a file goes](#where-a-file-goes)).
+- **A relay that cannot serve a file says so at once,** and the app uses another path.
 
 ## The calls
 
@@ -82,7 +84,8 @@ they ride the session the open was checked on.
    open for the same `blob_id` gives the same `fetch_id`, or is refused (`invalid_request`).
 2. The client sends chunks in order. A chunk is a JSON message `{ "offset": n }` followed by a message of at most
    `chunk_bytes` bytes. Its `offset` is the relay's `received_bytes`.
-3. The relay writes the chunk, then answers `{ "received_bytes": n }`.
+3. The relay writes the chunk and syncs it to disk, then answers `{ "received_bytes": n }`. What it has answered
+   is still there after a power cut.
 4. The client keeps at most 4 chunks unanswered, and sends the next as each answer arrives.
 5. A chunk at any other offset is refused `bad_offset`, with `received_bytes` in the answer's `body`; a chunk that
    would pass `byte_length` is refused the same way. The relay holds no plan of parts, only how much it has written.
@@ -116,9 +119,9 @@ closes the channel; the transfer resumes on a new one.
   in this order: the signature; the registration (`not_registered`); the link
   ([§ Only on a direct link](#only-on-a-direct-link)); then the `fetch_id` and the token. An account asking on a
   relayed link learns nothing about the file.
-- **A file lives inside its uploader's registration.** It is served while it is within its keep time and its
-  uploader is registered. When the registration ends, by a revoke or by paid time or admission running out, the
-  uploader's files go.
+- **How long a file lives.** Until its keep time ends, its uploader is revoked, or, on a relay with a price, its
+  uploader has neither paid time nor admission left, whichever comes first. A receipt that was not renewed does not
+  end it: a sender whose devices are off for a week does not lose a file its readers still need.
 - **One answer for a file that cannot be had.** A wrong token, an unknown `fetch_id`, a file not completed yet, one
   that expired or was deleted, or one fetched too often by this account: all are `BLOB_NOT_FOUND`. A token cannot be
   probed. A fetcher often asks without knowing whether a copy is there, so this is an ordinary answer: it reads no
@@ -127,7 +130,9 @@ closes the channel; the transfer resumes on a new one.
 
 ## Limits
 
-Each relay sets its own, and reports them to its accounts in `file-list`'s `usage`:
+Each relay sets its own. It reports them to anyone in `offers`' answer, so a person sees them before joining
+([NODE_RELAY_RECORDS.md § What the relay says of itself](NODE_RELAY_RECORDS.md#what-the-relay-says-of-itself)), and
+to its accounts, beside their own use, in `file-list`'s `usage`:
 
 | `usage` field | Meaning | A node relay's default |
 |---------------|---------|------------------------|
@@ -138,6 +143,18 @@ Each relay sets its own, and reports them to its accounts in `file-list`'s `usag
 | `max_pending` | Uploads one account may have started and not completed. A pending upload is dropped after a day | 4 |
 | `serving` | Whether the relay would serve files on the link this call arrived on | |
 | `why_not` | When `serving` is false: `relayed`, `full` or `off` | |
+| `reach` | How the relay can be reached from outside: `direct`, `punch_only` or `unknown` | |
+| `reach_checked_at` | When the relay last checked that, in Unix milliseconds | |
+
+- **`serving`** is about the asker's link; **`reach`** is about the relay, for every reader. A sender reads both:
+  `serving` for "can I upload on this link", `reach` for "can the readers get it here".
+- **`direct`**: a public node verified, at `reach_checked_at`, that the relay answers on a public address or on a
+  router mapping. A reader whose network lets UDP out can dial it. **`punch_only`**: the relay is reached through
+  other nodes, and a reader gets a file only on a punched link, which some networks never allow. **`unknown`**: not
+  checked yet, or not reachable; it reads as `punch_only`.
+- **`reach` is a hint.** It says nothing about a reader's own network, and a router can drop a mapping between two
+  checks (a relay checks about every half hour). The link a transfer is opened on decides
+  ([§ Only on a direct link](#only-on-a-direct-link)).
 
 A relay also bounds all its files together, and keeps a reserve of free disk that files never use, so that a full
 files store stops neither the mailbox nor the node. Those two are the operator's and are not reported.
@@ -202,24 +219,50 @@ fetch_id = SHA-256("pp-browser:relay-file-id" ‖ 00 ‖ token)
 
 ## Where a file goes
 
-*Waits for a choice: whether the sender also keeps the copy on its HTTPS relay. What follows assumes it does.*
+A file between people on one node relay goes through that relay alone when every reader can get it there. The
+sender's HTTPS relay holds a copy as well only for a reader who cannot. The reference in the message is the same
+either way.
 
-- **The sender uses a node relay** only where it and every recipient are registered on the same one. A group with a
-  member elsewhere sends as today.
-- **Both copies.** The file is uploaded to the node relay and to the sender's HTTPS relay side by side, and the
-  message is the one sent today. A node relay that refuses or fails is simply not used.
-- **The HTTPS copy is not skipped because it is slow or failing.** A send whose HTTPS upload fails for now stays
-  waiting, as today. A message goes with the node copy alone only when the sender has no HTTPS relay that takes
-  files at all.
-- **The recipient** asks the shared node relay before it uses the reference's HTTPS link, and waits only briefly
-  for its first answer. It does not fetch from both at once. Where the sender's device comes in that order is the
-  app's, as today.
-- **Cleanup** covers every copy: cancelling a send or deleting a message for everyone calls `file-delete` on the
-  node relay as it deletes the HTTPS copy, and an account at its quota frees its oldest files there the same way
-  (`file-list`, then `file-delete`).
+**The sender puts the file on the node relay alone** when all of these hold:
+
+1. It and every recipient are registered on the relay, which it knows from their cards and its own registrations.
+2. Every device of every recipient says, on its account's card, that it reads files from a node relay and speaks
+   the file ask (below). A device from before this contract says neither.
+3. Every recipient's `delivery` is `first` ([CARD_ENTRIES.md](CARD_ENTRIES.md#delivery-0x0002)). A recipient whose
+   card says `all` has asked for a copy on every path, and gets the HTTPS copy as well.
+4. The relay's `usage` says `serving`, and `reach` `direct` checked within the last hour.
+
+When 1 holds and another does not, the file goes to the node relay and to the sender's HTTPS relay. With no node
+relay in common it goes to the HTTPS relay alone, as before this contract. A sender with no HTTPS relay that takes
+files uses the node relay alone.
+
+- **A node relay that refuses or fails an upload** is left out, and the HTTPS copy is made at once.
+- **A group** counts every member as a recipient. One member elsewhere, or on an older app, and the HTTPS copy is
+  made.
+
+**The reader** asks each node relay it shares with the sender, by the derived handle, before it uses the reference's
+HTTPS link. It waits only briefly for a relay's first answer and never fetches from two places at once. Where a copy
+on the device and the sender's device come in that order is the app's, as before.
+
+**The file ask.** A reader who can get a file nowhere may ask the device that sent it, when its person asks for the
+file. That device seals the file again with the same key, so the bytes, the hash and the handle are the ones the
+message names. It puts them on a node relay the asker can reach on a direct or punched link now, or else on its
+HTTPS relay, and answers with the place. This also brings back a file whose HTTPS copy has expired. The ask and the
+answer travel between the two accounts' devices, not through a relay call, and are not part of this contract.
+
+**What this costs.** A file kept on the node relay alone cannot be had while the relay is off, or the reader is on a
+network the relay cannot be reached from, and the sender's devices are off as well. The reader waits for one of them.
+An HTTPS copy would have been there. A recipient who expects this (a network that blocks UDP, a home node often off)
+sets `delivery` to `all`.
+
+**Cleanup** covers every copy: cancelling a send or deleting a message for everyone calls `file-delete` on the node
+relay as it deletes an HTTPS copy, and an account at its quota frees its oldest files there the same way
+(`file-list`, then `file-delete`).
 
 ## Vector cases
 
 To add to [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json) by the first writer: the signed bytes of
 `relay-file-put` and `relay-file-get`; a file key and a relay id with the token and the `fetch_id` they give; the same
-key with another relay id, giving another pair.
+key with another relay id, giving another pair. And for `offer-set`: an offer whose limits pass the relay's, with
+the refusal and its `body.limits`; a priced offer whose `pay_to` account does not exist; the same offer when no ledger
+node answers.

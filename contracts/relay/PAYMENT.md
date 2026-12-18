@@ -184,11 +184,12 @@ Then:
   genesis hash and nodes to ask, the same card a wallet pins) or the relay's settings. A relay never pins what an
   unknown node first tells it. A wrong view can credit what was not paid (the provider's loss) or
   miss a payment (the payer's, bounded by one quote; the transfer itself stays provable on the ledger).
-- **When the relay stops.** It makes no quote and credits nothing, and answers `payment_unavailable`, while any of
-  these holds: it has no ledger node to read; the node serves another network or genesis than the offer's and the
-  pin; the ledger's service reports that its history is in doubt (a rewind at or below a final height, two histories,
-  a takeover in progress); or the `pay_to` account does not exist on the ledger. A ledger account whose own renewal
-  goes unpaid is ended and then refuses transfers, so the provider must keep it alive.
+- **When the relay stops.** It makes no quote and credits nothing, and answers `payment_unavailable` with the
+  reason ([§ Refusals](#refusals)), while any of these holds: it has no ledger node to read; the node serves another
+  network or genesis than the offer's and the pin; the ledger's service reports that its history is in doubt (a
+  rewind at or below a final height, two histories, a takeover in progress); or the `pay_to` account does not exist
+  on the ledger. A ledger account whose own renewal goes unpaid is ended and then refuses transfers, so the provider
+  must keep it alive.
 
 ## Admitted before it is final
 
@@ -240,7 +241,7 @@ A ledger's finality is a time, an hour at the least and a day by default. A paye
 |------|--------|-------------------------------|
 | `invite_required` | 403 | (quote) Not registered and no usable invite: nothing to pay for |
 | `payment_required` | 402 | (register, receipt) The relay has a price and the account has no paid time: ask for a quote |
-| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later. On `offer-set`: the relay has no pinned ledger network for the offer's `pay_to`, so the price is not taken |
+| **`payment_unavailable`** (new) | 503 | The relay has a price but cannot take payment now ([§ What the relay counts](#what-the-relay-counts), when the relay stops). Try later. On `offer-set`: the relay cannot read the offer's `pay_to` network, or could not confirm the account there, so the price is not taken. `body.reason` (proposed) says why, on both calls: `no_network`, `ledger_unreachable`, `wrong_network`, `history_in_doubt`, `no_account` |
 | `busy` | 503 | Too many references kept |
 | `invalid_request` | 400 | `periods` out of range |
 

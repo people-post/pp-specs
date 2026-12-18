@@ -3,8 +3,8 @@
 **Status:** Draft (pp-node node-relay NR008, NR011). The codecs and the invite check are pp-cpp-core's; the invite in
 a registration and `invite-revoke` are sent over Amp by pp-cpp-comms and taken by pp-node. Their bytes are frozen by
 [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), written by pp-cpp-core and published here
-2026-12-17 (pp-specs v1.6.0). The priced offer, its `pay_to` entry and the `offer-set` check are built in pp-cpp-core;
-no relay serves a priced offer or takes `offer-set` yet (first-loop fl4).
+2026-12-17 (pp-specs v1.6.0). The priced offer, its `pay_to` entry and the `offer-set` check are built in pp-cpp-core,
+and pp-node serves a priced offer and takes `offer-set` (first-loop fl4). What is marked **proposed** is not built.
 
 Every record names its **provider** by an id (an Account ID today, `account:…`; an organisation's id later) and is
 checked as **signed with the provider's authority**: today, by the account's signing key (its Account ID is that key's
@@ -102,11 +102,13 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   price and nowhere to pay. A relay refuses a priced offer without the entry, or with `period` `none`.
 - Later, an offer to anyone is settled by the pricing project's payment promise, whose `service_ref` names the offer
   (`offer:<relay id>:<issued_at>`); settling it gets the payer an invite.
-- The limits are the relay's NR007 settings, so a recipient's app can say how long its relay keeps mail.
+- The limits are what the owner promises. The relay is their source: it reports what it enforces in `offers`'
+  answer, the owner's app builds the offer from that, and a relay refuses an offer that promises more
+  ([§ Giving a relay its offer](#giving-a-relay-its-offer)).
 
 ### Giving a relay its offer
 
-**New** (first-loop FL011); no relay takes the call yet. The owner's app signs the offer and sends it to the relay in an unsigned
+**New** (first-loop FL011). The owner's app signs the offer and sends it to the relay in an unsigned
 call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs itself, as a
 [receipt revoke](PROVIDER_RECEIPT.md#revoke) does.
 
@@ -122,9 +124,16 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
 - **A priced offer** is taken only if it can be paid ([PAYMENT.md § The price](PAYMENT.md#the-price)): currency
   `pp_credit`, period `month`, a well-formed `pay_to`, and a price within the bound. Any other is refused
   (`invalid_request`).
-- **A priced offer for a ledger network the relay cannot read** is refused with `payment_unavailable`: the relay has
-  no network card and no setting for the `pay_to` network. This keeps an owner from putting a price on a relay that
-  could never see a payment. A ledger node that is only out of reach for now does not refuse the offer.
+- **An offer that promises more than the relay enforces** (**new**, proposed with [FILES.md](FILES.md)) is refused
+  (`invalid_request`): `retention_days`, `max_records` or `max_bytes` above the relay's own. The refusal's `body`
+  holds `limits`, the relay's, so the app builds the offer again from them. Promising less is allowed.
+- **A priced offer for a ledger network the relay cannot read** is refused with `payment_unavailable` (reason
+  `no_network`): the relay has no network card and no setting for the `pay_to` network. This keeps an owner from
+  putting a price on a relay that could never see a payment.
+- **A priced offer is taken only once the relay has read that its `pay_to` account exists** (**new**, proposed) on
+  that ledger. An account that does not exist is refused `payment_unavailable` (reason `no_account`). So is an offer
+  the relay could not check because no ledger node answered (reason `ledger_unreachable`); the owner's app tries
+  again. A relay never takes a price unchecked: friends would get quotes that can never be credited.
 - **Three more refusals.** An offer of a newer version, with a signature algorithm the relay does not know, or with a
   critical extension entry it does not know, is refused with `relay_upgrade_required`, as a signed call would be. An
   offer to `anyone` is refused (`invalid_request`): such offers are not taken until they are designed. A relay that
@@ -135,9 +144,32 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   critical entries (`relay_upgrade_required`), read only once the signature holds, as every signed record is; the
   relay's own id and its owner as provider; `who` is `friends`; `issued_at` at most 5 minutes ahead; a priced offer
   that cannot be paid (`invalid_request`); the offer already held (taken); one not newer than the held offer for its
-  `who` (`invalid_request`); a priced offer on a network the relay cannot read (`payment_unavailable`); then taken. So
+  `who` (`invalid_request`); limits above the relay's (`invalid_request`, with `body.limits`); a priced offer on a
+  network the relay cannot read (`payment_unavailable`); a priced offer whose `pay_to` account the ledger does not
+  confirm (`payment_unavailable`); then taken. The checks the relay makes alone come first and the ledger last. So
   an older priced offer for an unknown network reads `invalid_request`. A check that names no code refuses with
   `invalid_request`.
 - **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
   `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client checks each offer (the relay's
   id, its owner as provider, the signature) and ignores one that fails: it reads as no offer, not as an error.
+
+### What the relay says of itself
+
+**New** (proposed with [FILES.md](FILES.md)). Beside `offers`, the same answer carries two keys. They are the relay's
+word, unsigned, and open to anyone before registering, as the answer is. A reader from before them ignores them.
+
+```json
+{ "schema_version": 1, "offers": [ … ],
+  "payment_networks": [ "…" ],
+  "limits": { "mailbox": { "retention_days": 7, "max_records": 1000, "max_bytes": 16777216 },
+              "files":   { "max_file_bytes": 67108864, "quota_bytes": 268435456, "keep_s": 604800,
+                           "max_downloads": 10, "max_pending": 4 } } }
+```
+
+- **`payment_networks`**: the `networkId` of each ledger network the relay can read, the ones a priced offer's
+  `pay_to` may name. Empty when it reads none. The owner's app offers these instead of asking the owner to type one.
+- **`limits`**: what the relay enforces now. `mailbox` has the three an offer promises. `files` is there only while
+  the relay's files service is on, with the names and units of `file-list`'s `usage`
+  ([FILES.md § Limits](FILES.md#limits)). What bounds the whole relay is the operator's and is not reported.
+- An offer signed earlier keeps its limits when the relay's settings change. An owner who lowers the relay's limits
+  signs a new offer; a friend's app shows the relay's own `limits` where they are lower than the offer's.

@@ -77,7 +77,7 @@ itself, and the hints only say how to notify. A contact's send carries the recip
 | `account_card` (by Account ID) | the account's stored card, or not registered |
 | `mesh_nodes` | the mesh directory's node list |
 | `locker_get` (by locker id) | a stored locker record |
-| **`offers`** (new, node relays) | `{ schema_version: 1, offers: […] }`: the owner's signed offers for this relay, at most one per `who` |
+| **`offers`** (new, node relays) | `{ schema_version: 1, offers: […] }`: the owner's signed offers for this relay, at most one per `who`; and, proposed, the relay's `payment_networks` and `limits` ([NODE_RELAY_RECORDS.md § What the relay says of itself](NODE_RELAY_RECORDS.md#what-the-relay-says-of-itself)) |
 | **`offer-set`** (new, node relays) | takes the owner's signed offer, the body being the offer's JSON, and answers `{}` ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)) |
 | **`receipt-revoke`** (new) | takes a provider's signed receipt revoke ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)) |
 | **`claim_request`** (new, an unclaimed node) | its request card ([CLAIM.md](CLAIM.md)) |
