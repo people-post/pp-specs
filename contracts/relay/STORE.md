@@ -239,7 +239,7 @@ to its accounts, beside their own use, in `store-list`'s `usage`:
 | `max_hold_s` | The longest a hold may last from now; `0` for no limit, and only then may a hold have no end |
 | `max_pending`, `pending_s` | Pending holds one account may have, and how long a pending blob may go without a chunk |
 | `read_bytes_per_day`, `read_bytes_today` | What this account may read in a day (UTC), and has; `0` for no limit |
-| `grace_s` | The grace period |
+| `grace_s` | The relay's grace period, the same number as `limits.grace_s` in `offers`' answer |
 | `standing`, `grace_until` | `active` or `grace`, and when the grace period ends |
 | `anyone_allowed` | Whether this account may choose `anyone` ([§ Read by anyone](#read-by-anyone)) |
 | `ends_at` | When the relay stops, when its provider has said so |

@@ -167,16 +167,19 @@ word, unsigned, and open to anyone before registering, as the answer is. A reade
 ```json
 { "schema_version": 1, "offers": [ … ],
   "payment_networks": [ "…" ],
-  "limits": { "mailbox": { "retention_days": 7, "max_records": 1000, "max_bytes": 16777216 },
+  "limits": { "grace_s": 2592000,
+              "mailbox": { "retention_days": 7, "max_records": 1000, "max_bytes": 16777216 },
               "store":   { "quota_bytes": 268435456, "max_blob_bytes": 268435456, "max_hold_s": 0,
                            "max_pending": 4, "pending_s": 86400, "read_bytes_per_day": 4294967296,
-                           "grace_s": 2592000, "anyone_by": "nobody" } },
+                           "anyone_by": "nobody" } },
   "end": { …the end notice… } }
 ```
 
 - **`payment_networks`**: the `networkId` of each ledger network the relay can read, the ones a priced offer's
   `pay_to` may name. Empty when it reads none. The owner's app offers these instead of asking the owner to type one.
-- **`limits`**: what the relay enforces now. `mailbox` has the three an offer promises. `store` is there only while
+- **`limits`**: what the relay enforces now. `grace_s` is the relay's grace period, whether or not it has a store:
+  how long an account that stopped can still take out what the relay keeps for it, and the shortest notice its
+  provider may give of an end. `mailbox` has the three an offer promises. `store` is there only while
   the relay's store is on, with the names and units of `store-list`'s `usage`
   ([STORE.md § Limits](STORE.md#limits)); `anyone_by` is `nobody`, `owner` or `accounts`. What bounds the whole
   relay is the operator's and is not reported.
@@ -206,7 +209,8 @@ signed = "pp-browser:relay-end" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes re
   and its owner as provider; `issued_at` at most 5 minutes ahead; the notice already held (taken); one not newer
   than the notice held (`invalid_request`).
 - **At least a grace period ahead.** A notice whose `ends_at` is not 0 and is earlier than `issued_at` plus the
-  store's `grace_s` is refused (`invalid_request`), so every account has at least that long to move.
+  relay's `grace_s` (`limits.grace_s`, one number for the relay whether or not its store is on) is refused
+  (`invalid_request`), so every account has at least that long to move.
 - **Served to anyone** as `end` in `offers`' answer, and to accounts as `usage.ends_at` in `store-list`. A client
   checks the record as it checks an offer and ignores one that fails.
 - **The relay cuts nothing early.** Holds keep their ends, and reads and releases go on until `ends_at`.
