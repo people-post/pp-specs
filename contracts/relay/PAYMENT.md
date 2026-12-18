@@ -1,10 +1,9 @@
 # Paying a relay
 
 **Status:** Accepted ([first-loop](../../programs/first-loop/README.md) FL002, FL011, FL012; Hongwei, 2026-12-16 and
-2026-12-17). [§ Admitted before it is final](#admitted-before-it-is-final) is new and not built yet. A new
-signed call at sign version 4 and a new text form at version 1, frozen by their vector file
+2026-12-17). A new signed call at sign version 4 and a new text form at version 1, frozen by their vector file
 ([`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), published here 2026-12-17, pp-specs v1.6.0). The
-codecs and the app's calls are built in pp-cpp-core. The relay's side and the wallet's are not built yet.
+codecs and the app's calls are built in pp-cpp-core, the relay's side in pp-node, the wallet's in pp-ledger-apps.
 
 How an account pays a relay's provider for registration time: the provider's signed **offer** states the price and
 the ledger account to pay, the account asks the relay for a **quote**, a wallet pays it with a plain ledger transfer

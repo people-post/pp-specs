@@ -240,7 +240,7 @@ Users never see cells. They see six types, each named by what it promises, each 
 
 | Type | The promise | Cells underneath |
 |---|---|---|
-| **Reach** | "People can reach me, even when I'm away, and I can reach out" | mailbox, wake, circuit and media relays, presence; egress, the exit of a VPN on Amp ([NS015](DECISIONS.md#ns015--egress-a-reach-service-for-a-vpn-on-amp)) |
+| **Reach** | "People can reach me, even when I'm away, and I can reach out" | mailbox, files waiting to be fetched ([FILES.md](../../contracts/relay/FILES.md)), wake, circuit and media relays, presence; egress, the exit of a VPN on Amp ([NS015](DECISIONS.md#ns015--egress-a-reach-service-for-a-vpn-on-amp)) |
 | **Keep** | "My things are safe, and I can share them" | personal store, account backup, files, group files, hosting |
 | **Find** | "People can find me; I can find things" | names, directory, listings and search |
 | **Help** | "Something works for me while I'm away" | assistant (AI), scheduled actions, delegates, transcoding |
