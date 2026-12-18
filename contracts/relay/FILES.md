@@ -182,8 +182,11 @@ token    = HKDF-SHA256(key = the file's key, salt = none, info = "pp-browser:rel
 fetch_id = SHA-256("pp-browser:relay-file-id" ‖ 00 ‖ token)
 ```
 
-- **`relay id`** is the relay's id as text (`relay:…`), in UTF-8. Tying the token to the relay means two relays that
-  hold the same file cannot tell, and a token a relay has seen is of no use at another.
+- **`relay id`** is the relay's id in its one text form, the `relay_id` string of the relay's link, invites and
+  offers ([LINK.md](LINK.md)): `relay:` and the id in base64url without padding, as UTF-8 bytes, with nothing added
+  or re-encoded. One different character gives another `fetch_id`, and the two ends would silently never meet, so
+  the vectors fix it. Tying the token to the relay means two relays that hold the same file cannot tell, and a token
+  a relay has seen is of no use at another.
 - **`token`** and **`fetch_id`** travel as base64url without padding. The `fetch_id` is signed as a string.
 - **The relay holds no secret.** The uploader gives it the `fetch_id`. It sees a token only when a file is fetched,
   and checks it by hashing. Logs and metrics carry the `blob_id` and the `fetch_id`, never a token.
