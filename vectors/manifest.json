@@ -57,7 +57,7 @@
     },
     {
       "file": "node_relay_vectors.json",
-      "sha256": "f4fd5e4bf9dbd533192bc3bf5d0ec39a3fa793cba7047a509175c5cd3fa6109e"
+      "sha256": "2c072af07c366ad2e9e00424598fd39c5b2606cd1c2b0a8399a212ed1a6a72de"
     },
     {
       "file": "peer_announce_tip_vectors.json",

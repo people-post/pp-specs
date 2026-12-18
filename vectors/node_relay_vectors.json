@@ -2589,6 +2589,19 @@
     "entry_type": 7,
     "cards": [
       {
+        "name": "every_device_has_both",
+        "device_count": 2,
+        "ext_hex": "000700000009020000000300000003",
+        "features": [
+          3,
+          3
+        ],
+        "account_has": {
+          "bit_0": true,
+          "bit_1": true
+        }
+      },
+      {
         "name": "every_device_reads_files",
         "device_count": 2,
         "ext_hex": "000700000009020000000300000001",

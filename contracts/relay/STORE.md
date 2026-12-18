@@ -1,9 +1,11 @@
 # The store
 
 **Status:** Accepted (Hongwei, 2026-12-18; [node-services](../../programs/node-services/DECISIONS.md) NS017,
-[first-loop](../../programs/first-loop/DECISIONS.md) FL014). Not built, and not frozen until its vectors are
-published here. New: five signed calls at sign version 4, one Amp protocol for the bytes, the blob id, and a
-provider's end notice.
+[first-loop](../../programs/first-loop/DECISIONS.md) FL014). Its bytes are frozen by
+[`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), published here 2026-12-18 (pp-specs v1.8.0). The
+blob id and its chunk check, the card entry, the end notice and the client's calls (put and get included) are built
+in pp-cpp-core; no relay serves a store yet. New: five signed calls at sign version 4, one Amp protocol for the
+bytes, the blob id, and a provider's end notice.
 
 How a relay keeps data for its accounts. The **store** is a service of its own beside the mailbox
 ([README § Names](README.md#names)). It does not know what the data is for.
