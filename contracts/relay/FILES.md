@@ -166,7 +166,7 @@ new:
 | Code | Status | Meaning; what the client does |
 |------|--------|-------------------------------|
 | **`files_unavailable`** (new) | 503 | The relay cannot take or serve files now. `body.reason` says why: `relayed` (this link runs through another node), `full` (the relay's files are at their bound), `disk` (a write failed; the upload is gone), `off` (the service is switched off). The app uses another path at once; only `relayed` is worth one more try on a new link |
-| **`fetch_id_taken`** (new) | 409 | (`file-put`) Another file on this relay already has this `fetch_id`. When that file is the asking account's own, `body` holds its `blob_id` and `status` (`pending` or `complete`): the client resumes it or takes it as done. Otherwise the client leaves this relay out for this file and goes on |
+| **`fetch_id_taken`** (new) | 409 | (`file-put`) Another file on this relay already has this `fetch_id`. When that file is the asking account's own, `body` holds its `blob_id` and `status` (`pending` or `complete`): the client resumes it or takes it as done, and deletes the file it had just started, which would otherwise hold its reservation until it expires. Otherwise the client leaves this relay out for this file and goes on |
 | **`bad_offset`** (new) | 400 | A chunk or a request at an offset the relay does not expect. `body.received_bytes` says where an upload stands; the client goes on from there |
 
 `BLOB_NOT_PENDING` on `file-put` or `file-complete` means the upload expired or was already completed: the client
