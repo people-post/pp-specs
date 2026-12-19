@@ -447,16 +447,20 @@ run a node only to receive and to serve its own accounts, sending nothing out on
 4. **Two settings, no mode.** They are independent, and each has one meaning. Both on is today's node. Helpers
    without listing is a home that cannot forward a port and wants no stranger to find it. Neither is a **private**
    node: it contacts nobody on its own, and its page says so.
-5. **Helpers are used on need.** A node reached directly never parks. A direct link from outside the home network
-   is itself proof of reach: a helper is asked to check only when the node has seen none in the period, and a node
-   without helpers gets its answer this way alone. It looks others up only when it has someone to dial. It calls a
-   backend only to publish its row; a note that an update is due rides that call's answer, and a node that is not
-   listed learns it from its owner's app.
+5. **Helpers are used on need.** A node whose reach is known to be direct does not park. A direct link that
+   someone outside the home network opened unasked is itself proof of reach (which links count is the mesh's to
+   say: not a relayed or punched one, and not an answer to something the node sent first); a helper is asked to
+   check only when the node has seen none in the period, and a node without helpers gets its answer this way
+   alone. It looks others up only when it has someone to dial: looking up in the background belongs to taking part
+   in the DHT, which is the operator's choice. It calls a backend only to publish its row; a note that an update is
+   due rides that call's answer, and a node that is not listed learns it from its owner's app. This point is where
+   a node is to get to, not what released nodes do.
 6. **The asking side.** A host asks a node only for what the node says it offers: a DHT question only of a row that
    says it serves the DHT, a parking place only from one that says it relays. A listed node is not a seed for
    everything. The parties an operator named are asked whatever their rows say. "Not served" is remembered with
    growing waits, and forgotten when the row changes what it offers. A row that does not say it offers a service is
-   not asked for it: while a directory's rows do not carry the DHT flag, DHT questions go to named parties only.
+   not asked for it: while a directory's rows do not carry the DHT flag, DHT questions go to named parties only. Whom a
+   host parks on stays the host's own choice among those that offer it.
 7. **A node says who it talks to.** Its status, on the page and from a shell, lists every outside party it contacts
    or that contacts it on a schedule, with the purpose. A private node's page says what it gives up: reach behind a
    router without a forward or a mapping; being found again after its address changes, unless it has a stable name;
