@@ -443,7 +443,8 @@ run a node only to receive and to serve its own accounts, sending nothing out on
    dependency.
 3. **Listed.** Whether the node tells the world it exists: its directory row, and a heartbeat or a DHT record only
    where the operator turned those on. A node that is not listed is found by those it serves from what they
-   already hold (its address in a relay link and in their cards), and by nobody else.
+   already hold (its address in a relay link and in their cards). It is not announced, but it is not secret: whoever
+   can read the card of someone it serves can read its address there.
 4. **Two settings, no mode.** They are independent, and each has one meaning. Both on is today's node. Helpers
    without listing is a home that cannot forward a port and wants no stranger to find it. Neither is a **private**
    node: it contacts nobody on its own, and its page says so.
