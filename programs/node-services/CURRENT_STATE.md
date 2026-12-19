@@ -1,6 +1,6 @@
 # Node services — current state
 
-**As of:** 2026-11-30
+**As of:** 2026-12-19
 
 Design only: discussed with Hongwei on 2026-11-29 and written down here, with each repository's part in its own
 project (pp-ledger ledger-services, pp-node node-services). Nothing is built for it yet. The existing services it
@@ -15,7 +15,9 @@ custodial first, bank first and ledger final · NS009 one unit, `pp_credit`, 1:1
 Find, Help, Value, Host) · NS015 egress, a Reach add-on for a later VPN on Amp (L4, owner first, its own
 repository) · NS016 the provider receipt (as pp-dude PM014; signer and 7-day lifetime settled, format not frozen until vectors) ·
 NS017 one store: opaque blobs, the id a hash of the bytes, holders, a lifetime and a read rule per hold (2026-12-18; its
-contract accepted, nothing built).
+contract accepted, nothing built) ·
+NS018 a node contacts only who contacts it and the parties its operator named (helpers, listed), and a host asks a
+node only for what it offers (2026-12-19, a direction; built in pp-cpp-mesh and pp-node).
 
 ## Proposed or open
 

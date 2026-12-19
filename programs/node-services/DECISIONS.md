@@ -421,3 +421,59 @@ message's reference unchanged (a workaround in every call; a new reference versi
 when every reader understands it); one blob per part of a large file (the tree hash already lets a reader check and
 resume by chunk).
 
+
+## NS018 — A node contacts only who contacts it and the parties its operator named; a host asks a node only for what it offers
+
+**Date:** 2026-12-19  
+**Status:** Accepted as a direction (Hongwei, 2026-12-19). Not built. The settings and the owner's words are
+pp-node's to write, the mesh's rules pp-cpp-mesh's  
+**Context:** A home node that was reached directly still reserved a place on two public seeds about once a minute,
+and a seed dialled it every 60 seconds to ask for a service it does not offer. Two causes. The organisation's seeds
+are compiled into a node, and a node uses them whether it needs them or not. And every host treats every listed node
+as a seed for everything, so the asking grows as every host times every listed home node. Someone may also want to
+run a node only to receive and to serve its own accounts, sending nothing out on its own.  
+**Decision:** one rule, seen from the node and from whoever asks it.
+
+1. **The node's side.** A node contacts only who contacts it, and the parties its operator named, each for a named
+   purpose. Nothing else is built in.
+2. **Helpers.** The public nodes a node may use: to look others up, to have its reach checked from outside, and to
+   hold a place where it can be reached when it cannot be dialled (parking). Not set: a default list, the
+   organisation's seeds, written where the operator sees it and can replace it. Empty: none. Any node that offers the
+   service can be a helper; the organisation's are a default, not a dependency.
+3. **Listed.** Whether the node tells the world it exists: its directory row and heartbeat, and a DHT record only
+   where the operator turned the DHT on. A node that is not listed is found by those it serves from what they
+   already hold (its address in a relay link and in their cards), and by nobody else.
+4. **Two settings, no mode.** They are independent, and each has one meaning. Both on is today's node. Helpers
+   without listing is a home that cannot forward a port and wants no stranger to find it. Neither is a **private**
+   node: it contacts nobody on its own, and its page says so.
+5. **Helpers are used on need.** A node reached directly never parks. A direct link from outside the home network
+   is itself proof of reach: a helper is asked to check only when the node has seen none in the period, and a node
+   without helpers gets its answer this way alone. It looks others up only when it has someone to dial. It calls a
+   backend only to publish its row; a note that an update is due rides that call's answer, and a node that is not
+   listed learns it from its owner's app.
+6. **The asking side.** A host asks a node only for what the node says it offers: a DHT question only of a row that
+   says it serves the DHT, a parking place only from one that says it relays. A listed node is not a seed for
+   everything. The parties an operator named are asked whatever their rows say. "Not served" is remembered with
+   growing waits, and forgotten when the row changes what it offers.
+7. **A node says who it talks to.** Its status, on the page and from a shell, lists every outside party it contacts
+   or that contacts it on a schedule, with the purpose. A private node's page says what it gives up: reach behind a
+   router without a forward or a mapping; being found again after its address changes, unless it has a stable name;
+   being found by strangers; a second opinion on its reach.
+8. **Router mapping stays automatic.** The router is the home's own device, and a mapping tells nobody outside
+   anything. The page says the port is open.
+9. **Later parties follow the same rule.** A service that wakes phones is one more named party when a node relay
+   uses one (none does today: an account on a node relay receives on a phone while its app is open). Payment
+   networks are already named by the operator in its offers.
+
+**Rationale:** The organisation's services are defaults, not dependencies, and a default the operator cannot see is
+a dependency. A node that helps nobody should cost nobody a dial, and a node that offers nothing to strangers should
+not be asked by them. Two settings cover the three kinds of node people run, and everything else a node does
+outward derives from them, so an operator need not know the mesh to choose. Saying who the node talks to makes the
+choice checkable.  
+**Alternatives rejected:** one "private mode" (it hides two things, and makes a home that cannot forward a port
+choose between being reachable and being unlisted); a switch per behaviour (parking, the reach check, lookups, the
+row, the heartbeat: the operator would have to know what each is for); a "serves the directory" flag on a row (no
+node can turn that on today; the flag comes with the capability); keeping the seeds compiled in with an override
+(the default stays invisible).  
+**Where it is built:** pp-cpp-mesh (the asking side; parking and lookups from named helpers only; the reach answer
+from links seen) and pp-node's home-node project (the two settings, the page's words, the list of parties).
