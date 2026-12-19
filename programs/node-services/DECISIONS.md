@@ -437,11 +437,12 @@ run a node only to receive and to serve its own accounts, sending nothing out on
 1. **The node's side.** A node contacts only who contacts it, and the parties its operator named, each for a named
    purpose. Nothing else is built in.
 2. **Helpers.** The public nodes a node may use: to look others up, to have its reach checked from outside, and to
-   hold a place where it can be reached when it cannot be dialled (parking). Not set: a default list, the
-   organisation's seeds, written where the operator sees it and can replace it. Empty: none. Any node that offers the
-   service can be a helper; the organisation's are a default, not a dependency.
-3. **Listed.** Whether the node tells the world it exists: its directory row and heartbeat, and a DHT record only
-   where the operator turned the DHT on. A node that is not listed is found by those it serves from what they
+   hold a place where it can be reached when it cannot be dialled (parking). A node parks on its helpers and on no
+   other node. Not set: a default list, the organisation's seeds, written where the operator sees it and can replace
+   it. Empty: none. Any node that offers the service can be a helper; the organisation's are a default, not a
+   dependency.
+3. **Listed.** Whether the node tells the world it exists: its directory row, and a heartbeat or a DHT record only
+   where the operator turned those on. A node that is not listed is found by those it serves from what they
    already hold (its address in a relay link and in their cards), and by nobody else.
 4. **Two settings, no mode.** They are independent, and each has one meaning. Both on is today's node. Helpers
    without listing is a home that cannot forward a port and wants no stranger to find it. Neither is a **private**
@@ -454,7 +455,8 @@ run a node only to receive and to serve its own accounts, sending nothing out on
 6. **The asking side.** A host asks a node only for what the node says it offers: a DHT question only of a row that
    says it serves the DHT, a parking place only from one that says it relays. A listed node is not a seed for
    everything. The parties an operator named are asked whatever their rows say. "Not served" is remembered with
-   growing waits, and forgotten when the row changes what it offers.
+   growing waits, and forgotten when the row changes what it offers. A row that does not say it offers a service is
+   not asked for it: while a directory's rows do not carry the DHT flag, DHT questions go to named parties only.
 7. **A node says who it talks to.** Its status, on the page and from a shell, lists every outside party it contacts
    or that contacts it on a schedule, with the purpose. A private node's page says what it gives up: reach behind a
    router without a forward or a mapping; being found again after its address changes, unless it has a stable name;
