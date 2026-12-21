@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), section 12, ownership and lifetime (2026-12-16; CS024), section 13, inheritance (2026-12-17; CS025), and section 14, text a person reads (2026-12-21; CS026)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), section 12, ownership and lifetime (2026-12-16; CS024), section 13, inheritance (2026-12-17; CS025), section 14, text a person reads (2026-12-21; CS026), and sections 15–18, bytes from outside, time, logs and typed ids (2026-12-21; CS027–CS030)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -736,3 +736,94 @@ removes is a sign the kinds are cut too fine.
 
 **Review questions:** Does this value leave the library as data? Could an app say it in another language, or
 relative to now, without reading text back? Is any string built here read by a person?
+
+## 15. Bytes from outside
+
+Anyone can send bytes to a peer ([CS027](DECISIONS.md#cs027--every-decoder-of-outside-bytes-has-a-fuzz-target)):
+**every decoder of bytes that someone else wrote has a fuzz target.**
+
+1. **What counts.** A function that turns bytes from outside the program into a value: a transport frame, a wire
+   message, a signed record, a card, the text of a link, a server's answer, a file another party made. What the
+   program wrote to its own store does not count.
+2. **Where it lives.** In the repository that owns the decoder, beside its tests, calling the decoder as its caller
+   does.
+3. **What it checks.** No crash, no sanitizer report, no hang, and memory bounded by the input: a length field cannot
+   make the decoder allocate more than a bound it states. Where the format has an encoder, what decodes encodes back
+   to the same value.
+4. **Seeds.** The repository's own test inputs and the pp-specs vectors of that format.
+5. **When it runs.** Under the sanitizers on every pull request, for a short fixed time per target. An input that
+   found a fault is kept and replayed as an ordinary test from then on, on every platform. Longer runs are a
+   scheduled job, where a repository has one.
+6. **One helper.** The build function that makes a target is written once, in pp-cpp-common, and every repository
+   uses it. The engine is libFuzzer under clang on Linux unless a repository's decision says otherwise.
+
+**Existing code** gets its targets step by step, by who can reach the decoder: bytes any stranger can send first
+(transport frames, mesh messages, a node's calls), then bytes from a contact, then files and links. A repository
+lists its decoders with their targets, and is done when none is without one.
+
+**Review questions:** Who can send these bytes? Is there a target, and does it call what the caller calls? What
+bounds the memory one input can ask for?
+
+## 16. Time
+
+Time is an input ([CS028](DECISIONS.md#cs028--a-component-is-handed-its-time)): **a component is handed its time; it
+does not read it.**
+
+1. **Two times.** Wall time (UTC Unix milliseconds) is for what is stored, sent or shown: a timestamp, an end a
+   contract gives. Steady time is for how long: a timeout, a pause before a retry, a rate. How long something took
+   is never the difference of two wall readings made by the running program; comparing a stored timestamp with now
+   is wall time and is right.
+2. **Handed in.** A component that needs time takes its clock from its owner when it is made, in the form already in
+   use: a function that returns milliseconds, one for each of the two times it needs. Only a root reads the system
+   clock: a product's start, or a library's default where an owner gives none.
+3. **Tests step time.** A test that needs time to pass moves a clock it handed in. It does not sleep. A test that
+   waits for another thread waits on a condition with a deadline, not for a guessed length of time.
+4. **Not covered:** a loop whose job is real pacing (audio in and out, a media sender), and a test whose subject is
+   real time (a soak, a lab run, a benchmark). Each says so where it sleeps.
+
+**Existing code** moves step by step: a component when it is next changed, and at once when its test fails by
+timing. The repair for such a test is a handed clock, never a longer sleep. A repository is done when it reads the
+system clock only at its roots, kept so by a lint line.
+
+**Review questions:** Is this a timestamp or a length of time? Who gave this component its clock? Could this test
+run a thousand times faster and still pass?
+
+## 17. Logs
+
+A log leaves the device when a person asks for help ([CS029](DECISIONS.md#cs029--a-log-is-written-to-be-sent)): **a
+log is written as if it will be sent to someone else.**
+
+1. **Never, at any level:** a secret (a private key, a seed, a passphrase, a token, a link's secret), and content (a
+   message's text, a file's name or bytes, a name a person typed: a nickname, a group's name, a card's fields).
+2. **A person's id is shortened.** An account, device or peer id is written through one helper that keeps its first
+   8 characters: enough to follow one party through one log, not enough to name it.
+3. **Free to write:** kinds, codes, counts, sizes, lengths of time, a relay's or a service's own public id, and what
+   a ledger makes public (an address, a transaction's id).
+4. **One helper,** in pp-cpp-common, which is also what the lint line looks for: an id written to a log without it
+   fails.
+5. **A node's log** follows the same rules: an operator reads its members by short id.
+
+Network addresses of other people's devices are not settled here; a later decision takes them.
+
+**Existing code** moves step by step in each repository: the helper, then the lines, then the lint line on.
+
+**Review questions:** If this log were posted in public, what would it say about the person and about who they talk
+to? Is any id written whole?
+
+## 18. Ids have types
+
+For new interfaces only ([CS030](DECISIONS.md#cs030--a-new-interface-takes-an-id-as-its-type)): **a new interface
+takes an id as its type, not as a string.**
+
+1. **One small type for each kind of id** (account, device, peer, relay, conversation, message, group, call). It
+   holds the id, compares, hashes, and turns to and from text only by a named call. It lives in the lowest repository
+   that defines that id; `RelayId` in pp-cpp-core is the model. A type is added when an interface first needs it,
+   not ahead.
+2. **Where it applies.** A function, a field or a callback added to a module's interface. Inside a module, and at
+   the edge where an id meets JSON or a store, text is fine: convert at the edge.
+3. **No half-typed signature.** A function that takes one id as a type takes all its ids as types.
+
+**Existing interfaces** are not swept. One is moved when it is changed for another reason.
+
+**Review questions:** Could two arguments of this call be swapped and still compile? Is the type defined where the
+id is?

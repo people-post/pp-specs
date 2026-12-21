@@ -519,3 +519,73 @@ kept history follow a change of language.
 chooses the sentence, and has to know names in the app's catalog); applying the rule to new code only (two ways to
 do one thing, for as long as the old code lives); one sweep across every repository (it breaks every pin at once and
 is too large to review); a wider data read beside the text, kept for good (the text would stay the easy path).
+
+## CS027 — Every decoder of outside bytes has a fuzz target
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21)  
+**Decision:** A function that turns bytes someone else wrote into a value has a fuzz target in its own repository,
+run under the sanitizers on every pull request for a short fixed time, seeded from the repository's tests and the
+pp-specs vectors. An input that found a fault is kept as a test. The helper that builds a target is written once.
+Existing decoders get targets step by step, those a stranger can reach first.
+[§ 15](README.md#15-bytes-from-outside) has the rules.  
+**Rationale:** Every pp program takes bytes from parties it does not trust: any peer can open a transport, any
+account can send a message, any node can answer. Tests and vectors show that right bytes decode and that known
+wrong ones are refused; they do not look for the input nobody thought of. No repository had a fuzz target, while
+most already build with the sanitizers that make one useful. A target is a few lines a decoder, and what it finds
+is found before a stranger does.  
+**Alternatives rejected:** more hand-written cases of bad input (they cover what the author imagined); one fuzzing
+job in a product for all libraries (each repository answers for its own quality, and a library's decoder is reached
+best from its own repository); long runs only, on a schedule (a pull request that breaks a decoder would merge
+first); a rule for new decoders only (the old ones are the ones strangers can reach today).
+
+## CS028 — A component is handed its time
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21)  
+**Decision:** Wall time is for what is stored, sent or shown; steady time is for how long. A component takes the
+clocks it needs from its owner, and only a root reads the system clock. A test moves the clock it handed in and does
+not sleep. Real pacing loops and tests of real time are outside the rule and say so. Existing code moves when it is
+next changed, and at once when its test fails by timing. [§ 16](README.md#16-time) has the rules.  
+**Rationale:** Both forms were in use side by side: some components took a clock, many more read the global one,
+and their tests waited in real time, with sleeps by the hundred in one repository. Such tests are slow, and they
+fail on a loaded machine, where the repair so far has been to pace the test. Some timeouts were measured on the wall clock, which
+moves when a phone's time is set or a small computer first hears the network time. Time handed in makes a test of
+ninety days run in a moment, and makes the two times a choice the code states.  
+**Alternatives rejected:** one global clock that tests can replace (hidden state shared by every test in a
+process, and by threads that outlive a test); longer sleeps and retries for tests that fail by timing (it hides the
+fault and slows every run); a clock class of its own in each repository (a function that returns milliseconds is
+already the common form, and needs nothing shared).
+
+## CS029 — A log is written to be sent
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21)  
+**Decision:** No log line, at any level, carries a secret or content. An account, device or peer id is written
+through one helper that keeps its first 8 characters, and a lint line refuses an id written without it. Kinds,
+codes, counts, sizes, public ids of services and public ledger data are free. A node's log follows the same rules.
+Addresses of other people's devices wait for a decision of their own. [§ 17](README.md#17-logs) has the rules.  
+**Rationale:** A person who asks for help sends a log, and a log is kept, copied and read by people the person never
+chose. No secret was found in a log line, but nothing said what a line may carry, and lines at the ordinary level
+named the accounts a person exchanges cards and messages with: a log was a list of contacts. A short id still lets
+one party be followed through a log, which is what the lines are for.  
+**Alternatives rejected:** ids only at the debug level (the lines that explain a fault are the ordinary ones, and
+levels are changed in the field); scrubbing a log when it is exported (it must know every form an id takes, and it
+fails silently when a new one appears); hashing ids for each log (two logs of one fault could no longer be read
+together); no rule, and care in review (that is what there was).
+
+## CS030 — A new interface takes an id as its type
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21)  
+**Decision:** A function, field or callback added to a module's interface takes each id as a small type of its
+kind, defined in the lowest repository that defines the id and added when first needed. Text stays inside a module
+and at the edges where an id meets JSON or a store. A function takes all its ids as types or none. Existing
+interfaces are moved only when changed for another reason. [§ 18](README.md#18-ids-have-types) has the rules.  
+**Rationale:** Account, device and peer ids travel as plain strings through hundreds of parameters, often two or
+three in one call, so one passed for another compiles and is found late, if a test happens to cross it. A type for
+each kind costs a few lines once and lets the compiler check every call after. `RelayId` in pp-cpp-core shows the
+form works.  
+**Alternatives rejected:** a sweep of existing interfaces (every signature in several repositories and their
+consumers at once, for a fault that has not been shown to bite yet); one generic id type with a tag checked at run
+time (the compiler would check nothing); naming conventions for parameters (they are what there is).
