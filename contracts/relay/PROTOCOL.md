@@ -46,6 +46,7 @@ All prefixed `pp-browser:`. The fields after the audience, in signing order:
 | `relay-file-list` | account_id, status_filter (`""`, `pending`, `complete`), timestamp |
 | `relay-api` | u8 op, timestamp, the op's fields (below) |
 | **`relay-invite-revoke`** (new, node relays) | account_id (the owner), invitee_account_id, u8 delete_mail, timestamp |
+| **`relay-owner-status`**, **`relay-owner-members`** (proposed, node relays) | account_id (the owner), timestamp; and account_id (the owner), after, timestamp: [OWNER_STATUS.md](OWNER_STATUS.md) |
 | **`relay-receipt`** (new, a provider's registrar) | account_id, timestamp: renews the account's [provider receipt](PROVIDER_RECEIPT.md) |
 | **`relay-pay-quote`** (new) | typed ML-DSA key (bytes), u64 periods, timestamp: asks for a payment quote ([PAYMENT.md](PAYMENT.md)) |
 | **`relay-claim`** (new, an unclaimed node) | account_id, typed ML-DSA key (bytes), secret, certificate (bytes), timestamp: [CLAIM.md](CLAIM.md) |
@@ -106,6 +107,7 @@ refusal. Released clients match this way, so a relay sends each code with its st
 | `invalid_account_card`, `account_card_mismatch`, `account_card_too_large`, `invalid_card_relays` | 400 | The card was refused |
 | `not_registered`, `registration_expired` | 403 / 404 | Register again |
 | **`invite_required`** (new) | 403 | (register, node relays) No usable invite from the relay's owner |
+| **`owner_only`** (proposed) | 403 | (node relays) The call is the owner's and the caller is not: [OWNER_STATUS.md § Refusals](OWNER_STATUS.md#refusals) |
 | `recipient_not_registered` | 404 | (send) Try the recipient's next relay |
 | `sender_key_required` | 401 | (send) Send once more with the sender's key |
 | `grant_expired`, `invalid_grant` | 401 | (send) Drop the grant, ask for a new one, send as a stranger |
