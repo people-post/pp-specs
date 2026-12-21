@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), section 12, ownership and lifetime (2026-12-16; CS024), and section 13, inheritance (2026-12-17; CS025)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), section 12, ownership and lifetime (2026-12-16; CS024), section 13, inheritance (2026-12-17; CS025), and section 14, text a person reads (2026-12-21; CS026)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -709,3 +709,30 @@ say "not a class hierarchy" about calls and broadcast, not about C++.
 **Review questions:** What does the caller hold? Is there a second implementation, a fake, or a port? Is any data
 protected? How many levels are there, and is the second explained? Would the code without inheritance show one of the
 three smells?
+
+## 14. Text a person reads
+
+Display has one home ([CS026](DECISIONS.md#cs026--a-library-hands-over-data-the-app-words-it)): **a library hands over
+data, and the app turns it into what a person reads.**
+
+1. **A library never formats for display.** No time, duration, amount, size, count or name becomes a sentence or a
+   formatted string below the app. A time leaves a library as UTC Unix milliseconds, an amount as base units with
+   its network, a size as bytes, a party as its id.
+2. **What happened is a kind and its fields.** A status, a notice, a line in a timeline, an error a person must act
+   on: each is a typed kind (an enumerator, an error code) with the few fields that vary. Kinds that would differ only
+   in wording are one kind. A library does not pick a text key either: a key is a name in the app's catalog.
+3. **The app words it.** The sentence, the language, how a date or an amount looks, "in 3 days" or a date: all are
+   the app's, with its catalog. A formatter several apps share may live in a library they call; it formats what it is
+   handed and chooses no wording.
+4. **What is kept is data.** A stored row holds the kind and its fields, not the sentence, so it reads right in
+   another language later.
+5. **Not display, so not moved:** text that travels on the wire (a fallback line carried for an app that does not know
+   a kind is part of the contract's bytes), log text, and an error's detail for developers.
+
+**Existing code** is moved step by step, one mechanism at a time, in the order an app needs them. The typed data is
+added beside the text, the app switches, then the text goes. A repository is done when it no longer calls the
+localisation function (`Localized()`), and a lint line keeps it so. A step that adds more types than the wording it
+removes is a sign the kinds are cut too fine.
+
+**Review questions:** Does this value leave the library as data? Could an app say it in another language, or
+relative to now, without reading text back? Is any string built here read by a person?

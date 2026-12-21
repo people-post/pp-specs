@@ -498,3 +498,24 @@ an agent choose inheritance without arguing for it.
 agent read last); "prefer composition" as a suggestion (too vague to review against, and it pushes one way only); a
 lint on depth or on `protected` (it would count the allowed cases too, and the question is what a caller holds, which
 a script cannot see); a sweep of existing code (churn with no use behind it).
+
+## CS026 — A library hands over data; the app words it
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21)  
+**Decision:** Only an app decides what a person reads. A library gives typed data: what happened as a kind with its
+fields, a time as UTC Unix milliseconds, an amount as base units with its network. It builds no sentence, formats no
+value for display, and picks no text key. Stored rows keep the data, not the sentence. Text on the wire, log text and
+an error's detail for developers are not display and stay where they are. [§ 14](README.md#14-text-a-person-reads)
+has the rules. Existing code is moved step by step: the data beside the text, the app switches, the text goes; a
+repository is done when it no longer calls `Localized()`, checked by a lint line.  
+**Rationale:** Libraries worded lines themselves through the app's catalog, with dates and amounts already made
+into text, and kept the values behind them private. An app then could not say "ends in 3 days", show an amount in
+its own form, or word a line differently on a small screen, without reading the library's text back or reaching
+into its private headers. Wording, language and formats change with the product and the person; what happened does
+not. Keeping the two apart lets a library be tested on data, lets a second app use it with other words, and lets
+kept history follow a change of language.  
+**Alternatives rejected:** the library picks a text key and passes typed values for the app to format (it still
+chooses the sentence, and has to know names in the app's catalog); applying the rule to new code only (two ways to
+do one thing, for as long as the old code lives); one sweep across every repository (it breaks every pin at once and
+is too large to review); a wider data read beside the text, kept for good (the text would stay the easy path).
