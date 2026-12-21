@@ -114,16 +114,14 @@ and an app shows membership and payment, not what members do.
 |------|--------|---------|
 | `owner_only` | 403 | (new) The call is the owner's and the caller is another account, or the relay names no owner |
 
-**The owner's other calls answer the same way,** once a relay has this code:
+**`invite-revoke` answers it too.** A caller of `invite-revoke` that is not the owner got 403 with no code; a relay
+that has this code answers `owner_only` (403). The status does not change, and only the owner's app makes the call.
 
-| Call | Case | Before | With this code |
-|------|------|--------|----------------|
-| `invite-revoke` | The caller is not the owner | 403 with no code | `owner_only` (403) |
-| `offer-set`, `end-set` | The relay names no owner | `invalid_request` (400) | `owner_only` (403) |
-| `offer-set`, `end-set` | The record's `provider` is not the owner | `invalid_request` (400) | `owner_only` (403) |
-
-Unchanged: a relay that holds no key of its owner yet, and a record whose signature fails, still answer
-`invalid_request`. Only the owner's app makes these calls, so no released app reads the answers that change.
+**`offer-set` and `end-set` do not change.** They carry a record that signs itself, not a call an account signs, so
+there is no caller to name: a record whose `provider` is not the relay's owner, and any record at a relay that names
+no owner, are refused `invalid_request` as before, in the order
+[NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md) gives. Those verdicts are published vector cases, and a published
+case keeps its verdict.
 
 **A relay from before these calls** answers `relay_upgrade_required` (400), as for any op it does not serve. A node
 whose relay role is off has no relay endpoint, so the app's link is refused before any answer. In both cases the app
