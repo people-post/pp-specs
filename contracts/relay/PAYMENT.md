@@ -112,6 +112,9 @@ The answer:
 - **A decimal string** here and in the payment request is digits only, with no leading zero except `0` itself, and at
   most 2⁶⁴ − 1. A reader refuses any other form.
 - The answer's fields are flat in the body.
+- **`membership`** (accepted 2026-12-21, not built): `"revoked"` when the provider has revoked the asking account
+  and its registration is still held, beside the fields above; absent otherwise
+  ([NODE_RELAY_RECORDS.md § Membership](NODE_RELAY_RECORDS.md#membership)). Unknown keys are ignored by a reader.
 
 ## The reference
 
@@ -222,9 +225,10 @@ A ledger's finality is a time, an hour at the least and a day by default. A paye
 - **Paid time is one more condition.** On a relay whose offer has a price, `register` and the receipt's renewal need
   paid time as well as what they need today, or an admission
   ([§ Admitted before it is final](#admitted-before-it-is-final)). A receipt's end never passes the paid time, or the
-  admission's end for an account admitted on what is seen. Nothing about invites
-  changes: an invite that has ended or was revoked ends the registration as before, paid time or not
-  ([§ What this does not give](#what-this-does-not-give)).
+  admission's end for an account admitted on what is seen. A revoke ends the registration as before, paid time or
+  not ([§ What this does not give](#what-this-does-not-give)). The `expires_at` of the invite that admitted an
+  account does not: it bounds admission only
+  ([NODE_RELAY_RECORDS.md § Membership](NODE_RELAY_RECORDS.md#membership), accepted 2026-12-21, not built).
 - Without paid time they are refused with `payment_required` (402), new for these calls. The app then reads the offer
   and asks for a quote.
 - The provider's own account pays nothing.

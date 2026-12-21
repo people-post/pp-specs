@@ -1,8 +1,9 @@
 # The first loop — current state
 
-**As of:** 2026-12-18
+**As of:** 2026-12-21
 
-The design is accepted (FL001–FL012). fl1 to fl4 are built: every step of the loop has its code merged on each
+The design is accepted (FL001–FL012; FL015, the relay holding membership, accepted 2026-12-21 and not built: what
+the rows below say of invites is as merged, before it). fl1 to fl4 are built: every step of the loop has its code merged on each
 repository's main and tagged. What is left before the walk (fl5) is releases and a ledger network to pay on. The rows
 below are what is merged as of this date.
 
