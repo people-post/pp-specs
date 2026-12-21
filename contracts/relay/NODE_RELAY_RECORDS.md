@@ -88,7 +88,8 @@ apps exchange nothing more about it.
   the registration to at most 90 days ahead and, on a priced relay, no further than the paid time, whatever the
   `expires_at` of the invite that admitted the account. An `invite` sent with such a call is ignored, so an app that
   still sends an old one is not refused for it. Where the paid time is the bound, a renewal can leave the end where
-  it was: an app that sees its end unmoved asks again at its next sweep, not at once.
+  it was. An app that sees its end unmoved asks again no sooner than six hours later, not at once; it asks at once
+  after it has paid, or when the account's providers change.
 - **A lapse ends it.** A registration that ran out unrenewed, or that the account ended itself (`revoke`), is gone:
   the account registers again as a newcomer does, with a usable invite. The invite that admitted it serves again
   while it is still usable; past its `expires_at` only a new invite from the owner admits. An account that stops
@@ -101,14 +102,17 @@ apps exchange nothing more about it.
   stops using the relay at once, as for `receipt_revoked`; an app from before the field ignores it and learns at its
   next renewal.
 - **A new owner keeps no member it did not admit.** When the relay's certificate comes to name another owner
-  ([CLAIM.md](CLAIM.md)), an account the relay admitted before the change is a newcomer again at its next renewal or
-  `register`: the renewal answers `not_registered` and the `register` needs the new owner's invite. The relay goes by
-  its own clock for when it admitted an account, not by the invite's `issued_at`.
+  ([CLAIM.md](CLAIM.md)), every account the relay admitted before the change stands as one revoked with `delete_mail`
+  0 does: it collects what waits for it, its answers carry `"membership": "revoked"`, its receipt's renewal answers
+  `receipt_revoked`, and a `register` needs the new owner's invite (`invite_required` without one). The relay goes
+  by its own clock for when it admitted an account, not by the invite's `issued_at`.
 - **The owner's app reads who joined** with `account_card` for an account it invited: `not_registered` until the
   account has registered.
 - **The operator has the same two powers at the node**, without the owner's account: to list the relay's members,
-  and to remove one, which is the revoke with `delete_mail` 1 done by the node. An owner who lost its account is not
-  left with members it cannot end.
+  and to remove one. A removal does at the relay what the revoke with `delete_mail` 0 does. The node issues no
+  receipt revoke for it ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)), so a receipt the account
+  already has runs to its end; to delete an account's mail and files at once, the owner's revoke is the way. An
+  owner who lost its account is not left with members it cannot end.
 
 ## Offer
 
