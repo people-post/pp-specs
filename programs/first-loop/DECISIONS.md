@@ -276,3 +276,30 @@ at its next renewal, as today.
 feature would have used it); a members list at the relay that outlives a lapse (an account that stopped using the
 relay would stay a member for ever, and its mail and store with it); a new refusal on the revoked account's calls (an
 app already released has not met it; an added field asks nothing of it).
+
+## FL016 — The owner reads its relay over Amp: status and members
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21). Not built.  
+**Decision:**
+1. **Two read-only calls, the owner's alone:** `owner-status`, a small snapshot (version, whether an update is due,
+   since when it runs, how it is reached and why, counts, the store's use), and `owner-members`, the paged list of
+   registrations with each one's standing and paid time. They mirror what the node's page and its operator commands
+   show. Any other account is refused `owner_only`.
+2. **Data, not words.** Times, bytes and kinds; the app words them.
+3. **The owner is told of membership and payment, not of what members do:** nothing of a member's addresses, of when
+   it connected, of its own traffic, or of the name it typed. Use is shown as totals.
+4. **`owner-members` becomes how the owner's app reads who joined and who was revoked,** in place of one
+   `account_card` call for each invite (FL015). It is the same on each of the owner's devices.
+
+The bytes are in [OWNER_STATUS.md](../../contracts/relay/OWNER_STATUS.md).  
+**Rationale:** The owner runs the node from the app, and without these calls the app can only say when it last
+reached the node. Everything asked for is already kept by the node and shown on its own page; nothing new is
+measured. A snapshot an app polls and a list that grows are two calls, as they are two commands at the node. Reading
+"joined" from `account_card` cannot show a revoke and asks once for each invite; the list answers both in one call.
+An owner could read the node's disk, so the third line is not a lock: it is what a product chooses to put on a
+screen, and a friend who joins a node should not find that its owner's app lists when they were online.  
+**Alternatives rejected:** one call with everything (an app that polls the status would carry the whole list each
+time); the node's page read through the app (it is words, and a page on the home network only); a `membership` key
+on `account_card` for the owner (a second, narrower way to what the list gives); storage and message counts for
+each member (it is the start of watching members, and no screen needs it).

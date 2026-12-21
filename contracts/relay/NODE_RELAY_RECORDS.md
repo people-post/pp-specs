@@ -107,7 +107,9 @@ apps exchange nothing more about it.
   `receipt_revoked`, and a `register` needs the new owner's invite (`invite_required` without one). The relay goes
   by its own clock for when it admitted an account, not by the invite's `issued_at`.
 - **The owner's app reads who joined** with `account_card` for an account it invited: `not_registered` until the
-  account has registered.
+  account has registered. `owner-members` ([OWNER_STATUS.md](OWNER_STATUS.md)) replaces that reading
+  when it is built: one call, the same on every device of the owner, and it shows a revoke, which `account_card`
+  cannot.
 - **The operator has the same two powers at the node**, without the owner's account: to list the relay's members,
   and to remove one. A removal does at the relay what the revoke with `delete_mail` 0 does. The node issues no
   receipt revoke for it ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)), so a receipt the account
