@@ -796,8 +796,10 @@ log is written as if it will be sent to someone else.**
 
 1. **Never, at any level:** a secret (a private key, a seed, a passphrase, a token, a link's secret), and content (a
    message's text, a file's name or bytes, a name a person typed: a nickname, a group's name, a card's fields).
-2. **A person's id is shortened.** An account, device or peer id is written through one helper that keeps its first
-   8 characters: enough to follow one party through one log, not enough to name it.
+2. **A person's id is shortened.** An account, device or peer id is written through one helper that keeps 8
+   characters: enough to follow one party through one log, not enough to name it. They are the first 8 after any
+   prefix that every id of its kind shares (`account:`, a peer id's `12D3KooW`), which is written whole; counted
+   from the start, such ids would all print the same.
 3. **Free to write:** kinds, codes, counts, sizes, lengths of time, a relay's or a service's own public id, and what
    a ledger makes public (an address, a transaction's id).
 4. **One helper,** in pp-cpp-common, which is also what the lint line looks for: an id written to a log without it
