@@ -140,7 +140,14 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 
 Unknown keys are ignored. The request's `amount` is the quote's `amount` less its `received` and less its `seen`: the
 app makes no request once those two together have reached `amount`, so a person who has paid is not asked again
-while the payment settles. A reader refuses a request whose `amount` is `0`. A wallet:
+while the payment settles. A reader refuses a request whose `amount` is `0`.
+
+**As a link.** The text is its own link, with `pp-pay-v1` as its scheme: where a system knows a wallet for that
+scheme, the app may open the text instead of asking the person to paste it. A wallet that takes such links treats one
+exactly as a pasted request: it only fills the request in, follows every rule below, and sends nothing until the
+person confirms in the wallet. A link says nothing of who made it, so it earns no more trust than a paste.
+
+A wallet:
 
 - **Pays only on a network it already holds.** It refuses a request unless it has a pinned network card with that
   `networkId`. The string alone does not prove a network: two unrelated ledgers can choose the same one.
