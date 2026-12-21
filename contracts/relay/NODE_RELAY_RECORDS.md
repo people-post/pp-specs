@@ -186,19 +186,17 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   critical extension entry it does not know, is refused with `relay_upgrade_required`, as a signed call would be. An
   offer to `anyone` is refused (`invalid_request`): such offers are not taken until they are designed. A relay that
   holds no key of its owner (never claimed, and its owner never registered with it) cannot check an offer and refuses
-  it (`invalid_request`). A relay that names no owner, or an offer whose `provider` is not the owner, is refused
-  `owner_only` (403, [OWNER_STATUS.md § Refusals](OWNER_STATUS.md#refusals)).
-- **The order of the checks,** so every relay gives the same answer to the same offer: the relay names an owner
-  (`owner_only`); the relay holds its owner's key; the record's `provider` is the owner (`owner_only`), read before the
-  signature, since only the owner's key is held to check it; the record's version and signature algorithm
-  (`relay_upgrade_required`); the record and its signature; its critical entries (`relay_upgrade_required`), read only
-  once the signature holds, as every signed record is; the relay's own id; `who` is `friends`; `issued_at` at most 5
-  minutes ahead; a priced offer that cannot be paid (`invalid_request`); the offer already held (taken); one not newer
-  than the held offer for its `who` (`invalid_request`); limits above the relay's (`invalid_request`, with
-  `body.limits`); a priced offer on a network the relay cannot read (`payment_unavailable`); a priced offer whose
-  `pay_to` account the ledger does not confirm (`payment_unavailable`); then taken. The checks the relay makes alone
-  come first and the ledger last. So an older priced offer for an unknown network reads `invalid_request`. A check that
-  names no code refuses with `invalid_request`.
+  it (`invalid_request`).
+- **The order of the checks,** so every relay gives the same answer to the same offer: the relay holds its owner's
+  key; the record's version and signature algorithm (`relay_upgrade_required`); the record and its signature; its
+  critical entries (`relay_upgrade_required`), read only once the signature holds, as every signed record is; the
+  relay's own id and its owner as provider; `who` is `friends`; `issued_at` at most 5 minutes ahead; a priced offer
+  that cannot be paid (`invalid_request`); the offer already held (taken); one not newer than the held offer for its
+  `who` (`invalid_request`); limits above the relay's (`invalid_request`, with `body.limits`); a priced offer on a
+  network the relay cannot read (`payment_unavailable`); a priced offer whose `pay_to` account the ledger does not
+  confirm (`payment_unavailable`); then taken. The checks the relay makes alone come first and the ledger last. So
+  an older priced offer for an unknown network reads `invalid_request`. A check that names no code refuses with
+  `invalid_request`.
 - **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
   `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client checks each offer (the relay's
   id, its owner as provider, the signature) and ignores one that fails: it reads as no offer, not as an error.
@@ -249,10 +247,10 @@ signed = "pp-browser:relay-end" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes re
 - **`ends_at`** is when the relay stops, in Unix milliseconds. `0` withdraws an earlier notice.
 - **Giving it to the relay** is an unsigned call that carries the record, as an offer is given: over Amp
   `op: "end-set"`, the body the record's JSON, answered `{}`. The relay takes it under the checks of
-  [§ Giving a relay its offer](#giving-a-relay-its-offer) that apply to it: it names an owner (`owner_only`); it holds
-  its owner's key; the record's `provider` is the owner (`owner_only`); the record's version and algorithm
-  (`relay_upgrade_required`); the record and its signature; its critical entries; its own id; `issued_at` at most 5
-  minutes ahead; the notice already held (taken); one not newer than the notice held (`invalid_request`).
+  [§ Giving a relay its offer](#giving-a-relay-its-offer) that apply to it: it holds its owner's key; the record's
+  version and algorithm (`relay_upgrade_required`); the record and its signature; its critical entries; its own id
+  and its owner as provider; `issued_at` at most 5 minutes ahead; the notice already held (taken); one not newer
+  than the notice held (`invalid_request`).
 - **At least a grace period ahead.** A notice whose `ends_at` is not 0 and is earlier than `issued_at` plus the
   relay's `grace_s` (`limits.grace_s`, one number for the relay whether or not its store is on) is refused
   (`invalid_request`), so every account has at least that long to move.

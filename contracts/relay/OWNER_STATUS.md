@@ -131,7 +131,6 @@ says that the node needs an update or is not serving, and shows nothing in the s
 
 ## Vector cases
 
-[`vectors/node_relay_vectors.json`](../../vectors/node_relay_vectors.json) has `owner_status` (one case, `status`)
-and `owner_members` (`first_page` with `after` empty, and `later_page`): the fields and the signed bytes of each call.
-Its `offers.offer_set` and `end_notices.end_set` cases `not_the_owners` answer `owner_only`; `signed_by_another_key`
-(the owner as `provider`, another key's signature) still answers `invalid_request`.
+None yet. When the calls are built, the repository that writes
+[`vectors/node_relay_vectors.json`](../../vectors/node_relay_vectors.json) adds `owner_status` (one case) and
+`owner_members` (a first page with `after` empty, and a later page): the signed bytes of each call.
