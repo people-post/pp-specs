@@ -526,9 +526,9 @@ is too large to review); a wider data read beside the text, kept for good (the t
 **Status:** Accepted (Hongwei, 2026-12-21)  
 **Decision:** A function that turns bytes someone else wrote into a value has a fuzz target in its own repository,
 run under the sanitizers on every pull request with a fixed seed and a fixed number of runs, seeded from the
-repository's tests and the pp-specs vectors. New seeds are for a scheduled job. An input that found a fault is kept as a test. The helper that builds a target is written once.
-Existing decoders get targets step by step, those a stranger can reach first.
-[§ 15](README.md#15-bytes-from-outside) has the rules.  
+repository's tests and the pp-specs vectors. New seeds are for a scheduled job. An input that found a fault is kept
+as a test. The helper that builds a target is written once. Existing decoders get targets step by step, those a
+stranger can reach first. [§ 15](README.md#15-bytes-from-outside) has the rules.  
 **Rationale:** Every pp program takes bytes from parties it does not trust: any peer can open a transport, any
 account can send a message, any node can answer. Tests and vectors show that right bytes decode and that known
 wrong ones are refused; they do not look for the input nobody thought of. No repository had a fuzz target, while
