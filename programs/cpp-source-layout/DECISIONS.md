@@ -549,8 +549,8 @@ not sleep. Real pacing loops and tests of real time are outside the rule and say
 next changed, and at once when its test fails by timing. [§ 16](README.md#16-time) has the rules.  
 **Rationale:** Both forms were in use side by side: some components took a clock, many more read the global one,
 and their tests waited in real time, with sleeps by the hundred in one repository. Such tests are slow, and they
-fail on a loaded machine, where the repair so far has been to pace the test. Some timeouts were measured on the wall clock, which
-moves when a phone's time is set or a small computer first hears the network time. Time handed in makes a test of
+fail on a loaded machine, where the repair so far has been to pace the test. Some timeouts were measured on the
+wall clock, which moves when a phone's time is set or a small computer first hears the network time. Time handed in makes a test of
 ninety days run in a moment, and makes the two times a choice the code states.  
 **Alternatives rejected:** one global clock that tests can replace (hidden state shared by every test in a
 process, and by threads that outlive a test); longer sleeps and retries for tests that fail by timing (it hides the
