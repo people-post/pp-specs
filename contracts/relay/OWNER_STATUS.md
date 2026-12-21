@@ -1,9 +1,10 @@
 # The owner's view of its relay
 
-**Status:** Proposed (2026-12-21); not built. What it is for is accepted: the owner runs the node from the app
-(pp-node [home-node](https://github.com/people-post/pp-node/blob/main/projects/home-node/DECISIONS.md) HN005), and
-HN006 names the same status in the app as a later step
-([first-loop FL016](../../programs/first-loop/DECISIONS.md#fl016--the-owner-reads-its-relay-over-amp-status-and-members)).
+**Status:** Accepted (Hongwei, 2026-12-21;
+[first-loop FL016](../../programs/first-loop/DECISIONS.md#fl016--the-owner-reads-its-relay-over-amp-status-and-members));
+not built. The owner runs the node from the app (pp-node
+[home-node](https://github.com/people-post/pp-node/blob/main/projects/home-node/DECISIONS.md) HN005), and HN006
+names the same status in the app as a later step.
 
 Two read-only calls that a node relay answers to its owner and to nobody else: `owner-status`, a small snapshot of
 the node, and `owner-members`, the list of who is registered. They carry what the node's own page and its operator

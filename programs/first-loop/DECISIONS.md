@@ -280,8 +280,7 @@ app already released has not met it; an added field asks nothing of it).
 ## FL016 — The owner reads its relay over Amp: status and members
 
 **Date:** 2026-12-21  
-**Status:** Proposed. That the owner's app shows the node's status is accepted (pp-node home-node HN005, HN006); the
-lines below are for acceptance.  
+**Status:** Accepted (Hongwei, 2026-12-21). Not built.  
 **Decision:**
 1. **Two read-only calls, the owner's alone:** `owner-status`, a small snapshot (version, whether an update is due,
    since when it runs, how it is reached and why, counts, the store's use), and `owner-members`, the paged list of
