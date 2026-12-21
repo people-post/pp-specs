@@ -566,7 +566,8 @@ already the common form, and needs nothing shared).
 **Decision:** No log line, at any level, carries a secret or content. An account, device or peer id is written
 through one helper that keeps its first 8 characters, and a lint line refuses an id written without it. Kinds,
 codes, counts, sizes, public ids of services and public ledger data are free. A node's log follows the same rules.
-Addresses of other people's devices wait for a decision of their own. [§ 17](README.md#17-logs) has the rules.  
+Addresses of other people's devices wait for a decision of their own
+(CS031). [§ 17](README.md#17-logs) has the rules.  
 **Rationale:** A person who asks for help sends a log, and a log is kept, copied and read by people the person never
 chose. No secret was found in a log line, but nothing said what a line may carry, and lines at the ordinary level
 named the accounts a person exchanges cards and messages with: a log was a list of contacts. A short id still lets
@@ -591,3 +592,25 @@ form works.
 **Alternatives rejected:** a sweep of existing interfaces (every signature in several repositories and their
 consumers at once, for a fault that has not been shown to bite yet); one generic id type with a tag checked at run
 time (the compiler would check nothing); naming conventions for parameters (they are what there is).
+
+## CS031 — A log writes an address by its kind
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21)  
+**Decision:** A log writes a network address through one helper, by what the address is. An address its holder
+published for anyone, and a local one, are written whole. Every other address, the writer's own included, keeps its
+network part (three octets of IPv4, 48 bits of IPv6) and its port. An address learnt from a contact, a card, an
+invite or a routing record in the DHT is not published, even a node's. A host name that is not published is never written. An error's detail
+follows the log rules, and a screen is not a log. [§ 17](README.md#17-logs) rules 6 to 8 have the rules. It
+completes CS029.  
+**Rationale:** Whole addresses make a log a history of where a person and their contacts were. No addresses would
+take away what faults in reaching a peer are found by: which side dialed, on which network, and whether a port was
+kept. The network part still shows "the same network" and "it moved"; the port is what faults behind a router turn
+on. Shortening the writer's own address by the same rule means what one device writes for another is what the other
+writes for itself, so two logs of one fault read together. The limit is stated, not hidden: a network part places a
+device at about a city and a provider, and with the port a host that listens can be found by probing.  
+**Alternatives rejected:** dropping the port as well (the diagnosis of faults behind a router rests on it); a hash
+of each address for each log (two logs could not be read together, CS029); whole addresses at the debug level only
+(levels are changed in the field, CS029); two octets or 64 bits (too coarse to see a network change, and 64 bits of
+IPv6 is often one household); a special case for a local IPv6 address that holds a hardware address (it names a
+device only to a reader who has more than the log).
