@@ -34,7 +34,7 @@ Signed calls of [PROTOCOL.md](PROTOCOL.md), over Amp only ([AMP.md](AMP.md)); th
 { "schema_version": 1, "checked_at": 1796169600000,
   "version": "11.4.0", "started_at": 1796083200000, "update_due": false,
   "reach": { "answer": "direct", "path": "mapped", "basis": "probed", "mapping": "upnp",
-             "checked_at": 1796169540000 },
+             "evidence_at": 1796169540000 },
   "in_use": { "accounts": 4, "messages_held": 12, "calls_now": 0, "calls_today": 3,
               "relayed_bytes_today": 52428800 },
   "store": { "on": true, "full": false, "blobs": 31, "bytes": 734003200, "budget_bytes": 8589934592 } }
@@ -61,7 +61,7 @@ Signed calls of [PROTOCOL.md](PROTOCOL.md), over Amp only ([AMP.md](AMP.md)); th
 | `reason` | Optional, why the path is not better: `no_router_protocol`, `mapping_refused`, `double_nat`, `carrier_nat`, `no_public_node`, `probe_unanswered`, `forward_unverified`, `no_inbound_seen`, `blocked`, `outbound_only` |
 | `basis` | What the verdict rests on: `probed`, `configured`, `seen`, `none` |
 | `mapping` | Optional, how the router's port was opened: `upnp`, `nat_pmp`, `pcp` |
-| `checked_at` | When the verdict was reached. It can be older than the answer's `checked_at`: the answer is fresh, the verdict is the mesh's last |
+| `evidence_at` | Optional. The last proof from outside that the node is reached: a dial-back that passed, or an outsider's unasked link. Present only for `direct` and `mapped`. The mesh keeps no time for the verdict itself, so no other path has one |
 
 This is not the store's `usage.reach` ([STORE.md](STORE.md)), which says the same verdict more coarsely to a friend's
 app that decides how files move.
@@ -81,17 +81,18 @@ app that decides how files move.
   "next_after": "account:…" }
 ```
 
-- **Every registration the relay holds,** in the order of `account_id`, at most 100 to a page. `next_after` is
-  absent on the last page. A list that changes between pages is read again from the start.
+- **Every registration the relay holds** (its end not yet passed), in the order of `account_id`, at most 100 to a
+  page. `next_after` is absent on the last page. A list that changes between pages is read again from the start.
 - **`standing`:** `owner`; `member`; or `revoked`, the one state of
   [NODE_RELAY_RECORDS.md § Membership](NODE_RELAY_RECORDS.md#membership). `revoked_why` is then `removed` (the
   owner's revoke, or the operator's removal) or `previous_owner` (the relay admitted the account before this owner
-  owned it).
+  owned it); where both hold it is `removed`.
 - **`registered_at`** is when the relay admitted the account, by its own clock; **`expires_at`** is when the
   registration ends unless it is renewed.
 - **`payment`** is present on a relay with a price, for every account but the owner: what
-  [`pay-quote`](PAYMENT.md#the-quote-call) with `periods` 0 would answer that account, without `schema_version`.
-  So the owner sees a member's paid time, and its newest quote with what was received and what was seen.
+  [`pay-quote`](PAYMENT.md#the-quote-call) with `periods` 0 would answer that account, without `schema_version`
+  and `membership` (`standing` says it). So the owner sees a member's paid time, and its newest quote with what was
+  received and what was seen; an account with no quote has `state` `none` and its `paid_until`.
 - **This is how the owner's app reads who joined and who was revoked,** on every device of the owner. An account
   the app invited that is not in the list has not registered.
 
@@ -110,10 +111,22 @@ and an app shows membership and payment, not what members do.
 
 | Code | Status | Meaning |
 |------|--------|---------|
-| `owner_only` | 403 | (new) The call is the owner's and the caller is another account, or the relay names no owner. `invite-revoke`, `offer-set` and `end-set` answer a caller that is not the owner the same way |
+| `owner_only` | 403 | (new) The call is the owner's and the caller is another account, or the relay names no owner |
 
-A relay from before these calls does not know the op; the app then says that the node needs an update, and shows
-nothing in its place.
+**The owner's other calls answer the same way,** once a relay has this code:
+
+| Call | Case | Before | With this code |
+|------|------|--------|----------------|
+| `invite-revoke` | The caller is not the owner | 403 with no code | `owner_only` (403) |
+| `offer-set`, `end-set` | The relay names no owner | `invalid_request` (400) | `owner_only` (403) |
+| `offer-set`, `end-set` | The record's `provider` is not the owner | `invalid_request` (400) | `owner_only` (403) |
+
+Unchanged: a relay that holds no key of its owner yet, and a record whose signature fails, still answer
+`invalid_request`. Only the owner's app makes these calls, so no released app reads the answers that change.
+
+**A relay from before these calls** answers `relay_upgrade_required` (400), as for any op it does not serve. A node
+whose relay role is off has no relay endpoint, so the app's link is refused before any answer. In both cases the app
+says that the node needs an update or is not serving, and shows nothing in the status' place.
 
 ## Vector cases
 
