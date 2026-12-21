@@ -245,3 +245,34 @@ every file is uploaded twice and the organisation still carries every file, so t
 (above); a file reference that is the name of a place (it stops working when the file moves; the new reference is
 the blob's id, and may say where the sender put it as a hint).
 
+
+## FL015 — The relay holds membership; an invite only admits
+
+**Date:** 2026-12-21  
+**Status:** Accepted (Hongwei, 2026-12-21). Not built.  
+**Decision:**
+1. **An invite admits.** A node relay checks the owner's invite when an account that holds no registration arrives.
+   From then on the relay keeps the account: a registration that is held and not revoked renews with no fresh
+   invite, to at most 90 days ahead and no further than the paid time.
+2. **A lapse ends it.** A registration that ran out, or that the account ended itself, needs an invite again.
+3. **The owner ends it at the relay**, as today, and the relay tells the account on its own next calls. A new owner
+   keeps no member it did not admit. The operator can list and remove members at the node.
+4. **Between apps only the invitation travels**: one message in the chat between the owner and the friend. That a
+   friend joined, the owner's app reads from its relay. That an invite ended, the friend's app learns from the relay.
+   "Not now" hides the invitation on that device and tells nobody.
+
+The bytes are in [node relay records § Membership](../../contracts/relay/NODE_RELAY_RECORDS.md#membership).  
+**Rationale:** The owner's invite lasted 90 days and capped the registration, so the owner's app had to renew it and
+send it to the friend, and the two apps kept five states of one invite in step: issued, renewed, ended, revoked,
+answered. That was most of the feature's code, and it failed in ways the relay never would: a friend who had paid for
+a year was cut off at 90 days when the owner's app was not there to renew, and an app could go on believing in a
+revoked invite for most of its registration. The relay already decides at every registration and is always on. With
+membership kept where it is enforced, the apps have one message to exchange and nothing to keep in step.  
+**Costs accepted:** the owner no longer sees that a friend chose "Not now". An account away for longer than its
+registration must be invited again. An app that follows this rule, at a relay that does not yet, sees the invite
+end after its 90 days until the node is updated or the owner invites again. A member revoked at such a relay learns
+at its next renewal, as today.  
+**Alternatives rejected:** a shared mechanism in the app for keeping such states in step between two accounts (one
+feature would have used it); a members list at the relay that outlives a lapse (an account that stopped using the
+relay would stay a member for ever, and its mail and store with it); a new refusal on the revoked account's calls (an
+app already released has not met it; an added field asks nothing of it).

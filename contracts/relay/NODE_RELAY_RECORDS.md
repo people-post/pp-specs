@@ -30,7 +30,7 @@ owner's account key.
 ## Invite
 
 What admits an account to a node relay (NR008). JSON, carried in the registration (`invite` in `register/finish`'s
-body) and to the invitee in a chat (the control lane):
+body) and to the invitee in a chat message:
 
 ```json
 { "invite_version": 1, "relay_id": "relay:…", "provider": "account:…", "invitee_account_id": "account:…",
@@ -44,11 +44,13 @@ signed = "pp-browser:relay-invite" 00 ‖ u8 1 ‖ 32 bytes relay id ‖ LenUtf8
 
 - `provider` and `invitee_account_id` are each 1 to 256 bytes with no control character (no byte below `0x20`, nor
   `0x7F`), as every provider record's ids.
-- `0 < expires_at − issued_at ≤ 90 days`; renewed with 30 days left by the owner's app (the relay-grant sweep).
+- `0 < expires_at − issued_at ≤ 90 days`. Nothing renews an invite: it bounds admission, not membership
+  ([§ Membership](#membership)).
 - The relay accepts a registration with an invite whose relay id is its own, whose provider is its `owner`, for the
   registering account, signed by the provider's key, with `issued_at` at most 5 minutes ahead of the relay's clock
   (the clock skew allowed, as for [provider receipts](PROVIDER_RECEIPT.md#how-a-service-verifies-a-receipt)), not
-  expired (`now < expires_at`) and not revoked (`issued_at` after the revoke). The owner's own account needs no invite.
+  expired (`now < expires_at`) and not revoked (`issued_at` after the revoke). The owner's own account needs no invite,
+  nor does an account whose registration is held ([§ Membership](#membership)).
 - A newer `invite_version`, an unknown signature algorithm or an unknown critical extension entry →
   `relay_upgrade_required` (the receiver's order, SIGNED_FORMATS § 1.1). pp-node answers `invite_required` for these
   today, and moves to `relay_upgrade_required` when it adopts pp-cpp-core's record codec.
@@ -72,6 +74,45 @@ deleted at once ("remove and delete their mail now"). Revoking the owner's own a
 once, and with 0 the invitee has the store's grace period
 ([STORE.md § When it ends](STORE.md#when-it-ends)). The call's bytes do not change: "delete now" covers what the
 relay keeps for the account, mail and blobs alike.
+
+## Membership
+
+**Accepted (Hongwei, 2026-12-21; [first-loop FL015](../../programs/first-loop/DECISIONS.md#fl015--the-relay-holds-membership-an-invite-only-admits)); not built.**
+Who may use a node relay is the relay's to know. An invite admits an account; from then on the relay keeps it, and
+apps exchange nothing more about it.
+
+- **An invite admits.** The relay checks an invite ([§ Invite](#invite)) when an account that holds no registration
+  registers, or asks for a quote ([PAYMENT.md](PAYMENT.md)).
+- **A held registration needs none.** While an account's registration is held and the account is not revoked,
+  `register` and the receipt's renewal ([PROVIDER_RECEIPT.md](PROVIDER_RECEIPT.md)) ask for no invite. Each extends
+  the registration to at most 90 days ahead and, on a priced relay, no further than the paid time, whatever the
+  `expires_at` of the invite that admitted the account. An `invite` sent with such a call is ignored, so an app that
+  still sends an old one is not refused for it. Where the paid time is the bound, a renewal can leave the end where
+  it was. An app that sees its end unmoved asks again no sooner than six hours later, not at once; it asks at once
+  after it has paid, or when the account's providers change.
+- **A lapse ends it.** A registration that ran out unrenewed, or that the account ended itself (`revoke`), is gone:
+  the account registers again as a newcomer does, with a usable invite. The invite that admitted it serves again
+  while it is still usable; past its `expires_at` only a new invite from the owner admits. An account that stops
+  using a relay therefore leaves it without anyone acting.
+- **The owner ends it** by [§ Revoke](#revoke), and the relay says so to the account itself. From the revoke on, for
+  as long as the account's registration is held, the answers to that account's `poll_inbox` and `pay-quote` carry
+  `"membership": "revoked"` beside their own fields. The key is its own, not the store's `standing`
+  ([STORE.md § Gates](STORE.md#gates)), in which a removed account is in grace. No other answer changes: mail still waiting is served, `receipt`
+  answers `receipt_revoked`, and a `register` needs an invite issued after the revoke. An app that reads the field
+  stops using the relay at once, as for `receipt_revoked`; an app from before the field ignores it and learns at its
+  next renewal.
+- **A new owner keeps no member it did not admit.** When the relay's certificate comes to name another owner
+  ([CLAIM.md](CLAIM.md)), every account the relay admitted before the change stands as one revoked with `delete_mail`
+  0 does: it collects what waits for it, its answers carry `"membership": "revoked"`, its receipt's renewal answers
+  `receipt_revoked`, and a `register` needs the new owner's invite (`invite_required` without one). The relay goes
+  by its own clock for when it admitted an account, not by the invite's `issued_at`.
+- **The owner's app reads who joined** with `account_card` for an account it invited: `not_registered` until the
+  account has registered.
+- **The operator has the same two powers at the node**, without the owner's account: to list the relay's members,
+  and to remove one. A removal does at the relay what the revoke with `delete_mail` 0 does. The node issues no
+  receipt revoke for it ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)), so a receipt the account
+  already has runs to its end; to delete an account's mail and files at once, the owner's revoke is the way. An
+  owner who lost its account is not left with members it cannot end.
 
 ## Offer
 
