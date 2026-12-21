@@ -599,8 +599,8 @@ time (the compiler would check nothing); naming conventions for parameters (they
 **Status:** Accepted (Hongwei, 2026-12-21)  
 **Decision:** A log writes a network address through one helper, by what the address is. An address its holder
 published for anyone, and a local one, are written whole. Every other address, the writer's own included, keeps its
-network part (three octets of IPv4, 48 bits of IPv6) and its port. An address learnt from a contact, a card or an
-invite is not published, even a node's. A host name that is not published is never written. An error's detail
+network part (three octets of IPv4, 48 bits of IPv6) and its port. An address learnt from a contact, a card, an
+invite or a routing record in the DHT is not published, even a node's. A host name that is not published is never written. An error's detail
 follows the log rules, and a screen is not a log. [§ 17](README.md#17-logs) rules 6 to 8 have the rules. It
 completes CS029.  
 **Rationale:** Whole addresses make a log a history of where a person and their contacts were. No addresses would

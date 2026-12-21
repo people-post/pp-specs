@@ -808,14 +808,16 @@ log is written as if it will be sent to someone else.**
    ([CS031](DECISIONS.md#cs031--a-log-writes-an-address-by-its-kind)), through one helper beside the id helper; the
    lint line refuses an address written without it.
    - **Published, whole:** an address its holder published for anyone to reach: a public directory row, a seed or a
-     service's endpoint that ships in configuration, and such a service's host name.
+     service's endpoint that ships in configuration, and such a service's host name. It is the address that is
+     published, not its holder: a listed node reached at another address is shortened.
    - **Local, whole:** private IPv4 ranges, carrier NAT, link-local, loopback, IPv6 unique local, multicast. They
      name nothing outside a local network, and local faults turn on them.
    - **Every other address, its network part and its port:** IPv4 keeps three octets (`203.0.113.x:4711`), IPv6 its
      first 48 bits. This is a person's device, the writer's own included, and any address whose kind the code that
      writes the line does not know. One rule on both sides keeps two logs of one fault readable together.
    - **Learnt is not published.** An address learnt from a contact, a card or an invite is not published, even when
-     it is a node's.
+     it is a node's. Nor is one from a routing record in the DHT: any device puts one there, a person's phone
+     included.
    - **A host name that is not published is never written.** The line carries the address it resolved to, by the
      rule above, or `unresolved`.
    - **An id inside an address** (the peer part of a multiaddr) is shortened as any id.
