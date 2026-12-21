@@ -1,5 +1,5 @@
 {
-  "description": "The node relay's records (pp-specs contracts/relay/NODE_RELAY_RECORDS.md: invites, invite revokes, offers and their pay_to entry, offer-set, the end notice), paying a relay (contracts/relay/PAYMENT.md: relay-pay-quote, references, payment requests, quotes against an offer) and the store (contracts/relay/STORE.md: blob ids, chunk proofs, the store calls' signed bytes, device_features). ML-DSA-65 keys from 32 bytes of the seed byte; signatures are hedged, so signed records are as written.",
+  "description": "The node relay's records (pp-specs contracts/relay/NODE_RELAY_RECORDS.md: invites, invite revokes, offers and their pay_to entry, offer-set, the end notice), the owner's calls (contracts/relay/OWNER_STATUS.md: owner-status, owner-members), paying a relay (contracts/relay/PAYMENT.md: relay-pay-quote, references, payment requests, quotes against an offer) and the store (contracts/relay/STORE.md: blob ids, chunk proofs, the store calls' signed bytes, device_features). ML-DSA-65 keys from 32 bytes of the seed byte; signatures are hedged, so signed records are as written.",
   "format": 1,
   "now_ms": 1796169600000,
   "keys": {
@@ -324,6 +324,39 @@
         "delete_mail": true,
         "timestamp": 1796169600000,
         "signed_bytes_hex": "70702d62726f777365723a72656c61792d696e766974652d7265766f6b650004000000000000002e516d6461356834686f3744715a3731714d4b7a79675435616d5368544650477a446e6e637a5162764e6a4175344800000000000000336163636f756e743a6d39633742374a735a744e5f5f6d3536587470425556444d324432354e7833746669706c626e75434c4e4500000000000000336163636f756e743a6e4633507178356c34634e4e446b6d4230516c3961412d6b555748395641337535704738377278485f333401000001a2340d0c000000000000000000"
+      }
+    ]
+  },
+  "owner_status": {
+    "domain": "pp-browser:relay-owner-status",
+    "cases": [
+      {
+        "name": "status",
+        "audience": "Qmda5h4ho7DqZ71qMKzygT5amShTFPGzDnnczQbvNjAu4H",
+        "account_id": "account:m9c7B7JsZtN__m56XtpBUVDM2D25Nx3tfiplbnuCLNE",
+        "timestamp": 1796169600000,
+        "signed_bytes_hex": "70702d62726f777365723a72656c61792d6f776e65722d7374617475730004000000000000002e516d6461356834686f3744715a3731714d4b7a79675435616d5368544650477a446e6e637a5162764e6a4175344800000000000000336163636f756e743a6d39633742374a735a744e5f5f6d3536587470425556444d324432354e7833746669706c626e75434c4e45000001a2340d0c000000000000000000"
+      }
+    ]
+  },
+  "owner_members": {
+    "domain": "pp-browser:relay-owner-members",
+    "cases": [
+      {
+        "name": "first_page",
+        "audience": "Qmda5h4ho7DqZ71qMKzygT5amShTFPGzDnnczQbvNjAu4H",
+        "account_id": "account:m9c7B7JsZtN__m56XtpBUVDM2D25Nx3tfiplbnuCLNE",
+        "after": "",
+        "timestamp": 1796169600000,
+        "signed_bytes_hex": "70702d62726f777365723a72656c61792d6f776e65722d6d656d626572730004000000000000002e516d6461356834686f3744715a3731714d4b7a79675435616d5368544650477a446e6e637a5162764e6a4175344800000000000000336163636f756e743a6d39633742374a735a744e5f5f6d3536587470425556444d324432354e7833746669706c626e75434c4e450000000000000000000001a2340d0c000000000000000000"
+      },
+      {
+        "name": "later_page",
+        "audience": "Qmda5h4ho7DqZ71qMKzygT5amShTFPGzDnnczQbvNjAu4H",
+        "account_id": "account:m9c7B7JsZtN__m56XtpBUVDM2D25Nx3tfiplbnuCLNE",
+        "after": "account:nF3Pqx5l4cNNDkmB0Ql9aA-kUWH9VA3u5pG87rxH_34",
+        "timestamp": 1796169600000,
+        "signed_bytes_hex": "70702d62726f777365723a72656c61792d6f776e65722d6d656d626572730004000000000000002e516d6461356834686f3744715a3731714d4b7a79675435616d5368544650477a446e6e637a5162764e6a4175344800000000000000336163636f756e743a6d39633742374a735a744e5f5f6d3536587470425556444d324432354e7833746669706c626e75434c4e4500000000000000336163636f756e743a6e4633507178356c34634e4e446b6d4230516c3961412d6b555748395641337535704738377278485f3334000001a2340d0c000000000000000000"
       }
     ]
   },
