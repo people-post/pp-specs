@@ -1,6 +1,6 @@
 # C++ source layout convention
 
-**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), section 12, ownership and lifetime (2026-12-16; CS024), section 13, inheritance (2026-12-17; CS025), section 14, text a person reads (2026-12-21; CS026), and sections 15–18, bytes from outside, time, logs and typed ids (2026-12-21; CS027–CS030)  
+**Status:** Accepted: sections 1–6 (Hongwei, 2026-12-02; [DECISIONS.md](DECISIONS.md) CS001–CS006), section 7, the build (2026-12-03; CS007–CS012), section 8, building pp inside another project (2026-12-11; CS013–CS019), section 9, where third-party code lives (2026-12-11; CS020–CS021), section 10, SDL (2026-12-11; CS022), section 11, third-party licences (2026-12-16; CS023), section 12, ownership and lifetime (2026-12-16; CS024), section 13, inheritance (2026-12-17; CS025), section 14, text a person reads (2026-12-21; CS026), sections 15–18, bytes from outside, time, logs and typed ids (2026-12-21; CS027–CS030), and addresses in logs (2026-12-21; CS031, in section 17)  
 **Scope:** Every C++ repository in `people-post`, from `pp-cpp-common` up through `pp-dude`  
 **Background:** Builds on pp-dude [capability-repos CR022, CR027, CR028](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) (which extracted `pp-cpp-core` and `pp-node` without rewriting includes) and adopts the native layout already proven in `pp-cpp-common`, `pp-cpp-crypto`, `pp-cpp-amp`, `pp-cpp-mesh`, `pp-cpp-ui`, `pp-ledger` and `pp-ledger-apps`.
 
@@ -804,12 +804,34 @@ log is written as if it will be sent to someone else.**
    fails.
 5. **A node's log** follows the same rules: an operator reads its members by short id.
 
-Network addresses of other people's devices are not settled here; a later decision takes them.
+6. **An address is written by its kind**
+   ([CS031](DECISIONS.md#cs031--a-log-writes-an-address-by-its-kind)), through one helper beside the id helper; the
+   lint line refuses an address written without it.
+   - **Published, whole:** an address its holder published for anyone to reach: a public directory row, a seed or a
+     service's endpoint that ships in configuration, and such a service's host name.
+   - **Local, whole:** private IPv4 ranges, carrier NAT, link-local, loopback, IPv6 unique local, multicast. They
+     name nothing outside a local network, and local faults turn on them.
+   - **Every other address, its network part and its port:** IPv4 keeps three octets (`203.0.113.x:4711`), IPv6 its
+     first 48 bits. This is a person's device, the writer's own included, and any address whose kind the code that
+     writes the line does not know. One rule on both sides keeps two logs of one fault readable together.
+   - **Learnt is not published.** An address learnt from a contact, a card or an invite is not published, even when
+     it is a node's.
+   - **A host name that is not published is never written.** The line carries the address it resolved to, by the
+     rule above, or `unresolved`.
+   - **An id inside an address** (the peer part of a multiaddr) is shortened as any id.
+7. **An error's detail is log text.** It ends up in logs, so it follows these rules: no name, id or address goes into
+   an error's text in a form a log line could not carry.
+8. **A screen is not a log.** What a person or an operator reads on their own device (a status output, a diagnostic
+   page) may be whole. What a product packs up to send to someone else for help follows these rules.
+
+**What this does not give.** A network part places a device at about a city and a provider, and with the port a
+reader who probes can find a host that listens there. The rules limit what a log says. They do not make a log safe
+to post in public.
 
 **Existing code** moves step by step in each repository: the helper, then the lines, then the lint line on.
 
 **Review questions:** If this log were posted in public, what would it say about the person and about who they talk
-to? Is any id written whole?
+to? Is any id written whole? Whose address is this, and did its holder publish it?
 
 ## 18. Ids have types
 
