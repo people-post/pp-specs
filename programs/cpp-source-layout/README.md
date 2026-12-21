@@ -751,9 +751,10 @@ Anyone can send bytes to a peer ([CS027](DECISIONS.md#cs027--every-decoder-of-ou
    make the decoder allocate more than a bound it states. Where the format has an encoder, what decodes encodes back
    to the same value.
 4. **Seeds.** The repository's own test inputs and the pp-specs vectors of that format.
-5. **When it runs.** Under the sanitizers on every pull request, for a short fixed time per target. An input that
-   found a fault is kept and replayed as an ordinary test from then on, on every platform. Longer runs are a
-   scheduled job, where a repository has one.
+5. **When it runs.** Under the sanitizers on every pull request, as one of the repository's tests: a fixed number of
+   runs from a fixed seed, so the same code gives the same result and a failure belongs to the change that made it.
+   Searching with new seeds is a scheduled job, where a repository has one; what it finds is reported, and the
+   input is kept. A kept input is replayed as an ordinary test from then on, on every platform.
 6. **One helper.** The build function that makes a target is written once, in pp-cpp-common, and every repository
    uses it. The engine is libFuzzer under clang on Linux unless a repository's decision says otherwise.
 

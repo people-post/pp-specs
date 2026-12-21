@@ -525,8 +525,8 @@ is too large to review); a wider data read beside the text, kept for good (the t
 **Date:** 2026-12-21  
 **Status:** Accepted (Hongwei, 2026-12-21)  
 **Decision:** A function that turns bytes someone else wrote into a value has a fuzz target in its own repository,
-run under the sanitizers on every pull request for a short fixed time, seeded from the repository's tests and the
-pp-specs vectors. An input that found a fault is kept as a test. The helper that builds a target is written once.
+run under the sanitizers on every pull request with a fixed seed and a fixed number of runs, seeded from the
+repository's tests and the pp-specs vectors. New seeds are for a scheduled job. An input that found a fault is kept as a test. The helper that builds a target is written once.
 Existing decoders get targets step by step, those a stranger can reach first.
 [§ 15](README.md#15-bytes-from-outside) has the rules.  
 **Rationale:** Every pp program takes bytes from parties it does not trust: any peer can open a transport, any
@@ -537,7 +537,9 @@ is found before a stranger does.
 **Alternatives rejected:** more hand-written cases of bad input (they cover what the author imagined); one fuzzing
 job in a product for all libraries (each repository answers for its own quality, and a library's decoder is reached
 best from its own repository); long runs only, on a schedule (a pull request that breaks a decoder would merge
-first); a rule for new decoders only (the old ones are the ones strangers can reach today).
+first); a timed run with a new seed on every pull request (a fault that was there before would stop a change that
+did not make it, and the check would soon be switched off); a rule for new decoders only (the old ones are the
+ones strangers can reach today).
 
 ## CS028 — A component is handed its time
 
