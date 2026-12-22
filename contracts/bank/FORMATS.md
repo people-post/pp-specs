@@ -137,17 +137,28 @@ contentHash = H("pp-ledger/leaf-statement/v1" ‖ LenBytes leaf_key ‖ u64 amou
 - **The customer checks** the signature; that each of its legs hashes to the body's `leg_hash` at index `i`; that
   `entry_hash` is the body's hash; and that `contentHash` rebuilds from its leaf key and its leg. For a debit it signed,
   `last_auth` is that authorization's id and `debited_after` its `prevDebited + decrease`.
+- **The receipt keys sign nothing else in the series' domain.** Every statement a bond key signs in that domain can
+  be opened as an `included` challenge (§ 8), and the period's tree has a leaf only for these leg statements (§ 6):
+  any other would have none to answer it with.
 
 ## 6. The period's tree
 
 Each period's commitment is one **sum tree** in pp-ledger's format (PG027), holding every leaf open at the period's
-end, a zero one too, at most 30 levels deep (PG042):
+end, a zero one too, and a leaf for each receipt statement of the period (PG019), at most 30 levels deep (PG042):
 
 | Leaf | `key` | `contentHash` | `amount` |
 |---|---|---|---|
 | An account's (small profile) | `0x02 ‖ H("pp-ledger/claim-leaf/v1" ‖ salt ‖ raw Account ID)`, a claimable leaf | the owned leaf's (below) | its available money |
 | A hold's (small profile) | `0x03 ‖ H("pp-ledger/hold-leaf/v1" ‖ salt ‖ payer ‖ payee ‖ u64 expirySlot)`, raw Account IDs | the owned leaf's (below) | the amount held |
 | A wallet's (full profile) | `0x80 ‖ H("pp-bank/wallet-leaf/v1" ‖ salt ‖ LenUtf8 wallet_id)`, a service's own leaf | the `entry_hash` of its last entry | its balance |
+| A receipt statement's | `0x01 ‖ H("pp-ledger/statement-leaf/v1" ‖ LenUtf8 "pp-bank:balance" ‖ u64 sequence)`, the ledger's statement key | the statement's `contentHash` (§ 5) | none (0) |
+
+- **Statement leaves are the period's own:** one for each `pp-bank:balance` statement whose `sequence` (`seq · 16 +
+  i`, § 5) is past the commitment before's `lastSequence` and at most this one's, the period the ledger finds for it;
+  never carried forward. They hold nothing, so the total is the balance leaves' alone, and no claim takes one (only a
+  claimable leaf or a hold's is claimed). They are what an `included` challenge is answered by (§ 8): the statement's
+  leaf and its path to the period's root. A period's tree so holds its open leaves and its legs (two or three an
+  entry for most, 16 at most); at 30 levels that is about a billion between them.
 
 - **An owned leaf's `contentHash`** is pp-ledger's (WIRE_SCHEMA § Owned leaves):
   `H("pp-ledger/owned-leaf/v1" ‖ u64 debited ‖ Bytes32 lastAuth ‖ u64 creditedBefore ‖ Bytes32 creditsRoot ‖
@@ -233,7 +244,7 @@ All are the generic programs' (pp-ledger's PROGRAMS § 9.3–9.6); the bank adds
 | **Missed commitment** | anyone | the series' next deadline + `grace` has passed with no commitment (lazily, at the finalized slot) |
 | **A balance left out or lowered** | the leaf's owner, through the bond's `challenge` (kind `holds`), with a deposit | the statement and its preimage; optionally a later **target** period, with the statement's chain state and the owner's ids |
 | **A credit left out** | the payee with its consent, or its delegate (kind `credited`) | the payer's authorization with its credit purpose opened, the debit's statement (or the payer's committed leaf), and the payee's consent |
-| **A receipt left out** | the receipt's holder (kind `included`) | the statement; answered by its statement leaf and path |
+| **A receipt left out** | the receipt's holder (kind `included`) | the statement; answered by its statement leaf (§ 6) and path |
 | **A deposit left out** | the deposit's owner with its consent, or its delegate (kind `deposit`) | the vault's record and its reference's opening; refused when the commitment that first counts it is the ring's oldest past period 0 |
 | **Answer** | the bank | for `holds`, the leaf in the statement's or the target's tree with its path, passing the owner's test (`debited` and `amount + debited` at least the statement's, or an owner's authorization for the drop; the sum rule and the floor); for a credit or a deposit, the payee's leaf with its path and the credit's path in its list. The challenge ends, its deposit goes to whoever answered |
 | **Unanswered** | anyone, `slash` | the network's answer window (72 hours) passed with no answer; the prover's share to the challenge's opener |
@@ -306,6 +317,7 @@ at most if the bank commits at its deadline.
 (`PP_WRITE_BANK_VECTORS`), every case in one of pp-ledger's shared formats made by pp-ledger's code: an account's key
 seed, Account ID and chain states (an account's, a hold's); legs and entries with their hashes (a transfer with a fee, a
 payout entry); each leg's leaf statement, signed by a receipt key; an authorization; leaf keys (an account's, a hold's,
-a wallet's) and the salt chain; an owned leaf with its credit list (a payment and a deposit); an empty tree and a padded
-one with each leaf's proof; a payment note, without and with its payer; a deposit reference; the credit and payout
+a wallet's, a receipt statement's) and the salt chain; an owned leaf with its credit list (a payment and a deposit); an
+empty tree, a padded one with each leaf's proof, and a padded one holding receipt statements' leaves beside the balance
+leaves, with each leaf's proof; a payment note, without and with its payer; a deposit reference; the credit and payout
 purposes; and inputs a reader refuses.
