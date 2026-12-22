@@ -43,8 +43,11 @@ paid) and PG047 (series, vault, bond; a payout waits for any timely challenge at
   note when it arrives, and the app forwards the deposit openings it makes; it challenges for them under the owner's
   standing consent, a delegation naming the series, its public key and an expiry, which the app renews while the
   customer uses it, so the watcher never holds the account's key (BA017). First as an add-on to the customer's own node
-  or a friend's. Without one, a customer who doesn't check in time is repaid only from the bond. A longer check window
-  stays a bank's own dial, trading withdrawal time for checking time.
+  or a friend's. Without one, a customer who doesn't check in time gets only its base leaf's share (PG044). A longer
+  check window stays a bank's own dial, trading withdrawal time for checking time.
+- **A withdrawal the bank won't apply** (BA016): an owner's own payout needs the debit applied, so a bank that keeps
+  committing and refuses one customer's `withdraw` holds that money until it closes or is slashed. A forced
+  withdrawal would be a new challenge kind in pp-ledger; not now, and designed with Ledger.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
   pricing's promise (P002) and its settlement field.
 

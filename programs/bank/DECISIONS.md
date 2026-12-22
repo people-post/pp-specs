@@ -377,12 +377,17 @@ receipt to the payee with every payment (it shows the payer's balance).
 only once it is final, listed by its number in the vault; until then `balance` shows it as pending, spendable nowhere.
 There is no daily withdrawal limit. This supersedes BA008 for the small bank (deposit accounts, unfinal money spent
 inside the bank, hot and cold accounts) and drops BA007's daily limit; the balance cap stays.  
-**Rationale:** A deposit's number is the vault's, and a rewind can give the number to another deposit, so crediting
-before finality would make the bank front the lost deposit and the one renumbered into its place, from its own leaf:
-more code and risk for an hour saved. Unfinal money in no leaf keeps every leaf backed by the vault. A daily limit
-can't hold: the owner can propose its own payout with its committed leaf, and BA015 lets withdrawals go on in every
-standing; the check window already paces every payout.  
-**Costs accepted:** a deposit is spendable only at the network's finality bound (about an hour on the network the first
-loop pays on); a customer can empty its account in one withdrawal.  
-**Alternatives rejected:** crediting a recent deposit at the bank's own risk (above); a daily limit the bank applies
-only to withdrawals it proposes (an owner goes around it, so it limits only the honest path).
+**Rationale:** A deposit's credit id is its number in the vault, and a rewind before finality can give that number to
+another deposit, so a deposit credited early and then lost leaves a credit the vault doesn't back, which the bank must
+front from its own leaf (the deposit renumbered into its place is backed by its own money). Crediting once final keeps
+every leaf backed by the vault, with no rewind path in the bank. pp-ledger already lets a holder credit early at its own
+risk, so crediting early later is a bank-side change with no ledger change. BA007's daily limit bounded what a
+custodial bank could lose and kept its hot account small; the vault removes both reasons. The cap still bounds an
+account, a refused withdrawal keeps a customer's money in against BA015 (every way out stays open), and it is one rule
+and one refusal fewer. BA007's third reason, everyday amounts and legal advice before mainnet, stays open with the
+cap.  
+**Costs accepted:** a deposit is spendable only at the network's finality bound: an hour at the least, a day on a
+default network; a customer can empty its account in one withdrawal.  
+**Alternatives rejected:** crediting a recent deposit at the bank's own risk, under a limit (more code and a rewind path
+for a faster first spend; it can be added later without the ledger); keeping a daily limit on withdrawals (its reasons
+went with the hot account).

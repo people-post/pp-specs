@@ -196,11 +196,13 @@ A bank's bond terms are:
 - **Nothing slashed goes back to the bank** (PG029): the bond's and the vault's `onEnd` is the recycle account, and
   what a slash can't pay its customers (no good commitment, rounding, unclaimed shares) is recycled.
 - **The client counts a bank as bonded and reserved** (BA010, BA016) only when these hold: the series, vault and bond
-  name each other and have the bank's account as owner; the bond is open, holds the keys that sign its receipts,
-  slashes all three faults and has no `payTo`. Otherwise it is a bank without a bond, trusted only by the person's
-  choice.
-- **`pp-bank` keeps every window's rent paid:** each commitment pays the series', vault's and bond's rent through the
-  next period's grace, the finality lag and the check window, as the series requires (PG046).
+  name each other and have the bank's account as owner; the bond is open, holds the keys that sign its receipts, slashes
+  all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead. Otherwise it is a
+  bank without a bond, trusted only by the person's choice.
+- **`pp-bank` keeps every window's rent paid, and a lead beyond it:** each commitment must pay the series', vault's
+  and bond's rent through the next period's grace, the finality lag and the check window (PG046); `pp-bank` keeps
+  each paid 30 days ahead, so an operator who disappears leaves its customers weeks to slash the missed bank, not two
+  days (DESIGN § 6.6).
 
 Series, vault and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that rotates
 a key creates a new series, vault and bond, makes a **final commitment** on the old series (PG025), and its customers
@@ -280,12 +282,13 @@ held in slots by the series, § 3):
 | A distribution's rent | enough for a 90-day claim window |
 | Deposit records, payouts kept | 16,384 and 4,096 (about 1.3 MB of the vault's storage, paid as rent) |
 | `timelyPeriods` | 16 (at least 9 with these terms: ⌊198 h / 24 h⌋ + 1) |
+| Rent lead | 30 days ahead for the series, vault and bond; a client counts a bank as reserved only at 14 or more |
 | Least deposit | the network's least |
 
 The challenge's minimum deposit and its answer window (72 hours) are the network's. With these, a bank that stops is
 slashable about 96 hours after its deadline (deadline + 72 h grace + a day's finality lag), and a withdrawal is paid
-once its period is committed and the check window has passed: 2 to 3 days after it is made, 3¼ at most if the bank
-commits at its deadline.
+once its period is committed and the check window has passed: with no challenge open, 2 to 3 days after it is made, 3¼
+at most if the bank commits at its deadline.
 
 ## 11. Vectors (to come with `contracts/bank`)
 

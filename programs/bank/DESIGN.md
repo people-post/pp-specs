@@ -157,7 +157,7 @@ account (which must exist). The bank lowers the leaf (`withdraw`) and proposes t
 statement; if it doesn't, the owner proposes it itself with its committed leaf. The vault pays the destination once the
 commitment covering the debit has stood the check window (§ 6.7): `payout_paid`, or `payout_refused` when the ledger
 refuses the payment, which stays owed until the owner points it elsewhere (`payout_redirected`). There is no daily
-withdrawal limit: the bank couldn't hold an owner to one, since the owner can propose its own payout (BA018).
+withdrawal limit: the cap bounds an account, and the vault removed the limit's reasons (BA018).
 
 ## 5. Holds, and paying for services
 
@@ -268,11 +268,17 @@ What a client does when a bank is late
 - **A payee refuses a late bank.** The payee's issuer check (§ 7) accepts a promise settled at a bank only while that
   bank's series is `current`, as it refuses a bank it doesn't trust.
 - **Late is shown apart from slashed.** Late says the bank may still catch up, and when its grace ends. Missed says it
-  failed and when its bond becomes payable (deadline + grace + the finality lag). Slashed says a distribution exists,
-  the customer's share in it, and until when it can be claimed. Closed says the bank is leaving, and until when the
-  customer can still challenge its last tree.
+  failed and when its bond becomes slashable (deadline + grace + the finality lag); the client then slashes it itself
+  (below). Slashed says a distribution exists, the customer's share in it, and until when it can be claimed. Closed says
+  the bank is leaving, and until when the customer can still challenge its last tree.
 - **The payout time is shown,** in each of these, as a time, not a rule: the earliest the bond could pay out if the bank
   doesn't recover.
+- **A missed bank is slashed by its customers.** Once the miss is final, the series, vault and bond have their rent
+  for at least a check window more (PG046), which `pp-bank` keeps weeks ahead (FORMATS § 7). The client slashes as soon
+  as it reads a slashable miss: the prover's share pays for the call, any one customer or watcher is enough, and anyone
+  may top up the rent meanwhile. If nobody slashes before the rent runs out, the vault ends into the recycle account
+  with its customers' money (pp-ledger PG047): the limit of a bank whose operator simply disappears and whose
+  customers all stay away.
 
 ### 6.7 The vault
 
@@ -334,6 +340,10 @@ the bank's side, and the names, bytes and limits are pp-ledger's
   distributions over it, never to the owner; only then can the bond be released (PG047). The bank's own money is a leaf
   like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
+- **What it can't force:** an owner's own payout covers a bank that applied a debit and kept back the payout or its
+  statement, not one that won't apply it. A bank that keeps committing and refuses one customer's `withdraw` holds that
+  money until it closes or is slashed: nothing on the ledger makes it apply an authorization. A forced withdrawal would
+  be a new challenge kind in pp-ledger ([CURRENT_STATE](CURRENT_STATE.md)).
 
 **No balance lowered without its owner**
 
