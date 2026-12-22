@@ -80,22 +80,14 @@ Phase 1 needs nothing that is not built, and does not wait for any other program
 Phase 1 is built (`pp-cpp-play` v0.1.0, 2026-12-22; a device's restart state follows as v0.2.0). Work on play goes
 on at a lower priority than the first loop and than the work on how the repos depend on each other.
 
-## Open before the format freezes
+## Decided, to build before the format freezes
 
-Found while building phase 1. Each is decided before `contracts/play` and its vectors exist; no product carries a
-match yet.
+Found while building phase 1 and decided in [DECISIONS.md](DECISIONS.md) (PL010–PL012, accepted 2026-12-22). Each
+is built in the kit before `contracts/play` and its vectors exist. No product carries a match yet.
 
-- **When a move is final (PL005).** A late second build can replace the log from a fork (the open point under
-  PL005). Two proposals, which fit together:
-  - *The secret of an exchange is derived, not drawn:* from a seed per person that the product hands in, the match,
-    the exchange and the seat. A person's devices then make the same commitment, so the fork a product would make
-    by itself in every chance exchange does not arise; any of the person's devices can reveal; and a device keeps no
-    secrets for a match. It replaces "a random source handed in" for exchanges.
-  - *A fork is settled by its branches, not by the next index alone:* the move whose branch has more changes of
-    seat stands, the lower hash on a tie. One player cannot add a change of seat alone, so a branch both players
-    played on cannot be replaced by one late move. Today's rule is its one-step case.
-- **Who can reveal.** Today only the device that committed can reveal, which narrows "any device of the person
-  may move" (PL005). The derived secret above removes the limit; without it, the limit becomes a decision line.
-- **Giving up with more than two seats.** What a seat's giving up does to the match is the rules' to say; when they
-  say nothing, the match ends, naming the seat that gave up and no winner. The sentence becomes a decision line; a
-  rules function for playing on is added when a game needs it.
+- **When a move is final.** A late second build can replace the log from a fork (the open point under PL005).
+  PL010 derives every secret from a seed the person holds, so a person's devices make one record where they made
+  two; PL011 settles the forks that remain by changes of seat along the branch.
+- **Who can reveal.** With PL010 any device of the person reveals a chance secret; a sealed choice is revealed by
+  the device that made it, the one stated exception.
+- **Giving up with more than two seats.** PL012: the rules' to say; the match ends when they say nothing.
