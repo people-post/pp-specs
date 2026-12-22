@@ -36,7 +36,7 @@ Every signed call's signature covers:
 
 | Call | Fields between `account` and `timestamp` |
 |---|---|
-| `open` | `LenBytes public_key` (typed: `u8 1 ‖` the raw ML-DSA-65 key) ‖ `Bytes32 state` ‖ `LenBytes provider_receipt` (empty when the bank's provider asks for none) |
+| `open` | `LenBytes public_key` (typed: `u8 1 ‖` the raw ML-DSA-65 key) ‖ `Bytes32 state` (FORMATS § 1) ‖ `LenBytes provider_receipt` (empty when the bank's provider asks for none) |
 | `balance` | none |
 | `statement` | `u64 after` (a journal `seq`; 0 from the start) ‖ `u32 limit` (1 to 100) |
 | `deposit_ref` | `Bytes32 ref_nonce` |
@@ -65,10 +65,12 @@ names the fee each call that lowers a leaf takes, 0 when it takes none.
 
 ### `open`
 
-Opens the caller's account: the bank keeps its key and starts its leaf in the current period under `state`, a 32-byte
-random value the account picks and keeps (FORMATS § 6: the chain of states). The account's later periods follow from
-it. Opening again with the same key and state answers as the first time; another state is refused (`key_reused`).
-Answer: `{ "account", "period" }`, the period its leaf starts in.
+Opens the caller's account: the bank keeps its key and starts its leaf in the current period under `state`, the
+account's state with `counter` 0 ([FORMATS § 1](FORMATS.md#1-conventions): derived from the identity seed, so a
+restored identity has it again). The account's later periods follow from it (FORMATS § 6). Answer: `{ "account",
+"period" }`, the period its leaf starts in. Opening again with the same key and state answers the same, which is how a
+restored app finds where its chain starts (its `move` entries, from `statement`, give the counter since); another state
+is refused (`key_reused`).
 
 ### `balance`, `statement`
 
@@ -99,24 +101,33 @@ the leaf's key in that period, its `prevDebited` the leaf's `debited` now, and i
 
 A bank refuses an authorization whose period, key or `prevDebited` isn't the leaf's now (`stale_debit`: sign again
 over the latest receipt), whose purpose isn't the call's opened, whose fee isn't `describe`'s, or whose signature
-doesn't verify (`bad_authorization`).
+doesn't verify (`bad_authorization`). The `stale_debit` refusal carries what to sign over: `{ "error", "period",
+"debited", "last_auth" }`, the bank's current period and the leaf's `debited` and `lastAuth` now.
 
-- **`hold`** opens the hold's leaf in the current period under `hold_state`, which the payer picks; `reference` (at
-  most 256 bytes) is the payer's. The hold is named by its entry's `seq` from then on (`hold` in `capture` and
-  `release`). `release` is the payer's release of what is left, signed now for later: an authorization lowering the
-  hold's leaf in the first period that starts after `expiry_slot` (its key from `hold_state`'s chain), `prevDebited`
-  0, `decrease` the hold's `credited`, crediting the payer that less `describe`'s `release` fee, with
-  `release_nonce`. A bank applies it at that period's
-  start if nothing was captured; once something was, the payer signs its own `release`. The payee learns
-  `hold_state` from its receipt.
+A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it already has (`state_reused`).
+
+- **`hold`** opens the hold's leaf in the current period under `hold_state`, the payer's hold state for this call's
+  `key` (FORMATS § 1); `reference` (at most 256 bytes) is the payer's. The hold is named by its entry's `seq` from then
+  on (`hold` in `capture` and `release`). The payee learns `hold_state` from its receipt.
+- **The release signed ahead.** `release` is the payer's release of what is left, signed now for later: an
+  authorization lowering the hold's leaf in the first period that starts after `expiry_slot` (its key from
+  `hold_state`'s chain), `prevDebited` 0, `decrease` the hold's `credited`, crediting the payer that less the `release`
+  fee, with `release_nonce`. The fee is the one `describe` states when the hold is placed, and the bank honours it for
+  this release whatever `describe` says later. A capture stays possible after `expiry_slot` until a release is applied
+  (the ledger's rule for a hold's leaf), so the bank applies this release before any other entry on that leaf in that
+  period, if nothing was captured. Not applied in that period, it is dead, and the payer signs its own `release`; so
+  does a payer once something was captured.
 - **`capture`** pays the payee from the hold; **`release`** gives back what is left. Both name the hold's `seq`; a hold
   that is empty or that the bank no longer has is refused (`hold_gone`).
 - **`refund`** names the `seq` of the original movement to the caller; the refunds of one original together never pass
-  what it credited the caller.
+  what it credited the caller. Its purpose credits the original's payer, whose Account ID the refunder has from the
+  payer's payment note (`payer`, FORMATS § 2): the payer says where its refund goes. The bank refuses a refund whose
+  purpose names any other account (`bad_authorization`).
 - **`withdraw`** lowers the caller's leaf by the payout's `amount` and the fee; the bank proposes the payout to the
   vault with the debit's statement (DESIGN § 4.2). A payout the ledger refused stays owed until its owner points it
   elsewhere, on the ledger at the vault (`redirect`), not through the bank.
-- **`move`** moves the whole leaf to a fresh one under `new_state`, after a dispute showed its state (FORMATS § 6).
+- **`move`** moves the whole leaf to a fresh one under `new_state`, the account's state with the next `counter`, after a
+  dispute showed its state (FORMATS § 6).
   `credited` is the leaf's amount less the fee.
 
 **The answer** to each is the caller's **receipt**: `{ "entry": body, "legs": [{ "index", "leg", "statement" }, …],
@@ -169,8 +180,9 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 | `unknown_account` | 404 | No account with this id here: `open` first |
 | `insufficient` | 409 | Available too small |
 | `over_cap` | 409 | The balance would pass the account's cap |
-| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now: sign again over the latest receipt |
-| `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's |
+| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now: sign again over the answer's `period`, `debited` and `last_auth` |
+| `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's: fetch `describe` once and sign again |
+| `state_reused` | 409 | (`open`, `hold`, `move`) The state gives a leaf key the bank already has |
 | `hold_gone` | 410 | The hold is empty, released or unknown |
 | `key_reused` | 409 | The idempotency key was used with other fields |
 | `frozen` | 403 | The account is frozen (full profile) |
@@ -186,7 +198,9 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 
 ## Vector cases
 
-[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json) freezes the bytes of FORMATS: an account's key seed and
-Account ID, journal legs and entries, receipts, leaf keys, the salt chain, an owned leaf with its credit list, a
-period's tree with its proofs, a payment note, a deposit reference, the purposes the calls carry, and refused inputs.
+[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json) freezes the bytes of FORMATS: an account's key seed,
+Account ID and chain states, journal legs and entries, receipts, leaf keys, the salt chain, an owned leaf with its
+credit list, a period's tree with its proofs, payment notes, a deposit reference, the purposes the calls carry, and
+refused inputs. The cases over pp-ledger's shared formats rest on their freeze from lib-v5.0.0 (pp-ledger WIRE_SCHEMA §
+Shared formats, people-post/pp-ledger#242); none is over a program's terms, call arguments or storage.
 The calls' signed bytes join it when the engine signs and checks them (phase 2), with each refusal above.

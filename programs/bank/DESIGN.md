@@ -91,11 +91,8 @@ A small bank's operator does the operator's part from the command line (§ 8), n
 
 ### 2.5 Refusals
 
-One list for both profiles, each with its own code: `wrong_audience`, `stale_timestamp`, `bad_signature`,
-`not_registered`, `unknown_account`, `insufficient` (available too small), `over_cap` (the balance would pass the
-account's cap), `stale_debit` (the authorization's `prevDebited` isn't the leaf's: sign again over the receipt),
-`bad_authorization`, `hold_gone`, `key_reused`, `frozen`, `unsupported` (not in this bank's profile), `busy` (try
-later, as the relay's).
+One list for both profiles, each refusal a status and its own code: [contracts/bank CALLS §
+Refusals](../../contracts/bank/CALLS.md#refusals).
 
 ## 3. The money model
 

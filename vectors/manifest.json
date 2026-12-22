@@ -18,7 +18,7 @@
     },
     {
       "file": "bank_vectors.json",
-      "sha256": "68125a57dfae45d573123f6730b1f8440bfcdd9802c98a760a13911d0f30ec13"
+      "sha256": "f38822f6f16efaa3ae9eb4f3ae7e01d7eb20ef1ef19f79abc02f30f0cf819f08"
     },
     {
       "file": "broadcast_join_ticket_vectors.json",

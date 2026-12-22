@@ -30,6 +30,11 @@ copied. The calls that carry them are [CALLS.md](CALLS.md); the vectors are
     ML-DSA-65's key generation from `H("pp-bank/account-seed/v1" ‖ Bytes32 identitySeed ‖ u64 series)`, so a restored
     identity finds it again and the identity key never reaches the ledger. In the full profile, a wallet's id the bank
     names, `wallet:` and 1 to 120 printable ASCII characters (`0x21`–`0x7E`). Never a ledger account number.
+  - **Its leaves' chain states** (§ 6) are derived the same way, so a restored identity rebuilds every leaf key it
+    owns: the account's leaf starts from `H("pp-bank/account-state/v1" ‖ Bytes32 identitySeed ‖ u64 series ‖ u64
+    counter)`, `counter` 0 at `open` and one more at each `move`; a hold's from the payer's
+    `H("pp-bank/hold-state/v1" ‖ Bytes32 identitySeed ‖ u64 series ‖ LenUtf8 key)`, `key` the hold's idempotency
+    key, which its entry carries (§ 4). A hold's state is never the account's own: the payee learns it.
   - **A bank on the ledger** is the ordinary ledger account that owns its series and its bond (§ 7).
 
 ## 2. Names (BA002)
@@ -48,11 +53,12 @@ copied. The calls that carry them are [CALLS.md](CALLS.md); the vectors are
   purpose** naming the payee's raw Account ID, or a hold's payer, payee and expiry, with `credited` and a nonce the app
   picks; or for `withdraw` the **payout purpose** naming the vault, the amount and the destination. `decrease` less
   `credited` (or less the payout's amount) is the bank's fee, which `describe` states.
-- **`deposit_ref`** answers a `refNonce` (32 random bytes, one per call); the deposit's reference is
+- **`deposit_ref`** takes a `refNonce` the caller picks (32 random bytes, one per call); the deposit's reference is
   `H("pp-ledger/deposit-ref/v1" ‖ Bytes32 rawAccountId ‖ Bytes32 refNonce)`.
 - **A payment note** (BA017), which the payer's app sends the payee, not signed: `{ "series", "auth_id", "credited",
   "nonce" }`, the series account number and the authorization's id (base64url), the amount the payee gains, and the
-  nonce (base64url). The payee's app finds `0x01 ‖ auth_id` with that amount in its leaf's credit list (§ 6).
+  nonce (base64url); and, when the payer says, `"payer"`, its Account ID, where a refund goes (CALLS `refund`). The
+  payee's app finds `0x01 ‖ auth_id` with that amount in its leaf's credit list (§ 6).
 
 ## 3. Periods (BA006)
 
@@ -125,8 +131,8 @@ contentHash = H("pp-ledger/leaf-statement/v1" ‖ LenBytes leaf_key ‖ u64 amou
   this much in all, and applied this authorization last, after this entry".
 - **A debit's statement names its authorization** (`last_auth`, pp-ledger PG040): it is the proof the vault takes to
   pay a withdrawal, and a `credited` challenge's proof the debit was applied.
-- **A new leaf's receipt carries its chain state:** `open` gives the account's leaf its state; `hold` gives the hold's
-  leaf its state, in both the payer's and the payee's receipts (§ 6).
+- **A hold's payee's receipt carries the hold's chain state,** which the payer picked (§ 1): the payee owns the hold's
+  leaf too (§ 6). An account's own state is never sent: the account derives it.
 - **The customer checks** the signature; that each of its legs hashes to the body's `leg_hash` at index `i`; that
   `entry_hash` is the body's hash; and that `contentHash` rebuilds from its leaf key and its leg. For a debit it signed,
   `last_auth` is that authorization's id and `debited_after` its `prevDebited + decrease`.
@@ -149,12 +155,13 @@ end, a zero one too, at most 30 levels deep (PG042):
   hold's funding, a capture, a release, a refund, a `settle`, a move, or the fee a debit pays the bank's own leaf;
   `0x02 ‖ H("pp-ledger/deposit-id/v1" ‖ u64 vault ‖ u64 number)` for a deposit. `0x80`–`0xFF` are unused by a small
   bank. `creditedBefore` is the leaf's `amount + debited` before them.
-- **Salts come from a chain of states** (PG036, PG041): `open` gives the account's leaf a 32-byte random state for the
-  period it opens in, `hold` the hold's leaf one; the state in period *p* + 1 is `H("pp-ledger/salt-state/v1" ‖
-  state_p)`, and the leaf's salt in *p* is `H("pp-ledger/salt/v1" ‖ state_p)`. Only the leaf's owners hold the state,
-  so its leaves don't link across periods and no one else can find them. After a dispute that showed a state, the
-  account's next signed entry is a `move` to a leaf under a fresh one. A wallet's leaf keeps the bank's own per-period
-  salt, `H("pp-bank/salt/v1" ‖ seed ‖ u64 p)`, as no one challenges it on the ledger.
+- **Salts come from a chain of states** (PG036, PG041): the account names its leaf's state in `open`, for the period it
+  opens in, and a fresh one in `move`; the payer names a hold's in `hold`; each derived (§ 1). The state in period
+  *p* + 1 is `H("pp-ledger/salt-state/v1" ‖ state_p)`, and the leaf's salt in *p* is `H("pp-ledger/salt/v1" ‖
+  state_p)`. Only the leaf's owners hold the state, so its leaves don't link across periods and no one else can find
+  them. After a dispute that showed a state, the account's next signed entry is a `move` to a leaf under a fresh one. A
+  wallet's leaf keeps the bank's own per-period salt, `H("pp-bank/salt/v1" ‖ seed ‖ u64 p)`, as no one challenges it on
+  the ledger.
 - **The total** is the sum of the leaves: what the bank owes its customers.
 - **The commitment** (the series' `commit`) is the tree's root, total and depth (`u8`), the last statement `sequence`
   it covers, `final`, and `deposits`: how many of the vault's deposits it has credited, at least every one final
@@ -296,7 +303,8 @@ at most if the bank commits at its deadline.
 
 [`vectors/bank_vectors.json`](../../vectors/bank_vectors.json), written by pp-bank's contract tests
 (`PP_WRITE_BANK_VECTORS`), every case in one of pp-ledger's shared formats made by pp-ledger's code: an account's key
-seed and Account ID; legs and entries with their hashes (a transfer with a fee, a payout entry); each leg's leaf
-statement, signed by a receipt key; an authorization; leaf keys (an account's, a hold's, a wallet's) and the salt chain;
-an owned leaf with its credit list (a payment and a deposit); an empty tree and a padded one with each leaf's proof; a
-payment note; a deposit reference; the credit and payout purposes; and inputs a reader refuses.
+seed, Account ID and chain states (an account's, a hold's); legs and entries with their hashes (a transfer with a fee, a
+payout entry); each leg's leaf statement, signed by a receipt key; an authorization; leaf keys (an account's, a hold's,
+a wallet's) and the salt chain; an owned leaf with its credit list (a payment and a deposit); an empty tree and a padded
+one with each leaf's proof; a payment note, without and with its payer; a deposit reference; the credit and payout
+purposes; and inputs a reader refuses.
