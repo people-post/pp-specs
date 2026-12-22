@@ -220,9 +220,10 @@ the rules still accept it there, as before. The rule depends only on the moves h
 - **A branch both players played on cannot be replaced by one late move.** A seat cannot add a change of seat
   alone: its own moves, a draw offer included, add none.
 - **The window that stays, said plainly.** Call the seat that made two moves at an index the forking seat. Until
-  it moves again, the other seat decides between the two: it may pick either, the one with the higher hash
-  included, by building only on it. The window is one step long, it closes with the forking seat's next move, and
-  what is decided between are two moves the forking seat made itself. Once it is closed, neither seat goes back
+  it answers on the branch the other seat built on, the other seat decides between the two: it may pick either,
+  the one with the higher hash included, by building only on it. The window is one step long, it closes with that
+  answer, and what is decided between are two moves the forking seat made itself. A move the forking seat makes
+  after its own move (an offer, giving up) is no answer: it adds no change of seat. Once it is closed, neither seat goes back
   alone. The other seat cannot switch to the move it did not build on: a branch both seats went on outweighs any
   move it adds alone to the other. The forking seat cannot switch between its two moves: it cannot add a change of
   seat to a branch the other seat did not build on. If the other seat built on both, its two moves are a fork of
