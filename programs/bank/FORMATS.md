@@ -1,9 +1,9 @@
 # Bank — formats
 
 **Status:** Accepted (Hongwei, 2026-12-13) for BA002's names, BA006's period and BA012; reworked for BA016–BA018 on
-pp-ledger's programs as built (PG018–PG047), proposed. On the ledger a bank uses only pp-ledger's generic programs
-(series, vault, bond, challenge, distribution) and its shared formats (signed statements, owned leaves, the sum tree,
-the owner's authorization); nothing on the ledger is the bank's own. Their bytes are pp-ledger's
+pp-ledger's programs as built (PG018–PG048), accepted (Hongwei, 2026-12-21). On the ledger a bank uses only pp-ledger's
+generic programs (series, vault, bond, challenge, distribution) and its shared formats (signed statements, owned leaves,
+the sum tree, the owner's authorization); nothing on the ledger is the bank's own. Their bytes are pp-ledger's
 [WIRE_SCHEMA](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md) and are named here, not
 copied. It becomes `contracts/bank` with vectors.
 

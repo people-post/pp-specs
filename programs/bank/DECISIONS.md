@@ -372,7 +372,7 @@ receipt to the payee with every payment (it shows the payer's balance).
 ## BA018 — Deposits are credited once final, and withdrawals have no daily limit
 
 **Date:** 2026-12-21  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-21)  
 **Decision:** With the vault (BA016) and credit lists (BA017), a small bank credits a deposit to the account's leaf
 only once it is final, listed by its number in the vault; until then `balance` shows it as pending, spendable nowhere.
 There is no daily withdrawal limit. This supersedes BA008 for the small bank (deposit accounts, unfinal money spent
