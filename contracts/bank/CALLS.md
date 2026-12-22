@@ -107,13 +107,21 @@ the leaf's key in that period, its `prevDebited` the leaf's `debited` now, and i
 A bank refuses an authorization whose period, key or `prevDebited` isn't the leaf's now (`stale_debit`: sign again
 over the latest receipt), whose purpose isn't the call's opened, whose fee isn't `describe`'s, or whose signature
 doesn't verify (`bad_authorization`). The `stale_debit` refusal carries what to sign over: `{ "error", "period",
-"debited", "last_auth" }`, the bank's current period and the leaf's `debited` and `lastAuth` now.
+"amount", "debited", "last_auth" }`, the bank's current period and the leaf's amount, `debited` and `lastAuth` now
+(the caller's own leaf, or the hold's it lowers).
 
 A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it already has (`state_reused`).
 
+The amounts: `credited` (or `withdraw`'s `amount`) is at least 1, except a `move`'s, which may be 0; it and the fee
+together stay within a `u64`; otherwise `invalid_request`. A `transfer` or `hold` whose payee has no account at this
+bank is refused `unknown_payee`, and one whose payee is the caller `invalid_request` (a `move` is the way to one's own
+fresh leaf). Money coming back to its payer (a `release`, a `refund`, the release signed ahead) is never refused for
+the cap, so an account passes its cap by at most what comes back to it.
+
 - **`hold`** opens the hold's leaf in the current period under `hold_state`, the payer's hold state for this call's
-  `key` (FORMATS § 1); `reference` (at most 256 bytes) is the payer's. The hold is named by its entry's `seq` from then
-  on (`hold` in `capture` and `release`). The payee learns `hold_state` from its receipt.
+  `key` (FORMATS § 1); `reference` (at most 256 bytes) is the payer's. An `expiry_slot` before the current period's
+  start is refused (`invalid_request`): the release signed ahead is for a period still to come. The hold is named by
+  its entry's `seq` from then on (`hold` in `capture` and `release`). The payee learns `hold_state` from its receipt.
 - **The release signed ahead.** `release` is the payer's release of what is left, signed now for later: an
   authorization lowering the hold's leaf in the first period that starts after `expiry_slot` (its key from
   `hold_state`'s chain), `prevDebited` 0, `decrease` the hold's `credited`, crediting the payer that less the `release`
@@ -124,8 +132,9 @@ A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it a
   does a payer once something was captured.
 - **`capture`** pays the payee from the hold; **`release`** gives back what is left. Both name the hold's `seq`; a hold
   that is empty or that the bank no longer has is refused (`hold_gone`).
-- **`refund`** names the `seq` of the original movement to the caller; the refunds of one original together never pass
-  what it credited the caller. Its purpose credits the original's payer, whose Account ID the refunder has from the
+- **`refund`** names the `seq` of the original movement to the caller (a `transfer` or a `capture`); the refunds of one
+  original together never pass what it credited the caller. Another `original`, or a refund past that, is refused
+  (`invalid_request`). Its purpose credits the original's payer, whose Account ID the refunder has from the
   payer's payment note (`payer`, FORMATS § 2): the payer says where its refund goes. The bank refuses a refund whose
   purpose names any other account (`bad_authorization`).
 - **`withdraw`** lowers the caller's leaf by the payout's `amount` and the fee; the bank proposes the payout to the
@@ -133,7 +142,8 @@ A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it a
   elsewhere, on the ledger at the vault (`redirect`), not through the bank.
 - **`move`** moves the whole leaf to a fresh one under `new_state`, the account's state with the next `counter`, after a
   dispute showed its state (FORMATS § 6).
-  `credited` is the leaf's amount less the fee.
+  `credited` is the leaf's amount less the fee; a credit that arrived since it was signed makes it stale
+  (`stale_debit`, whose `amount` is the one to sign over).
 
 **The answer** to each is the caller's **receipt**: `{ "entry": body, "legs": [{ "index", "leg", "statement" }, …],
 … }`, the entry's body ([FORMATS § 4](FORMATS.md#4-the-journal-entry-ba005)), each of the caller's legs, and its
@@ -186,9 +196,10 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 | `invalid_request` | 400 | A field missing, of the wrong form or out of its range: a client bug, not retried |
 | `not_registered` | 403 | (`open`) The bank's provider asks for a registration receipt |
 | `unknown_account` | 404 | No account with this id here: `open` first |
+| `unknown_payee` | 404 | (`transfer`, `hold`) The payee has no account at this bank: check the bank its payment details name |
 | `insufficient` | 409 | Available too small |
 | `over_cap` | 409 | The balance would pass the account's cap |
-| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now: sign again over the answer's `period`, `debited` and `last_auth` |
+| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now (or a `move`'s amount): sign again over the answer's `period`, `amount`, `debited` and `last_auth` |
 | `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's: fetch `describe` once and sign again |
 | `state_reused` | 409 | (`open`, `hold`, `move`) The state gives a leaf key the bank already has |
 | `hold_gone` | 410 | The hold is empty, released or unknown |
