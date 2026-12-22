@@ -141,9 +141,10 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 | `reference` | yes | The quote's `reference` |
 | `expires_at` | yes | The quote's `expires_at` |
 
-**Its length.** The whole text, prefix included, is at most 2,953 bytes: the most a QR code holds (version 40, byte
-mode, error correction level L). A writer never writes a longer one. A reader refuses a longer one as malformed,
-before it decodes it.
+**Its length.** The JSON is at most 1536 bytes before base64url, the bound of a relay link
+([LINK.md § Writing it](LINK.md#writing-it)) and of a card, so the text fits a QR code a phone reads easily. A writer
+never writes a longer one. A reader refuses a longer one as malformed, and it can do so before it decodes: 1536 bytes
+make at most 2048 characters after the prefix.
 
 Unknown keys are ignored. The request's `amount` is the quote's `amount` less its `received` and less its `seen`: the
 app makes no request once those two together have reached `amount`, so a person who has paid is not asked again

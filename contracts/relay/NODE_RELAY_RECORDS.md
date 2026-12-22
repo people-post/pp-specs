@@ -199,9 +199,10 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   `invalid_request`.
 - **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
   `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client takes the first offer for each
-  `who` and checks it (the relay's id, its owner as provider, the signature); one that fails is ignored: that `who`
-  reads as no offer, not as an error. A further offer for a `who` already seen is ignored without being checked, so a
-  list longer than this contract allows costs a client no more than one check per `who`.
+  `who` it knows and checks it (the relay's id, its owner as provider, the signature); one that fails is ignored: that
+  `who` reads as no offer, not as an error, whatever follows it in the list. An offer whose `who` is not a known name,
+  and a further offer for a `who` already seen, are dropped before any signature is checked. So a client makes at most
+  one signature check per known `who`, two today, however long the list is.
 
 ### What the relay says of itself
 
