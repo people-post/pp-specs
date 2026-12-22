@@ -202,7 +202,9 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   `who` it knows and checks it (the relay's id, its owner as provider, the signature); one that fails is ignored: that
   `who` reads as no offer, not as an error, whatever follows it in the list. An offer whose `who` is not a known name,
   and a further offer for a `who` already seen, are dropped before any signature is checked. So a client makes at most
-  one signature check per known `who`, two today, however long the list is.
+  one signature check per known `who`, two today, however long the list is. The vectors' `offers.answers` hold an
+  answer with one offer per `who`, a further offer for a `who` already seen, a first offer that fails, an unknown
+  `who`, and a failing offer beside another `who`, each with the positions a client takes.
 
 ### What the relay says of itself
 
