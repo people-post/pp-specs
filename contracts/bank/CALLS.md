@@ -64,10 +64,12 @@ account's key for this bank.
 
 What a client needs before its first call; cacheable. `{ "profile": "small", "token": "pp_credit", "network",
 "audience", "series", "vault", "bond", "receipt_keys": [typed keys], "period_s", "deadline_s", "grace_s", "cap",
-"fees": { "<call>": minor units, … }, "least_deposit", "provider" }`. `series`, `vault` and `bond` are ledger account
-numbers (the client checks them as [FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `cap`
-is what an account's deposits may bring its balance to (a deposit past it is credited up to it, the rest returned);
-`fees` names the fee each call that lowers a leaf takes, 0 when it takes none.
+"fees": { "<call>": minor units, … }, "least_deposit", "open_refs", "provider" }`. `series`, `vault` and `bond` are
+ledger account numbers (the client checks them as
+[FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `cap` is what an account's deposits may bring
+its balance to (a deposit past it is credited up to it, the rest returned);
+`fees` names the fee each call that lowers a leaf takes, 0 when it takes none; `open_refs` is how many deposit
+references an account may hold open and unused (`deposit_ref`).
 
 ### `open`
 
@@ -86,8 +88,19 @@ caller's own entries after `after`, at most `limit`, each as its receipt (below)
 
 ### `deposit_ref`
 
-Answers `{ "vault", "reference" }`: the reference is `H("pp-ledger/deposit-ref/v1" ‖ raw Account ID ‖ ref_nonce)`
-(FORMATS § 2). Anyone pays it into the vault; the bank credits it once final (BA018).
+Answers `{ "vault", "reference", "ref_nonce" }`: the reference is `H("pp-ledger/deposit-ref/v1" ‖ raw Account ID ‖
+ref_nonce)` (FORMATS § 2), and `ref_nonce` the nonce it opens with. Anyone pays it into the vault; the bank credits it
+once final (BA018). The bank keeps each reference it hands out with its account, since only the account can open it:
+
+- A `ref_nonce` this account was handed before answers the same reference again, and the bank writes nothing.
+- A new one is kept, and answered, while the account holds fewer open references than `describe`'s `open_refs`; a
+  reference is open until a deposit is credited under it.
+- At `open_refs`, the answer is the account's oldest open reference with its own nonce, and the new nonce is dropped.
+- The client keeps the nonce the answer carries, never the one it sent.
+
+A deposit under a reference already used is credited like the first. A restored identity's references are the
+watcher's open point ([programs/bank CURRENT_STATE](../../programs/bank/CURRENT_STATE.md)): this answer does not
+close it.
 
 ### Calls that lower a leaf
 
