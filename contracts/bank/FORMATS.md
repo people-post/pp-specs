@@ -154,11 +154,13 @@ end, a zero one too, and a leaf for each receipt statement of the period (PG019)
 | A receipt statement's | `0x01 ‖ H("pp-ledger/statement-leaf/v1" ‖ LenUtf8 "pp-bank:balance" ‖ u64 sequence)`, the ledger's statement key | the statement's `contentHash` (§ 5) | none (0) |
 
 - **Statement leaves are the period's own:** one for each `pp-bank:balance` statement whose `sequence` (`seq · 16 +
-  i`, § 5) is past the commitment before's `lastSequence` and at most this one's, the period the ledger finds for it;
-  never carried forward. They hold nothing, so the total is the balance leaves' alone, and no claim takes one (only a
-  claimable leaf or a hold's is claimed). They are what an `included` challenge is answered by (§ 8): the statement's
-  leaf and its path to the period's root. A period's tree so holds its open leaves and its legs (two or three an
-  entry for most, 16 at most); at 30 levels that is about a billion between them.
+  i`, § 5) is past the commitment before's `lastSequence` (from the first statement, for the first period) and at most
+  this one's, the period the ledger finds for it; never carried forward. A statement past a final commitment's
+  `lastSequence` has no leaf and counts in the final period (§ 7), so the bank signs none after its final commitment.
+  They hold nothing, so the total is the balance leaves' alone, and no claim takes one (only a claimable leaf or a
+  hold's is claimed). They are what an `included` challenge is answered by (§ 8): the statement's leaf and its path to
+  the period's root. A period's tree so holds its open leaves and its legs (two or three an entry for most, 16 at
+  most); at 30 levels that is about a billion between them.
 
 - **An owned leaf's `contentHash`** is pp-ledger's (WIRE_SCHEMA § Owned leaves):
   `H("pp-ledger/owned-leaf/v1" ‖ u64 debited ‖ Bytes32 lastAuth ‖ u64 creditedBefore ‖ Bytes32 creditsRoot ‖
@@ -317,7 +319,6 @@ at most if the bank commits at its deadline.
 (`PP_WRITE_BANK_VECTORS`), every case in one of pp-ledger's shared formats made by pp-ledger's code: an account's key
 seed, Account ID and chain states (an account's, a hold's); legs and entries with their hashes (a transfer with a fee, a
 payout entry); each leg's leaf statement, signed by a receipt key; an authorization; leaf keys (an account's, a hold's,
-a wallet's, a receipt statement's) and the salt chain; an owned leaf with its credit list (a payment and a deposit); an
-empty tree, a padded one with each leaf's proof, and a padded one holding receipt statements' leaves beside the balance
-leaves, with each leaf's proof; a payment note, without and with its payer; a deposit reference; the credit and payout
+a wallet's) and the salt chain; an owned leaf with its credit list (a payment and a deposit); an empty tree and a padded
+one with each leaf's proof; a payment note, without and with its payer; a deposit reference; the credit and payout
 purposes; and inputs a reader refuses.
