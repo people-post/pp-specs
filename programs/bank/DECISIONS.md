@@ -408,10 +408,11 @@ ahead) credits its payer the same way, so a balance passes the cap by what is pa
 **Rationale:** The cap is public (`describe`) and a refusal is free to ask for, so a payer whose `transfer` is refused
 `over_cap` learns that the payee's balance is within the amount of the cap, and trying amounts finds it: against DESIGN
 § 3.3, where neither side of a payment learns the other's balance. And a payee many people pay, a node selling a
-service say, becomes unpayable once its balance reaches the cap, until it withdraws. A deposit is the account's own
-choice to load money, and the only way money enters the bank, so capping it keeps the bank's custody per account
-bounded by what each customer chose to put in.  
-**Costs accepted:** the cap no longer bounds a balance. A busy payee can hold more than the cap until it withdraws.
+service say, becomes unpayable once its balance reaches the cap, until it withdraws. What the cap still bounds is
+what one account loads from the ledger, the only way money enters the bank.  
+**Costs accepted:** the cap no longer bounds a balance: it is a limit on loading, not on holding. Money deposited
+under one account and transferred to another passes the cap, and a busy payee can hold more than it until it
+withdraws.
 If the legal advice before mainnet (BA007's third reason, kept open by BA018) needs a bound on a balance, the fallback
 is the cap on payments in with the probe blunted, decided with that advice in hand.  
 **Alternatives rejected:** keeping the cap on payments in and blunting the probe (a coarse refusal, a delay or a
