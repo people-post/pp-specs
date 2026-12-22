@@ -71,9 +71,11 @@ bytes are a contract with frozen vectors (phase 2).
 - **A move is checked three ways:** it attaches to the log, its seat is the person the carrier says sent it, and the
   rules say that seat may move and accept the move. A move that fails is not part of the log and nothing may build
   on it; the kit reports it.
-- **Two valid moves at one index** (a person moved on two devices) are settled without anyone choosing: the one
-  another player has already built on stands; otherwise, or when both were built on, the one with the lower hash
-  does. A device that held the other one steps back to it.
+- **Two valid moves at one index** (a person moved on two devices, or two seats moved at once where the rules let
+  several move) are settled without anyone choosing: the one that a valid move of another player has already built
+  on stands; otherwise, or when both were built on, the one with the lower hash does. A device that held the other
+  one steps back to it, and sends its own move again at the next index if the rules still accept it there: the
+  usual path when several seats move at once.
 - **Out of step.** A move whose state hash differs from the receiver's own is reported as the players being out of
   step, not as a bad move: the rules computed differently on two machines, which is a fault to find, not a move to
   refuse.
