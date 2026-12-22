@@ -291,10 +291,15 @@ names; the next step begins only after it. Its position is its moves applied in 
   seat's late move does not bring the match back, and a step built on stands over an ending, so an ending ends the
   match where it stands and rewinds nothing. Built on here means by a move of a seat the ending does not wait for, as
   only another seat's move counts in PL011: a missing seat that completes the step late and then makes the next turn
-  alone (Echo's next setter) does not bring the match back by itself. One seat alone never ends a match this way, so a
-  match of two ends as it does now (giving up, a draw agreed). There is no clock: when the others end is theirs, and
-  an app may nudge them. What an ending scores is the rules' (PL012's function), chosen so that no seat gains by
-  ending: Echo keeps the rounds already scored.
+  alone (Echo's next setter) does not bring the match back by itself. At an index with a complete ending this rule
+  stands in PL011's place: end moves are not weighed and add no changes of seat; PL011 still weighs the steps at that
+  index against each other. When the missing seat's move crosses an ending, the seats that ended may still play on
+  from it, knowing that move: the missing seat cannot bring the match back alone, and no ending stands below steps the
+  match was played on. The rules score a round that came back on the same terms as any other, so playing on gains
+  nothing an ending did not already allow. One seat alone never ends a match this way, so a match of two ends as it
+  does now (giving up, a draw agreed). There is no clock: when the others end is theirs, and an app may nudge them.
+  What an ending scores is the rules' (PL012's function), chosen so that no seat gains by ending: Echo keeps the
+  rounds already scored.
 - **Giving up while a step is open** is a step of one at that index; it stands over the incomplete step (PL011), and
   what follows is PL012's: the match ends, or the rules go on without the seat and the step starts again after the
   give-up, its moves made again.
@@ -310,7 +315,8 @@ two steps of two moves each, with fewer records and no crossing; no vectors are 
 of the moves held). Ten full steps, then two seats fork at step 3 keeping the third seat's move: their branch cannot
 pass one step and the log stands. Two seats end a match at step 3 under seven built steps: nothing changes. They end
 it at the top step, then the third seat's move arrives: the ending stands, also when that seat then makes the next
-turn alone; it gives way only when one of the two builds on that turn. One seat alone ends: nothing changes.  
+turn alone; it gives way only when one of the two builds on that turn, which is theirs to choose once they know the
+late move. One seat alone ends: nothing changes.  
 **Rationale:** the games chosen (PL015) are rounds of answers given at the same moment, not turns in a ring. Reading
 such a round as one step takes away the forks that crossing makes, instead of a rule for how three or more seats
 order themselves. What is left is the fork PL011 already settles, so no rule for more seats is added. A seat that
@@ -341,9 +347,10 @@ contract.
     scored.
 
   The picker becomes the next round's setter. Giving up ends the match as an ending does: the rounds already scored
-  stand, so a seat left alone when the others are gone loses nothing by closing it. What it needs from the kit: more
-  than two seats (PL014), a move that carries open text and a commitment at once, and one sealed number per seat. It
-  needs no chance in play and no matching of text.
+  stand, so a seat left alone when the others are gone loses nothing by closing it. With three seats and both guessers
+  missing, the picker alone cannot end the match (an ending needs two); giving up is its way out, at no cost. What it
+  needs from the kit: more than two seats (PL014), a move that carries open text and a commitment at once, and one
+  sealed number per seat. It needs no chance in play and no matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
