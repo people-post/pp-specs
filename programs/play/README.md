@@ -91,3 +91,48 @@ is built in the kit before `contracts/play` and its vectors exist. No product ca
 - **Who can reveal.** With PL010 any device of the person reveals a chance secret; a sealed choice is revealed by
   the device that made it, the one stated exception.
 - **Giving up with more than two seats.** PL012: the rules' to say; the match ends when they say nothing.
+
+## Open before the format freezes
+
+Found while building PL010–PL012 (2026-12-22); not decided. No game in the kit is exposed: four in a row has no
+chance after the start, and the start is not open to it (a person's devices make one acceptance). All of it needs
+the other person on two devices at once, each holding a different one of a seat's two moves first; with one device
+on the other side none of it can happen (once it answered one move that branch has a change of seat, a second move
+has none, and the device writes down what it made before the carrier gets it, so a restart does not make it a
+second device).
+
+**Chance, when the other person's devices answer by themselves.** PL011's window, the other way round, lets a seat
+that made two moves decide between them once the other seat built on both. For open moves that takes a person
+moving on two devices at once. In a chance exchange a product's devices commit and reveal by themselves, so a seat
+can have both of its moves answered without the person doing anything. Three cases, by what the seat gains:
+
+- **A second commitment, the seat committing first.** A secret is revealed as soon as all have committed, in no
+  fixed order, and with PL010's inputs a seat's secret is the same on every branch that forks inside the exchange.
+  The seat commits, one device of the other person answers and reveals; the seat now knows that secret, picks a
+  second commitment at the same index whose outcome with it is the one it wants, and gets a second device to
+  answer it. Its own reveal there is a second change of seat, so that branch stands: it sets the outcome.
+- **A second commitment, the seat committing second.** The other person's commitment comes before the fork and
+  binds its secret, so no choice of inputs makes that secret differ between the seat's two commitments. The seat
+  learns it from one device's reveal and sets the outcome the same way.
+- **Two open moves before a chance turn.** Each of the other person's devices answers the exchange on the branch
+  it holds; the secrets differ by branch (PL010), so the seat cannot set an outcome, but it sees one on each branch
+  and reveals on the one it likes: a choice among as many outcomes as devices answered.
+
+What is known about closing it:
+
+- **Two different chance commitments by one seat after the same move are proof against that seat**, since with
+  derived secrets (PL010) every device of a person makes the same one there. A rule ending the match against that
+  seat closes the first two cases without new bytes. It is a rule for chance alone: two different sealed
+  commitments after the same move are what a person choosing on two devices makes honestly, and the state says
+  which kind of exchange it is. It needs its own care: during a change of the account's key a device
+  on the new seed and one on the old commit differently and both are honest, so a device would check its
+  seed against the seat's earlier secret on the log before it commits; and the rule has to say what a proof that
+  arrives late does to a match that went on, or ended, so that a seat cannot use it to undo a loss.
+- **Changing what a secret is derived from does not close it.** Taking the move a commitment follows as an input
+  only turns the first case into a choice among answered outcomes, as in the third; the rule above closes that
+  case whole.
+- **The third case is not proof of anything**: two open moves at one index are what a person on two devices can
+  make honestly. It is narrowed by which devices of a person answer a chance turn by themselves (one at a time),
+  which is a product's behaviour as much as the kit's.
+
+To decide as one design, with the first game that has chance in play.
