@@ -1,0 +1,149 @@
+# Play — decisions
+
+Ids `PL`. All accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit with one simple game,
+turn-based first).
+
+## PL001 — The aim is ordinary use, not a games product
+
+**Date:** 2026-12-22  
+**Status:** Accepted (the aim is Hongwei's, 2026-12-22)  
+**Decision:** Play exists to give people everyday reasons to use the network with the people they know, and to be the
+first thing built on it through a small public surface. Its success is measured by matches played between contacts,
+not by the number of games.  
+**Rationale:** a network used only for private messages marks its users; ordinary use protects everyone on it. A
+catalogue of games is a product with no end, and a poor one does more harm than none.  
+**Alternatives rejected:** a games product; a game shipped inside one app with no kit (nothing for others to build
+on).
+
+## PL002 — The kit holds play, the games sit on it
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** The kit holds what every turn-based game shares: the match and its invitation (the game, its rules
+version, its options, and the players in seat order), the ordered log of moves, the rules interface, commit and
+reveal, and the end of a match: a result by the rules, giving up, or a draw offered and accepted. A game is a set of
+rules given to the kit. The format carries a list of players from the first day, though the first game seats two.  
+**Rationale:** the shared part is small and can be checked once; each game then adds only its rules. A player list
+added later would change every stored match.
+
+## PL003 — Left out
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** The kit has no matching of strangers, no rankings, nothing with money or stakes, no hidden hands, no
+clocks, no taking a move back, and draws nothing. Each is a later decision of its own, not an extension to slip
+in.  
+**Rationale:** matching and rankings need public services and bring abuse; stakes bring law; hidden hands need
+cryptography of a different size; a clock makes a turn-based game depend on who is online; a move taken back rewrites
+a log whose worth is that it is not rewritten. Drawing is the app's (cpp-source-layout CS026).
+
+## PL004 — Play asks for a carrier; a conversation is the first one
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** The kit depends on the ground only and declares one port, the carrier: deliver a move to the match's
+players, say which person sent each move received, keep them, and give back a match's kept moves when asked. The kit
+expects no more of it than that: a move may arrive twice, late, or before the one it follows, and the kit puts them
+in order itself. The product binds the port to a conversation, which carries a move as a record of a kind it does not
+read. pp-cpp-comms gains no type that names play: if its conversation cannot yet carry a record it does not read, it
+gains that, designed in its own repository. The match's invitation and result show on the conversation's timeline as
+that layer decides. In a conversation of more than the players, the others see the match; a move from someone who is
+not a player is refused.  
+**Rationale:** dependency-graph DG001 (a need is a port) and the rule that a lower repository names nothing above
+it. Riding a conversation gives a match what a message already has: encryption, a person's other devices, delivery
+through their node while they are away. A port that asks for little can also be a list in memory: two people at one
+screen, or a person against the machine, need no network.  
+**Alternatives rejected:** the kit including the messaging code (it could not be tested or reused alone); a play
+message type inside pp-cpp-comms (a lower repository serving one product); a carrier that promises order (it would
+move the kit's one hard part into every binding).
+
+## PL005 — One log per match, each move naming the one before
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** A match's id is the hash of its invitation. A move carries the match's id, its index, the hash of the
+move before it, the seat that makes it, and the hash of the state it was made in (PL006). Its hash is taken over the
+bytes as they travel, under a label of its own, in one fixed encoding with a version and a size limit; the exact
+bytes are a contract with frozen vectors (phase 2).
+
+- **A player is a person, not a device.** A move from any device of the seat's account counts, and a new device
+  rebuilds the match by replaying the kept log from the invitation.
+- **A move is checked three ways:** it attaches to the log, its seat is the person the carrier says sent it, and the
+  rules say that seat may move and accept the move. A move that fails is not part of the log and nothing may build
+  on it; the kit reports it.
+- **Two valid moves at one index** (a person moved on two devices, or two seats moved at once where the rules let
+  several move) are settled without anyone choosing: the one that a valid move of another player has already built
+  on stands; otherwise, or when both were built on, the one with the lower hash does. A device that held the other
+  one steps back to it, and sends its own move again at the next index if the rules still accept it there: the
+  usual path when several seats move at once.
+- **Out of step.** A move whose state hash differs from the receiver's own is reported as the players being out of
+  step, not as a bad move: the rules computed differently on two machines, which is a fault to find, not a move to
+  refuse.
+
+The kit adds no signatures of its own: the carrier says who sent a move.  
+**Rationale:** the chain is the smallest thing that makes agreement checkable, and the seat inside the hashed bytes
+keeps two players from holding one chain and disagreeing on who moved. Letting the next mover pick between two moves
+would hand a player the choice of the opponent's move; the lower hash alone would let a player replace a move after
+seeing the answer. The state hash catches what the chain cannot: equal moves, different results. The conversation
+already authenticates a sender, so signing again would add key handling to the kit for a proof nobody uses while
+rankings are out (PL003).  
+**Alternatives rejected:** moves signed by the kit (a portable proof of a result: a need that comes with rankings,
+decided then); the next mover choosing between two moves at one index.
+
+## PL006 — Rules are pure functions with a version
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** A game gives the kit, under a game id and a rules version named in the invitation: the first state
+from the invitation's players and options; which seats may move now (more than one while choices are sealed, PL007);
+the next state or a refusal for a state and a move; whether a state ends the match and with what result; and one
+fixed encoding of a move and of a state, each with a size limit. Listing the moves a seat may make is optional. The
+rules use no clock, no input or output, no randomness of their own and no floating-point arithmetic, and nothing
+whose result depends on the machine or the build: the order of an unordered container, an address, memory never
+set, arithmetic that overflows.
+
+A match ends under the version it began with. A new rules version is a new function beside the old one, and an old
+one leaves a game only by a stated release. Players without a common version cannot start a match, and a match whose
+version an app no longer has can only be given up; the app says which.  
+**Rationale:** every player must compute the same state from the same log on any platform, and a rule function can
+be tested and fuzzed with no network: replaying a random log twice, and on every platform the kit builds for, must
+give the same state. A match lasts days, so an update arrives in the middle of one.
+
+## PL007 — Commit and reveal, for chance and for sealed choices
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** The kit has one commit-then-reveal exchange in the log, over any small payload. For chance, each seat
+commits to a 32-byte random secret by a labelled hash over the match, the seat and the secret, then reveals it; the
+value is the hash of the secrets in seat order. For a choice made at the same time by several seats, the payload is
+the choice with such a secret. A seat that does not reveal has not moved: the match waits, as for any move, and
+giving up is the only other way on. Who starts is settled with no extra round: the invitation carries the inviter's
+commitment, the acceptance carries the accepter's secret, and the inviter reveals with the first move or before it.
+
+A game that needs chance at every turn would pay one exchange per roll. That is not built now; the exchange is kept
+general enough to take a cheaper scheme later.  
+**Rationale:** no seat can choose or predict the value, and anyone holding the log can check it. A secret of full
+size cannot be guessed from its commitment, as a small number could. The last to reveal sees the outcome first and
+may stall; with nothing at stake (PL003) that costs the other player only the match.
+
+## PL008 — Turn-based first; real-time later, on the live session
+
+**Date:** 2026-12-22  
+**Status:** Accepted (turn-based first is Hongwei's choice, 2026-12-22)  
+**Decision:** The first kit is turn-based over deferred delivery. Real-time play is the kit's second half, built on
+the live session once that is a unit of its own (dependency-graph DG005 step 3), as calls are. It gets a rules
+interface of its own (a step per tick from every seat's input), not this one stretched; what carries over is the
+discipline of PL006: pure rules, a version, and a state hash at each step.  
+**Rationale:** turn-based play needs nothing that is not built and works when the other person is offline; real-time
+play stands on a part that is still being separated, and its rules have a different shape.
+
+## PL009 — One game proves the kit: four in a row
+
+**Date:** 2026-12-22  
+**Status:** Accepted  
+**Decision:** The kit ships the rules of four in a row for two players as its worked example and its own test. The
+board is drawn by the app.  
+**Rationale:** small state, open information, no chance beyond who starts (which exercises PL007), and known to
+most people without explanation.  
+**Alternatives rejected:** a game with hidden hands (PL003) or dice-heavy play (PL007); several games
+at once (PL001).
