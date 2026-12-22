@@ -4,8 +4,8 @@ Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his directi
 with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
 phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed and withdrawn the same day; its text
 is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
-games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) is
-proposed.
+games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) was
+accepted by him the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -264,7 +264,7 @@ function before a game needs it.
 
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; amends PL005: what an index holds; lifts PL011's two-seat limit; adds to
-PL012's function what an ending scores); amended 2026-12-22: an end move names no seats (proposed until accepted)  
+PL012's function what an ending scores); amended 2026-12-22: an end move names no seats (Hongwei, 2026-12-22)  
 **Decision:** An index of the log holds a **step**: the moves of the seats the turn names, one per seat, each naming
 the step before it and made in the state after it. A step is complete when it holds a move of every seat its turn
 names; the next step begins only after it. Its position is its moves applied in seat order.
@@ -353,8 +353,8 @@ its index (it stands over a step not built on by a seat it does not wait for): o
 arrives, the seats that ended choose, knowing that move, whether the match comes back. End moves that name the seats
 an ending waits for: two seats' names had to agree, so differing names left no ending; and any limit on how many end
 moves a seat may hold at an index let a seat push out its own end move, and take the ending back, after seeing a late
-move. Without names a seat has one end move per index, the same on all its devices, and the count of two gives the
-same power.
+move. Without names a seat has one end move per index and step before, the same on all its devices, and the count of two
+gives the same power.
 
 ## PL015 — The first games for more than two: Echo, then Ghost Line, then Harbours
 
