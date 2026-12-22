@@ -101,8 +101,17 @@ chance after the start, and the start is not open to it (a person's devices make
   between them once the other seat built on both. For open moves that needs the other person to move on two devices
   at once. In a chance exchange the devices answer by themselves: a seat that makes two commitments at one index,
   and gets each answered and revealed on by a different device of the other person (each held one of the two
-  first), then reveals on the branch whose outcome it likes. It chooses among as many outcomes as it got answered,
-  at most what a match holds for a seat at an index. With one device on the other side it cannot happen. A rule
-  that closes it without new bytes: with derived secrets (PL010) every device of a person makes the same commitment
-  for chance, so two different ones by one seat at one place are proof against that seat, and the match can end
-  naming it, as for giving up (PL012). To decide with the first game that has chance in play.
+  first), then reveals on the branch whose outcome it likes. With PL010's input it does more: one answer shows it
+  the other person's secret for the whole exchange, so it picks its second commitment to set the outcome
+  ([PL013](DECISIONS.md#pl013--an-exchanges-secret-names-the-move-its-commitment-follows), proposed, takes that
+  away). What stays after PL013 is a choice among as many outcomes as devices of the other person answered. With
+  one device on the other side neither can happen: once it answered one commitment that branch has a change of
+  seat, a second commitment has none, and the device writes down what it made before the carrier gets it, so a
+  restart does not make it a second device.
+- **A rule that would close it, without new bytes.** With derived secrets (PL010) every device of a person makes
+  the same commitment for chance at one place, so two different ones by one seat there are proof against that
+  seat, and the match can end naming it, as for giving up (PL012). It has a condition: during a change of the
+  account's key, a device on the new seed and one still on the old commit differently and both are honest. So the
+  kit would check its seed against the seat's earlier secret on the log (the start secret, or the acceptance's)
+  before it commits, and a device whose seed no longer gives it does not commit. To decide with the first game
+  that has chance in play.

@@ -2,7 +2,8 @@
 
 Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit
 with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
-phase 1 found, and amend PL005 and PL007 where they say so.
+phase 1 found, and amend PL005 and PL007 where they say so. PL013 is proposed: it changes one input of PL010's exchange
+secret, found while reading the build of PL010.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -257,3 +258,40 @@ freezes keeps the kit from fixing an answer for games that do not exist yet.
 **Alternatives rejected:** the kit deciding for every game (ends for all, or the others play on); building the
 function before a game needs it.
 
+## PL013 — An exchange's secret names the move its commitment follows
+
+**Date:** 2026-12-22  
+**Status:** Proposed (amends PL010: one input of an exchange's secret)  
+**Decision:** An exchange's secret is derived from the match, the index where the exchange began, the hash of the
+move the seat's commitment follows (the commit move's `previous`), the seat, and the sealed choice. PL010 took the
+move just before the exchange's first index. For the seat that commits first the two are the same move; for a seat
+that commits after another, it is now that seat's commitment. Nothing else of PL010 changes.
+
+- **A person's devices still agree.** On the same log they follow the same move, so they make the same commitment.
+- **A commitment made again** after it lost its index follows another move: it has another secret and is another
+  commitment, to the same choice. The one that lost was never revealed.
+- **Revealing** reads what the seat's commitment followed from the log, which every device holds. Nothing more is
+  kept.
+
+**Rationale:** with PL010's input, a seat's secret is the same on every branch that forks inside the exchange, and
+a secret is revealed as soon as all have committed, in no fixed order. So a seat can make a commitment, let one
+device of the other person answer it and reveal, and now it knows that person's secret for the whole exchange. It
+then makes a second commitment at the same index, with a secret picked so that the two give the outcome it wants,
+and gets it answered by a second device of that person that has not yet held the first. Its own reveal there is a
+second change of seat, so that branch stands (PL011): it has set the outcome of a chance turn. With the move the
+commitment follows in the secret, the second device's secret is one the seat has not seen, and a secret revealed
+on one branch is never the seat's secret on another, with no exception. It needs the other person on two devices
+and the two commitments reaching them in a different order; a product's devices answer a chance turn by
+themselves, so it needs nothing from the person.  
+**What it leaves open:** the seat can still choose among the outcomes it got answered, one for each device of the
+other person that answered a commitment of its own. That is listed in
+[README § Open before the format freezes](README.md#open-before-the-format-freezes), with the rule that would
+close it.  
+**Costs accepted:** the kit as built for PL010 changes one input of one derivation, before its release and before
+any vector exists.  
+**Alternatives rejected:** leaving PL010's input until the format freezes (it is built now, and the gap is known
+now); a fixed order of reveals, the seat that committed first revealing first (it takes the knowledge away but
+adds a rule to every exchange, and the choice among answered branches stays); only the rule that ends a match
+against a seat with two chance commitments at one place (it closes both, but it is a rule on the log with a
+condition of its own, to decide with a game that has chance in play; this input costs nothing and holds without
+it).
