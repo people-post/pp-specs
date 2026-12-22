@@ -15,7 +15,7 @@ a relay's time, a deposit to be let into a community are too small and too frequ
 | Runs | the org's (or an institution's) servers, behind its products | beside a node, by anyone (the org's is the default) |
 | Callers | institutions, acting on wallets they name | accounts, each its own wallet |
 | Tokens | several | one: `pp_credit`, 1:1 with the ledger token |
-| Size | large balances, back office, staff | a cap per account |
+| Size | large balances, back office, staff | a cap per account on what it deposits |
 | Checkable by | auditors | anyone: anchors and per-account proofs on the ledger |
 
 Both speak **one API**: a set of calls in two profiles, the small one a subset of the full one
@@ -92,7 +92,8 @@ A small bank's operator does the operator's part from the command line (§ 8), n
 ### 2.5 Refusals
 
 One list for both profiles, each refusal a status and its own code: [contracts/bank CALLS §
-Refusals](../../contracts/bank/CALLS.md#refusals).
+Refusals](../../contracts/bank/CALLS.md#refusals). No call is refused for the cap: it counts only deposits (§ 4.1,
+[BA019](DECISIONS.md#ba019--the-cap-counts-only-deposits)).
 
 ## 3. The money model
 
@@ -144,7 +145,10 @@ follows the ledger itself: `pp-bank` links pp-ledger's library and checks blocks
 
 **The cap.** A deposit on the ledger cannot be refused. If it would take an account past its cap, the bank credits up
 to the cap and queues a **return** of the rest to the sender (`return_excess`, the vault's `return`), recorded in the
-journal ([BA007](DECISIONS.md#ba007--a-small-bank-holds-one-token-under-a-cap-per-account)).
+journal ([BA007](DECISIONS.md#ba007--a-small-bank-holds-one-token-under-a-cap-per-account)). The cap counts only
+deposits: a payment in (`transfer`, `capture`) and money coming back (`release`, `refund`) are never refused for it,
+so a balance passes the cap by what is paid to it, and a deposit into an account already past it is returned whole
+([BA019](DECISIONS.md#ba019--the-cap-counts-only-deposits)).
 
 ### 4.2 Withdrawals
 
@@ -153,7 +157,7 @@ account (which must exist). The bank lowers the leaf (`withdraw`) and proposes t
 statement; if it doesn't, the owner proposes it itself with its committed leaf. The vault pays the destination once the
 commitment covering the debit has stood the check window (§ 6.7): `payout_paid`, or `payout_refused` when the ledger
 refuses the payment, which stays owed until the owner points it elsewhere (`payout_redirected`). There is no daily
-withdrawal limit: the cap bounds an account, and the vault removed the limit's reasons (BA018).
+withdrawal limit: the cap bounds what an account loads, and the vault removed the limit's reasons (BA018).
 
 ## 5. Holds, and paying for services
 
