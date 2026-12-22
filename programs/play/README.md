@@ -110,18 +110,21 @@ docs/architecture/MESSAGE_CATEGORIES.md). Design only; nothing waits on it.
 - **A move needs its own carriage in comms.** Today a kind with no line rides the control lane, which keeps nothing
   and never reaches a new device; a kind with a line shows older apps a fallback row per move. A record the
   conversation carries without reading it needs a rule of its own: stored, sent again, reaching every device of the
-  players including a new one, no line, and dropped unseen by an older app. That is the phase 2 record kind, designed
-  by comms, and it is settled before the format freezes. Also to settle there: how long a move lives (a match can
-  outlast the longest lifetime today), and how far back a new device gets a group's history; if not far enough, a
-  snapshot of the log in the node's store
-  ([NS017](../node-services/DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold))
-  gives it back, with moves on the stream.
+  players, no line, and dropped unseen by an older app. That is the phase 2 record kind, designed by comms (its
+  direction, not yet a decision: a Fact with no line that rides the stream, once comms has checked that released apps
+  drop an unknown stream kind unseen), and it is settled before the format freezes. Two clocks stay apart: a copy
+  lives on the stream for the kind's lifetime, within comms' tiers, while a match lives as long as the players'
+  devices keep it and give their kept moves back. A new device gets no group history from before it was added, so a
+  match reaches it as a snapshot of the log in the node's store
+  ([NS017](../node-services/DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold)),
+  then the moves after it.
 - **Invitation and result are conversation messages with a line,** like a group or node invite; inside a group what
   shows is a local line each receiver writes. One local line per match, redrawn in place as moves arrive, instead
   of a row per move.
-- **No new signals.** Group chats have no typing or read marks to share. "Your turn" uses the per-message line rule
-  (a quiet message never wakes a device); whether quiet is set per message or decided by each receiver through the
-  match's local line is comms' to say.
+- **No new signals.** Group chats have no typing or read marks to share. Whose turn it is stays the match's: each
+  receiver's line for the match is written from the rules, so comms never knows the turn. Whether a sleeping device
+  wakes for a move (the sender saying so per copy, which shows a relay the turn order, or one setting per message) is
+  comms' to propose and Hongwei's to accept.
 - **Seats are the invitation's, never the group's membership.** Membership converges over time, so a log that read
   it could differ between devices. Moves are admitted as "a seat of this match", not by the group's member rule.
   Leaving a group with an open match gives up first, as a move. A member removed from the group stops receiving,
