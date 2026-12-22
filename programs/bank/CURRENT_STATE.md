@@ -30,13 +30,11 @@ its number in the vault, and the payee checks its list from the payer's payment 
 BA008 for the small bank, drops BA007's limit); FORMATS § 2 and § 4–§ 11 reworked for BA016–BA018 on pp-ledger's
 programs as built (PG018–PG048); the design's body brought onto the vault (DESIGN § 2–§ 10), with pp-ledger's PG044
 (lost credits found late are not paid) and PG047 (series, vault, bond; a payout waits for any timely challenge at or
-below its period) mirrored (Hongwei, 2026-12-21).
-
-## Proposed
-
-[contracts/bank CALLS.md](../../contracts/bank/CALLS.md): each call's signed bytes, request and answer, the order a bank
-checks them and the refusals, with the HTTPS and Amp bindings; FORMATS moved to `contracts/bank/` with
-[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json), written by pp-bank's contract tests.
+below its period) mirrored (Hongwei, 2026-12-21) · [contracts/bank CALLS.md](../../contracts/bank/CALLS.md): each
+call's signed bytes, request and answer, the order a bank checks them and the refusals, with the HTTPS and Amp
+bindings; the chain states derived from the identity seed; FORMATS moved to `contracts/bank/` with
+[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json), written by pp-bank's contract tests (Hongwei,
+2026-12-22, pp-specs #108).
 
 ## Open
 
@@ -52,7 +50,9 @@ checks them and the refusals, with the HTTPS and Amp bindings; FORMATS moved to 
   or a friend's. Without one, a customer who doesn't check in time gets only its base leaf's share (PG044). A longer
   check window stays a bank's own dial, trading withdrawal time for checking time. Part of this design too: after a
   bank fails, a restored identity has its key and its states (contracts/bank FORMATS § 1) but no tree path to claim
-  with; who keeps a customer's last proof.
+  with; who keeps a customer's last proof. A deposit's `refNonce` is random, so a restored identity can't open an
+  uncredited deposit to challenge for it; how a client makes the nonce isn't on the wire, so deriving it later changes
+  no call and no vector.
 - **A withdrawal the bank won't apply** (BA016): an owner's own payout needs the debit applied, so a bank that keeps
   committing and refuses one customer's `withdraw` holds that money until it closes or is slashed. A forced
   withdrawal would be a new challenge kind in pp-ledger; not now, and designed with Ledger.
@@ -71,7 +71,7 @@ checks them and the refusals, with the HTTPS and Amp bindings; FORMATS moved to 
 
 ## Steps
 
-1. `contracts/bank`: the calls, refusals and receipts, with vectors (proposed above; pp-bank's contract library,
-   people-post/pp-bank#1).
+1. `contracts/bank`: the calls, refusals and receipts, with vectors. Done 2026-12-22: pp-specs #108 (v1.10.0),
+   pp-bank's contract library (people-post/pp-bank#1).
 2. `pp-bank`'s engine and host, and the client in pp-cpp-core (BA013, BA014): the journal and receipts, then deposits
    and withdrawals on the testnet, then anchors and proofs, then `settle` and holds (DESIGN § 10).

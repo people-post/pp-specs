@@ -1,6 +1,6 @@
 # The bank's calls
 
-**Status:** Proposed (2026-12-22). The calls of the small profile
+**Status:** Accepted (Hongwei, 2026-12-22, pp-specs #108). The calls of the small profile
 ([programs/bank DESIGN § 2](../../programs/bank/DESIGN.md#2-calls)): each call's signed bytes, its request and answer,
 the order a bank checks them in, and the refusals. The bytes they carry (entries, receipts, leaves, authorizations)
 are [FORMATS.md](FORMATS.md)'s; the full profile's calls come with the full bank. `settle` is phase 4's, with the
