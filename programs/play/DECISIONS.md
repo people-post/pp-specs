@@ -223,12 +223,12 @@ the rules still accept it there, as before. The rule depends only on the moves h
   it answers on the branch the other seat built on, the other seat decides between the two: it may pick either,
   the one with the higher hash included, by building only on it. The window is one step long, it closes with that
   answer, and what is decided between are two moves the forking seat made itself. A move the forking seat makes
-  after its own move (an offer, giving up) is no answer: it adds no change of seat. Once it is closed, neither seat goes back
-  alone. The other seat cannot switch to the move it did not build on: a branch both seats went on outweighs any
-  move it adds alone to the other. The forking seat cannot switch between its two moves: it cannot add a change of
-  seat to a branch the other seat did not build on. If the other seat built on both, its two moves are a fork of
-  its own, and the same window applies to them, one index later and the other way round. With PL010 the window
-  opens only when a person really moved on two devices at once.
+  after its own move (an offer, giving up) is no answer: it adds no change of seat. Once it is closed, neither
+  seat goes back alone. The other seat cannot switch to the move it did not build on: a branch both seats went on
+  outweighs any move it adds alone to the other. The forking seat cannot switch between its two moves: it cannot
+  add a change of seat to a branch the other seat did not build on. If the other seat built on both, its two moves
+  are a fork of its own, and the same window applies to them, one index later and the other way round. With PL010
+  the window opens only when a person really moved on two devices at once.
 - **For two seats, and only two until decided for more.** With more seats, two together can add changes of seat
   without the third. The kit refuses a match of more than two seats until this rule is decided for more; the format
   still carries a list of players (PL002), so nothing in the bytes changes when it is.
