@@ -65,8 +65,9 @@ account's key for this bank.
 What a client needs before its first call; cacheable. `{ "profile": "small", "token": "pp_credit", "network",
 "audience", "series", "vault", "bond", "receipt_keys": [typed keys], "period_s", "deadline_s", "grace_s", "cap",
 "fees": { "<call>": minor units, … }, "least_deposit", "provider" }`. `series`, `vault` and `bond` are ledger account
-numbers (the client checks them as [FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `fees`
-names the fee each call that lowers a leaf takes, 0 when it takes none.
+numbers (the client checks them as [FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `cap`
+is what an account's deposits may bring its balance to (a deposit past it is credited up to it, the rest returned);
+`fees` names the fee each call that lowers a leaf takes, 0 when it takes none.
 
 ### `open`
 
@@ -115,8 +116,8 @@ A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it a
 The amounts: `credited` (or `withdraw`'s `amount`) is at least 1, except a `move`'s, which may be 0; it and the fee
 together stay within a `u64`; otherwise `invalid_request`. A `transfer` or `hold` whose payee has no account at this
 bank is refused `unknown_payee`, and one whose payee is the caller `invalid_request` (a `move` is the way to one's own
-fresh leaf). Money coming back to its payer (a `release`, a `refund`, the release signed ahead) is never refused for
-the cap, so an account passes its cap by at most what comes back to it.
+fresh leaf). No call is refused for the cap, which counts only deposits (programs/bank DESIGN § 4.1, BA019): a payment
+in and money coming back (a `release`, a `refund`, the release signed ahead) may take a balance past it.
 
 - **`hold`** opens the hold's leaf in the current period under `hold_state`, the payer's hold state for this call's
   `key` (FORMATS § 1); `reference` (at most 256 bytes) is the payer's. An `expiry_slot` before the current period's
@@ -179,7 +180,7 @@ Keeps its channel open: the bank sends `{ "seq" }` each time it writes an entry 
    (`bad_signature`).
 5. **The ext area:** an unknown critical entry → `bank_upgrade_required`.
 6. **The idempotency key:** seen with the same fields → the first answer again; with others → `key_reused`.
-7. **The call's own rules:** the authorization, the balances, the cap, the hold.
+7. **The call's own rules:** the authorization, the balances, the hold.
 
 ## Refusals
 
@@ -198,7 +199,6 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 | `unknown_account` | 404 | No account with this id here: `open` first |
 | `unknown_payee` | 404 | (`transfer`, `hold`) The payee has no account at this bank: check the bank its payment details name |
 | `insufficient` | 409 | Available too small |
-| `over_cap` | 409 | The balance would pass the account's cap |
 | `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now (or a `move`'s amount): sign again over the answer's `period`, `amount`, `debited` and `last_auth` |
 | `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's: fetch `describe` once and sign again |
 | `state_reused` | 409 | (`open`, `hold`, `move`) The state gives a leaf key the bank already has |

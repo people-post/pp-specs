@@ -89,7 +89,8 @@ custodial bank no one can check).
 
 **Date:** 2026-12-10  
 **Status:** Accepted (Hongwei, 2026-12-11); the daily withdrawal limit dropped by
-[BA018](#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit)  
+[BA018](#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit); the cap counts only deposits
+by [BA019](#ba019--the-cap-counts-only-deposits)  
 **Decision:** A small bank holds `pp_credit` only, 1:1 with the ledger token (NS009). Each account has a balance cap and
 a daily withdrawal limit, stated in `describe`. A deposit on the ledger cannot be refused: one that would pass the cap is
 credited up to it and the rest returned to the sender (`return_excess`, the ledger's fee taken from it).  
@@ -394,3 +395,26 @@ default network; a customer can empty its account in one withdrawal.
 **Alternatives rejected:** crediting a recent deposit at the bank's own risk, under a limit (more code and a rewind path
 for a faster first spend; it can be added later without the ledger); keeping a daily limit on withdrawals (its reasons
 went with the hot account).
+
+## BA019 — The cap counts only deposits
+
+**Date:** 2026-12-22  
+**Status:** Accepted (Hongwei, 2026-12-22)  
+**Decision:** An account's cap (BA007) counts only what it loads from the ledger. A deposit past it is credited up to
+the cap and the rest returned, as before (DESIGN § 4.1); no call is refused for the cap. A `transfer` or a `capture`
+credits its payee whatever the payee's balance, and money coming back (a `release`, a `refund`, the release signed
+ahead) credits its payer the same way, so a balance passes the cap by what is paid to it. This amends BA007; CALLS drops
+`over_cap`, which no call of either profile answers now (the full profile has no cap).  
+**Rationale:** The cap is public (`describe`) and a refusal is free to ask for, so a payer whose `transfer` is refused
+`over_cap` learns that the payee's balance is within the amount of the cap, and trying amounts finds it: against DESIGN
+§ 3.3, where neither side of a payment learns the other's balance. And a payee many people pay, a node selling a
+service say, becomes unpayable once its balance reaches the cap, until it withdraws. What the cap still bounds is
+what one account loads from the ledger, the only way money enters the bank.  
+**Costs accepted:** the cap no longer bounds a balance: it is a limit on loading, not on holding. Money deposited
+under one account and transferred to another passes the cap, and a busy payee can hold more than it until it
+withdraws.
+If the legal advice before mainnet (BA007's third reason, kept open by BA018) needs a bound on a balance, the fallback
+is the cap on payments in with the probe blunted, decided with that advice in hand.  
+**Alternatives rejected:** keeping the cap on payments in and blunting the probe (a coarse refusal, a delay or a
+fee for a refused call: each leaks less but still leaks, and the busy payee stays unpayable); keeping it and stating the
+leak (a payee's balance found by anyone who can pay it); a cap per payment in (bounds nothing a balance does).
