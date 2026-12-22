@@ -1,7 +1,8 @@
 # Play — decisions
 
-Ids `PL`. All accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit with one simple game,
-turn-based first).
+Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit
+with one simple game, turn-based first). PL010–PL012 are proposed: they close what building phase 1 found, and amend
+PL005 and PL007 where they say so.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -96,7 +97,7 @@ move of that player built on the other one (a device that was offline, or on pur
 hash then stands, and the log from that index is replaced, however far the match had gone. That is a take-back by
 the opponent, which the kit is not meant to have (PL007). The kit documents it and keeps a test on it
 (`pp-cpp-play` docs/KIT.md, "Known gap"); no product carries a match yet. It is settled before the bytes freeze in
-phase 2; the proposals are listed in the [README](README.md#open-before-the-format-freezes).
+phase 2. Proposed: PL010 removes the forks a product would make by itself, PL011 replaces the tie rule above.
 
 ## PL006 — Rules are pure functions with a version
 
@@ -155,3 +156,92 @@ board is drawn by the app.
 most people without explanation.  
 **Alternatives rejected:** a game with hidden hands (PL003) or dice-heavy play (PL007); several games
 at once (PL001).
+
+## PL010 — A secret is derived from a seed the person holds, not drawn
+
+**Date:** 2026-12-22  
+**Status:** Proposed (amends PL007: where secrets come from; and PL005: which device may reveal)  
+**Decision:** A product hands the kit a seed: 32 secret bytes, the same on every device of the person, made by the
+product from the account's own key material, so nothing new is stored or carried between devices. The kit never
+stores it, sends it, or puts it in what a device keeps. Every secret of a match is a keyed hash of what it is for,
+under the seed, with one label of its own and a purpose:
+
+- the inviter's start secret, from a nonce the invitation carries (drawn at random; the only use of the random
+  source that remains);
+- an acceptance's secret, from the match and the seat;
+- an exchange's secret, from the match, the index where the exchange began, the hash of the move just before that
+  index, the seat, and the sealed choice (empty for chance).
+
+The commitments and the chance value keep their formulas (PL007); only where the secrets come from changes. The
+exact bytes are part of the contract (phase 2).
+
+- **A secret names everything it is for.** The move before the exchange is there so that a secret belongs to one
+  branch of the log: were the log replaced from a fork before the exchange, the exchange would begin again at the
+  same index, and a secret already revealed on the first branch would be the seat's secret on the second; the other
+  player would commit knowing it and choose the outcome. The sealed choice is there so that two different choices
+  of one seat never share a secret.
+- **A person's devices agree.** At the same place in the same match they make the same acceptance, the same start
+  and the same commitment for chance: one record, not two that must be settled. Any of them can reveal a chance
+  secret.
+- **One exception to "any device of the person may move" (PL005):** a sealed choice is revealed only by the device
+  that made it, because the choice exists only there; that device keeps it until its exchange has ended. Chance
+  needs nothing kept.
+- **What a device keeps to go on after a restart holds no secrets:** the hashes of its own latest moves, the
+  records not yet handed to the carrier, and its sealed choices not yet revealed.
+- **A change of the account's key:** a match uses the seed it began with; a product hands that seed in until the
+  match ends, or lets the match end unfinished.
+
+**Rationale:** drawn secrets made every device of a person different, so a product that commits for chance on all
+of a person's devices would fork the log at every exchange; they tied a reveal to one device; and they had to be
+kept safe through a restart, which grew a rule for each way a kept secret can be lost, replaced or left over.
+Deriving them removes all of that with one rule. No one but the person can predict a secret, a revealed secret
+tells nothing about the seed or about any other secret, and nothing in the checks depends on another player
+deriving honestly.  
+**Cost:** a leaked seed exposes every unrevealed secret of that person in every match, where a device's leak today
+exposes only what that device keeps. The seed is as safe as the account key it comes from, and nothing is at stake
+(PL003).  
+**Alternatives rejected:** drawn secrets copied between a person's devices (a record and keys of its own for a rare
+case); drawn secrets with only one device allowed to commit (the kit cannot know a person's devices); another
+device revealing a sealed choice by trying each move the game lists (who can reveal would depend on the game).
+
+## PL011 — A fork is settled by changes of seat
+
+**Date:** 2026-12-22  
+**Status:** Proposed (replaces PL005's rule for two valid moves at one index)  
+**Decision:** At an index with more than one valid move, each gets a weight: the most changes of seat along any
+branch of held, valid moves that starts with it. The move with the highest weight stands; on equal weight, the one
+with the lower hash. A device that held another one steps back, and sends its own move again at the next index if
+the rules still accept it there, as before. The rule depends only on the moves held, not on the order they came in.
+
+- **A branch both players played on cannot be replaced by one late move.** A seat cannot add a change of seat
+  alone: its own moves, a draw offer included, add none.
+- **The window that stays, said plainly:** until the seat that made two moves at an index answers on one branch,
+  the other seat's moves can decide between the two. It is one step long, it closes with that answer, and what is
+  decided between are two moves the seat made itself. With PL010 it opens only when a person really moved on two
+  devices at once.
+- **Stated for two seats.** With more, two seats together can add changes of seat without the third. The rule is
+  looked at again with the first game for more than two.
+
+**Rationale:** the accepted rule looked one index ahead: a move stood once another player had built on it, the lower
+hash when both were built on. A late second build, from a device that was offline or on purpose, then left both
+built on, and the log from that index was replaced however far the match had gone: a take-back by the opponent,
+which the kit is not meant to have (PL007). Found building phase 1 and kept under a test there. Counting changes of
+seat is the same idea carried along the branch, and the accepted rule is its one-step case.  
+**Alternatives rejected:** the longer branch (a seat can lengthen its own branch alone with a draw offer, reach a
+tie and win it on a hash it searched for); the first build a device saw (devices would disagree by arrival order);
+counting changes only after the first answer (the window passes to the move's author, who could then replace a
+move after seeing the answer: what PL005 rejected).
+
+## PL012 — What giving up does is the rules' to say
+
+**Date:** 2026-12-22  
+**Status:** Proposed  
+**Decision:** What a seat's giving up does to a match is the rules' to say. When they say nothing, the match ends:
+the result names the seat that gave up, and nobody wins. A rules function for playing on without that seat is added
+when a game for more than two needs it; a match ends under the rules version it began with (PL006), so adding it
+later breaks nothing.  
+**Rationale:** with two seats the answer is plain; with more it belongs to the game. Saying so before the format
+freezes keeps the kit from fixing an answer for games that do not exist yet.  
+**Alternatives rejected:** the kit deciding for every game (ends for all, or the others play on); building the
+function before a game needs it.
+
