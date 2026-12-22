@@ -4,7 +4,8 @@ Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his directi
 with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
 phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed and withdrawn the same day; its text
 is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
-games for more than two, from his choice of that day.
+games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) is
+proposed.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -263,7 +264,7 @@ function before a game needs it.
 
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; amends PL005: what an index holds; lifts PL011's two-seat limit; adds to
-PL012's function what an ending scores)  
+PL012's function what an ending scores); amended 2026-12-22: an end move names no seats (proposed until accepted)  
 **Decision:** An index of the log holds a **step**: the moves of the seats the turn names, one per seat, each naming
 the step before it and made in the state after it. A step is complete when it holds a move of every seat its turn
 names; the next step begins only after it. Its position is its moves applied in seat order.
@@ -288,18 +289,16 @@ names; the next step begins only after it. Its position is its moves applied in 
 - **A step a seat does not complete may end the match.** It is not a move that competes at its index: PL011 settles
   the log there as though no end moves were held, and end moves are not weighed and add no changes of seat; the ending
   then stops the log.
-  - **Who may end, and when an ending is complete.** End moves at one index form an ending only if they name the same
-    seats. An ending is complete with an end move from at least two seats and from every seat still in the match that
-    it does not name. The kit does not check that a named seat was really missing, so any two seats can end a match of
-    more than two at its top. The rules cannot refuse an ending, only score it: one seat already ends an Echo match
-    alone by giving up, and an ending is scored so that no seat gains by it.
+  - **Who may end, and when an ending is complete.** An end move names no seats. An ending at an index is complete
+    with end moves from at least two seats. The kit does not check that any seat was missing, so any two seats can end
+    a match of more than two at its top. The rules cannot refuse an ending, only score it: one seat already ends an
+    Echo match alone by giving up, and an ending is scored so that no seat gains by it.
   - **When it stands.** A complete ending at index k stands unless every seat still in the match has moved above the
     log's step at k: a match comes back only when every seat in it has played on. One seat alone, the missing one
     included, never brings a match back.
   - **Where the log stops.** The match ends after the log's step at k if the moves held complete one there, a missing
     seat's late move included, and otherwise after the step before; of several standing endings, the one at the lowest
-    index stops the match. So a late move counts by itself, and nobody chooses anything after seeing it. The names
-    decide whether an ending is complete, not where the log stops.
+    index stops the match. So a late move counts by itself, and nobody chooses anything after seeing it.
   - **The limit.** An ending drops the steps above its index, and each of them lacks a move of some seat still in the
     match (a step holding a move of every seat would have voided it). So two or more seats together can drop the steps
     above an index that only the others made, such as a later turn of one seat; a game whose turns of one seat can
@@ -308,7 +307,9 @@ names; the next step begins only after it. Its position is its moves applied in 
     the ending's index is not complete, the moves held for it after the log's last step, one per seat (the lower hash
     if a seat holds two), a late one included once it arrives: a seat that answers late is scored on its answer, and
     one that never does is counted as the rules say, so that no seat gains by being the one missing. Every device that
-    holds the same moves hands over the same ones.
+    holds the same moves hands over the same ones. When the rules say nothing, the outcome names the seats with no
+    move held for that step: like the hand-over, it follows what is held, so a late move changes it, which is
+    intended; an ending above a complete step names no seat.
   - **Two seats, and no clock.** One seat alone never ends a match this way, so a match of two ends as it does now
     (giving up, a draw agreed). There is no clock: when the others end is theirs, and an app may nudge them.
 - **Giving up while a step is open** is a step of one at that index; it stands over the incomplete step (PL011), and
@@ -335,7 +336,8 @@ ending gives. With four seats and two complete endings, the lower one stops the 
 above it, and then the higher one does. A give-up and an ending at one index give the same log in every order: the
 give-up counts and the match ends. What an ending hands the rules, four seats, two devices holding different parts of
 the open step and the end moves (200 splits): the same once the records are given again, a late answer included once
-it arrives. One seat alone ends: nothing changes.  
+it arrives. One seat alone ends: nothing changes. After the amendment (an end move names no seats), every ending case
+was run again both ways, with names and without: the results were the same in every case.  
 **Rationale:** the games chosen (PL015) are rounds of answers given at the same moment, not turns in a ring. Reading
 such a round as one step takes away the forks that crossing makes, instead of a rule for how three or more seats
 order themselves. What is left is the fork PL011 already settles, so no rule for more seats is added. A seat that
@@ -348,7 +350,11 @@ that a step every seat has built on is final stops that, but by itself still let
 step once it stopped answering, and a fix for that adds a case for every seat's latest move. Two completions of one
 step (with the seat and without) add a further rule. Ending the match needs none of them. An ending that competes at
 its index (it stands over a step not built on by a seat it does not wait for): once the missing seat's late move
-arrives, the seats that ended choose, knowing that move, whether the match comes back.
+arrives, the seats that ended choose, knowing that move, whether the match comes back. End moves that name the seats
+an ending waits for: two seats' names had to agree, so differing names left no ending; and any limit on how many end
+moves a seat may hold at an index let a seat push out its own end move, and take the ending back, after seeing a late
+move. Without names a seat has one end move per index, the same on all its devices, and the count of two gives the
+same power.
 
 ## PL015 — The first games for more than two: Echo, then Ghost Line, then Harbours
 
