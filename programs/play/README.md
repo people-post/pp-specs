@@ -91,3 +91,18 @@ is built in the kit before `contracts/play` and its vectors exist. No product ca
 - **Who can reveal.** With PL010 any device of the person reveals a chance secret; a sealed choice is revealed by
   the device that made it, the one stated exception.
 - **Giving up with more than two seats.** PL012: the rules' to say; the match ends when they say nothing.
+
+## Open before the format freezes
+
+Found while building PL010–PL012 (2026-12-22); not decided. No game in the kit is exposed: four in a row has no
+chance after the start, and the start is not open to it (a person's devices make one acceptance).
+
+- **A fork inside a chance exchange.** PL011's window, the other way round, lets a seat that made two moves decide
+  between them once the other seat built on both. For open moves that needs the other person to move on two devices
+  at once. In a chance exchange the devices answer by themselves: a seat that makes two commitments at one index,
+  and gets each answered and revealed on by a different device of the other person (each held one of the two
+  first), then reveals on the branch whose outcome it likes. It chooses among as many outcomes as it got answered,
+  at most what a match holds for a seat at an index. With one device on the other side it cannot happen. A rule
+  that closes it without new bytes: with derived secrets (PL010) every device of a person makes the same commitment
+  for chance, so two different ones by one seat at one place are proof against that seat, and the match can end
+  naming it, as for giving up (PL012). To decide with the first game that has chance in play.
