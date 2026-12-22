@@ -5,12 +5,13 @@ pp-ledger's programs as built (PG018–PG048), accepted (Hongwei, 2026-12-21). O
 generic programs (series, vault, bond, challenge, distribution) and its shared formats (signed statements, owned leaves,
 the sum tree, the owner's authorization); nothing on the ledger is the bank's own. Their bytes are pp-ledger's
 [WIRE_SCHEMA](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md) and are named here, not
-copied. It becomes `contracts/bank` with vectors.
+copied. The calls that carry them are [CALLS.md](CALLS.md); the vectors are
+[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json) (§ 11).
 
 ## 1. Conventions
 
 - **Encoding** (the same widths as the relay protocol's strings,
-  [contracts/relay PROTOCOL](../../contracts/relay/PROTOCOL.md)):
+  [contracts/relay PROTOCOL](../relay/PROTOCOL.md)):
   - `u8`, `u32`, `u64`: unsigned, big-endian; `i64`: two's complement, big-endian.
   - `LenBytes(b)`: `u64` big-endian byte length of `b`, then `b`.
   - `LenUtf8(s)`: `LenBytes` of the UTF-8 bytes of `s` exactly as given (no terminator, no normalization; the length
@@ -24,11 +25,11 @@ copied. It becomes `contracts/bank` with vectors.
   - **An account at the bank** is text: in the small profile the Account ID of its **key for this bank**:
     `account:` followed by the base64url (RFC 4648 § 5, no padding: 43 characters) of the BLAKE2b-256 of that raw
     ML-DSA-65 signing key (the 1,952 key bytes, not the typed blob;
-    [contracts/sharing CARD](../../contracts/sharing/CARD.md)). Its **raw Account ID** is those 32 bytes, which is what
+    [contracts/sharing CARD](../sharing/CARD.md)). Its **raw Account ID** is those 32 bytes, which is what
     its leaves bind (§ 6). The key comes from the person's 32-byte identity seed and the bank's series:
     ML-DSA-65's key generation from `H("pp-bank/account-seed/v1" ‖ Bytes32 identitySeed ‖ u64 series)`, so a restored
     identity finds it again and the identity key never reaches the ledger. In the full profile, a wallet's id the bank
-    names, `wallet:` and at most 120 ASCII characters. Never a ledger account number.
+    names, `wallet:` and 1 to 120 printable ASCII characters (`0x21`–`0x7E`). Never a ledger account number.
   - **A bank on the ledger** is the ordinary ledger account that owns its series and its bond (§ 7).
 
 ## 2. Names (BA002)
@@ -77,7 +78,7 @@ applies to new series only, so a running bank's deadlines never move.
 - **A series' standing** is read, never stored (programs § 9.2): `current` before the next period's deadline, `late`
   in the grace, `missed` after it, `closed` after a final commitment. A client shows what it reads at the tip; a slash
   reads `missed` at the finalized slot. What a client does about each is
-  [DESIGN § 6.6](DESIGN.md#66-a-late-bank) (BA015).
+  [DESIGN § 6.6](../../programs/bank/DESIGN.md#66-a-late-bank) (BA015).
 
 
 ## 4. The journal entry (BA005)
@@ -102,8 +103,8 @@ leg_hash = H("pp-bank/leg/v1" ‖ leg)
   change no leaf and have no legs.
 - **The body carries each leg's hash, not the leg:** a leaf key is salted (§ 6), so the other side of a payment learns
   neither the leaf nor its amount, and can't guess them. Each account is given its own legs.
-- `key` is the caller's idempotency key (BA004); `reference` is the hold's reference, the promise's id, the deposit's
-  number in the vault, the payout's number, or empty.
+- `key` is the caller's idempotency key (BA004), at most 128 bytes; `reference`, at most 256, is the hold's reference,
+  the promise's id, the deposit's number in the vault, the payout's number, or empty.
 - **The entry's hash:** `entry_hash = H("pp-bank/entry/v1" ‖ body)`. The journal's head is the last entry's hash.
 
 ## 5. The receipt (BA004)
@@ -291,9 +292,11 @@ slashable about 96 hours after its deadline (deadline + 72 h grace + a day's fin
 once its period is committed and the check window has passed: with no challenge open, 2 to 3 days after it is made, 3¼
 at most if the bank commits at its deadline.
 
-## 11. Vectors (to come with `contracts/bank`)
+## 11. Vectors
 
-An entry and its hash, with its leg hashes; a leaf statement's bytes and `contentHash` for a credit and a debit; an
-owned leaf's content with a credit list; a period's tree (an empty period, a padded one) with an account's proof; an
-account's key seed from an identity seed and a series; a payment note; a deposit reference; the credit and payout
-purposes the calls carry.
+[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json), written by pp-bank's contract tests
+(`PP_WRITE_BANK_VECTORS`), every case in one of pp-ledger's shared formats made by pp-ledger's code: an account's key
+seed and Account ID; legs and entries with their hashes (a transfer with a fee, a payout entry); each leg's leaf
+statement, signed by a receipt key; an authorization; leaf keys (an account's, a hold's, a wallet's) and the salt chain;
+an owned leaf with its credit list (a payment and a deposit); an empty tree and a padded one with each leaf's proof; a
+payment note; a deposit reference; the credit and payout purposes; and inputs a reader refuses.

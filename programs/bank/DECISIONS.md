@@ -22,7 +22,8 @@ full bank's current interface as the spec (its callers authenticate by token, wh
 ## BA002 — Signed calls, two bindings
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); the names accepted 2026-12-13 in [FORMATS § 2](FORMATS.md#2-names-ba002)
+**Status:** Accepted (Hongwei, 2026-12-10); the names accepted 2026-12-13 in
+[FORMATS § 2](../../contracts/bank/FORMATS.md#2-names-ba002)
 (`pp-bank:<call>` at version 1, the receipt's statement domain `pp-bank:balance`, `/pp/rpc/bank/1.0.0`,
 `POST <base>/<call>`)  
 **Decision:** A bank call is defined once (its signed bytes, fields, the order of its checks, its refusals) and carried
@@ -70,7 +71,8 @@ once anchored.
 ## BA006 — Anchors, per-account proofs, and a journal for auditors
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-10); the period accepted 2026-12-13 in [FORMATS § 3](FORMATS.md#3-periods-ba006)
+**Status:** Accepted (Hongwei, 2026-12-10); the period accepted 2026-12-13 in
+[FORMATS § 3](../../contracts/bank/FORMATS.md#3-periods-ba006)
 (the series' period, one day by default, its commitment due within 6 hours after, fixed per series) and the formats in
 BA012  
 **Decision:** Each period a bank anchors on the ledger, in one transaction, the journal's last number and hash and the
@@ -160,8 +162,9 @@ the full bank (the small bank runs on the mesh, beside a node).
 **Date:** 2026-12-10; the formats 2026-12-11; reworked 2026-12-13  
 **Status:** Accepted (Hongwei, 2026-12-13; was Open); on pp-ledger's
 [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md) (PG001–PG017), with the
-amendments Hongwei accepted on 2026-12-13 ([FORMATS § 9](FORMATS.md#9-what-pp-ledger-adds))  
-**Decision:** The formats are [FORMATS.md](FORMATS.md). On the ledger a bank is only a user of the generic programs:
+amendments Hongwei accepted on 2026-12-13 ([FORMATS § 9](../../contracts/bank/FORMATS.md#9-what-pp-ledger-adds))  
+**Decision:** The formats are [FORMATS.md](../../contracts/bank/FORMATS.md).
+On the ledger a bank is only a user of the generic programs:
 1. **A receipt is one ledger statement per leg** (`pp-bank:balance`): it names the account's balance leaf, its
    balance after the entry, and the entry's hash, signed by one of the keys the bond answers for. Two statements for
    one `sequence` are equivocation; a balance the bank can't show in the period's tree, when challenged, is slashed.
