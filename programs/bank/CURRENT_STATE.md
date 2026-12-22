@@ -40,17 +40,14 @@ malformed request, checked before the signature; an unknown call answers `unsupp
 changed) · CALLS' amounts and payees: `unknown_payee`, a payment to oneself or of nothing refused, a refund's original
 a `transfer` or `capture`, `stale_debit` carrying the leaf's `amount`, a hold expiring before its period refused, money
 coming back never refused for the cap (2026-12-22, no frozen byte changed) · BA019 the cap counts only deposits: no
-call is refused for it, a payment in may take a balance past it, CALLS drops `over_cap` (Hongwei, 2026-12-22).
+call is refused for it, a payment in may take a balance past it, CALLS drops `over_cap` (Hongwei, 2026-12-22) · FORMATS
+§ 6 gains the ledger's statement leaf (PG019) for each `pp-bank:balance` statement of the period, amount none, never
+carried forward and none past a final commitment, so an `included` challenge has a leaf to answer it; § 5: the receipt
+keys sign nothing else in the series' domain; the vector cases (a statement leaf's key, a padded tree with statement
+leaves) follow with pp-bank's build of the leaves (Hongwei, 2026-12-22, pp-specs #123, no frozen byte changed).
 
 ## Open
 
-- **A receipt statement's leaf in the period's tree** (proposed 2026-12-22, this change): FORMATS § 6 gains a row the
-  table left out, the ledger's statement leaf (PG019) for each `pp-bank:balance` statement of the period, amount none.
-  Any receipt holder may open an `included` challenge, answered only by that leaf and its path (§ 8 already says so),
-  so a tree without them can't answer one and the bank could be slashed at will. § 5 says the receipt keys sign
-  nothing else in the series' domain. The vector cases (a statement leaf's key, a padded tree with statement leaves)
-  follow with pp-bank's build of the leaves. No pp-ledger change, no frozen byte changed: pp-bank's tree has not been
-  committed on any network.
 - **A watcher for absent customers** (BA016), the next design, in the bank contract and the app (Hongwei, 2026-12-14);
   the ledger adds only the standing consent (PG039). The app hands a watcher the account's latest signed statement, its
   salt chain state (PG041) and the ids that rebuild its leaf key, never the seed or a key, and sends it each newer
