@@ -299,7 +299,7 @@ names; the next step begins only after it. Its position is its moves applied in 
   what follows is PL012's: the match ends, or the rules go on without the seat and the step starts again after the
   give-up, its moves made again.
 - **The refusal of more than two seats is lifted.** The players' list in the invitation is already in the bytes
-  (PL002).
+  (PL002), and it alone names the seats: a group's membership, which converges over time, is never read by the log.
 - **Secrets and the open chance points.** PL010's "the move before the exchange" is the step before it, the same
   meaning. The three open chance cases stay what they are, read with steps: a seat's second commitment is a second
   move for the same step, and the proof rule's "after the same move" is "in one step".
@@ -340,9 +340,10 @@ contract.
     some but not all guess right, the setter when the round used one of the setter's topics and the picker
     scored.
 
-  The picker becomes the next round's setter. What it needs from the kit: more than two seats (PL014), a move that
-  carries open text and a commitment at once, and one sealed number per seat. It needs no chance in play and no
-  matching of text.
+  The picker becomes the next round's setter. Giving up ends the match as an ending does: the rounds already scored
+  stand, so a seat left alone when the others are gone loses nothing by closing it. What it needs from the kit: more
+  than two seats (PL014), a move that carries open text and a commitment at once, and one sealed number per seat. It
+  needs no chance in play and no matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its

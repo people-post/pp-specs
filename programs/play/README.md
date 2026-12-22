@@ -102,9 +102,34 @@ the log hold a step, one move per seat of the turn. A step of one is today's mov
 seat that does not answer a step ends the match rather than being left behind. Echo needs that and one move kind
 more: open text with a commitment.
 
-Before this is accepted, it is read with the app's group conversations: a match among some members of a group, and
-which of the conversation's own signals and message kinds a match shares instead of adding its own. That is design
-only; nothing waits on it.
+### Read with the app's group conversations (2026-12-22)
+
+A match among some members of a group, read against the app and comms' message categories (`pp-cpp-comms`
+docs/architecture/MESSAGE_CATEGORIES.md). Design only; nothing waits on it.
+
+- **A move needs its own carriage in comms.** Today a kind with no line rides the control lane, which keeps nothing
+  and never reaches a new device; a kind with a line shows older apps a fallback row per move. A record the
+  conversation carries without reading it needs a rule of its own: stored, sent again, reaching every device of the
+  players including a new one, no line, and dropped unseen by an older app. That is the phase 2 record kind, designed
+  by comms, and it is settled before the format freezes. Also to settle there: how long a move lives (a match can
+  outlast the longest lifetime today), and how far back a new device gets a group's history; if not far enough, a
+  snapshot of the log in the node's store
+  ([NS017](../node-services/DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold))
+  gives it back, with moves on the stream.
+- **Invitation and result are conversation messages with a line,** like a group or node invite; inside a group what
+  shows is a local line each receiver writes. One local line per match, redrawn in place as moves arrive, instead
+  of a row per move.
+- **No new signals.** Group chats have no typing or read marks to share. "Your turn" uses the per-message line rule
+  (a quiet message never wakes a device); whether quiet is set per message or decided by each receiver through the
+  match's local line is comms' to say.
+- **Seats are the invitation's, never the group's membership.** Membership converges over time, so a log that read
+  it could differ between devices. Moves are admitted as "a seat of this match", not by the group's member rule.
+  Leaving a group with an open match gives up first, as a move. A member removed from the group stops receiving,
+  its step stays incomplete, and the others end the match (PL014).
+- **On screen, the app's:** an ending is agreement with no clock ("waiting for", "end without", how many agreed);
+  a seat left alone with every other seat gone closes the match by giving up, which in Echo keeps the rounds
+  already scored (PL015); a device puts away a match whose seat is no longer a member of the group, or whose group
+  it left or that was dissolved. The look is the app's designers'.
 
 ## Open before the format freezes
 
