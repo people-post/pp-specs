@@ -1,7 +1,8 @@
 # Play: a small kit for turn-based play between people
 
 **Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
-to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL009).  
+to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL012
+and PL014–PL015 accepted).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
@@ -72,13 +73,14 @@ rules ship with the kit as the worked example and as the kit's own test of itsel
 | **1. The kit alone** | The log, the rules interface, commit and reveal, the game's rules; tests with a carrier that is a list in memory (late, repeated and out-of-order moves, two devices of one player); fuzz targets for the decoder and for the rules (the same log replayed gives the same state) | `pp-cpp-play`, on the ground only |
 | **2. Carried by a conversation** | The record kind a conversation carries without reading it; the binding; the bytes as a contract with frozen vectors | pp-cpp-comms (its own design first), pp-specs `contracts/play` |
 | **3. Shown** | A match in a chat: invite, board, result line; plain first | the app |
-| **4. Later** | Real-time play on the live session, with a rules interface of its own; a game for more than two; cheaper chance for dice-heavy games | after the live session is its own unit |
+| **4. Later** | Real-time play on the live session, with a rules interface of its own; cheaper chance for dice-heavy games | after the live session is its own unit |
 
 Phase 1 needs nothing that is not built, and does not wait for any other program. It does not come before the
 [first loop](../first-loop/README.md): it is a side track of small steps.
 
-Phase 1 is built (`pp-cpp-play` v0.1.0, 2026-12-22; a device's restart state follows as v0.2.0). Work on play goes
-on at a lower priority than the first loop and than the work on how the repos depend on each other.
+Phase 1 is built (`pp-cpp-play` v0.3.0, 2026-12-22, with a device's restart state and PL010–PL012). A game for more
+than two moves out of phase 4 into the kit's own work, before the format freezes (PL014, PL015, accepted 2026-12-22).
+Work on play goes on at a lower priority than the first loop and than the work on how the repos depend on each other.
 
 ## Decided, to build before the format freezes
 
@@ -91,6 +93,46 @@ is built in the kit before `contracts/play` and its vectors exist. No product ca
 - **Who can reveal.** With PL010 any device of the person reveals a chance secret; a sealed choice is revealed by
   the device that made it, the one stated exception.
 - **Giving up with more than two seats.** PL012: the rules' to say; the match ends when they say nothing.
+
+## More than two seats, and the first games for them
+
+Hongwei chose the first games for more than two on 2026-12-22 (PL015, accepted 2026-12-22): Echo, then Ghost Line,
+then Harbours. They are rounds of answers given at the same moment. PL014 (accepted the same day) carries them by
+letting an index of the log hold a step, one move per seat of the turn. A step of one is today's move, so four in a
+row is unchanged. A seat that does not answer a step ends the match rather than being left behind. Echo needs that and
+one move kind more: open text with a commitment.
+
+### Read with the app's group conversations (2026-12-22)
+
+A match among some members of a group, read against the app and comms' message categories (`pp-cpp-comms`
+docs/architecture/MESSAGE_CATEGORIES.md). Design only; nothing waits on it.
+
+- **A move needs its own carriage in comms.** Today a kind with no line rides the control lane, which keeps nothing
+  and never reaches a new device; a kind with a line shows older apps a fallback row per move. A record the
+  conversation carries without reading it needs a rule of its own: stored, sent again, reaching every device of the
+  players, no line, and dropped unseen by an older app. That is the phase 2 record kind, designed by comms (its
+  direction, not yet a decision: a Fact with no line that rides the stream, once comms has checked that released apps
+  drop an unknown stream kind unseen), and it is settled before the format freezes. Two clocks stay apart: a copy
+  lives on the stream for the kind's lifetime, within comms' tiers, while a match lives as long as the players'
+  devices keep it and give their kept moves back. A new device gets no group history from before it was added, so a
+  match reaches it as a snapshot of the log in the node's store
+  ([NS017](../node-services/DECISIONS.md#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold)),
+  then the moves after it.
+- **Invitation and result are conversation messages with a line,** like a group or node invite; inside a group what
+  shows is a local line each receiver writes. One local line per match, redrawn in place as moves arrive, instead
+  of a row per move.
+- **No new signals.** Group chats have no typing or read marks to share. Whose turn it is stays the match's: each
+  receiver's line for the match is written from the rules, so comms never knows the turn. Whether a sleeping device
+  wakes for a move (the sender saying so per copy, which shows a relay the turn order, or one setting per message) is
+  comms' to propose and Hongwei's to accept.
+- **Seats are the invitation's, never the group's membership.** Membership converges over time, so a log that read
+  it could differ between devices. Moves are admitted as "a seat of this match", not by the group's member rule.
+  Leaving a group with an open match gives up first, as a move. A member removed from the group stops receiving,
+  its step stays incomplete, and the others end the match (PL014).
+- **On screen, the app's:** an ending is agreement with no clock ("waiting for", "end without", how many agreed);
+  a seat left alone with every other seat gone closes the match by giving up, which in Echo keeps the rounds
+  already scored (PL015); a device puts away a match whose seat is no longer a member of the group, or whose group
+  it left or that was dissolved. The look is the app's designers'.
 
 ## Open before the format freezes
 
