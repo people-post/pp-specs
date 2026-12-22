@@ -5,8 +5,9 @@ with one simple game, turn-based first). PL010–PL012 were accepted by him the 
 phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed and withdrawn the same day; its text
 is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
 games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) was
-accepted by him the same day. An amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) is
-proposed.
+accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
+amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) are proposed; each stands without the
+other.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -395,8 +396,68 @@ contract.
 on what it proves.  
 **Alternatives rejected:** none weighed in the kit; the three and their order are Hongwei's choice, from a shortlist.
 For Echo's round, the picker's true option sealed in the move that puts up the options (the text first accepted): it
-needs a commitment that carries open bytes and an exchange whose commitments come in two steps. Sealing the true option
-with the guesses is as fair: no commitment's content is seen before every seat has committed, so the truth is fixed and
-hidden before any guess is seen, and the picker cannot fit it to the guesses. What it changes: the picker is in the
-exchange, so the open point on a second commitment (README § Open before the format freezes) reaches the picker as it
-reaches every guesser; sealed in the options' move, it would not.
+needs a commitment that carries open bytes and an exchange whose commitments come in two steps. Sealed with the
+guesses, the truth is still fixed and hidden before any guess is seen: no commitment's content is seen before every
+seat has committed. What changes is the picker's second commitment. In the simple shape the picker is in the exchange,
+so a second commitment after seeing the guesses is a double (PL016) as a guesser's is: the match ends as the picker's
+give-up, scored as an ending with no reveal of the picker, so every revealed guess counts as right and the picker
+scores nothing. In the text first accepted, a second options' move after seeing the guesses is a second move at an
+index the guesses already built on, a fork the guesses' branch wins (PL011). The picker gains nothing in either
+shape.
+
+## PL016 — Two commitments of one seat for one step end the match as its give-up
+
+**Date:** 2026-12-22  
+**Status:** Proposed (closes the first case of README § Open before the format freezes, for chance and sealed choices
+alike; stands without PL015's amendment)  
+**Decision:** A seat that holds two different commitments at one index, both naming the log's step before it and both
+fitting there, has given up. The two moves are the whole proof: no other move, seed or clock is read. The give-up is
+scored as PL012 says (the rules' function for giving up, handed what an ending is handed; when the rules say nothing,
+the match ends naming the seat).
+
+- **Where the log stops.** The give-up counts at the exchange's reveal index. The log stops after the step of reveals
+  if the moves held complete it; otherwise after the step of commitments if one is complete; otherwise after the step
+  before them.
+- **What the rules are handed.** As for an ending (PL014), leaving out the moves of the seat that doubled. With the
+  step of reveals open, the others' reveals held for it are handed over whichever of the two steps of commitments they
+  name: the others' commitments are the same bytes in both, so a seat that revealed is scored on its reveal. With the
+  step of commitments open, the others' commitments held for it.
+- **When it stands.** As an ending does: it stands unless every seat has moved above the step of reveals. A proof that
+  arrives after every seat played on changes nothing, so it cannot undo a round the match went on from.
+- **An outcome already reached stays.** If the log had ended the match where it stops, that outcome is kept: a seat
+  cannot turn a result into its give-up. Otherwise the seat gets what giving up there would give it, and no more.
+- **Order.** Of a double and an ending at the same reveal index, the double is taken; otherwise the lowest index stops
+  the match, as between endings. Two seats doubling in one step: the lower seat is named.
+- **The kit's own duties.** A device makes no second sealed commitment after the same step; one after another step is
+  a new commitment (its branch lost), not a second. A device commits for chance by itself only on its seat's seed, the
+  one the seat started the match with (the inviter's start commitment, or the acceptance the start names); a device on
+  another seed does not commit, and waits.
+- **It leans on the carrier** naming who gave a move and refusing a move given under another seat's name, so that one
+  seat cannot make another's double; that is the carriage point still open (§ Read with the app's group conversations
+  in the README).
+
+**What it costs:** an honest person who seals two different choices on two devices for the same step ends the match as
+their give-up; in a game where giving up loses, they lose it. After a change of the account's key, a device on the new
+seed is stuck in a match with chance; the person goes on from a device on the old seed, or gives up. Chance
+commitments of one seed are the same bytes on every device (PL010), so an honest person doubles on chance only across
+seeds, which the second duty prevents.  
+**Tested:** in the kit's prototype (`pp-cpp-play`, `tests/double_test.cpp`), two and three seats, high card and every
+seat rolling at once: a double after the others' reveals ends the match as the seat's give-up, on whichever of the two
+steps the log took; the others' reveals are handed over from either step; a double while the step of commitments is
+open ends the match before that step; devices given the records in every order agree; a double after an honest round
+stands until every seat plays on, then is void, and before that gives exactly what giving up would (a loss, or the
+points so far); two seats doubling name the lower seat; a commitment given under another seat's name is refused and
+proves nothing; a double and an ending at one index give the double; a device on another seed does not commit for
+chance; two devices of one person sealing different choices end the match as its give-up.  
+**Rationale:** with a stall, a seat that has seen the others' reveals commits again; when the second step of
+commitments has the lower hash the log goes over to it and the devices that revealed are stuck, since a device reveals
+only on the step it first revealed on and a sealed choice only on the device that made it. The others could then only
+end the match, and an ending on that branch holds none of their reveals, so any seat could void a round after seeing
+how it came out (in Echo a guesser or the picker). With a second device of every other person, the seat could set a
+chance outcome. The double is what every such case leaves behind, so reading it as the seat's give-up closes them all,
+and the match ends rather than the kit entering the case.  
+**Alternatives rejected:** a rule for chance alone (the README's first reading): it leaves a sealed second commitment
+its stall, and a voided round. Counting the moves held in an incomplete step in PL011's weighing: by changes of seat an
+honest reveal after the step's last seat adds nothing, and counted per seat the seat that doubled reveals alone on its
+own step and weighs the same, so the lower hash decides again. Taking the move a commitment follows as an input of the
+secret: it only turns the case into a choice among answered outcomes, as in the second case.
