@@ -152,7 +152,9 @@ can have both of its moves answered without the person doing anything. Two cases
   device reveals in an exchange only on the step of commitments it first revealed on, and a sealed choice only on the
   device that made it. Left so, the others could only end the match with none of their reveals, so any seat could void
   a round after seeing it; with a second device of every other person, the seat could set a chance outcome. PL016
-  reads the two commitments as the seat's give-up, scored with the others' reveals.
+  reads the two commitments as the seat's give-up, scored with the others' reveals. What stays open of it: in a game
+  with chance in play that scores a give-up on points, a doubler's chosen roll can be in the state its give-up is
+  scored on; that game's rules settle it (PL016).
 - **Two open moves before an exchange.** Each of the other person's devices answers the exchange on the branch it holds;
   the secrets differ by branch (PL010), so the seat cannot set an outcome, but it sees one on each branch and reveals on
   the one it likes: a choice among as many outcomes as devices answered. It needs the other person on two devices at
