@@ -86,7 +86,8 @@ custodial bank no one can check).
 ## BA007 — A small bank holds one token, under a cap per account
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-11)  
+**Status:** Accepted (Hongwei, 2026-12-11); the daily withdrawal limit dropped by
+[BA018](#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit)  
 **Decision:** A small bank holds `pp_credit` only, 1:1 with the ledger token (NS009). Each account has a balance cap and
 a daily withdrawal limit, stated in `describe`. A deposit on the ledger cannot be refused: one that would pass the cap is
 credited up to it and the rest returned to the sender (`return_excess`, the ledger's fee taken from it).  
@@ -97,7 +98,9 @@ bank on the side of everyday amounts that some regimes treat lightly (to confirm
 ## BA008 — Deposits recent then final; withdrawals only of final money
 
 **Date:** 2026-12-10  
-**Status:** Accepted (Hongwei, 2026-12-11)  
+**Status:** Accepted (Hongwei, 2026-12-11); superseded for the small bank by
+[BA016](#ba016--reserves-sit-in-a-vault-the-bank-cant-spend) (the vault) and
+[BA018](#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit)  
 **Decision:** A deposit goes to a ledger account leased to the depositor for a while, is credited as unfinal once
 in a checked block and as available at the chain's finality bound. Unfinal money may be spent inside the bank up to a
 limit, never withdrawn. Withdrawals send available money from a hot account kept small;
@@ -286,7 +289,8 @@ disagree about one bank).
 **Status:** Accepted (Hongwei, 2026-12-14; the direction is his: a bank only takes deposits and pays withdrawals, and
 never moves its customers' money for any other purpose; slower withdrawals are accepted for it. His too: no deep
 rollback, and no cap on a period's withdrawals); the opening statement and how a deposit is checked amended by
-[BA017](#ba017--every-credit-is-listed-by-its-id)  
+[BA017](#ba017--every-credit-is-listed-by-its-id); a late challenge pays only the prover's share, as pp-ledger's PG044
+(accepted 2026-12-20) has it  
 **Decision:** Two rules ([DESIGN § 6.7](DESIGN.md#67-the-vault)):
 1. **The reserves are held by a ledger program, a vault,** not by accounts whose keys the bank holds. Money enters as a
    deposit and leaves only as a payout the ledger checks: to the ledger account an account's own key names, or back to a
@@ -295,17 +299,17 @@ rollback, and no cap on a period's withdrawals); the opening statement and how a
    that commitment or an earlier one. A commitment is covered by the vault less the pending payouts it covers, so a bank
    is fully reserved, with no leverage. Every due payout is paid, in any order, with no cap on a period. On a fault, the
    vault goes to the customers by their balances in the newest commitment that stood its check window unchallenged,
-   never a tree chosen as the bank fails; payments older than that are final, and a later challenge is paid from the
-   bond only.
+   never a tree chosen as the bank fails; payments older than that are final, and a later challenge slashes the bank
+   but is paid only the prover's share.
 2. **No balance is lowered without its owner:** every entry that lowers a leaf carries the owner's signature, counted
    for its period only, and a challenge is answered by a lower later statement only with the owner's authorization; a
    deposit the bank never credits is provable from its reference. Each account uses a key of its own for each bank, so
    the identity key never reaches the ledger.
 
 The ledger's part is generic and pp-ledger's: PG033–PG038 (accepted with it, pp-ledger #218); the bank's formats follow
-it. It replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and
-the hot and cold accounts (BA008, DESIGN § 4), and the bond becomes the prover's reward, the late challengers' fund,
-the late fee's base and the price of a fault, no longer a cover for the deposits.  
+it. It replaces the pledged reserve accounts and the cover ratio (FORMATS § 7, PG021), the deposit accounts and the hot
+and cold accounts (BA008, DESIGN § 4), and the bond becomes the prover's reward, the late fee's base and the price of a
+fault, no longer a cover for the deposits.  
 **Rationale:** With the reserves under the bank's keys, a bank is caught moving customers' money, not prevented, and the
 customers recover only its bond: about a tenth of what they hold at the default ratio, and no bond the size of the
 deposits is affordable. A vault alone isn't enough: a bank could lower a balance with an entry nobody asked for, credit
@@ -315,13 +319,13 @@ payouts, a lowered balance is either the owner's doing or a slash, and a fault r
 customers had time to check.  
 **Costs accepted:** a withdrawal waits for the next commitment and the check window (2 to 3 days), longer while the bank
 is late or a timely challenge of its commitment or an earlier one is open; a customer who doesn't check within the check
-window is protected by a watcher that checks for it (the next design), not by the bond: from the bond it gets the bank
-punished and the credits its leaf in the base is shown to have lost (the challenge's opener gets the prover's share),
-not full restitution; a debit that crosses a period boundary is signed again; an account deposits only after `open` gave
-it an opening statement; a hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when
-it is made (the payer is online then); one more ledger program and rules on answers and slashes; a disputed answer shows
-the bank key and its salt for that period, which links the account's later leaves and legs, so after one the account's
-next signed entry moves its balance to a leaf under a fresh salt.  
+window is protected by a watcher that checks for it (the next design), not by the bond: a late challenge gets the bank
+punished and its opener the prover's share, and the customer only its base leaf's share of what is distributed; a debit
+that crosses a period boundary is signed again; an account deposits only after `open` gave it an opening statement; a
+hold gets a leaf of its own, and a promise settled at a bank is backed by a hold placed when it is made (the payer is
+online then); one more ledger program and rules on answers and slashes; a disputed answer shows the bank key and its
+salt for that period, which links the account's later leaves and legs, so after one the account's next signed entry
+moves its balance to a leaf under a fresh salt.  
 **Alternatives rejected:** a bond as large as the deposits (as safe, but a bank must lock its own money equal to
 everything it holds); the reserves under the bank's keys with a daily check (today's design: a cheat is proven within
 days, but the money is gone); a payout checked against the signer's leaf in the last commitment (the bank makes the
@@ -364,3 +368,21 @@ window loses that credit, as a late `credited` challenge gets the prover's share
 withheld one, and a busy payee would name nearly all of them); the answer accounting for the whole rise (megabytes for
 a busy merchant); a pay-to code or invoice the payee publishes (nothing the Account ID doesn't give); forwarding the
 receipt to the payee with every payment (it shows the payer's balance).
+
+## BA018 — Deposits are credited once final, and withdrawals have no daily limit
+
+**Date:** 2026-12-21  
+**Status:** Proposed  
+**Decision:** With the vault (BA016) and credit lists (BA017), a small bank credits a deposit to the account's leaf
+only once it is final, listed by its number in the vault; until then `balance` shows it as pending, spendable nowhere.
+There is no daily withdrawal limit. This supersedes BA008 for the small bank (deposit accounts, unfinal money spent
+inside the bank, hot and cold accounts) and drops BA007's daily limit; the balance cap stays.  
+**Rationale:** A deposit's number is the vault's, and a rewind can give the number to another deposit, so crediting
+before finality would make the bank front the lost deposit and the one renumbered into its place, from its own leaf:
+more code and risk for an hour saved. Unfinal money in no leaf keeps every leaf backed by the vault. A daily limit
+can't hold: the owner can propose its own payout with its committed leaf, and BA015 lets withdrawals go on in every
+standing; the check window already paces every payout.  
+**Costs accepted:** a deposit is spendable only at the network's finality bound (about an hour on the network the first
+loop pays on); a customer can empty its account in one withdrawal.  
+**Alternatives rejected:** crediting a recent deposit at the bank's own risk (above); a daily limit the bank applies
+only to withdrawals it proposes (an owner goes around it, so it limits only the honest path).

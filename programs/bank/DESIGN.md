@@ -15,7 +15,7 @@ a relay's time, a deposit to be let into a community are too small and too frequ
 | Runs | the org's (or an institution's) servers, behind its products | beside a node, by anyone (the org's is the default) |
 | Callers | institutions, acting on wallets they name | accounts, each its own wallet |
 | Tokens | several | one: `pp_credit`, 1:1 with the ledger token |
-| Size | large balances, back office, staff | a cap per account, a daily withdrawal limit |
+| Size | large balances, back office, staff | a cap per account |
 | Checkable by | auditors | anyone: anchors and per-account proofs on the ledger |
 
 Both speak **one API**: a set of calls in two profiles, the small one a subset of the full one
@@ -43,6 +43,9 @@ domain ‖ 00 ‖ u8 version ‖ LenUtf8 audience ‖ …the call's fields… �
 - **Two bindings:** HTTPS (`POST <base>/<call>`, JSON) and Amp (`/pp/rpc/bank/1.0.0`, the same request and answer
   objects as frames, plus `watch`, § 2.5). Over Amp the audience must also be the PeerId the session authenticated.
 - **The bank signs its answers** to money calls: the receipt (§ 3.3) is the answer.
+- **A call that lowers a balance carries the owner's authorization** besides the call's signature: the ledger's
+  `pp-ledger:leaf-debit`, signed by the account's key for this bank (§ 6.7), naming where the money goes. The call's
+  signature says who asks; the authorization is what the ledger holds the bank to.
 
 ### 2.2 Who calls
 
@@ -68,14 +71,14 @@ signed by the bank ([BA004](DECISIONS.md#ba004--idempotent-calls-every-movement-
 |---|---|:-:|:-:|
 | `describe` | Profile, token, limits, keys, anchor account, current anchor period (unsigned, cacheable) | ✓ | ✓ |
 | `open` | Open the caller's account (small) or a wallet (full) | ✓ | ✓ |
-| `balance` | Available, held, unfinal (§ 3.2) | ✓ | ✓ |
+| `balance` | Available, held, pending (§ 3.2) | ✓ | ✓ |
 | `statement` | The caller's own entries, paged by journal number, with their receipts | ✓ | ✓ |
-| `deposit_account` | The ledger account to send to, leased to this account (§ 4.1) | ✓ | ✓ |
+| `deposit_ref` | A reference for a deposit into the bank's vault for this account (§ 4.1) | ✓ | ✓ |
 | `transfer` | Pay another account at this bank | ✓ | ✓ |
 | `hold` / `capture` / `release` | Set money aside, pay from it, give back what is left (§ 5) | ✓ | ✓ |
 | `refund` | A movement back, linked to the original, never more than it | ✓ | ✓ |
 | `settle` | Pay a payment promise (§ 5.1) | ✓ | ✓ |
-| `withdraw` | Send to a ledger account (§ 4.2) | ✓ | ✓ |
+| `withdraw` | Pay out from the vault to a ledger account (§ 4.2) | ✓ | ✓ |
 | `anchors`, `proof` | The anchors; this account's inclusion in one (§ 6) | ✓ | ✓ |
 | `watch` (Amp) | A live signal when a receipt for this account is written | ✓ | ✓ |
 | `movement` | One movement of several legs, from several holds | | ✓ |
@@ -90,8 +93,9 @@ A small bank's operator does the operator's part from the command line (§ 8), n
 
 One list for both profiles, each with its own code: `wrong_audience`, `stale_timestamp`, `bad_signature`,
 `not_registered`, `unknown_account`, `insufficient` (available too small), `over_cap` (the balance would pass the
-account's cap), `over_daily_limit`, `not_final` (a withdrawal of unfinal money), `hold_gone`, `key_reused`,
-`frozen`, `unsupported` (not in this bank's profile), `busy` (try later, as the relay's).
+account's cap), `stale_debit` (the authorization's `prevDebited` isn't the leaf's: sign again over the receipt),
+`bad_authorization`, `hold_gone`, `key_reused`, `frozen`, `unsupported` (not in this bank's profile), `busy` (try
+later, as the relay's).
 
 ## 3. The money model
 
@@ -103,58 +107,65 @@ kept beside it for speed, checked against it (the reconciliation invariants: the
 balances, every hold is covered, no balance below zero). It is not a chain: no consensus, no blocks, which is what makes
 a bank fast; the ledger anchors it (§ 6).
 
-An entry: `seq` (the journal's number), `kind`, the accounts and amounts, the caller's `key`, the time, the previous
-entry's hash, and its own hash. Kinds: `deposit_recent`, `deposit_final`, `transfer`, `hold`, `capture`, `release`,
-`refund`, `settle`, `withdraw_pending`, `withdraw_sent`, `withdraw_final`, `withdraw_failed`, `return_excess`.
+An entry: `seq` (the journal's number), `kind`, the leaves it changes and by how much, the caller's `key`, the time,
+the previous entry's hash, and its own hash. Kinds: `deposit`, `transfer`, `hold`, `capture`, `release`, `refund`,
+`settle`, `withdraw`, `payout_paid`, `payout_refused`, `payout_redirected`, `return_excess`, `move`
+([FORMATS § 4](FORMATS.md#4-the-journal-entry-ba005)).
 
 ### 3.2 Balances
 
 An account has three numbers:
 
-- **available:** what it may spend now;
-- **held:** set aside by holds, payable only through them;
-- **unfinal:** deposits seen on the ledger but not yet final (§ 4.1), spendable inside the bank up to a limit, never
-  withdrawn.
+- **available:** what it may spend now, its own leaf's amount (§ 6.7);
+- **held:** set aside by its holds, each a leaf of its own, payable only through them;
+- **pending:** deposits seen on the ledger but not yet final (§ 4.1): shown, not spendable, in no leaf.
 
 ### 3.3 The receipt
 
-Every entry that moves money is answered by a receipt to each account it touches: the entry (its legs as salted
-hashes), the account's own leg, and a statement the bank signs naming the account's balance after the entry
-([FORMATS § 5](FORMATS.md#5-the-receipt-ba004)). Neither side of a payment learns the other's balance. A receipt is the
+Every entry that moves money is answered by a receipt to each account it touches: the entry (its legs as hashes),
+the account's own legs, and for each leaf of its that changed a statement the bank signs naming the leaf's amount,
+its `debited` and the authorization it applied ([FORMATS § 5](FORMATS.md#5-the-receipt-ba004)). Neither side of a
+payment learns the other's balance. A receipt is the
 customer's evidence: a balance the bank signed and then left out of its committed books proves the bank cheated
 (§ 6.4).
 
 ## 4. Deposits and withdrawals
 
-### 4.1 Deposits: recent, then final
+### 4.1 Deposits: into the vault, credited once final
 
 A small bank holds one token: `pp_credit`, 1:1 with the ledger token, minor for minor
-([NS009](../node-services/DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)). An account
-asks for a **deposit account**: a ledger account leased to it for a while, so a deposit needs
-no memo. The bank follows the ledger itself: `pp-bank` links pp-ledger's library and checks blocks as pp-ledger's
-finality gateway does ([finality](https://github.com/people-post/pp-ledger/blob/main/projects/finality/DESIGN.md)).
+([NS009](../node-services/DECISIONS.md#ns009--credits-price-and-hold-balances-the-ledger-token-settles)). Money
+comes in as a **deposit into the bank's vault** (§ 6.7): anyone pays in with a reference the bank gave the account
+(`deposit_ref`), which only that account can open, so a deposit needs no memo and no account of its own. The bank
+follows the ledger itself: `pp-bank` links pp-ledger's library and checks blocks as pp-ledger's finality gateway does
+([finality](https://github.com/people-post/pp-ledger/blob/main/projects/finality/DESIGN.md)).
 
-1. **Recent:** a deposit in a block the bank has checked is credited as **unfinal** (`deposit_recent`).
-2. **Final:** at the chain's finality bound it moves to **available** (`deposit_final`).
-
-Unfinal money may be spent inside the bank up to a limit, and never leaves it
-([BA008](DECISIONS.md#ba008--deposits-recent-then-final-withdrawals-only-of-final-money)).
+1. **Pending:** a deposit in a block the bank has checked is shown in `balance`, and spendable nowhere.
+2. **Credited:** once final, the bank credits it to the account's leaf (`deposit`), listed by its number in the vault,
+   in the period it is credited and at the latest the first one that starts after it is final; each commitment states
+   how many of the vault's deposits it has credited
+   ([BA018](DECISIONS.md#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit)).
 
 **The cap.** A deposit on the ledger cannot be refused. If it would take an account past its cap, the bank credits up
-to the cap and returns the rest to the sending account (`return_excess`, the ledger's fee taken from it), recorded in the
+to the cap and queues a **return** of the rest to the sender (`return_excess`, the vault's `return`), recorded in the
 journal ([BA007](DECISIONS.md#ba007--a-small-bank-holds-one-token-under-a-cap-per-account)).
 
 ### 4.2 Withdrawals
 
-`withdraw` names a ledger account and an amount of available money, under the daily withdrawal limit. The bank sends
-from a **hot account** kept small; the rest of the reserve is cold (its keys offline). The entry goes `withdraw_pending`
-→ `withdraw_sent` (the ledger transaction's id) → `withdraw_final`, or `withdraw_failed` and back to available.
+`withdraw` carries the owner's authorization naming the vault, an amount of available money and a destination ledger
+account (which must exist). The bank lowers the leaf (`withdraw`) and proposes the payout to the vault with the debit's
+statement; if it doesn't, the owner proposes it itself with its committed leaf. The vault pays the destination once the
+commitment covering the debit has stood the check window (§ 6.7): `payout_paid`, or `payout_refused` when the ledger
+refuses the payment, which stays owed until the owner points it elsewhere (`payout_redirected`). There is no daily
+withdrawal limit: the bank couldn't hold an owner to one, since the owner can propose its own payout (BA018).
 
 ## 5. Holds, and paying for services
 
-A **hold** sets an amount aside for a `reference` until a deadline: `capture` pays from it (to one or more accounts at
-the bank), `release` gives back what is left, and an expired hold releases itself when next read (node-services' lazy
-deadlines). Holds are what node services need
+A **hold** sets an amount aside for a `reference` until a deadline, in a leaf of its own that names its payer, its
+payee and its expiry (§ 6.7): `capture` pays the payee from it, by the payee's authorization; `release` gives back
+what is left, by the payee's at any time or by the payer's after the expiry, which the payer's app signs when it places
+the hold, so the bank releases an expired hold when next read (node-services' lazy deadlines). Holds are what node
+services need
 ([BA009](DECISIONS.md#ba009--holds-for-metering-and-deposits-settle-pays-a-payment-promise)):
 
 - **Metering** (pp-node [SV004](https://github.com/people-post/pp-node/blob/main/projects/node-services/DECISIONS.md#sv004--metering-bills-bank-accounts-against-signed-receipts)):
@@ -184,16 +195,18 @@ What makes a custodial bank accountable without trusting it
 ### 6.1 Anchors
 
 Each period (a day to start; the period is in `describe`), the bank commits once on the ledger, through its series
-(pp-ledger [LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them),
-programs § 9.2): the root and total of a **Merkle sum tree** of every account's balance (LS005), its depth, and the
-last receipt statement it covers. One commitment per period, whatever the traffic
-([FORMATS § 6](FORMATS.md#6-the-periods-tree)).
+(pp-ledger
+[LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them),
+programs § 9.2): the root and total of a **Merkle sum tree** of every account's leaf and every hold's (LS005), its
+depth, the last receipt statement it covers, and how many of the vault's deposits it has credited. One commitment per
+period, whatever the traffic ([FORMATS § 6](FORMATS.md#6-the-periods-tree)).
 
 ### 6.2 Proof of reserves
 
 - **Liabilities:** the sum tree's total, what the bank owes its customers.
-- **Reserves:** what the accounts pledged to the bank's series hold on the ledger, at the commitment's block.
-- **The check:** reserves ≥ liabilities, which anyone can make from the ledger alone.
+- **Reserves:** what the bank's vault holds, less the payouts it still owes (§ 6.7).
+- **The check:** reserves ≥ liabilities. The ledger makes it on every commitment and refuses one that fails, so a bank
+  that is short can't commit.
 
 ### 6.3 Each account's proof
 
@@ -204,34 +217,37 @@ fails.
 
 ### 6.4 What is public, and what is for auditors
 
-- **Public:** the anchors, the totals, the reserve accounts (all on the ledger), and each account's own proof and
-  receipts (to that account).
+- **Public:** the anchors, the totals, the vault and its deposits and payouts (all on the ledger), and each account's
+  own proof and receipts (to that account).
 - **For auditors:** the whole journal, which shows who paid whom, when and how much: people's everyday spending.
   A bank hands it to the auditors it names, not to everyone.
-- **Fraud is provable by anyone holding the evidence:** a balance the bank signed and can't show in the period's tree;
-  two receipts with one number; a missed commitment. A commitment the reserves don't cover is refused outright.
+- **Fraud is provable by its holder:** a balance the bank signed and can't show in the period's tree, or lowered
+  without its owner; a credit it never listed; two receipts with one number; a missed commitment. A commitment the
+  vault doesn't cover is refused outright.
 
 ### 6.5 The bond
 
 A proof that a bank cheated is worth something only if cheating costs the bank. The bank locks a **bond** on the
-ledger that a fraud proof slashes (pp-ledger
-[LS004](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls004--bonds-and-slashing-for-services),
-accepted as pp-ledger's [programs](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DESIGN.md)
-build it):
+ledger that a fraud proof slashes (pp-ledger's
+[programs](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/PROGRAMS.md), § 9.3). With the vault
+(§ 6.7) the bond no longer covers the deposits:
 
-- **The commitment is checked when written:** refused when its total exceeds what is pledged to the series or
-  `ratio × bond`. A bank that is short can't commit, and a missed commitment is itself a proof.
-- **Proofs the ledger checks alone:** a missed commitment; two receipts with one number; a balance the bank signed and
-  could not show in the period's tree when challenged ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
-- **The slash** pays a share to the prover and the rest to the customers, in proportion to their balances in the last
-  good commitment, each claiming its own leaf.
+- **What it is for:** the prover's reward (a share, within the network's maximum of 10 %), the late fee's base, and
+  the price of a fault. Any amount above zero. It also sets the **check window**, the time customers have to check a
+  commitment and challenge it (2 days by default): a bank's own dial, trading withdrawal time for checking time.
+- **Proofs the ledger checks alone:** a missed commitment; two receipts with one number, or a leaf's `debited` going
+  down; a leaf whose credits don't add up; a balance, or a credit, the bank couldn't show when challenged
+  ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
+- **The slash** pays the prover's share at once and stops the vault. Once every kept commitment has stood the check
+  window, it settles over the **last good commitment**, the newest with no timely challenge left unanswered: the
+  vault pays what that commitment covers and refunds later deposits, and the rest goes to the customers by their
+  leaves in it, each claiming its own.
 - **Late is not slashed:** a commitment after its deadline is still accepted within a grace (72 hours by default) for
   a fee per day late, which the bank pays and which never comes out of the bond (pp-ledger PG024). Only a commitment
   missed past the grace is a fault: slashable about 96 hours after the deadline.
-- **Release** needs the bank's **final commitment**, then the release delay (7 days), with no challenge open (PG025).
-  A bank closes, or rotates its keys, that way.
-
-Until LS004 is built, the proofs make cheating visible, not costly.
+- **Release** needs the bank's **final commitment**, then the release delay (7 days) and the check window, with no
+  challenge open, and the vault closed: its customers paid out first (PG025, PG047). A bank closes, or rotates its
+  keys, that way.
 
 ### 6.6 A late bank
 
@@ -262,17 +278,20 @@ What a client does when a bank is late
 
 Accepted ([BA016](DECISIONS.md#ba016--reserves-sit-in-a-vault-the-bank-cant-spend)): a small bank only takes deposits
 and pays withdrawals, so its reserves are kept where it can't spend them, and no balance can be lowered without its
-owner. It asks pp-ledger for one more generic program, the **vault**, and one rule on challenges; this is the bank's
-side, and the names, bytes and limits are pp-ledger's to design.
+owner. pp-ledger built it as one more generic program, the **vault**, and rules on challenges (PG033–PG047); this is
+the bank's side, and the names, bytes and limits are pp-ledger's
+([PROGRAMS § 9.6](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/PROGRAMS.md#96-vault)).
 
 **The vault**
 
-- **What it holds:** the reserves, in `held`, linked to the bank's series and bond (each names the others).
+- **What it holds:** the reserves, in `held`, linked to the bank's series and bond, made in that order: the series,
+  then the vault, then the bond, the stake last, each refusing one that doesn't name it and isn't its owner's (PG047).
 - **In, a deposit:** anyone pays into the vault, at least the vault's least deposit (a term), with a reference
   `H("pp-ledger/deposit-ref/v1" ‖ accountId ‖ refNonce)` the bank gave the account: opaque to others, and openable by
-  the owner, so a deposit the bank never credits is provable (below). The vault keeps its record until the first period
-  that can count it has stood the check window with no timely challenge open on it or an earlier one, and no return on
-  it is pending; a full record ring refuses deposits. That replaces the leased deposit accounts.
+  the owner, so a deposit the bank never credits is provable (below). The vault numbers deposits; each commitment
+  states how many it has credited, at least every one final before its period starts (PG047). The vault keeps a record
+  until the commitment that first counts it has stood the check window with no timely challenge open against it or an
+  earlier period, and no return of it is pending; a full record ring refuses deposits.
 - **Out, a payout,** paid by the ledger, in one of two forms:
   - **A withdrawal:** the debit's own authorization, which the account's key signed naming the vault, the amount and the
     destination ledger account (which must exist). The bank proposes it with the debit's statement; if it doesn't,
@@ -281,34 +300,38 @@ side, and the names, bytes and limits are pp-ledger's to design.
     **payable** (below). A payment the destination refuses stays owed and is skipped; the owner points it elsewhere
     by a signed redirect.
   - **A return:** up to a recorded deposit's amount, to the account it came from, for a deposit past its account's cap
-    (`return_excess`, BA007). The bank proposes it when the deposit is recent; payable like a withdrawal.
+    (`return_excess`, BA007). The bank queues it when it credits the deposit; it waits for the next commitment, and is
+    payable like a withdrawal.
 - **Cover:** a commitment is refused when its total exceeds the vault's `held` less the pending payouts it covers
   (debited at or before its `lastSequence`); later ones are still in their leaves. So a bank can never owe more than its
   vault can pay: fully reserved, with no leverage.
 - **A payout is payable** once the commitment covering its debit has **stood a check window** (the bond's `checkWindow`,
   the bank's default 2 days, so a withdrawal takes 2 to 3 days), the series is `current` (or `closed` after its final
-  commitment), and no timely challenge is open against its covering commitment's period or an earlier one (pp-ledger
-  PG038). While the series is `late` or `missed`, or such a challenge is open, payouts wait; a late challenge, or one
-  against a newer commitment, never holds them, and none holds a payout once its own commitment is older than the check
-  window, an answer window and the finality lag, however the challenges overlap. So a withdrawal waits at most about
-  that long, and no one, the bank included, can stall it by challenging over and over. A bank that stops committing
-  pays nothing new, and nothing is paid from a tree its customers haven't had time to check.
-- **On a slash** (PG038), the settlement waits until every kept commitment has had its check window, then takes as its
+  commitment), the bond is open, and no timely challenge is open against its covering commitment's period or an
+  earlier one (pp-ledger PG038, PG047). While the series is `late` or `missed`, or such a challenge is open, payouts
+  wait; a late challenge, or one against a newer commitment, never holds them. A timely challenge against an earlier
+  period was opened within that period's check window and ends within an answer window, answered or slashable, so a
+  withdrawal waits at most about the check window and an answer window, and no one, the bank included, can stall it
+  by challenging over and over. A bank that stops committing pays nothing new, and nothing is paid from a tree its
+  customers haven't had time to check.
+- **On a slash** (PG038), the vault moves nothing until the settlement (PG047), which waits until every kept
+  commitment has had its check window, then takes as its
   **base** the newest commitment with no timely challenge left unanswered: never a tree the bank chose at the moment
   it failed. Deposits recorded after the base are refunded to their senders, the payouts the base covers are paid,
   and the rest of the vault goes into distributions over the base, with the bond's rest; each customer claims its own
   leaf. A challenge opened in time thus moves the base back before a forged tree, and the customers recover their
   money.
 - **Older payments are final:** a challenge opened after its commitment's check window still slashes the bank but never
-  moves the base back, so payments older than the check window and an answer window are final. From the bond only, its
-  opener gets the prover's share, and the leaf's owner (the key the challenge opens) the credits its leaf lost (its
-  statement's `amount + debited` less the base leaf's, the leaf shown present in the base; an absent leaf proves
-  nothing); never other customers' money, and no correction for a debit, since with the bank gone nobody could show
-  which debits the owner signed. So a customer who doesn't check within the check window is protected by a watcher that
-  checks for it ([CURRENT_STATE](CURRENT_STATE.md)), not by the bond: the bond punishes the bank, pays the watcher or
-  whoever opened the challenge its share, and the owner what its leaf is shown to have lost, no more.
-- **At the end,** after the final commitment and the release delay, what is left goes into distributions over the
-  final commitment, never to the owner. The bank's own money is a leaf like any customer's.
+  moves the base back, so payments older than the check window and an answer window are final. Its opener gets the
+  prover's share and nothing more is paid for it: lost credits found after the window are not paid, since a late
+  claim's only evidence is the bank's own signature or tree, which a failing bank could forge for an accomplice
+  (pp-ledger PG044). The owner still takes its base leaf's share of everything distributed. So a customer who doesn't
+  check within the check window is protected by a watcher that checks for it ([CURRENT_STATE](CURRENT_STATE.md)), not
+  by the bond.
+- **At the end,** once the final commitment has stood the release delay and the check window with no challenge open,
+  anyone closes the vault: it pays what the final commitment covers and puts the rest into distributions over it,
+  never to the owner, and only then can the bond be released (PG047). The bank's own money is a leaf like any
+  customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
 
 **No balance lowered without its owner**
@@ -353,7 +376,7 @@ Every kind that lowers a leaf, and what authorizes it:
 | `settle` | the hold's leaf | a capture: a promise settled at a bank is backed by a hold placed when it is made | the payee's leaf |
 | a move to a fresh salt | the account's old leaf | its signature | its new leaf |
 | a bank's fee | the account's leaf | part of the amount the account signed; a bank takes no fee otherwise | the bank's own leaf, by the same id |
-| a deposit undone by a rewind | none | unfinal money is in no leaf: the bank fronts what was spent of it, from its own leaf, by its own key | |
+| a deposit undone by a rewind | none | nothing: a deposit is credited only once final (BA018) | |
 
 **Every credit is checkable**
 
@@ -387,28 +410,16 @@ deposit. So each leaf in a commitment lists the credits it took in that period, 
   devices; two devices signing at once is safe, since the bank refuses the stale one and a refused authorization is in
   no statement or leaf.
 
-What changes in the bank when it lands:
-- no hot or cold reserve accounts, no deposit accounts, no pledges or cover ratio;
-- a leaf holds the account's available money; each hold has its own leaf (claimable by the payer); unfinal money is in
-  no leaf until final;
-- every debit request carries the owner's authorization, and its receipt names it (`lastAuth`); each leaf lists its
-  period's credits, and the client checks them against its payment notes and deposits and challenges a missing one;
-  `withdraw` waits the check window (`withdraw_sent` when proposed, `withdraw_final` when paid; a refused payment stays
-  owed until the owner redirects it);
-- the bond no longer covers the deposits: it is the prover's reward (a share within the network's maximum, 10 %), the
-  late challengers' fund, the base of the grace's late fee and the price of a fault. Any amount above zero. It sets the
-  check window, a bank's own dial: a longer one gives customers more time to check and makes every withdrawal wait
-  longer;
-- the client shows a withdrawal's payout time, counts a bank as reserved only with a vault, and shows when payouts are
-  paused by an open challenge.
+**What the client shows:** a withdrawal's payout time; a bank counted as reserved only with a vault; when payouts are
+paused by an open challenge; and, for each credit it expects, whether the payee's list has it.
 
 ## 7. Who runs banks
 
 Anyone may run a small bank; the org's is the default
 ([BA010](DECISIONS.md#ba010--anyone-may-run-a-bank-the-orgs-is-the-default)). A payee's list of trusted issuers holds
 the org's bank and the ledger by default; a person may add other banks. A third-party bank becomes trustworthy **by
-default** only once it has a bond (LS004): until then, adding one is the person's own choice. A trusted bank whose
-series is late, missed or closed is refused for new payments ([§ 6.6](#66-a-late-bank)).
+default** only once it has a vault and a bond (§ 6.7, § 6.5): until then, adding one is the person's own choice. A
+trusted bank whose series is late, missed or closed is refused for new payments ([§ 6.6](#66-a-late-bank)).
 
 A bank is found through its provider, as other services are: the provider's backend lists it, and its `describe` says
 its profile, token, limits and keys.
@@ -439,11 +450,12 @@ and identity, even on a node's machine.
 
 - **One writer:** the journal is SQLite, written before each answer; a **standby** is fed the journal as it is written
   and takes over when told. A crash recovers by replaying the journal.
-- **Keys:** the bank's receipt keys and its ledger account's key (commitments), and the hot account's key, online;
-  the reserve's keys offline. A receipt key is fixed for its bond's life, so rotating one is a new series and bond
-  (FORMATS § 7), announced in `describe`.
+- **Keys:** the bank's receipt keys and its ledger account's key (commitments, proposing payouts and returns),
+  online. No key moves the reserves: they are in the vault. A receipt key is fixed for its bond's life, so rotating one
+  is a new series, vault and bond (FORMATS § 7), announced in `describe`, the customers withdrawing from the old vault
+  and depositing into the new.
 - **The operator's command line** (every operator task has one): start, limits and caps, the anchor period, an anchor
-  now, the reserve check, export the journal for an auditor, move money between hot and cold, rotate keys.
+  now, the vault's cover and owed payouts, answer a challenge, export the journal for an auditor, rotate keys, close.
 - **Limits are policy, not API:** `describe` states them; the calls are the same whatever they are.
 
 ## 9. What changes elsewhere
@@ -454,8 +466,8 @@ and identity, even on a node's machine.
   takes its host's sections, in the product capability, the server as a target apps don't link (BA014).
 - **pp-cpp-mesh:** its own numbers exported, which a host joins to its status server; the media relay server built
   only on first need; a switch to make the punch server a target only (BA014).
-- **pp-ledger:** its generic programs (series, bond, challenge, distribution) with the amendments FORMATS § 9 lists,
-  and the finality bound a bank follows.
+- **pp-ledger:** its generic programs (series, vault, bond, challenge, distribution) with the amendments FORMATS § 9
+  lists, and the finality bound a bank follows. Built (pg1–pg7); switching them on per network is pp-ledger's pg8.
 - **The full bank for institutions (private):** implements the full profile (it is not live, so its own API may
   simply change).
 - **pp-node services:** bill through holds and settle promises, with the client in pp-cpp-core; offers price in
@@ -468,10 +480,10 @@ and identity, even on a node's machine.
 1. **The calls:** this design accepted; `contracts/bank` with vectors (signing bytes, receipts, the sum tree's leaves).
 2. **The journal and receipts** in `pp-bank`'s engine, with its host: accounts, transfers, holds, statements, the
    standby. The client's calls and receipt checks in pp-cpp-core, beside them.
-3. **Deposits and withdrawals** on the testnet: deposit accounts, recent and final, the hot and cold accounts.
-4. **Commitments and proofs:** the series' commitment and pledges, the sum tree, each account's proof, the reserve
-   check, the app's quiet check.
-5. **Paying for services:** the promise's settlement field, `settle`, holds for metering.
-6. **The bond,** once pp-ledger builds its programs (series, bond, challenge, distribution).
+3. **Commitments, the vault and the bond** on the testnet, once pp-ledger switches its programs on there: the series,
+   vault and bond; the sum tree with owned leaves and credit lists; deposits by reference, withdrawals as payouts;
+   each account's proof and the app's quiet check; answering challenges.
+4. **Paying for services:** the promise's settlement field, `settle`, holds for metering.
+5. **The watcher** for absent customers (CURRENT_STATE).
 
 The full profile follows in the full bank when it is taken up.
