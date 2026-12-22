@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL012
-accepted; PL013–PL014 proposed).  
+accepted; PL014–PL015 proposed).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
@@ -78,8 +78,8 @@ rules ship with the kit as the worked example and as the kit's own test of itsel
 Phase 1 needs nothing that is not built, and does not wait for any other program. It does not come before the
 [first loop](../first-loop/README.md): it is a side track of small steps.
 
-Phase 1 is built (`pp-cpp-play` v0.1.0, 2026-12-22; a device's restart state follows as v0.2.0). A game for more
-than two moves out of phase 4 into the kit's own work, before the format freezes (PL013, PL014, proposed). Work on
+Phase 1 is built (`pp-cpp-play` v0.3.0, 2026-12-22, with a device's restart state and PL010–PL012). A game for more
+than two moves out of phase 4 into the kit's own work, before the format freezes (PL014, PL015, proposed). Work on
 play goes on at a lower priority than the first loop and than the work on how the repos depend on each other.
 
 ## Decided, to build before the format freezes
@@ -96,10 +96,15 @@ is built in the kit before `contracts/play` and its vectors exist. No product ca
 
 ## Proposed: more than two seats, and the first games for them
 
-Hongwei chose the first games for more than two on 2026-12-22 (PL014, proposed): Echo, then Ghost Line, then
-Harbours. They are rounds of answers given at the same moment. PL013 (proposed) carries them by letting an index of
-the log hold a step, one move per seat of the turn. A step of one is today's move, so four in a row is unchanged.
-Echo needs nothing more of the kit than that.
+Hongwei chose the first games for more than two on 2026-12-22 (PL015, proposed): Echo, then Ghost Line, then
+Harbours. They are rounds of answers given at the same moment. PL014 (proposed) carries them by letting an index of
+the log hold a step, one move per seat of the turn. A step of one is today's move, so four in a row is unchanged. A
+seat that does not answer a step ends the match rather than being left behind. Echo needs that and one move kind
+more: open text with a commitment.
+
+Before this is accepted, it is read with the app's group conversations: a match among some members of a group, and
+which of the conversation's own signals and message kinds a match shares instead of adding its own. That is design
+only; nothing waits on it.
 
 ## Open before the format freezes
 

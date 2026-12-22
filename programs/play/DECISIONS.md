@@ -2,8 +2,9 @@
 
 Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit
 with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
-phase 1 found, and amend PL005 and PL007 where they say so. PL013 and PL014 are proposed: more than two seats, and
-the first games for more than two, from Hongwei's choice of 2026-12-22.
+phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed and withdrawn the same day; its text
+is in this file's history. PL014 and PL015 are proposed: more than two seats, and the first games for more than two,
+from Hongwei's choice of 2026-12-22.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -258,11 +259,11 @@ freezes keeps the kit from fixing an answer for games that do not exist yet.
 **Alternatives rejected:** the kit deciding for every game (ends for all, or the others play on); building the
 function before a game needs it.
 
-## PL013 — More than two seats: an index holds a step, one move per seat of the turn
+## PL014 — More than two seats: an index holds a step, one move per seat of the turn
 
 **Date:** 2026-12-22  
-**Status:** Proposed (amends PL005: what an index holds; lifts PL011's two-seat limit; adds PL012's function for
-playing on)  
+**Status:** Proposed (amends PL005: what an index holds; lifts PL011's two-seat limit; adds to PL012's function what
+an ending scores)  
 **Decision:** An index of the log holds a **step**: the moves of the seats the turn names, one per seat, each naming
 the step before it and made in the state after it. A step is complete when it holds a move of every seat its turn
 names; the next step begins only after it. Its position is its moves applied in seat order.
@@ -280,47 +281,65 @@ names; the next step begins only after it. Its position is its moves applied in 
   is, counting changes of seat along the branch, with the moves of each step read in seat order. For a step of one
   that is PL011 word for word: a match of two seats taking turns settles as it does now, and four in a row and its
   tests are the proof.
-- **What some seats can add without the others.** Within a step they cannot complete, at most one change of seat
-  each. Outside the turn, one offer and its acceptances, since one offer stands at a time and playing on declines
-  it. So a branch every seat built on stands against later moves of some seats alone, unless the rules give some
-  seats turns without the others. A game with such turns says so in its rules.
+- **No step goes on without a seat.** A branch that leaves out a seat's move can grow only through steps whose turns
+  do not name that seat, so some seats together cannot rewind another's moves past the next step that names it. A
+  branch every seat built on stands against later moves of some seats alone, unless the rules give some seats turns
+  without the others; a game with such turns says so in its rules.
+- **A step a seat does not complete may end the match.** While a step is incomplete, every other seat still in the
+  match may make an end move at its index naming the seats it waits for; with all of them, and at least two, the
+  match ends there. Nothing builds on an ending. At its index an ending stands over a step that nothing is built on,
+  so the missing seat's late move does not bring the match back, and a step that something is built on stands over
+  an ending, so an ending ends the match where it stands and rewinds nothing. One seat alone never ends a match this
+  way, so a match of two ends as it does now (giving up, a draw agreed). There is no clock: when the others end is
+  theirs, and an app may nudge them. What an ending scores is the rules' (PL012's function), chosen so that no seat
+  gains by ending: Echo keeps the rounds already scored.
+- **Giving up while a step is open** is a step of one at that index; it stands over the incomplete step (PL011), and
+  what follows is PL012's: the match ends, or the rules go on without the seat and the step starts again after the
+  give-up, its moves made again.
 - **The refusal of more than two seats is lifted.** The players' list in the invitation is already in the bytes
   (PL002).
 - **Secrets and the open chance points.** PL010's "the move before the exchange" is the step before it, the same
   meaning. The three open chance cases stay what they are, read with steps: a seat's second commitment is a second
   move for the same step, and the proof rule's "after the same move" is "in one step".
-- **A step without a seat, with no clock.** Once every other seat of an incomplete step has moved, each may add a
-  move going on without the missing seat; with all of them, the step is complete without it, and that seat's late
-  move for it no longer fits. The day an app nudges its players on is the app's, never a rule. What a missing seat
-  loses, and after how many steps it leaves the match, are the rules'. Playing on without a seat that left or gave
-  up is PL012's function, added now since the first game for more than two needs it.
 
 **What changes in a match of two seats:** turns of one seat keep their bytes. Sealed and chance exchanges become
 two steps of two moves each, with fewer records and no crossing; no vectors are frozen yet.  
-**Rationale:** the games chosen (PL014) are rounds of answers given at the same moment, not turns in a ring. Reading
+**Tested:** with a model of this text, not the kit, on its own sets of held moves (three seats; the log a function
+of the moves held). Ten full steps, then two seats fork at step 3 keeping the third seat's move: their branch cannot
+pass one step and the log stands. Two seats end a match at step 3 under seven built steps: nothing changes. They end
+it at the top step, then the third seat's move arrives: the ending stands. One seat alone ends: nothing changes.  
+**Rationale:** the games chosen (PL015) are rounds of answers given at the same moment, not turns in a ring. Reading
 such a round as one step takes away the forks that crossing makes, instead of a rule for how three or more seats
-order themselves. What is left is the fork PL011 already settles, so no rule for more seats is added.  
+order themselves. What is left is the fork PL011 already settles, so no rule for more seats is added. A seat that
+does not answer ends the match instead of being left behind, the simple case kept and the hard one not entered.  
 **Alternatives rejected:** keeping one move per index and extending PL011 to more seats (every crossing is a fork,
 and some seats together can order themselves against another); a fixed order of seats inside a round (it waits on
-the slowest seat in turn, and the last seat sees the others' commitments first).
+the slowest seat in turn, and the last seat sees the others' commitments first); going on without a seat. In the
+model, two seats going on without a third from step 3 of ten and building twenty steps rewind the log to their
+branch. A rule that a step every seat has built on is final stops that, but by itself still let the two rewind the
+third seat's last step once it stopped answering, and a fix for that adds a case for every seat's latest move. Two
+completions of one step (with the seat and without) add a further rule. Ending the match needs none of them.
 
-## PL014 — The first games for more than two: Echo, then Ghost Line, then Harbours
+## PL015 — The first games for more than two: Echo, then Ghost Line, then Harbours
 
 **Date:** 2026-12-22  
-**Status:** Proposed (the games and their order are Hongwei's choice, 2026-12-22: "Yes all three are agreed, with
-the order.")  
+**Status:** Proposed (the games and their order are Hongwei's choice, 2026-12-22)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
 contract.
 
 - **Echo, first.** A round:
   - a setter writes one to three topics, in their own words;
-  - the next seat, the picker, takes one of them or writes their own, and puts up three to seven different options;
-  - every seat seals one option: the picker the true one, the others their guess;
-  - all are revealed together, and the rules score.
+  - the next seat, the picker, takes one of them or writes their own, and in one move puts up three to seven
+    different options, open, with a commitment to the true one;
+  - the other seats then each seal a guess among the options, together, in one step;
+  - the guesses and the picker's true option are revealed together, and the rules score: the picker scores when
+    some but not all guess right, the setter when the round used one of the setter's topics and the picker
+    scored.
 
-  The picker becomes the next round's setter. What it needs from the kit: more than two seats (PL013), open moves
-  carrying text, and one sealed number per seat. It needs no chance in play and no matching of text.
+  The picker becomes the next round's setter. What it needs from the kit: more than two seats (PL014), a move that
+  carries open text and a commitment at once, and one sealed number per seat. It needs no chance in play and no
+  matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
