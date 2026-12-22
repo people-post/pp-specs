@@ -34,7 +34,10 @@ below its period) mirrored (Hongwei, 2026-12-21) · [contracts/bank CALLS.md](..
 call's signed bytes, request and answer, the order a bank checks them and the refusals, with the HTTPS and Amp
 bindings; the chain states derived from the identity seed; FORMATS moved to `contracts/bank/` with
 [`vectors/bank_vectors.json`](../../vectors/bank_vectors.json), written by pp-bank's contract tests (Hongwei,
-2026-12-22, pp-specs #108).
+2026-12-22, pp-specs #108) · CALLS' request envelope (`sign_version`, `audience`, `timestamp`, `ext_b64`,
+`signature`) takes the relay's JSON forms, one signed-request helper for every service; `invalid_request` for a
+malformed request, checked before the signature; an unknown call answers `unsupported` (2026-12-22, no frozen byte
+changed).
 
 ## Open
 

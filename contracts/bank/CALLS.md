@@ -9,9 +9,13 @@ payment promise's settlement field (NS009), and is not defined here yet.
 ## Encoding
 
 As [FORMATS § 1](FORMATS.md#1-conventions): integers big-endian, `LenUtf8` and `LenBytes` with a `u64` length,
-`Bytes32` raw. In JSON, every `u64` and `i64` is a **decimal string** (digits, an optional `-` for `i64`, no leading
-zero but `0` itself), so a value above 2⁵³ is exact everywhere; bytes are **base64url** with no padding; an Account ID
-is its text (`account:` …). A reader refuses a field of the wrong form, and ignores fields it doesn't know.
+`Bytes32` raw. In JSON, the call's own fields: every `u64` and `i64` is a **decimal string** (digits, an optional `-`
+for `i64`, no leading zero but `0` itself), so a value above 2⁵³ is exact everywhere; a `u32` is a JSON number; bytes
+are **base64url** with no padding; an Account ID is its text (`account:` …). The **envelope** every signed call carries
+beside them (`sign_version`, `audience`, `timestamp`, `ext_b64`, `signature`) is pp's, not the bank's: its fields take
+the relay's JSON forms ([relay PROTOCOL § Signed calls](../relay/PROTOCOL.md#signed-calls)), so one signed-request
+helper serves every service. A reader refuses a field missing, of the wrong form or out of its stated range
+(`invalid_request`), and ignores fields it doesn't know.
 
 ## Signed calls
 
@@ -24,13 +28,14 @@ Every signed call's signature covers:
 - **`audience`:** the bank's transport PeerId, the one its certificate certifies (as the relay's,
   [relay PROTOCOL](../relay/PROTOCOL.md#signed-calls)). Over Amp it must also be the PeerId the session authenticated.
 - **`account`:** the caller's Account ID, the hash of its key for this bank
-  ([FORMATS § 1](FORMATS.md#1-conventions)); the signature is that key's. `open` carries the key; every later call is
-  checked against the key the account opened with.
+  ([FORMATS § 1](FORMATS.md#1-conventions)); the signature is that key's. `open` carries the key (an `account` that
+  isn't its hash is refused, `bad_signature`); every later call is checked against the key the account opened with.
 - **`timestamp`:** UTC Unix milliseconds. A bank refuses one more than 5 minutes from its clock (`stale_timestamp`).
 - **The ext area** is pp's ([SIGNED_EXTENSIONS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SIGNED_EXTENSIONS.md)):
   an unknown critical entry is refused (`bank_upgrade_required`), unknown others are ignored.
-- **The request body** carries the call's fields by the names below, and `sign_version` (`1`), `audience`, `account`,
-  `timestamp`, `ext_b64` (absent when empty) and `signature` (base64url of the typed signature, `u8 1 ‖ bytes`).
+- **The request body** carries the call's fields by the names below, `account`, and the envelope in the relay's forms:
+  `sign_version` (the JSON number `1`), `audience`, `timestamp` (a JSON number), `ext_b64` (standard base64 of the
+  entries, absent when empty) and `signature` (standard base64 of the typed signature, `u8 1 ‖ bytes`).
 
 ### The fields, in signing order
 
@@ -158,11 +163,13 @@ Keeps its channel open: the bank sends `{ "seq" }` each time it writes an entry 
 
 1. **Sign version:** missing or older → `client_upgrade_required`; newer or malformed → `bank_upgrade_required`.
 2. **Audience:** absent or not this bank's → `wrong_audience`.
-3. **The time window** (`stale_timestamp`), **the account** (`unknown_account`, except `open`) and **the signature**
+3. **The request's form:** a field missing, of the wrong form or out of its stated range (`limit`, `key`, `reference`,
+   a wallet id) → `invalid_request`; before the signature, so a malformed request costs no signature check.
+4. **The time window** (`stale_timestamp`), **the account** (`unknown_account`, except `open`) and **the signature**
    (`bad_signature`).
-4. **The ext area:** an unknown critical entry → `bank_upgrade_required`.
-5. **The idempotency key:** seen with the same fields → the first answer again; with others → `key_reused`.
-6. **The call's own rules:** the authorization, the balances, the cap, the hold.
+5. **The ext area:** an unknown critical entry → `bank_upgrade_required`.
+6. **The idempotency key:** seen with the same fields → the first answer again; with others → `key_reused`.
+7. **The call's own rules:** the authorization, the balances, the cap, the hold.
 
 ## Refusals
 
@@ -176,6 +183,7 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 | `bad_signature` | 401 | Not the account's key |
 | `client_upgrade_required` | 426 | This client is too old for the bank |
 | `bank_upgrade_required` | 400 | The bank is older than this client, or an unknown critical entry |
+| `invalid_request` | 400 | A field missing, of the wrong form or out of its range: a client bug, not retried |
 | `not_registered` | 403 | (`open`) The bank's provider asks for a registration receipt |
 | `unknown_account` | 404 | No account with this id here: `open` first |
 | `insufficient` | 409 | Available too small |
@@ -186,7 +194,7 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 | `hold_gone` | 410 | The hold is empty, released or unknown |
 | `key_reused` | 409 | The idempotency key was used with other fields |
 | `frozen` | 403 | The account is frozen (full profile) |
-| `unsupported` | 400 | Not in this bank's profile |
+| `unsupported` | 400 | Not in this bank's profile, or a call the bank doesn't know |
 | `busy` | 503 | Try later; an answer may carry `retry_after_s` |
 
 ## Bindings
@@ -195,6 +203,7 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
   empty object.
 - **Amp:** `/pp/rpc/bank/1.0.0`, one channel per call, one JSON object per message: `{ "call", "request" }` and the
   answer; `watch` keeps its channel open.
+- A call name the bank doesn't know answers `unsupported`, over both bindings.
 
 ## Vector cases
 
