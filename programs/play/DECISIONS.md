@@ -90,6 +90,14 @@ rankings are out (PL003).
 **Alternatives rejected:** moves signed by the kit (a portable proof of a result: a need that comes with rankings,
 decided then); the next mover choosing between two moves at one index.
 
+**Open point (found building phase 1, 2026-12-22; not decided):** being built on does not yet make a move final.
+When one seat has two valid moves at an index and another player builds on the one with the higher hash, a later
+move of that player built on the other one (a device that was offline, or on purpose) leaves both built on; the lower
+hash then stands, and the log from that index is replaced, however far the match had gone. That is a take-back by
+the opponent, which the kit is not meant to have (PL007). The kit documents it and keeps a test on it
+(`pp-cpp-play` docs/KIT.md, "Known gap"); no product carries a match yet. It is settled before the bytes freeze in
+phase 2; the proposals are listed in the [README](README.md#open-before-the-format-freezes).
+
 ## PL006 — Rules are pure functions with a version
 
 **Date:** 2026-12-22  
