@@ -37,10 +37,17 @@ bindings; the chain states derived from the identity seed; FORMATS moved to `con
 2026-12-22, pp-specs #108) · CALLS' request envelope (`sign_version`, `audience`, `timestamp`, `ext_b64`,
 `signature`) takes the relay's JSON forms, one signed-request helper for every service; `invalid_request` for a
 malformed request, checked before the signature; an unknown call answers `unsupported` (2026-12-22, no frozen byte
-changed).
+changed) · CALLS' amounts and payees: `unknown_payee`, a payment to oneself or of nothing refused, a refund's original
+a `transfer` or `capture`, `stale_debit` carrying the leaf's `amount`, a hold expiring before its period refused, money
+coming back never refused for the cap (2026-12-22, no frozen byte changed).
 
 ## Open
 
+- **The cap and payments in** (BA007): a `transfer` refused `over_cap` tells its payer that the payee's balance is
+  within the amount of the public cap, so trying amounts finds a payee's balance (against DESIGN § 3.3); and a payee
+  many people pay becomes unpayable until a withdrawal clears. Either the cap counts only what an account loads itself
+  (deposits; no payment in is refused), or it keeps binding payments in and blunts the probe, or the leak is stated.
+  Hongwei's choice; CALLS' `over_cap` row waits for it.
 - **A watcher for absent customers** (BA016), the next design, in the bank contract and the app (Hongwei, 2026-12-14);
   the ledger adds only the standing consent (PG039). The app hands a watcher the account's latest signed statement, its
   salt chain state (PG041) and the ids that rebuild its leaf key, never the seed or a key, and sends it each newer
