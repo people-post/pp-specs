@@ -52,10 +52,10 @@ domain ‖ 00 ‖ u8 version ‖ LenUtf8 audience ‖ …the call's fields… �
 Every request is signed; there are no bearer tokens
 ([BA003](DECISIONS.md#ba003--every-request-is-signed-the-caller-is-a-key)).
 
-- **Small profile: the account calls for itself.** The wallet is the account (`account:…`); the request is signed by
-  the account's signing key (its Account ID is that key's hash), as its relay calls are. Opening an account takes the provider's registration
-  receipt ([contracts/relay PROVIDER_RECEIPT](../../contracts/relay/PROVIDER_RECEIPT.md)) when the bank's provider
-  asks for one.
+- **Small profile: the account calls for itself.** The wallet is the account (`account:…`); the request is signed by the
+  account's key for this bank (its Account ID is that key's hash; § 6.7). Opening an account takes the provider's
+  registration receipt ([contracts/relay PROVIDER_RECEIPT](../../contracts/relay/PROVIDER_RECEIPT.md)) when the bank's
+  provider asks for one.
 - **Full profile: an institution calls for wallets it names.** The caller is the institution's key (a key set, as a
   provider's authority); each call names the wallet it acts on, and the bank checks the caller may act on it.
 
@@ -329,9 +329,10 @@ the bank's side, and the names, bytes and limits are pp-ledger's
   check within the check window is protected by a watcher that checks for it ([CURRENT_STATE](CURRENT_STATE.md)), not
   by the bond.
 - **At the end,** once the final commitment has stood the release delay and the check window with no challenge open,
-  anyone closes the vault: it pays what the final commitment covers and puts the rest into distributions over it,
-  never to the owner, and only then can the bond be released (PG047). The bank's own money is a leaf like any
-  customer's.
+  anyone closes the vault: as a drain over the final commitment, it keeps every payout still owed and every deposit that
+  commitment didn't count, paid out afterwards by `pay` and `refund`, and puts only what is free after that into
+  distributions over it, never to the owner; only then can the bond be released (PG047). The bank's own money is a leaf
+  like any customer's.
 - **Nothing else moves it.** No method pays the owner, and the vault's `onEnd` is the recycle account (PG029).
 
 **No balance lowered without its owner**

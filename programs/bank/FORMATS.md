@@ -172,9 +172,8 @@ A bank creates, from its own ledger account, three program accounts, in this ord
 are the bank's own and name it back, and the vault and the bond bind the series' terms by hash.
 
 - **A series** numbering the bank's `pp-bank:balance` statements in one sequence across its receipt keys, naming its
-  vault (so it has no cover ratio and takes no pledges) and its bond. A commitment is refused when its total exceeds
-  the vault's `held` less every payout it still owes, so a bank that is short can't commit, and missing the deadline
-  is then a fault.
+  vault, its only cover (PG048), and its bond. A commitment is refused when its total exceeds the vault's `held` less
+  every payout it still owes, so a bank that is short can't commit, and missing the deadline is then a fault.
 - **A vault** holding the deposits, paid out only as payouts its owners signed or returns to their senders (§ 9.6 of
   pp-ledger's PROGRAMS), its terms as § 10 gives them.
 - **A bond,** answering for that series and the bank's receipt keys, slashed on all three faults (equivocation, a
@@ -191,6 +190,8 @@ A bank's bond terms are:
 | `payTo` | none (0): the rest of a slash goes into distributions, to the customers |
 | `checkWindow`, `releaseDelaySlots`, `rentPeriods` | § 10 |
 | `vault` | its vault |
+| `seriesTerms` | the hash of its series' terms, checked on every read |
+| `timelyPeriods` | how many periods it counts timely challenges for: at least ⌊(deadline + grace + check window + answer window) / period⌋ + 1, at most 2²⁰ (§ 10) |
 
 - **Nothing slashed goes back to the bank** (PG029): the bond's and the vault's `onEnd` is the recycle account, and
   what a slash can't pay its customers (no good commitment, rounding, unclaimed shares) is recycled.
@@ -201,13 +202,14 @@ A bank's bond terms are:
 - **`pp-bank` keeps every window's rent paid:** each commitment pays the series', vault's and bond's rent through the
   next period's grace, the finality lag and the check window, as the series requires (PG046).
 
-Series, vault and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that
-rotates a key creates a new series, vault and bond, makes a **final commitment** on the old series (PG025), and its
-customers withdraw from the old vault and deposit into the new. Once the final commitment has stood the release delay
-and the check window with no challenge open, anyone closes the old vault (it pays what the final commitment covers and
-distributes the rest), and then the bond is released (PG047). A receipt signed after the old series' final
-`lastSequence` counts in its final period, so it can still be challenged there. Closing a bank is the same without the
-new series.
+Series, vault and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that rotates
+a key creates a new series, vault and bond, makes a **final commitment** on the old series (PG025), and its customers
+withdraw from the old vault and deposit into the new. Once the final commitment has stood the release delay and the
+check window with no challenge open, anyone closes the old vault: a drain over the final commitment that keeps every
+owed payout and every deposit that commitment didn't count, for `pay` and `refund` to pay out, and puts only what is
+free after that into distributions over it. Then the bond can be released (PG047). A receipt signed after the old
+series' final `lastSequence` counts in its final period, so it can still be challenged there. Closing a bank is the same
+without the new series.
 
 ## 8. Faults, challenges and claims
 
@@ -219,7 +221,8 @@ All are the generic programs' (pp-ledger's PROGRAMS § 9.3–9.6); the bank adds
 | **Missed commitment** | anyone | the series' next deadline + `grace` has passed with no commitment (lazily, at the finalized slot) |
 | **A balance left out or lowered** | the leaf's owner, through the bond's `challenge` (kind `holds`), with a deposit | the statement and its preimage; optionally a later **target** period, with the statement's chain state and the owner's ids |
 | **A credit left out** | the payee with its consent, or its delegate (kind `credited`) | the payer's authorization with its credit purpose opened, the debit's statement (or the payer's committed leaf), and the payee's consent |
-| **A deposit left out** | the deposit's owner with its consent, or its delegate (kind `deposit`) | the vault's record and its reference's opening |
+| **A receipt left out** | the receipt's holder (kind `included`) | the statement; answered by its statement leaf and path |
+| **A deposit left out** | the deposit's owner with its consent, or its delegate (kind `deposit`) | the vault's record and its reference's opening; refused when the commitment that first counts it is the ring's oldest past period 0 |
 | **Answer** | the bank | for `holds`, the leaf in the statement's or the target's tree with its path, passing the owner's test (`debited` and `amount + debited` at least the statement's, or an owner's authorization for the drop; the sum rule and the floor); for a credit or a deposit, the payee's leaf with its path and the credit's path in its list. The challenge ends, its deposit goes to whoever answered |
 | **Unanswered** | anyone, `slash` | the network's answer window (72 hours) passed with no answer; the prover's share to the challenge's opener |
 | **A share** | each owner, `claim` | its leaf in the last good commitment, `⌊pot × amount / total⌋`; an account's leaf by its key, a hold's by its payee, or its payer after expiry. Paid once per leaf, by its index |
@@ -244,8 +247,8 @@ All are the generic programs' (pp-ledger's PROGRAMS § 9.3–9.6); the bank adds
 All accepted by Hongwei and built in pp-ledger's programs (pg1–pg7); switching them on per network is pp-ledger's pg8.
 Exact bytes and tags are in pp-ledger's WIRE_SCHEMA. What a bank rests on:
 
-- **PG018–PG020:** a commitment's `lastSequence`, the ledger's leaf kinds, a statement that names a leaf. (PG021's
-  pledges are not used by a bank with a vault.)
+- **PG018–PG020:** a commitment's `lastSequence`, the ledger's leaf kinds, a statement that names a leaf.
+- **PG048:** a vault is a series' only cover; PG021's pledges are superseded (pp-ledger #239).
 - **PG024–PG026:** a late commitment within a grace for a fee, a final commitment before a release, one answer window
   for every challenge.
 - **PG029:** nothing slashed goes back to the owner.
@@ -276,11 +279,13 @@ held in slots by the series, § 3):
 | Release delay | 604,800 s (7 days) after the final commitment, the network's least |
 | A distribution's rent | enough for a 90-day claim window |
 | Deposit records, payouts kept | 16,384 and 4,096 (about 1.3 MB of the vault's storage, paid as rent) |
+| `timelyPeriods` | 16 (at least 9 with these terms: ⌊198 h / 24 h⌋ + 1) |
 | Least deposit | the network's least |
 
 The challenge's minimum deposit and its answer window (72 hours) are the network's. With these, a bank that stops is
 slashable about 96 hours after its deadline (deadline + 72 h grace + a day's finality lag), and a withdrawal is paid
-2 to 3 days after it is made.
+once its period is committed and the check window has passed: 2 to 3 days after it is made, 3¼ at most if the bank
+commits at its deadline.
 
 ## 11. Vectors (to come with `contracts/bank`)
 
