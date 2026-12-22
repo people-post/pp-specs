@@ -54,7 +54,8 @@ copied. The calls that carry them are [CALLS.md](CALLS.md); the vectors are
   picks; or for `withdraw` the **payout purpose** naming the vault, the amount and the destination. `decrease` less
   `credited` (or less the payout's amount) is the bank's fee, which `describe` states.
 - **`deposit_ref`** takes a `refNonce` the caller picks (32 random bytes, one per call); the deposit's reference is
-  `H("pp-ledger/deposit-ref/v1" ‖ Bytes32 rawAccountId ‖ Bytes32 refNonce)`.
+  `H("pp-ledger/deposit-ref/v1" ‖ Bytes32 rawAccountId ‖ Bytes32 refNonce)`. The answer names the nonce its reference
+  opens with, an older one at the account's cap of open references (CALLS `deposit_ref`).
 - **A payment note** (BA017), which the payer's app sends the payee, not signed: `{ "series", "auth_id", "credited",
   "nonce" }`, the series account number and the authorization's id (base64url), the amount the payee gains, and the
   nonce (base64url); and, when the payer says, `"payer"`, its Account ID, where a refund goes (CALLS `refund`). The
