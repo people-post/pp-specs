@@ -76,7 +76,3 @@ rules ship with the kit as the worked example and as the kit's own test of itsel
 
 Phase 1 needs nothing that is not built, and does not wait for any other program. It does not come before the
 [first loop](../first-loop/README.md): it is a side track of small steps.
-
-## Open
-
-- The proving game, if another is preferred.
