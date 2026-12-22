@@ -285,24 +285,29 @@ names; the next step begins only after it. Its position is its moves applied in 
   do not name that seat, so some seats together cannot rewind another's moves past the next step that names it. A
   branch every seat built on stands against later moves of some seats alone, unless the rules give some seats turns
   without the others; a game with such turns says so in its rules.
-- **A step a seat does not complete may end the match.** While a step is incomplete, every other seat still in the
-  match may make an end move at its index naming the seats it waits for; with all of them, and at least two, the match
-  ends there. Nothing builds on an ending. At its index an ending stands over a step not built on, so the missing
-  seat's late move does not bring the match back, and a step built on stands over an ending, so an ending ends the
-  match where it stands and rewinds nothing. Built on here means by a move of a seat the ending does not wait for, as
-  only another seat's move counts in PL011: a missing seat that completes the step late and then makes the next turn
-  alone (Echo's next setter) does not bring the match back by itself. At an index with a complete ending this rule
-  stands in PL011's place: end moves are not weighed and add no changes of seat; PL011 still weighs the steps at that
-  index against each other. When the missing seat's move crosses an ending, the seats that ended may still play on
-  from it, knowing that move: the missing seat cannot bring the match back alone, and no ending stands below steps the
-  match was played on. The rules score a round that came back on the same terms as any other; what the seats that
-  ended gain is the choice, made knowing that move, of whether it counts. One seat alone never ends a match this way,
-  so a match of two ends as it does now (giving up, a draw agreed). There is no clock: when the others end is theirs,
-  and an app may nudge them. What an ending scores is the rules' (PL012's function), chosen so that no seat gains by
-  ending: Echo keeps the rounds already scored.
+- **A step a seat does not complete may end the match.** The seats still in the match, all but the ones a step waits
+  for, may end the match: an ending at an index is complete with an end move from at least two seats and from every
+  seat still in the match that it does not name. It is not a move that competes at its index: PL011 settles the log
+  there as though no end moves were held, and end moves are not weighed and add no changes of seat; the ending then
+  stops the log. A complete ending at index k stands unless every seat still in the match has moved above the log's
+  step at k: a match comes back only when every seat in it has played on. When it stands, the match ends after the
+  log's step at k if the moves held complete one there, a missing seat's late move included, and otherwise after the
+  step before; of several standing endings, the one at the lowest index stops the match. So a late move counts by
+  itself, nobody chooses anything after seeing it, and one seat alone, the missing one included, never brings a match
+  back. The limit: an ending drops the steps above its index, and each of them lacks a move of some seat still in the
+  match (a step holding a move of every seat would have voided it). So two or more seats together can drop the steps
+  above an index that only the others made, such as a later turn of one seat; a game whose turns of one seat can
+  decide a result says how its rules score an ending (PL006, PL012). Whom an ending names changes nothing in the log.
+  The rules' function for an ending (PL012's) is handed the log and, when the step at the ending's index is not
+  complete, the moves held for it after the log's last step, one per seat (the lower hash if a seat holds two), a late
+  one included once it arrives: a seat that answers late is scored on its answer, and one that never does is counted
+  as the rules say, so that no seat gains by being the one missing. Every device that holds the same moves hands over
+  the same ones. One seat alone never ends a match this way, so a match of two ends as it does now (giving up, a draw
+  agreed). There is no clock: when the others end is theirs, and an app may nudge them.
 - **Giving up while a step is open** is a step of one at that index; it stands over the incomplete step (PL011), and
   what follows is PL012's: the match ends, or the rules go on without the seat and the step starts again after the
-  give-up, its moves made again.
+  give-up, its moves made again. An ending at the same index stops the match after the give-up, in either order of
+  arrival.
 - **The refusal of more than two seats is lifted.** The players' list in the invitation is already in the bytes
   (PL002), and it alone names the seats: a group's membership, which converges over time, is never read by the log.
 - **Secrets and the open chance points.** PL010's "the move before the exchange" is the step before it, the same
@@ -311,23 +316,32 @@ names; the next step begins only after it. Its position is its moves applied in 
 
 **What changes in a match of two seats:** turns of one seat keep their bytes. Sealed and chance exchanges become
 two steps of two moves each, with fewer records and no crossing; no vectors are frozen yet.  
-**Tested:** with a model of this text, not the kit, on its own sets of held moves (three seats; the log a function
-of the moves held). Ten full steps, then two seats fork at step 3 keeping the third seat's move: their branch cannot
-pass one step and the log stands. Two seats end a match at step 3 under seven built steps: nothing changes. They end
-it at the top step, then the third seat's move arrives: the ending stands, also when that seat then makes the next
-turn alone; it gives way only when one of the two builds on that turn, which is theirs to choose once they know the
-late move. One seat alone ends: nothing changes.  
+**Tested:** with a model of this text, not the kit, on its own sets of held moves (three and four seats; the log a
+function of the moves held, the same in every order of arrival). Ten full steps, then two seats fork at step 3 keeping
+the third seat's move: their branch cannot pass one step and the log stands. Two seats end a match at step 3 under
+seven steps all three built: the ending is void. They end it at the top step while the third seat is missing: the
+match ends; that seat's move then arrives and counts, and the match stays ended when it plays the next turn alone,
+when one or both of the others build on it, and comes back only when all three have played on. Two seats ending at
+step 5 or step 6, where the third played 5 and not 6, give the same log; at step 4 the ending is void. An ending put
+below a step two seats completed, by the seat that was missing there and one other, gives the log the other pair's
+ending gives. With four seats and two complete endings, the lower one stops the match unless every seat played on
+above it, and then the higher one does. A give-up and an ending at one index give the same log in every order: the
+give-up counts and the match ends. What an ending hands the rules, four seats, two devices holding different parts of
+the open step and the end moves (200 splits): the same once the records are given again, a late answer included once
+it arrives. One seat alone ends: nothing changes.  
 **Rationale:** the games chosen (PL015) are rounds of answers given at the same moment, not turns in a ring. Reading
 such a round as one step takes away the forks that crossing makes, instead of a rule for how three or more seats
 order themselves. What is left is the fork PL011 already settles, so no rule for more seats is added. A seat that
 does not answer ends the match instead of being left behind, the simple case kept and the hard one not entered.  
-**Alternatives rejected:** keeping one move per index and extending PL011 to more seats (every crossing is a fork,
-and some seats together can order themselves against another); a fixed order of seats inside a round (it waits on
-the slowest seat in turn, and the last seat sees the others' commitments first); going on without a seat. In the
-model, two seats going on without a third from step 3 of ten and building twenty steps rewind the log to their
-branch. A rule that a step every seat has built on is final stops that, but by itself still let the two rewind the
-third seat's last step once it stopped answering, and a fix for that adds a case for every seat's latest move. Two
-completions of one step (with the seat and without) add a further rule. Ending the match needs none of them.
+**Alternatives rejected:** keeping one move per index and extending PL011 to more seats (every crossing is a fork, and
+some seats together can order themselves against another); a fixed order of seats inside a round (it waits on the
+slowest seat in turn, and the last seat sees the others' commitments first); going on without a seat. In the model,
+two seats going on without a third from step 3 of ten and building twenty steps rewind the log to their branch. A rule
+that a step every seat has built on is final stops that, but by itself still let the two rewind the third seat's last
+step once it stopped answering, and a fix for that adds a case for every seat's latest move. Two completions of one
+step (with the seat and without) add a further rule. Ending the match needs none of them. An ending that competes at
+its index (it stands over a step not built on by a seat it does not wait for): once the missing seat's late move
+arrives, the seats that ended choose, knowing that move, whether the match comes back.
 
 ## PL015 — The first games for more than two: Echo, then Ghost Line, then Harbours
 
@@ -346,11 +360,13 @@ contract.
     some but not all guess right, the setter when the round used one of the setter's topics and the picker
     scored.
 
-  The picker becomes the next round's setter. Giving up ends the match as an ending does: the rounds already scored
-  stand, so a seat left alone when the others are gone loses nothing by closing it. With three seats and both guessers
-  missing, the picker alone cannot end the match (an ending needs two); giving up is its way out, at no cost. What it
-  needs from the kit: more than two seats (PL014), a move that carries open text and a commitment at once, and one
-  sealed number per seat. It needs no chance in play and no matching of text.
+  The picker becomes the next round's setter. An ending scores the open round from the moves held for it: a guesser
+  with no reveal counts as wrong, so a guesser gains nothing by holding back its reveal once it has seen the others';
+  with no reveal of the picker the round scores nothing. Giving up ends the match as an ending does, so a seat left
+  alone when the others are gone loses nothing by closing it. With three seats and both guessers missing, the picker
+  alone cannot end the match (an ending needs two); giving up is its way out, at no cost. What it needs from the kit:
+  more than two seats (PL014), a move that carries open text and a commitment at once, and one sealed number per seat.
+  It needs no chance in play and no matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
