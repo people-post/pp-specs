@@ -1,7 +1,7 @@
 # Bank — design
 
 **Status:** Design accepted (Hongwei, 2026-12-10 to 2026-12-13). Decisions: [DECISIONS.md](DECISIONS.md); formats:
-[FORMATS.md](FORMATS.md).
+[FORMATS.md](../../contracts/bank/FORMATS.md).
 
 ## 1. Two kinds of bank, one API
 
@@ -91,11 +91,8 @@ A small bank's operator does the operator's part from the command line (§ 8), n
 
 ### 2.5 Refusals
 
-One list for both profiles, each with its own code: `wrong_audience`, `stale_timestamp`, `bad_signature`,
-`not_registered`, `unknown_account`, `insufficient` (available too small), `over_cap` (the balance would pass the
-account's cap), `stale_debit` (the authorization's `prevDebited` isn't the leaf's: sign again over the receipt),
-`bad_authorization`, `hold_gone`, `key_reused`, `frozen`, `unsupported` (not in this bank's profile), `busy` (try
-later, as the relay's).
+One list for both profiles, each refusal a status and its own code: [contracts/bank CALLS §
+Refusals](../../contracts/bank/CALLS.md#refusals).
 
 ## 3. The money model
 
@@ -110,7 +107,7 @@ a bank fast; the ledger anchors it (§ 6).
 An entry: `seq` (the journal's number), `kind`, the leaves it changes and by how much, the caller's `key`, the time,
 the previous entry's hash, and its own hash. Kinds: `deposit`, `transfer`, `hold`, `capture`, `release`, `refund`,
 `settle`, `withdraw`, `payout_paid`, `payout_refused`, `payout_redirected`, `return_excess`, `move`
-([FORMATS § 4](FORMATS.md#4-the-journal-entry-ba005)).
+([FORMATS § 4](../../contracts/bank/FORMATS.md#4-the-journal-entry-ba005)).
 
 ### 3.2 Balances
 
@@ -122,12 +119,11 @@ An account has three numbers:
 
 ### 3.3 The receipt
 
-Every entry that moves money is answered by a receipt to each account it touches: the entry (its legs as hashes),
-the account's own legs, and for each leaf of its that changed a statement the bank signs naming the leaf's amount,
-its `debited` and the authorization it applied ([FORMATS § 5](FORMATS.md#5-the-receipt-ba004)). Neither side of a
-payment learns the other's balance. A receipt is the
-customer's evidence: a balance the bank signed and then left out of its committed books proves the bank cheated
-(§ 6.4).
+Every entry that moves money is answered by a receipt to each account it touches: the entry (its legs as hashes), the
+account's own legs, and for each leaf of its that changed a statement the bank signs naming the leaf's amount, its
+`debited` and the authorization it applied ([FORMATS § 5](../../contracts/bank/FORMATS.md#5-the-receipt-ba004)). Neither
+side of a payment learns the other's balance. A receipt is the customer's evidence: a balance the bank signed and then
+left out of its committed books proves the bank cheated (§ 6.4).
 
 ## 4. Deposits and withdrawals
 
@@ -199,7 +195,7 @@ Each period (a day to start; the period is in `describe`), the bank commits once
 [LS001](https://github.com/people-post/pp-ledger/blob/main/projects/ledger-services/DECISIONS.md#ls001--services-anchor-on-the-ledger-the-ledger-does-not-host-them),
 programs § 9.2): the root and total of a **Merkle sum tree** of every account's leaf and every hold's (LS005), its
 depth, the last receipt statement it covers, and how many of the vault's deposits it has credited. One commitment per
-period, whatever the traffic ([FORMATS § 6](FORMATS.md#6-the-periods-tree)).
+period, whatever the traffic ([FORMATS § 6](../../contracts/bank/FORMATS.md#6-the-periods-tree)).
 
 ### 6.2 Proof of reserves
 
@@ -237,7 +233,7 @@ ledger that a fraud proof slashes (pp-ledger's
   commitment and challenge it (2 days by default): a bank's own dial, trading withdrawal time for checking time.
 - **Proofs the ledger checks alone:** a missed commitment; two receipts with one number, or a leaf's `debited` going
   down; a leaf whose credits don't add up; a balance, or a credit, the bank couldn't show when challenged
-  ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
+  ([FORMATS § 8](../../contracts/bank/FORMATS.md#8-faults-challenges-and-claims)).
 - **The slash** pays the prover's share at once and stops the vault. Once every kept commitment has stood the check
   window, it settles over the **last good commitment**, the newest with no timely challenge left unanswered: the
   vault pays what that commitment covers and refunds later deposits, and the rest goes to the customers by their
@@ -257,7 +253,8 @@ What a client does when a bank is late
 
 - **Late is read, never told.** The client reads the series' standing (`current`, `late`, `missed`, `closed`) from
   the ledger when it needs it, at the tip, computed there from the deadline, the grace and the slot
-  ([FORMATS § 3](FORMATS.md#3-periods-ba006)). Nothing is stored and nobody announces it; the bank can't hide it.
+  ([FORMATS § 3](../../contracts/bank/FORMATS.md#3-periods-ba006)).
+  Nothing is stored and nobody announces it; the bank can't hide it.
   How the client reads the ledger is
   [BA013](DECISIONS.md#ba013--the-bank-in-four-pieces-contract-client-engine-host)'s open item
   ([CURRENT_STATE](CURRENT_STATE.md)).

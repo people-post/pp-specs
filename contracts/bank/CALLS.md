@@ -1,0 +1,206 @@
+# The bank's calls
+
+**Status:** Proposed (2026-12-22). The calls of the small profile
+([programs/bank DESIGN § 2](../../programs/bank/DESIGN.md#2-calls)): each call's signed bytes, its request and answer,
+the order a bank checks them in, and the refusals. The bytes they carry (entries, receipts, leaves, authorizations)
+are [FORMATS.md](FORMATS.md)'s; the full profile's calls come with the full bank. `settle` is phase 4's, with the
+payment promise's settlement field (NS009), and is not defined here yet.
+
+## Encoding
+
+As [FORMATS § 1](FORMATS.md#1-conventions): integers big-endian, `LenUtf8` and `LenBytes` with a `u64` length,
+`Bytes32` raw. In JSON, every `u64` and `i64` is a **decimal string** (digits, an optional `-` for `i64`, no leading
+zero but `0` itself), so a value above 2⁵³ is exact everywhere; bytes are **base64url** with no padding; an Account ID
+is its text (`account:` …). A reader refuses a field of the wrong form, and ignores fields it doesn't know.
+
+## Signed calls
+
+Every signed call's signature covers:
+
+```
+"pp-bank:<call>" ‖ 00 ‖ u8 1 ‖ LenUtf8 audience ‖ LenUtf8 account ‖ …the call's fields… ‖ i64 timestamp ‖ ext area
+```
+
+- **`audience`:** the bank's transport PeerId, the one its certificate certifies (as the relay's,
+  [relay PROTOCOL](../relay/PROTOCOL.md#signed-calls)). Over Amp it must also be the PeerId the session authenticated.
+- **`account`:** the caller's Account ID, the hash of its key for this bank
+  ([FORMATS § 1](FORMATS.md#1-conventions)); the signature is that key's. `open` carries the key; every later call is
+  checked against the key the account opened with.
+- **`timestamp`:** UTC Unix milliseconds. A bank refuses one more than 5 minutes from its clock (`stale_timestamp`).
+- **The ext area** is pp's ([SIGNED_EXTENSIONS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SIGNED_EXTENSIONS.md)):
+  an unknown critical entry is refused (`bank_upgrade_required`), unknown others are ignored.
+- **The request body** carries the call's fields by the names below, and `sign_version` (`1`), `audience`, `account`,
+  `timestamp`, `ext_b64` (absent when empty) and `signature` (base64url of the typed signature, `u8 1 ‖ bytes`).
+
+### The fields, in signing order
+
+| Call | Fields between `account` and `timestamp` |
+|---|---|
+| `open` | `LenBytes public_key` (typed: `u8 1 ‖` the raw ML-DSA-65 key) ‖ `Bytes32 state` (FORMATS § 1) ‖ `LenBytes provider_receipt` (empty when the bank's provider asks for none) |
+| `balance` | none |
+| `statement` | `u64 after` (a journal `seq`; 0 from the start) ‖ `u32 limit` (1 to 100) |
+| `deposit_ref` | `Bytes32 ref_nonce` |
+| `transfer` | `LenUtf8 key` ‖ `LenUtf8 payee` ‖ `u64 credited` ‖ `Bytes32 nonce` ‖ `LenBytes authorization` |
+| `hold` | `LenUtf8 key` ‖ `LenUtf8 payee` ‖ `u64 expiry_slot` ‖ `u64 credited` ‖ `Bytes32 nonce` ‖ `Bytes32 hold_state` ‖ `LenUtf8 reference` ‖ `LenBytes authorization` ‖ `Bytes32 release_nonce` ‖ `LenBytes release` (empty for none) |
+| `capture`, `release` | `LenUtf8 key` ‖ `u64 hold` ‖ `u64 credited` ‖ `Bytes32 nonce` ‖ `LenBytes authorization` |
+| `refund` | `LenUtf8 key` ‖ `u64 original` ‖ `u64 credited` ‖ `Bytes32 nonce` ‖ `LenBytes authorization` |
+| `withdraw` | `LenUtf8 key` ‖ `u64 amount` ‖ `u64 destination` ‖ `LenBytes authorization` |
+| `move` | `LenUtf8 key` ‖ `Bytes32 new_state` ‖ `u64 credited` ‖ `Bytes32 nonce` ‖ `LenBytes authorization` |
+| `proof` | `u64 period` |
+| `watch` (Amp) | none |
+
+`key` is the caller's idempotency key (BA004): 1 to 128 bytes of UTF-8, unique per account. `authorization` and
+`release` are pp-ledger's encoded `pp-ledger:leaf-debit` authorizations (WIRE_SCHEMA § Owned leaves), signed by the
+account's key for this bank.
+
+## The calls
+
+### `describe` (unsigned)
+
+What a client needs before its first call; cacheable. `{ "profile": "small", "token": "pp_credit", "network",
+"audience", "series", "vault", "bond", "receipt_keys": [typed keys], "period_s", "deadline_s", "grace_s", "cap",
+"fees": { "<call>": minor units, … }, "least_deposit", "provider" }`. `series`, `vault` and `bond` are ledger account
+numbers (the client checks them as [FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `fees`
+names the fee each call that lowers a leaf takes, 0 when it takes none.
+
+### `open`
+
+Opens the caller's account: the bank keeps its key and starts its leaf in the current period under `state`, the
+account's state with `counter` 0 ([FORMATS § 1](FORMATS.md#1-conventions): derived from the identity seed, so a
+restored identity has it again). The account's later periods follow from it (FORMATS § 6). Answer: `{ "account",
+"period" }`, the period its leaf starts in. Opening again with the same key and state answers the same, which is how a
+restored app finds where its chain starts (its `move` entries, from `statement`, give the counter since); another state
+is refused (`key_reused`).
+
+### `balance`, `statement`
+
+`balance` answers `{ "available", "held", "pending", "period" }` ([DESIGN §
+3.2](../../programs/bank/DESIGN.md#32-balances)). `statement` answers `{ "entries": [receipt, …], "more" }`: the
+caller's own entries after `after`, at most `limit`, each as its receipt (below), oldest first.
+
+### `deposit_ref`
+
+Answers `{ "vault", "reference" }`: the reference is `H("pp-ledger/deposit-ref/v1" ‖ raw Account ID ‖ ref_nonce)`
+(FORMATS § 2). Anyone pays it into the vault; the bank credits it once final (BA018).
+
+### Calls that lower a leaf
+
+`transfer`, `hold`, `capture`, `release`, `refund`, `withdraw` and `move` each carry the owner's `authorization` for the
+leaf they lower, for the bank's **current period**: its `series` the bank's, its `domain` `pp-bank:balance`, its `key`
+the leaf's key in that period, its `prevDebited` the leaf's `debited` now, and its `purpose` the one the call names:
+
+| Call | The leaf lowered | `purpose` | `decrease` |
+|---|---|---|---|
+| `transfer` | the caller's | credit to claim: `payee`, `credited`, `nonce` | `credited` + the call's fee |
+| `hold` | the caller's (the payer) | credit to a hold: the caller, `payee`, `expiry_slot`, `credited`, `nonce` | `credited` + the fee |
+| `capture` | the hold's, by its payee | credit to claim: the payee, `credited`, `nonce` | `credited` + the fee |
+| `release` | the hold's, by its payee, or its payer in a period that starts after `expiry_slot` | credit to claim: the payer, `credited`, `nonce` | `credited` + the fee |
+| `refund` | the caller's (the original's payee) | credit to claim: the original's payer, `credited`, `nonce` | `credited` + the fee |
+| `withdraw` | the caller's | payout: the vault, `amount`, `destination` | `amount` + the fee |
+| `move` | the caller's | credit to claim: the caller, `credited`, `nonce` | `credited` + the fee |
+
+A bank refuses an authorization whose period, key or `prevDebited` isn't the leaf's now (`stale_debit`: sign again
+over the latest receipt), whose purpose isn't the call's opened, whose fee isn't `describe`'s, or whose signature
+doesn't verify (`bad_authorization`). The `stale_debit` refusal carries what to sign over: `{ "error", "period",
+"debited", "last_auth" }`, the bank's current period and the leaf's `debited` and `lastAuth` now.
+
+A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it already has (`state_reused`).
+
+- **`hold`** opens the hold's leaf in the current period under `hold_state`, the payer's hold state for this call's
+  `key` (FORMATS § 1); `reference` (at most 256 bytes) is the payer's. The hold is named by its entry's `seq` from then
+  on (`hold` in `capture` and `release`). The payee learns `hold_state` from its receipt.
+- **The release signed ahead.** `release` is the payer's release of what is left, signed now for later: an
+  authorization lowering the hold's leaf in the first period that starts after `expiry_slot` (its key from
+  `hold_state`'s chain), `prevDebited` 0, `decrease` the hold's `credited`, crediting the payer that less the `release`
+  fee, with `release_nonce`. The fee is the one `describe` states when the hold is placed, and the bank honours it for
+  this release whatever `describe` says later. A capture stays possible after `expiry_slot` until a release is applied
+  (the ledger's rule for a hold's leaf), so the bank applies this release before any other entry on that leaf in that
+  period, if nothing was captured. Not applied in that period, it is dead, and the payer signs its own `release`; so
+  does a payer once something was captured.
+- **`capture`** pays the payee from the hold; **`release`** gives back what is left. Both name the hold's `seq`; a hold
+  that is empty or that the bank no longer has is refused (`hold_gone`).
+- **`refund`** names the `seq` of the original movement to the caller; the refunds of one original together never pass
+  what it credited the caller. Its purpose credits the original's payer, whose Account ID the refunder has from the
+  payer's payment note (`payer`, FORMATS § 2): the payer says where its refund goes. The bank refuses a refund whose
+  purpose names any other account (`bad_authorization`).
+- **`withdraw`** lowers the caller's leaf by the payout's `amount` and the fee; the bank proposes the payout to the
+  vault with the debit's statement (DESIGN § 4.2). A payout the ledger refused stays owed until its owner points it
+  elsewhere, on the ledger at the vault (`redirect`), not through the bank.
+- **`move`** moves the whole leaf to a fresh one under `new_state`, the account's state with the next `counter`, after a
+  dispute showed its state (FORMATS § 6).
+  `credited` is the leaf's amount less the fee.
+
+**The answer** to each is the caller's **receipt**: `{ "entry": body, "legs": [{ "index", "leg", "statement" }, …],
+… }`, the entry's body ([FORMATS § 4](FORMATS.md#4-the-journal-entry-ba005)), each of the caller's legs, and its
+signed leaf statement ([FORMATS § 5](FORMATS.md#5-the-receipt-ba004)), all base64url. `hold` adds `"hold"` (its `seq`);
+a hold's payee's receipt adds `"hold_state"`, `"payer"` and `"expiry_slot"`; `withdraw` adds `"payout"`, the vault's
+number for it, once proposed. The same `key` with the same fields answers the first receipt again; other fields are
+refused (`key_reused`).
+
+### `proof`
+
+For each of the caller's leaves in `period`'s committed tree (its own, and each hold it is party to):
+`{ "leaves": [{ "key", "salt", "amount", "debited", "last_auth", "credited_before", "content", "credits": [{ "id",
+"amount" }], "path" }], "commitment": { "period", "root", "total", "depth", "last_sequence", "deposits" } }`; `path`
+is pp-ledger's encoded tree path. The app rebuilds each leaf and checks it as FORMATS § 6 says.
+
+### `anchors` (unsigned)
+
+`{ "anchors": [{ "period", "root", "total", "depth", "last_sequence", "deposits", "final" }] }`, the series' kept
+commitments, newest first, as the bank read them on the ledger; a client checks them there.
+
+### `watch` (Amp)
+
+Keeps its channel open: the bank sends `{ "seq" }` each time it writes an entry for the account, and the app calls
+`statement`. Nothing else is said on it.
+
+## The order a bank checks a signed call
+
+1. **Sign version:** missing or older → `client_upgrade_required`; newer or malformed → `bank_upgrade_required`.
+2. **Audience:** absent or not this bank's → `wrong_audience`.
+3. **The time window** (`stale_timestamp`), **the account** (`unknown_account`, except `open`) and **the signature**
+   (`bad_signature`).
+4. **The ext area:** an unknown critical entry → `bank_upgrade_required`.
+5. **The idempotency key:** seen with the same fields → the first answer again; with others → `key_reused`.
+6. **The call's own rules:** the authorization, the balances, the cap, the hold.
+
+## Refusals
+
+Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusals](../relay/PROTOCOL.md#refusals)):
+`{ "error": code }` with the status, the same over both bindings.
+
+| Code | Status | Meaning; what the client does |
+|------|--------|-------------------------------|
+| `wrong_audience` | 401 | Signed for another bank: fetch `describe` again |
+| `stale_timestamp` | 401 | Outside the bank's 5 minutes: check the clock, sign again |
+| `bad_signature` | 401 | Not the account's key |
+| `client_upgrade_required` | 426 | This client is too old for the bank |
+| `bank_upgrade_required` | 400 | The bank is older than this client, or an unknown critical entry |
+| `not_registered` | 403 | (`open`) The bank's provider asks for a registration receipt |
+| `unknown_account` | 404 | No account with this id here: `open` first |
+| `insufficient` | 409 | Available too small |
+| `over_cap` | 409 | The balance would pass the account's cap |
+| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now: sign again over the answer's `period`, `debited` and `last_auth` |
+| `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's: fetch `describe` once and sign again |
+| `state_reused` | 409 | (`open`, `hold`, `move`) The state gives a leaf key the bank already has |
+| `hold_gone` | 410 | The hold is empty, released or unknown |
+| `key_reused` | 409 | The idempotency key was used with other fields |
+| `frozen` | 403 | The account is frozen (full profile) |
+| `unsupported` | 400 | Not in this bank's profile |
+| `busy` | 503 | Try later; an answer may carry `retry_after_s` |
+
+## Bindings
+
+- **HTTPS:** `POST <base>/<call>`, the request's JSON as the body, the answer's as the response; unsigned calls take an
+  empty object.
+- **Amp:** `/pp/rpc/bank/1.0.0`, one channel per call, one JSON object per message: `{ "call", "request" }` and the
+  answer; `watch` keeps its channel open.
+
+## Vector cases
+
+[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json) freezes the bytes of FORMATS: an account's key seed,
+Account ID and chain states, journal legs and entries, receipts, leaf keys, the salt chain, an owned leaf with its
+credit list, a period's tree with its proofs, payment notes, a deposit reference, the purposes the calls carry, and
+refused inputs. The cases over pp-ledger's shared formats rest on their freeze from lib-v5.0.0 (pp-ledger WIRE_SCHEMA §
+Shared formats, people-post/pp-ledger#242); none is over a program's terms, call arguments or storage.
+The calls' signed bytes join it when the engine signs and checks them (phase 2), with each refusal above.

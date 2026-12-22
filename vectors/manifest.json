@@ -17,6 +17,10 @@
       "imported_from": "pp-cpp-crypto:tests/data/alg_id_vectors.json"
     },
     {
+      "file": "bank_vectors.json",
+      "sha256": "f38822f6f16efaa3ae9eb4f3ae7e01d7eb20ef1ef19f79abc02f30f0cf819f08"
+    },
+    {
       "file": "broadcast_join_ticket_vectors.json",
       "sha256": "b0c55bf629cb7b73c56cadd167942359a84a32c3a40903b98a879b5362df5e82",
       "imported_from": "pp-browser:capabilities/broadcast/src/lib/broadcast/tests/data/broadcast_join_ticket_vectors.json"

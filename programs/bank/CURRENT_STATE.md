@@ -1,10 +1,11 @@
 # Bank — current state
 
-**As of:** 2026-12-21
+**As of:** 2026-12-22
 
-The design is accepted (2026-12-13, the vault and credit lists 2026-12-14); nothing is built, and the build waits for a
-paying use that needs a bank (Hongwei, 2026-12-15): the first loop pays by a plain ledger transfer. pp-ledger's programs
-the bank rests on are built, not yet switched on. The full bank for institutions (private) and the exchange were
+The design is accepted (2026-12-13, the vault and credit lists 2026-12-14). The build started on 2026-12-22, when
+Hongwei lifted the hold of 2026-12-15: [pp-bank](https://github.com/people-post/pp-bank) exists, and its first step is
+the contract library and its vectors (Steps 1). pp-ledger's programs the bank rests on are built (lib-v5.0.0), not yet
+switched on (pp-ledger's pg8). The full bank for institutions (private) and the exchange were
 designed before this program and are not live; they take up the full profile when they are next worked on.
 
 ## Settled (Accepted)
@@ -13,22 +14,29 @@ BA001 one API, two profiles · BA002 signed calls, two bindings · BA003 every r
 signed receipts · BA005 a hash-chained journal · BA006 anchors, per-account proofs, the journal for auditors · BA010
 anyone may run a bank · BA011 `pp-bank`, its own repository · BA007 one token under a cap · BA008 deposits recent then
 final (superseded for the small bank by BA016 and BA018) · BA009 holds and `settle` (Hongwei, 2026-12-11) ·
-[FORMATS.md](FORMATS.md): BA002's names, BA006's period and BA012's formats, on pp-ledger's programs with PG018–PG021 ·
-BA013 the bank in four pieces: the client in pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends'
-bank later as a pp-node-plus add-on · BA014 `pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen
-for new money, never for withdrawals, on pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated
-for it (Hongwei, 2026-12-13) · BA016 reserves sit in a vault the bank can't spend, and no balance is lowered without its
-owner: deposits in, withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault
-([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG033–PG038 (owners, the hold leaf, the vault, a challenge
-across periods by a salt chain, and a slash settled from a commitment that stood its check window), with no cap on a
-period's withdrawals (Hongwei, 2026-12-14) · BA017 every credit is listed by its id: a debit's purpose names where its
-money goes, each leaf lists its period's credits, a deposit is listed by its number in the vault, and the payee checks
-its list from the payer's payment note ([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (pp-ledger
+[FORMATS.md](../../contracts/bank/FORMATS.md): BA002's names, BA006's period and BA012's formats, on pp-ledger's
+programs with PG018–PG021 · BA013 the bank in four pieces: the client in pp-cpp-core, the engine as `pp-bank`'s
+libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014 `pp-bank` runs like a node, for one
+purpose · BA015 a late bank is frozen for new money, never for withdrawals, on pp-ledger's grace (PG024–PG026), with
+FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13) · BA016 reserves sit in a vault the bank can't
+spend, and no balance is lowered without its owner: deposits in, withdrawals the account's key signed out after a delay,
+the whole vault to the customers on a fault ([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG033–PG038
+(owners, the hold leaf, the vault, a challenge across periods by a salt chain, and a slash settled from a commitment
+that stood its check window), with no cap on a period's withdrawals (Hongwei, 2026-12-14) · BA017 every credit is listed
+by its id: a debit's purpose names where its money goes, each leaf lists its period's credits, a deposit is listed by
+its number in the vault, and the payee checks its list from the payer's payment note ([DESIGN §
+6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (pp-ledger
 #219) (Hongwei, 2026-12-14) · BA018 deposits are credited once final, and withdrawals have no daily limit (supersedes
 BA008 for the small bank, drops BA007's limit); FORMATS § 2 and § 4–§ 11 reworked for BA016–BA018 on pp-ledger's
 programs as built (PG018–PG048); the design's body brought onto the vault (DESIGN § 2–§ 10), with pp-ledger's PG044
 (lost credits found late are not paid) and PG047 (series, vault, bond; a payout waits for any timely challenge at or
 below its period) mirrored (Hongwei, 2026-12-21).
+
+## Proposed
+
+[contracts/bank CALLS.md](../../contracts/bank/CALLS.md): each call's signed bytes, request and answer, the order a bank
+checks them and the refusals, with the HTTPS and Amp bindings; FORMATS moved to `contracts/bank/` with
+[`vectors/bank_vectors.json`](../../vectors/bank_vectors.json), written by pp-bank's contract tests.
 
 ## Open
 
@@ -42,7 +50,9 @@ below its period) mirrored (Hongwei, 2026-12-21).
   standing consent, a delegation naming the series, its public key and an expiry, which the app renews while the
   customer uses it, so the watcher never holds the account's key (BA017). First as an add-on to the customer's own node
   or a friend's. Without one, a customer who doesn't check in time gets only its base leaf's share (PG044). A longer
-  check window stays a bank's own dial, trading withdrawal time for checking time.
+  check window stays a bank's own dial, trading withdrawal time for checking time. Part of this design too: after a
+  bank fails, a restored identity has its key and its states (contracts/bank FORMATS § 1) but no tree path to claim
+  with; who keeps a customer's last proof.
 - **A withdrawal the bank won't apply** (BA016): an owner's own payout needs the debit applied, so a bank that keeps
   committing and refuses one customer's `withdraw` holds that money until it closes or is slashed. A forced
   withdrawal would be a new challenge kind in pp-ledger; not now, and designed with Ledger.
@@ -61,6 +71,7 @@ below its period) mirrored (Hongwei, 2026-12-21).
 
 ## Steps
 
-1. `contracts/bank`: the calls, refusals and receipts, with vectors.
+1. `contracts/bank`: the calls, refusals and receipts, with vectors (proposed above; pp-bank's contract library,
+   people-post/pp-bank#1).
 2. `pp-bank`'s engine and host, and the client in pp-cpp-core (BA013, BA014): the journal and receipts, then deposits
    and withdrawals on the testnet, then anchors and proofs, then `settle` and holds (DESIGN § 10).
