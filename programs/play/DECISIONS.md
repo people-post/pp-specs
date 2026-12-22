@@ -2,7 +2,8 @@
 
 Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit
 with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
-phase 1 found, and amend PL005 and PL007 where they say so.
+phase 1 found, and amend PL005 and PL007 where they say so. PL013 and PL014 are proposed: more than two seats, and
+the first games for more than two, from Hongwei's choice of 2026-12-22.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -257,3 +258,76 @@ freezes keeps the kit from fixing an answer for games that do not exist yet.
 **Alternatives rejected:** the kit deciding for every game (ends for all, or the others play on); building the
 function before a game needs it.
 
+## PL013 — More than two seats: an index holds a step, one move per seat of the turn
+
+**Date:** 2026-12-22  
+**Status:** Proposed (amends PL005: what an index holds; lifts PL011's two-seat limit; adds PL012's function for
+playing on)  
+**Decision:** An index of the log holds a **step**: the moves of the seats the turn names, one per seat, each naming
+the step before it and made in the state after it. A step is complete when it holds a move of every seat its turn
+names; the next step begins only after it. Its position is its moves applied in seat order.
+
+- **A step of one is today's move.** Every turn of four in a row, and every move outside the turn (offering a draw,
+  accepting one, giving up), is a step of one, and the hash a later move names for it is that move's hash, so those
+  bytes do not change. For a step of more than one, the hash named is a labelled hash of its moves' hashes in seat
+  order.
+- **Seats that move at once no longer fork.** A sealed or chance exchange is one step of commitments and one of
+  reveals, open to all its seats at once, so none of them makes its move again. The kit as built chains such moves
+  one after another, so seats that cross fork and make their moves again. Measured there, three seats answering one
+  sealed round at once took 24 records; as two steps they take 6.
+- **The only forks left** are two moves at one index that are not of one step: one seat's two moves for the same
+  step (a person choosing on two devices), or a turn step against a move outside the turn. PL011 settles them as it
+  is, counting changes of seat along the branch, with the moves of each step read in seat order. For a step of one
+  that is PL011 word for word: a match of two seats taking turns settles as it does now, and four in a row and its
+  tests are the proof.
+- **What some seats can add without the others.** Within a step they cannot complete, at most one change of seat
+  each. Outside the turn, one offer and its acceptances, since one offer stands at a time and playing on declines
+  it. So a branch every seat built on stands against later moves of some seats alone, unless the rules give some
+  seats turns without the others. A game with such turns says so in its rules.
+- **The refusal of more than two seats is lifted.** The players' list in the invitation is already in the bytes
+  (PL002).
+- **Secrets and the open chance points.** PL010's "the move before the exchange" is the step before it, the same
+  meaning. The three open chance cases stay what they are, read with steps: a seat's second commitment is a second
+  move for the same step, and the proof rule's "after the same move" is "in one step".
+- **A step without a seat, with no clock.** Once every other seat of an incomplete step has moved, each may add a
+  move going on without the missing seat; with all of them, the step is complete without it, and that seat's late
+  move for it no longer fits. The day an app nudges its players on is the app's, never a rule. What a missing seat
+  loses, and after how many steps it leaves the match, are the rules'. Playing on without a seat that left or gave
+  up is PL012's function, added now since the first game for more than two needs it.
+
+**What changes in a match of two seats:** turns of one seat keep their bytes. Sealed and chance exchanges become
+two steps of two moves each, with fewer records and no crossing; no vectors are frozen yet.  
+**Rationale:** the games chosen (PL014) are rounds of answers given at the same moment, not turns in a ring. Reading
+such a round as one step takes away the forks that crossing makes, instead of a rule for how three or more seats
+order themselves. What is left is the fork PL011 already settles, so no rule for more seats is added.  
+**Alternatives rejected:** keeping one move per index and extending PL011 to more seats (every crossing is a fork,
+and some seats together can order themselves against another); a fixed order of seats inside a round (it waits on
+the slowest seat in turn, and the last seat sees the others' commitments first).
+
+## PL014 — The first games for more than two: Echo, then Ghost Line, then Harbours
+
+**Date:** 2026-12-22  
+**Status:** Proposed (the games and their order are Hongwei's choice, 2026-12-22: "Yes all three are agreed, with
+the order.")  
+**Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
+carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
+contract.
+
+- **Echo, first.** A round:
+  - a setter writes one to three topics, in their own words;
+  - the next seat, the picker, takes one of them or writes their own, and puts up three to seven different options;
+  - every seat seals one option: the picker the true one, the others their guess;
+  - all are revealed together, and the rules score.
+
+  The picker becomes the next round's setter. What it needs from the kit: more than two seats (PL013), open moves
+  carrying text, and one sealed number per seat. It needs no chance in play and no matching of text.
+- **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
+  rules read the options as a payload and not where they came from; no device needs a model to check a move.
+- **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
+  machine-written line is the host's sealed payload, like any other. Designed when it is next.
+- **Harbours, third:** it adds chance in play, so it waits for the open chance points to be decided (README § Open
+  before the format freezes). Designed then.
+
+**Rationale:** why play exists is the README's. Of the three, Echo asks least of the kit, and the other two are built
+on what it proves.  
+**Alternatives rejected:** none weighed in the kit; the three and their order are Hongwei's choice, from a shortlist.
