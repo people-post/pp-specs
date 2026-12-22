@@ -1,12 +1,12 @@
 # Play — decisions
 
-Ids `PL`. All proposed on 2026-12-22 from Hongwei's direction of that day (the aim, a small kit with one simple game,
+Ids `PL`. All accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit with one simple game,
 turn-based first).
 
 ## PL001 — The aim is ordinary use, not a games product
 
 **Date:** 2026-12-22  
-**Status:** Proposed (the aim is Hongwei's, 2026-12-22)  
+**Status:** Accepted (the aim is Hongwei's, 2026-12-22)  
 **Decision:** Play exists to give people everyday reasons to use the network with the people they know, and to be the
 first thing built on it through a small public surface. Its success is measured by matches played between contacts,
 not by the number of games.  
@@ -18,7 +18,7 @@ on).
 ## PL002 — The kit holds play, the games sit on it
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** The kit holds what every turn-based game shares: the match and its invitation (the game, its rules
 version, its options, and the players in seat order), the ordered log of moves, the rules interface, commit and
 reveal, and the end of a match: a result by the rules, giving up, or a draw offered and accepted. A game is a set of
@@ -29,7 +29,7 @@ added later would change every stored match.
 ## PL003 — Left out
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** The kit has no matching of strangers, no rankings, nothing with money or stakes, no hidden hands, no
 clocks, no taking a move back, and draws nothing. Each is a later decision of its own, not an extension to slip
 in.  
@@ -40,7 +40,7 @@ a log whose worth is that it is not rewritten. Drawing is the app's (cpp-source-
 ## PL004 — Play asks for a carrier; a conversation is the first one
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** The kit depends on the ground only and declares one port, the carrier: deliver a move to the match's
 players, say which person sent each move received, keep them, and give back a match's kept moves when asked. The kit
 expects no more of it than that: a move may arrive twice, late, or before the one it follows, and the kit puts them
@@ -60,7 +60,7 @@ move the kit's one hard part into every binding).
 ## PL005 — One log per match, each move naming the one before
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** A match's id is the hash of its invitation. A move carries the match's id, its index, the hash of the
 move before it, the seat that makes it, and the hash of the state it was made in (PL006). Its hash is taken over the
 bytes as they travel, under a label of its own, in one fixed encoding with a version and a size limit; the exact
@@ -93,7 +93,7 @@ decided then); the next mover choosing between two moves at one index.
 ## PL006 — Rules are pure functions with a version
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** A game gives the kit, under a game id and a rules version named in the invitation: the first state
 from the invitation's players and options; which seats may move now (more than one while choices are sealed, PL007);
 the next state or a refusal for a state and a move; whether a state ends the match and with what result; and one
@@ -112,7 +112,7 @@ give the same state. A match lasts days, so an update arrives in the middle of o
 ## PL007 — Commit and reveal, for chance and for sealed choices
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** The kit has one commit-then-reveal exchange in the log, over any small payload. For chance, each seat
 commits to a 32-byte random secret by a labelled hash over the match, the seat and the secret, then reveals it; the
 value is the hash of the secrets in seat order. For a choice made at the same time by several seats, the payload is
@@ -129,7 +129,7 @@ may stall; with nothing at stake (PL003) that costs the other player only the ma
 ## PL008 — Turn-based first; real-time later, on the live session
 
 **Date:** 2026-12-22  
-**Status:** Proposed (turn-based first is Hongwei's choice, 2026-12-22)  
+**Status:** Accepted (turn-based first is Hongwei's choice, 2026-12-22)  
 **Decision:** The first kit is turn-based over deferred delivery. Real-time play is the kit's second half, built on
 the live session once that is a unit of its own (dependency-graph DG005 step 3), as calls are. It gets a rules
 interface of its own (a step per tick from every seat's input), not this one stretched; what carries over is the
@@ -140,7 +140,7 @@ play stands on a part that is still being separated, and its rules have a differ
 ## PL009 — One game proves the kit: four in a row
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** The kit ships the rules of four in a row for two players as its worked example and its own test. The
 board is drawn by the app.  
 **Rationale:** small state, open information, no chance beyond who starts (which exercises PL007), and known to

@@ -1,6 +1,6 @@
 # Play: a small kit for turn-based play between people
 
-**Status:** proposed. The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
+**Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL009).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
