@@ -1,8 +1,8 @@
 # The dependency graph — decisions
 
-Ids `DG` (dependency graph). The graph and the rule under it were accepted as a direction (Hongwei, 2026-12-22). The
-entries marked Proposed record what the owners' checks of that day added; they are accepted with the pull request that
-brings this file.
+Ids `DG` (dependency graph). The graph and the rule under it were accepted as a direction (Hongwei, 2026-12-22).
+DG003–DG005 record what the owners' checks of that day added; they were accepted with the pull request that brought
+this file (pp-specs #114, merged 2026-12-22).
 
 ## DG001 — A dependency follows the words; a need is a port
 
@@ -34,7 +34,7 @@ stated in both.
 ## DG003 — Units are not repositories
 
 **Date:** 2026-12-22  
-**Status:** Proposed (from the base libraries' and pp-cpp-mesh's checks, 2026-12-22)  
+**Status:** Accepted (Hongwei, 2026-12-22, by merging pp-specs #114)  
 **Decision:** The graph orders units. Where a repository's line runs is decided separately, by capability-repos
 CR027: a capability lives in the lowest repository all its users already pin, and a repository splits where its users
 stop overlapping. So:
@@ -56,7 +56,7 @@ were wrong against the code, and the owners' checks corrected them the same day.
 ## DG004 — One word, or two: shared values and a unit's own words
 
 **Date:** 2026-12-22  
-**Status:** Proposed (from the checks of pp-cpp-comms, the base libraries and the link's and mesh's owner, 2026-12-22)  
+**Status:** Accepted (Hongwei, 2026-12-22, by merging pp-specs #114)  
 **Decision:** Before a word is shared, ask whether it is one word or two.
 
 1. **What one unit asks for and how another provides it are two words,** joined in the binding. A record names the
@@ -82,15 +82,15 @@ beside the link's own (the same eight names twice below records, for one user).
 ## DG005 — Modules first, in four steps
 
 **Date:** 2026-12-22  
-**Status:** Proposed (the order was presented with the graph; the shape of step 1 is from pp-cpp-comms' check)  
+**Status:** Accepted (Hongwei, 2026-12-22, by merging pp-specs #114)  
 **Decision:** The code moves toward the graph inside each repository first; repository lines follow only once the
 modules match. No step changes the wire or stored data.
 
-1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need (a record's lane among
-   them, DG004, 1); one module, `net_binding`, holds every binding to Amp and the mesh; the module check allows Amp
-   and mesh includes only in `net_binding` and `live`, with a list for calls that only shrinks. The tests that run over a real link move with the bindings and
-   stay in the default run. The public facade stops exposing Amp and mesh headers by the usual path (deprecate, tell
-   the consumer, pin order).
+1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need (a record's lane among them,
+   DG004, 1); one module, `net_binding`, holds every binding to Amp and the mesh; the module check allows Amp and mesh
+   includes only in `net_binding` and `live`, with a list for calls that only shrinks. The tests that run over a real
+   link move with the bindings and stay in the default run. The public facade stops exposing Amp and mesh headers by
+   the usual path (deprecate, tell the consumer, pin order).
 2. Calls reach the network only through live, in pp-cpp-comms: hop planning and peer capabilities move into the live
    session's words. Designed together with step 3.
 3. The live session as one unit: the mesh's half (DG003, 3) joins pp-cpp-comms' `live`. Its plan comes first, with
