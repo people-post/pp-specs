@@ -26,11 +26,11 @@ no rules of its own.
 
 | Unit | Its job | Depends on | Asks for through a port |
 |------|---------|------------|-------------------------|
-| **Ground** | The runtime, cryptography, identity (keys, ids, checking a card), and the plain values everyone shares (an address, a traffic class) | nothing | |
+| **Ground** | The runtime, cryptography, identity (keys, ids, checking a card), and the plain values everyone shares (an id, an address) | nothing | |
 | **Link** | A secure link between two identities | ground | |
 | **Reach** | Finding an identity and getting a link to it: direct, by a punch, through a relay | link | |
 | **Live session** | Real-time frames among peers over the best path, under one key | reach | signalling |
-| **Records** | What people say and who receives it: content, conversation, delivery, messaging, account | ground | routes for the bytes; the directory |
+| **Records** | What people say and who receives it: content, conversation, delivery, messaging, account | ground | routes for the bytes, each on the lane the record names; the directory |
 | **Media** | Capture, codec, playback | ground | devices |
 | **Calls** | Who is in a call, and its key | records, live session, media | |
 | **Service contracts** | Each service's words and its client: relay, mailbox, store, directory, payment | ground | a transport |

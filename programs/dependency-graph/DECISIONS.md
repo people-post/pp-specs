@@ -53,23 +53,31 @@ stop overlapping. So:
 **Rationale:** the first reading of the graph merged the ground and took all of `reach` for the live session; both
 were wrong against the code, and the owners' checks corrected them the same day.
 
-## DG004 — Shared words are plain values in the ground
+## DG004 — One word, or two: shared values and a unit's own words
 
 **Date:** 2026-12-22  
-**Status:** Proposed (from pp-cpp-comms' and the base libraries' checks, 2026-12-22)  
-**Decision:** A word two sides must agree on is a plain value type in the ground, with no behaviour, in the lowest
-repository all its users pin. It is neither a port nor a copy on each side.
+**Status:** Proposed (from the checks of pp-cpp-comms, the base libraries and the link's and mesh's owner, 2026-12-22)  
+**Decision:** Before a word is shared, ask whether it is one word or two.
 
-1. **A traffic class** ([traffic-classes](../traffic-classes/README.md)) is such a word: a record names its lane, and
-   the link schedules by it. Its value type lives in the ground, in a repository whose users are the word's users
-   (a word about traffic does not go where users with no traffic would carry it); the policy and the scheduling stay
-   the link's.
-2. **An address** reaches records as an opaque string and an identity's id. Records ask where a peer is through a
+1. **What one unit asks for and how another provides it are two words,** joined in the binding. A record names the
+   lane it wants in records' own words, and only the lanes records use; the link schedules by its traffic classes
+   ([traffic-classes](../traffic-classes/README.md)). The binding maps one to the other, and a build check fails
+   when a lane has no class. No traffic word moves into the ground for this.
+2. **A word both sides must mean identically** (an id, an address, a signed format) is a plain value type with no
+   behaviour, in the lowest repository all its users pin. It does not go into a repository whose other users have no
+   use for it; if no such repository exists, it waits for a second user outside the link.
+3. **An address** reaches records as an opaque string and an identity's id. Records ask where a peer is through a
    directory port of their own.
-3. **Identity stops at checking a card.** Getting a card, and the directory, are a service's client behind a port.
+4. **Identity stops at checking a card.** Getting a card, and the directory, are a service's client behind a port.
    The directory's words belong with that service's contract, not in the mesh's vocabulary.  
-**Rationale:** a port for a value would only wrap it, and a copy on each side needs a mapping that says nothing. The
-card already builds alone, with no network vocabulary, which shows the line is buildable.
+**Rationale:** the traffic class was first taken for a shared value. Every home failed for a stated reason: the
+runtime library's users include builds that send no traffic; the mesh's vocabulary sits above the link, so the link
+pinning it would turn the order around; and a copy in the vocabulary would give the mesh two spellings of one word.
+DG001 already answers it: a lane is what records need done, so it is records' port, in records' words. The card
+builds alone, with no network vocabulary, which shows item 4 is buildable.  
+**Alternatives rejected:** the class's value type in pp-cpp-common (refused by its owner, for its other users); in
+the mesh's vocabulary with the link pinning it (the link would depend on the layer above); in the mesh's vocabulary
+beside the link's own (the same eight names twice below records, for one user).
 
 ## DG005 — Modules first, in four steps
 
@@ -78,16 +86,16 @@ card already builds alone, with no network vocabulary, which shows the line is b
 **Decision:** The code moves toward the graph inside each repository first; repository lines follow only once the
 modules match. No step changes the wire or stored data.
 
-1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need; one module, `net_binding`,
-   holds every binding to Amp and the mesh; the module check allows Amp and mesh includes only in `net_binding` and
-   `live`, with a list for calls that only shrinks. The tests that run over a real link move with the bindings and
+1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need (a record's lane among
+   them, DG004, 1); one module, `net_binding`, holds every binding to Amp and the mesh; the module check allows Amp
+   and mesh includes only in `net_binding` and `live`, with a list for calls that only shrinks. The tests that run over a real link move with the bindings and
    stay in the default run. The public facade stops exposing Amp and mesh headers by the usual path (deprecate, tell
    the consumer, pin order).
 2. Calls reach the network only through live, in pp-cpp-comms: hop planning and peer capabilities move into the live
    session's words. Designed together with step 3.
 3. The live session as one unit: the mesh's half (DG003, 3) joins pp-cpp-comms' `live`. Its plan comes first, with
    the pin and tag order and what the lab keeps.
-4. Identity as its own unit in pp-cpp-core, with the directory's client out of it (DG004, 3). Last.  
+4. Identity as its own unit in pp-cpp-core, with the directory's client out of it (DG004, 4). Last.  
 **Rationale:** a repository moved before its modules are clean carries the wrong dependencies with it. Inside one
 repository each step is small, checked by the module order, and reversible.
 
