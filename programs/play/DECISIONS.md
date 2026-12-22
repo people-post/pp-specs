@@ -291,8 +291,8 @@ names; the next step begins only after it. Its position is its moves applied in 
   missing seat's late move does not bring the match back, and a step built on stands over an ending, so an ending
   ends the match where it stands and rewinds nothing. Built on here means by a move of a seat the ending does not
   wait for, as only another seat's move counts in PL011: a missing seat that completes the step late and then
-  makes the next turn alone (Echo's next setter) does not bring the match back by itself. One seat alone never ends a match this
-  way, so a match of two ends as it does now (giving up, a draw agreed). There is no clock: when the others end is
+  makes the next turn alone (Echo's next setter) does not bring the match back by itself. One seat alone never
+  ends a match this way, so a match of two ends as it does now (giving up, a draw agreed). There is no clock: when the others end is
   theirs, and an app may nudge them. What an ending scores is the rules' (PL012's function), chosen so that no seat
   gains by ending: Echo keeps the rounds already scored.
 - **Giving up while a step is open** is a step of one at that index; it stands over the incomplete step (PL011), and
