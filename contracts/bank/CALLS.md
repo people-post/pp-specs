@@ -65,8 +65,9 @@ account's key for this bank.
 What a client needs before its first call; cacheable. `{ "profile": "small", "token": "pp_credit", "network",
 "audience", "series", "vault", "bond", "receipt_keys": [typed keys], "period_s", "deadline_s", "grace_s", "cap",
 "fees": { "<call>": minor units, … }, "least_deposit", "open_refs", "provider" }`. `series`, `vault` and `bond` are
-ledger account numbers (the client checks them as [FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `cap`
-is what an account's deposits may bring its balance to (a deposit past it is credited up to it, the rest returned);
+ledger account numbers (the client checks them as
+[FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `cap` is what an account's deposits may bring
+its balance to (a deposit past it is credited up to it, the rest returned);
 `fees` names the fee each call that lowers a leaf takes, 0 when it takes none; `open_refs` is how many deposit
 references an account may hold open and unused (`deposit_ref`).
 
