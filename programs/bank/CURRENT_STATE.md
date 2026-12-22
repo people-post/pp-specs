@@ -1,8 +1,10 @@
 # Bank — current state
 
-**As of:** 2026-12-14
+**As of:** 2026-12-21
 
-The design is accepted (2026-12-13); nothing is built. The full bank for institutions (private) and the exchange were
+The design is accepted (2026-12-13, the vault and credit lists 2026-12-14); nothing is built, and the build waits for a
+paying use that needs a bank (Hongwei, 2026-12-15): the first loop pays by a plain ledger transfer. pp-ledger's programs
+the bank rests on are built, not yet switched on. The full bank for institutions (private) and the exchange were
 designed before this program and are not live; they take up the full profile when they are next worked on.
 
 ## Settled (Accepted)
@@ -10,26 +12,23 @@ designed before this program and are not live; they take up the full profile whe
 BA001 one API, two profiles · BA002 signed calls, two bindings · BA003 every request signed · BA004 idempotent calls,
 signed receipts · BA005 a hash-chained journal · BA006 anchors, per-account proofs, the journal for auditors · BA010
 anyone may run a bank · BA011 `pp-bank`, its own repository · BA007 one token under a cap · BA008 deposits recent then
-final · BA009 holds and `settle` (Hongwei, 2026-12-11) · [FORMATS.md](FORMATS.md): BA002's names, BA006's period and
-BA012's formats, on pp-ledger's programs with PG018–PG021 · BA013 the bank in four pieces: the client in pp-cpp-core,
-the engine as `pp-bank`'s libraries, its own host, a friends' bank later as a pp-node-plus add-on · BA014 `pp-bank` runs
-like a node, for one purpose · BA015 a late bank is frozen for new money, never for withdrawals, on pp-ledger's grace
-(PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated for it (Hongwei, 2026-12-13) · BA016 reserves sit in a vault
-the bank can't spend, and no balance is lowered without its owner: deposits in, withdrawals the account's key signed out
-after a delay, the whole vault to the customers on a fault ([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's
-PG033–PG038 (owners, the hold leaf, the vault, a challenge across periods by a salt chain, and a slash settled from a
-commitment that stood its check window), with no cap on a period's withdrawals (Hongwei, 2026-12-14) · BA017 every
-credit is listed by its id: a debit's purpose names where its money goes, each leaf lists its period's credits, a
-deposit is listed by its number in the vault, and the payee checks its list from the payer's payment note ([DESIGN §
-6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (pp-ledger #219) (Hongwei, 2026-12-14).
-
-## Next
-
-FORMATS and BA008 follow BA016: the salt chain (on a state, PG041) replaces `pp-bank/salt/v1`, `debited` joins the leaf
-statement and the tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8); the deposit
-accounts, the hot and cold accounts, the pledges and the cover ratio go. For BA017: the owned leaf gains
-`creditedBefore` and `creditsRoot`, the leaf statement `lastAuth`, `transfer` and the hold calls the credit purpose, the
-payee's receipt its credit's path, the payment note its bytes, and the payee's consent its signing bytes.
+final (superseded for the small bank by BA016 and BA018) · BA009 holds and `settle` (Hongwei, 2026-12-11) ·
+[FORMATS.md](FORMATS.md): BA002's names, BA006's period and BA012's formats, on pp-ledger's programs with PG018–PG021 ·
+BA013 the bank in four pieces: the client in pp-cpp-core, the engine as `pp-bank`'s libraries, its own host, a friends'
+bank later as a pp-node-plus add-on · BA014 `pp-bank` runs like a node, for one purpose · BA015 a late bank is frozen
+for new money, never for withdrawals, on pp-ledger's grace (PG024–PG026), with FORMATS § 3, § 7, § 8 and § 10 updated
+for it (Hongwei, 2026-12-13) · BA016 reserves sit in a vault the bank can't spend, and no balance is lowered without its
+owner: deposits in, withdrawals the account's key signed out after a delay, the whole vault to the customers on a fault
+([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG033–PG038 (owners, the hold leaf, the vault, a challenge
+across periods by a salt chain, and a slash settled from a commitment that stood its check window), with no cap on a
+period's withdrawals (Hongwei, 2026-12-14) · BA017 every credit is listed by its id: a debit's purpose names where its
+money goes, each leaf lists its period's credits, a deposit is listed by its number in the vault, and the payee checks
+its list from the payer's payment note ([DESIGN § 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (pp-ledger
+#219) (Hongwei, 2026-12-14) · BA018 deposits are credited once final, and withdrawals have no daily limit (supersedes
+BA008 for the small bank, drops BA007's limit); FORMATS § 2 and § 4–§ 11 reworked for BA016–BA018 on pp-ledger's
+programs as built (PG018–PG048); the design's body brought onto the vault (DESIGN § 2–§ 10), with pp-ledger's PG044
+(lost credits found late are not paid) and PG047 (series, vault, bond; a payout waits for any timely challenge at or
+below its period) mirrored (Hongwei, 2026-12-21).
 
 ## Open
 
@@ -42,8 +41,11 @@ payee's receipt its credit's path, the payment note its bytes, and the payee's c
   note when it arrives, and the app forwards the deposit openings it makes; it challenges for them under the owner's
   standing consent, a delegation naming the series, its public key and an expiry, which the app renews while the
   customer uses it, so the watcher never holds the account's key (BA017). First as an add-on to the customer's own node
-  or a friend's. Without one, a customer who doesn't check in time is repaid only from the bond. A longer check window
-  stays a bank's own dial, trading withdrawal time for checking time.
+  or a friend's. Without one, a customer who doesn't check in time gets only its base leaf's share (PG044). A longer
+  check window stays a bank's own dial, trading withdrawal time for checking time.
+- **A withdrawal the bank won't apply** (BA016): an owner's own payout needs the debit applied, so a bank that keeps
+  committing and refuses one customer's `withdraw` holds that money until it closes or is slashed. A forced
+  withdrawal would be a new challenge kind in pp-ledger; not now, and designed with Ledger.
 - **Promises backed by holds** (BA016): a promise settled at a bank is made with a hold at that bank; to agree with
   pricing's promise (P002) and its settlement field.
 
