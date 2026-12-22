@@ -3,8 +3,8 @@
 **As of:** 2026-12-21
 
 The design is accepted (2026-12-13, the vault and credit lists 2026-12-14); nothing is built, and the build waits for a
-paying use that needs a bank (Hongwei, 2026-12-15): the first loop pays by a plain ledger transfer. pp-ledger's
-programs the bank rests on are built, not yet switched on. The full bank for institutions (private) and the exchange were
+paying use that needs a bank (Hongwei, 2026-12-15): the first loop pays by a plain ledger transfer. pp-ledger's programs
+the bank rests on are built, not yet switched on. The full bank for institutions (private) and the exchange were
 designed before this program and are not live; they take up the full profile when they are next worked on.
 
 ## Settled (Accepted)
