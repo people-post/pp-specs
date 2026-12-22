@@ -1,8 +1,8 @@
 # Play — decisions
 
 Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit
-with one simple game, turn-based first). PL010–PL012 are proposed: they close what building phase 1 found, and amend
-PL005 and PL007 where they say so.
+with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
+phase 1 found, and amend PL005 and PL007 where they say so.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -91,13 +91,14 @@ rankings are out (PL003).
 **Alternatives rejected:** moves signed by the kit (a portable proof of a result: a need that comes with rankings,
 decided then); the next mover choosing between two moves at one index.
 
-**Open point (found building phase 1, 2026-12-22; not decided):** being built on does not yet make a move final.
+**Found building phase 1 (2026-12-22), settled by PL010 and PL011:** under the rule above, being built on does not
+make a move final.
 When one seat has two valid moves at an index and another player builds on the one with the higher hash, a later
 move of that player built on the other one (a device that was offline, or on purpose) leaves both built on; the lower
 hash then stands, and the log from that index is replaced, however far the match had gone. That is a take-back by
 the opponent, which the kit is not meant to have (PL007). The kit documents it and keeps a test on it
-(`pp-cpp-play` docs/KIT.md, "Known gap"); no product carries a match yet. It is settled before the bytes freeze in
-phase 2. Proposed: PL010 removes the forks a product would make by itself, PL011 replaces the tie rule above.
+(`pp-cpp-play` docs/KIT.md, "Known gap") until the two are built; no product carries a match yet. PL010 removes
+the forks a product would make by itself, PL011 replaces the tie rule above.
 
 ## PL006 — Rules are pure functions with a version
 
@@ -160,7 +161,7 @@ at once (PL001).
 ## PL010 — A secret is derived from a seed the person holds, not drawn
 
 **Date:** 2026-12-22  
-**Status:** Proposed (amends PL007: where secrets come from; and PL005: which device may reveal)  
+**Status:** Accepted (amends PL007: where secrets come from; and PL005: which device may reveal)  
 **Decision:** A product hands the kit a seed: 32 secret bytes, the same on every device of the person, derived by
 the product from the account's own key material under a label used for play alone, so that the seed never equals
 and never reveals a key used for anything else, and nothing new is stored or carried between devices. The kit never
@@ -211,7 +212,7 @@ device revealing a sealed choice by trying each move the game lists (who can rev
 ## PL011 — A fork is settled by changes of seat
 
 **Date:** 2026-12-22  
-**Status:** Proposed (replaces PL005's rule for two valid moves at one index)  
+**Status:** Accepted (replaces PL005's rule for two valid moves at one index)  
 **Decision:** At an index with more than one valid move, each gets a weight: the most changes of seat along any
 branch of held, valid moves that starts with it. The move with the highest weight stands; on equal weight, the one
 with the lower hash. A device that held another one steps back, and sends its own move again at the next index if
@@ -246,7 +247,7 @@ move after seeing the answer: what PL005 rejected).
 ## PL012 — What giving up does is the rules' to say
 
 **Date:** 2026-12-22  
-**Status:** Proposed  
+**Status:** Accepted  
 **Decision:** What a seat's giving up does to a match is the rules' to say. When they say nothing, the match ends:
 the result names the seat that gave up, and nobody wins. A rules function for playing on without that seat is added
 when a game for more than two needs it; a match ends under the rules version it began with (PL006), so adding it

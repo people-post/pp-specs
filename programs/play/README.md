@@ -80,10 +80,10 @@ Phase 1 needs nothing that is not built, and does not wait for any other program
 Phase 1 is built (`pp-cpp-play` v0.1.0, 2026-12-22; a device's restart state follows as v0.2.0). Work on play goes
 on at a lower priority than the first loop and than the work on how the repos depend on each other.
 
-## Open before the format freezes
+## Decided, to build before the format freezes
 
-Found while building phase 1, and proposed for decision in [DECISIONS.md](DECISIONS.md); none is built until
-accepted, and each is settled before `contracts/play` and its vectors exist. No product carries a match yet.
+Found while building phase 1 and decided in [DECISIONS.md](DECISIONS.md) (PL010–PL012, accepted 2026-12-22). Each
+is built in the kit before `contracts/play` and its vectors exist. No product carries a match yet.
 
 - **When a move is final.** A late second build can replace the log from a fork (the open point under PL005).
   PL010 derives every secret from a seed the person holds, so a person's devices make one record where they made
