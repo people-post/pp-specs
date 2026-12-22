@@ -295,11 +295,11 @@ names; the next step begins only after it. Its position is its moves applied in 
   stands in PL011's place: end moves are not weighed and add no changes of seat; PL011 still weighs the steps at that
   index against each other. When the missing seat's move crosses an ending, the seats that ended may still play on
   from it, knowing that move: the missing seat cannot bring the match back alone, and no ending stands below steps the
-  match was played on. The rules score a round that came back on the same terms as any other, so playing on gains
-  nothing an ending did not already allow. One seat alone never ends a match this way, so a match of two ends as it
-  does now (giving up, a draw agreed). There is no clock: when the others end is theirs, and an app may nudge them.
-  What an ending scores is the rules' (PL012's function), chosen so that no seat gains by ending: Echo keeps the
-  rounds already scored.
+  match was played on. The rules score a round that came back on the same terms as any other; what the seats that
+  ended gain is the choice, made knowing that move, of whether it counts. One seat alone never ends a match this way,
+  so a match of two ends as it does now (giving up, a draw agreed). There is no clock: when the others end is theirs,
+  and an app may nudge them. What an ending scores is the rules' (PL012's function), chosen so that no seat gains by
+  ending: Echo keeps the rounds already scored.
 - **Giving up while a step is open** is a step of one at that index; it stands over the incomplete step (PL011), and
   what follows is PL012's: the match ends, or the rules go on without the seat and the step starts again after the
   give-up, its moves made again.
