@@ -1,8 +1,10 @@
 # Bank — current state
 
-**As of:** 2026-12-14
+**As of:** 2026-12-21
 
-The design is accepted (2026-12-13); nothing is built. The full bank for institutions (private) and the exchange were
+The design is accepted (2026-12-13, the vault and credit lists 2026-12-14); nothing is built, and the build waits for a
+paying use that needs a bank (Hongwei, 2026-12-15): the first loop pays by a plain ledger transfer. pp-ledger's
+programs the bank rests on are built, not yet switched on. The full bank for institutions (private) and the exchange were
 designed before this program and are not live; they take up the full profile when they are next worked on.
 
 ## Settled (Accepted)
@@ -23,13 +25,12 @@ credit is listed by its id: a debit's purpose names where its money goes, each l
 deposit is listed by its number in the vault, and the payee checks its list from the payer's payment note ([DESIGN §
 6.7](DESIGN.md#67-the-vault)), on pp-ledger's PG039–PG041 (pp-ledger #219) (Hongwei, 2026-12-14).
 
-## Next
+## Proposed
 
-FORMATS and BA008 follow BA016: the salt chain (on a state, PG041) replaces `pp-bank/salt/v1`, `debited` joins the leaf
-statement and the tree leaf, and an unanswered challenge's prover's share goes to its opener (FORMATS § 8); the deposit
-accounts, the hot and cold accounts, the pledges and the cover ratio go. For BA017: the owned leaf gains
-`creditedBefore` and `creditsRoot`, the leaf statement `lastAuth`, `transfer` and the hold calls the credit purpose, the
-payee's receipt its credit's path, the payment note its bytes, and the payee's consent its signing bytes.
+BA018 deposits are credited once final, and withdrawals have no daily limit (supersedes BA008 for the small bank,
+drops BA007's limit); FORMATS § 2 and § 4–§ 11 reworked for BA016–BA018 on pp-ledger's programs as built (PG018–PG047);
+the design's body brought onto the vault (DESIGN § 2–§ 10), with pp-ledger's PG044 (lost credits found late are not
+paid) and PG047 (series, vault, bond; a payout waits for any timely challenge at or below its period) mirrored.
 
 ## Open
 
