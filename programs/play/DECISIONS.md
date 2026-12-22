@@ -3,8 +3,8 @@
 Ids `PL`. PL001–PL009 were accepted by Hongwei on 2026-12-22, from his direction of that day (the aim, a small kit
 with one simple game, turn-based first). PL010–PL012 were accepted by him the same day: they close what building
 phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed and withdrawn the same day; its text
-is in this file's history. PL014 and PL015 are proposed: more than two seats, and the first games for more than two,
-from Hongwei's choice of 2026-12-22.
+is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
+games for more than two, from his choice of that day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -262,8 +262,8 @@ function before a game needs it.
 ## PL014 — More than two seats: an index holds a step, one move per seat of the turn
 
 **Date:** 2026-12-22  
-**Status:** Proposed (amends PL005: what an index holds; lifts PL011's two-seat limit; adds to PL012's function what
-an ending scores)  
+**Status:** Accepted (Hongwei, 2026-12-22; amends PL005: what an index holds; lifts PL011's two-seat limit; adds to
+PL012's function what an ending scores)  
 **Decision:** An index of the log holds a **step**: the moves of the seats the turn names, one per seat, each naming
 the step before it and made in the state after it. A step is complete when it holds a move of every seat its turn
 names; the next step begins only after it. Its position is its moves applied in seat order.
@@ -353,7 +353,7 @@ arrives, the seats that ended choose, knowing that move, whether the match comes
 ## PL015 — The first games for more than two: Echo, then Ghost Line, then Harbours
 
 **Date:** 2026-12-22  
-**Status:** Proposed (the games and their order are Hongwei's choice, 2026-12-22)  
+**Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
 contract.
