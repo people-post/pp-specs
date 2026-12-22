@@ -199,10 +199,11 @@ A bank's bond terms are:
   name each other and have the bank's account as owner; the bond is open, holds the keys that sign its receipts, slashes
   all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead. Otherwise it is a
   bank without a bond, trusted only by the person's choice.
-- **`pp-bank` keeps every window's rent paid, and a lead beyond it:** each commitment must pay the series', vault's
-  and bond's rent through the next period's grace, the finality lag and the check window (PG046); `pp-bank` keeps
-  each paid 30 days ahead, so an operator who disappears leaves its customers weeks to slash the missed bank, not two
-  days (DESIGN § 6.6).
+- **`pp-bank` keeps every window's rent paid, and a lead beyond it:** each commitment must pay the series', vault's and
+  bond's rent through the next period's grace, the finality lag and the check window (PG046); `pp-bank` keeps each paid
+  30 days ahead, so an operator who disappears leaves its customers weeks to slash the missed bank, not two days (DESIGN
+  § 6.6). Days ahead are read as PG046 reads "paid through": a lower bound from the rent each account holds above
+  `held`, renewals coming at least `renewalSeconds` apart, so every client computes the same number.
 
 Series, vault and bond terms are fixed at creation, so the receipt keys are fixed for a bond's life. A bank that rotates
 a key creates a new series, vault and bond, makes a **final commitment** on the old series (PG025), and its customers
