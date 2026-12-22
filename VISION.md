@@ -1,7 +1,7 @@
 # What we are building, and why
 
-Written on 2026-12-15 from Hongwei's words. Read it before the rest: it is the reason behind every design here, and
-the measure to hold a choice against.
+Written on 2026-12-15 from Hongwei's words; quality as the defence added on 2026-12-22. Read it before the rest: it
+is the reason behind every design here, and the measure to hold a choice against.
 
 ## The aim
 
@@ -51,6 +51,8 @@ complex than it needs to be. Refuse a change that would make your part worse, an
 - Prefer what lowers the cost of leaving.
 - Prefer what a second, independent implementation could follow: public contracts and frozen test vectors.
 - Prefer the simpler design, and build what a real use needs before what might be needed.
+- Prefer the sound design to the fast one. The code is open, so its quality is its defence: a small, clear part with
+  few dependencies is hard to break and easy for anyone to check. Quality comes before the number of features.
 - Keep it worth using for itself. Decentralized systems usually lose on convenience; an app nobody chooses balances
   nothing.
 

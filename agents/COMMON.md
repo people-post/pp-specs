@@ -70,6 +70,17 @@ no repository keeps a copy.
     and headers are never edited or removed, and code pp has changed still says whose work it is and that pp changed
     it (cpp-source-layout [CS023](../programs/cpp-source-layout/DECISIONS.md)).
 
+### Design
+
+17. **Toward the design, or no further.** The organisation's dependency graph
+    ([dependency-graph](../programs/dependency-graph/README.md)) says what each part may depend on. Every change
+    leaves the repository closer to it or no further from it. A new dependency the graph does not have is refused or
+    reshaped, with the reason; work that touches a place that differs from the graph takes the small step toward it.
+18. **The smallest surface.** A repository exposes only what a named need requires. Whoever needs something states
+    the need; the repository's owner chooses the shape, or refuses and says why. Internals are not opened for one
+    caller's shortcut or for a consumer's tests. A request that cannot be met without breaking 17 or 18 goes to the
+    maintainers with both options.
+
 ## Suggestions
 
 ### Design

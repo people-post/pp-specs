@@ -1,0 +1,109 @@
+# The dependency graph — decisions
+
+Ids `DG` (dependency graph). The graph and the rule under it were accepted as a direction (Hongwei, 2026-12-22). The
+entries marked Proposed record what the owners' checks of that day added; they are accepted with the pull request that
+brings this file.
+
+## DG001 — A dependency follows the words; a need is a port
+
+**Date:** 2026-12-22  
+**Status:** Accepted (Hongwei, 2026-12-22)  
+**Decision:** A unit depends on another only when its own job is stated in the other's words. Where it only needs
+something done for it, it declares a port in its own words, as small as the need, and the product (or a binding
+module beside it) implements the port with whoever does the work. A binding knows both sides and holds no rules of
+its own.  
+**Rationale:** the graph is derived from what each part is for, so it does not follow how the code grew. A unit that
+depends only on what its job names can be understood, tested and replaced alone, which is what
+[VISION.md](../../VISION.md) asks of every part.  
+**Alternatives rejected:** fewer repositories by merging the ones that release together (it shortens the chain of
+pins and leaves every dependency in the code as it is); a plan drawn from today's includes (it keeps what grew by
+convenience).
+
+## DG002 — The units, and what each depends on
+
+**Date:** 2026-12-22  
+**Status:** Accepted (Hongwei, 2026-12-22)  
+**Decision:** The units and their dependencies are the table in the [README](README.md#the-graph): ground; link on
+ground; reach on link; the live session on reach; records on ground only; media on ground; calls on records, the live
+session and media; service contracts and money on ground; products on what they bind. Records never include the
+network. The live session knows no conversation. Calls are the one join of the records plane and the live plane.  
+**Rationale:** each line is DG001 applied to one job. A message's content, its conversation and who must receive it
+are stated without any network word. A live session is stated in paths, so reach is its own vocabulary. A call is
+stated in both.
+
+## DG003 — Units are not repositories
+
+**Date:** 2026-12-22  
+**Status:** Proposed (from the base libraries' and pp-cpp-mesh's checks, 2026-12-22)  
+**Decision:** The graph orders units. Where a repository's line runs is decided separately, by capability-repos
+CR027: a capability lives in the lowest repository all its users already pin, and a repository splits where its users
+stop overlapping. So:
+
+1. The ground stays several repositories. pp-cpp-common and pp-cpp-crypto are not merged: the mesh's vocabulary, the
+   payment codec and the HTTP-only build take pp-cpp-common alone, and pp-cpp-crypto carries its vendored libraries
+   and its own pace. If identity becomes a repository it sits beside pp-cpp-crypto or inside it, never in
+   pp-cpp-common.
+2. pp-cpp-amp and pp-cpp-mesh stay two repositories: the ledger and the bank use links without reach.
+3. In pp-cpp-mesh, `reach` is the mesh's own job (the direct, punch and relay ladder, and the peer records);
+   connectivity is built on it and pp-node uses it. Only `live`, `media_plane` and three call-only pieces of `reach`
+   (the punch over a call's signalling, a peer's media relay capabilities, the first-relay hint) are the live
+   session's.
+4. A split, a merge or a move of a repository is a decision of its own, with a plan and what each consumer's build
+   will see.  
+**Rationale:** the first reading of the graph merged the ground and took all of `reach` for the live session; both
+were wrong against the code, and the owners' checks corrected them the same day.
+
+## DG004 — Shared words are plain values in the ground
+
+**Date:** 2026-12-22  
+**Status:** Proposed (from pp-cpp-comms' and the base libraries' checks, 2026-12-22)  
+**Decision:** A word two sides must agree on is a plain value type in the ground, with no behaviour, in the lowest
+repository all its users pin. It is neither a port nor a copy on each side.
+
+1. **A traffic class** ([traffic-classes](../traffic-classes/README.md)) is such a word: a record names its lane, and
+   the link schedules by it. Its value type lives in the ground, in a repository whose users are the word's users
+   (a word about traffic does not go where users with no traffic would carry it); the policy and the scheduling stay
+   the link's.
+2. **An address** reaches records as an opaque string and an identity's id. Records ask where a peer is through a
+   directory port of their own.
+3. **Identity stops at checking a card.** Getting a card, and the directory, are a service's client behind a port.
+   The directory's words belong with that service's contract, not in the mesh's vocabulary.  
+**Rationale:** a port for a value would only wrap it, and a copy on each side needs a mapping that says nothing. The
+card already builds alone, with no network vocabulary, which shows the line is buildable.
+
+## DG005 — Modules first, in four steps
+
+**Date:** 2026-12-22  
+**Status:** Proposed (the order was presented with the graph; the shape of step 1 is from pp-cpp-comms' check)  
+**Decision:** The code moves toward the graph inside each repository first; repository lines follow only once the
+modules match. No step changes the wire or stored data.
+
+1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need; one module, `net_binding`,
+   holds every binding to Amp and the mesh; the module check allows Amp and mesh includes only in `net_binding` and
+   `live`, with a list for calls that only shrinks. The tests that run over a real link move with the bindings and
+   stay in the default run. The public facade stops exposing Amp and mesh headers by the usual path (deprecate, tell
+   the consumer, pin order).
+2. Calls reach the network only through live, in pp-cpp-comms: hop planning and peer capabilities move into the live
+   session's words. Designed together with step 3.
+3. The live session as one unit: the mesh's half (DG003, 3) joins pp-cpp-comms' `live`. Its plan comes first, with
+   the pin and tag order and what the lab keeps.
+4. Identity as its own unit in pp-cpp-core, with the directory's client out of it (DG004, 3). Last.  
+**Rationale:** a repository moved before its modules are clean carries the wrong dependencies with it. Inside one
+repository each step is small, checked by the module order, and reversible.
+
+## DG006 — Toward the design, or no further; the smallest surface
+
+**Date:** 2026-12-22  
+**Status:** Accepted (Hongwei, 2026-12-22)  
+**Decision:** Between the steps, each repository's owner holds the line:
+
+1. Every change leaves the repository closer to the graph or no further from it. A new dependency the graph does not
+   have is refused or reshaped, with the reason given.
+2. A repository exposes the smallest surface that meets a named need. A consumer states the need; the owner chooses
+   the shape, or refuses. Internals are not opened for one caller's shortcut or for a consumer's tests.
+3. Work that touches a place that differs from the graph takes the small step toward it while there.
+4. A request that cannot be met without drift goes to the maintainers with both options.
+
+These are rules 17 and 18 of the [common agent guide](../../agents/COMMON.md).  
+**Rationale:** a design is lost by many small conveniences, not by one decision. The code is open, so its soundness is
+its defence: the less a part exposes, the less can couple to it, and the easier it is to check.
