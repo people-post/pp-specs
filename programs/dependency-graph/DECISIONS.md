@@ -86,11 +86,11 @@ beside the link's own (the same eight names twice below records, for one user).
 **Decision:** The code moves toward the graph inside each repository first; repository lines follow only once the
 modules match. No step changes the wire or stored data.
 
-1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need (a record's lane among
-   them, DG004, 1); one module, `net_binding`, holds every binding to Amp and the mesh; the module check allows Amp
-   and mesh includes only in `net_binding` and `live`, with a list for calls that only shrinks. The tests that run
-   over a real link move with the bindings and stay in the default run. The public facade stops exposing Amp and mesh headers by the usual path (deprecate, tell
-   the consumer, pin order).
+1. Records off the network, in pp-cpp-comms: ports for what delivery and messaging need (a record's lane among them,
+   DG004, 1); one module, `net_binding`, holds every binding to Amp and the mesh; the module check allows Amp and mesh
+   includes only in `net_binding` and `live`, with a list for calls that only shrinks. The tests that run over a real
+   link move with the bindings and stay in the default run. The public facade stops exposing Amp and mesh headers by
+   the usual path (deprecate, tell the consumer, pin order).
 2. Calls reach the network only through live, in pp-cpp-comms: hop planning and peer capabilities move into the live
    session's words. Designed together with step 3.
 3. The live session as one unit: the mesh's half (DG003, 3) joins pp-cpp-comms' `live`. Its plan comes first, with
