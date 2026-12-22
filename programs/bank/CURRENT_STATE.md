@@ -84,4 +84,6 @@ coming back never refused for the cap (2026-12-22, no frozen byte changed).
 1. `contracts/bank`: the calls, refusals and receipts, with vectors. Done 2026-12-22: pp-specs #108 (v1.10.0),
    pp-bank's contract library (people-post/pp-bank#1).
 2. `pp-bank`'s engine and host, and the client in pp-cpp-core (BA013, BA014): the journal and receipts, then deposits
-   and withdrawals on the testnet, then anchors and proofs, then `settle` and holds (DESIGN § 10).
+   and withdrawals on the testnet, then anchors and proofs, then `settle` and holds (DESIGN § 10). The calls' vector
+   cases come in batches, each call's once it has made a customer's full round trip in pp-bank's tests: the first,
+   the phase-2 calls and the refusal order, with pp-bank's engine and bindings (people-post/pp-bank#3).

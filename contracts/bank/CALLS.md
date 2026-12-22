@@ -223,4 +223,9 @@ Account ID and chain states, journal legs and entries, receipts, leaf keys, the 
 credit list, a period's tree with its proofs, payment notes, a deposit reference, the purposes the calls carry, and
 refused inputs. The cases over pp-ledger's shared formats rest on their freeze from lib-v5.0.0 (pp-ledger WIRE_SCHEMA §
 Shared formats, people-post/pp-ledger#242); none is over a program's terms, call arguments or storage.
-The calls' signed bytes join it when the engine signs and checks them (phase 2), with each refusal above.
+Its `calls` section holds each call's request with its signed bytes, sent in order through a bank's HTTP binding and
+answered: so far `open`, `balance`, `statement`, `transfer` (one with a non-critical ext entry), `refund`, `hold`,
+`capture`, `release` and `move`, each published once it had made a customer's full round trip in pp-bank's tests
+(client, binding, engine, receipt checked). `call_refused` holds requests refused in the order above, each with the
+time it is sent at. `deposit_ref` and `withdraw` join after phase 3, `proof` and `watch` once they run end to end,
+and the refusals table's own cases after the cap's question (CURRENT_STATE, Open).
