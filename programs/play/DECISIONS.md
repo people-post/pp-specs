@@ -191,7 +191,9 @@ exact bytes are part of the contract (phase 2).
   records not yet handed to the carrier, and its sealed choices not yet revealed.
 - **A change of the account's key:** a match uses the seed it began with, and a product does not keep old key
   material for play. After the change, a match that still waits on one of that person's secrets cannot go on for
-  that seat, which gives up; a match that needs none (all in the open, already started) goes on.
+  that seat, which gives up; a match not yet started, whose start the inviter can no longer make, does not start; a
+  match that needs none (all in the open, already started) goes on. The kit needs no word from the product for
+  this: a secret it derives that no longer opens its own commitment tells it.
 
 **Rationale:** drawn secrets made every device of a person different, so a product that commits for chance on all
 of a person's devices would fork the log at every exchange; they tied a reveal to one device; and they had to be
@@ -217,12 +219,15 @@ the rules still accept it there, as before. The rule depends only on the moves h
 
 - **A branch both players played on cannot be replaced by one late move.** A seat cannot add a change of seat
   alone: its own moves, a draw offer included, add none.
-- **The window that stays, said plainly:** until the seat that made two moves at an index answers on one branch,
-  the other seat's moves can decide between the two: it may pick either, the one with the higher hash included, by
-  building only on it. It is one step long, it closes with that answer, and what is decided between are two moves
-  the seat made itself. What the other seat can never do is change its own move after seeing the answer: the answer
-  on one branch outweighs any move it makes alone on the other. With PL010 the window opens only when a person
-  really moved on two devices at once.
+- **The window that stays, said plainly.** Call the seat that made two moves at an index the forking seat. Until
+  it moves again, the other seat decides between the two: it may pick either, the one with the higher hash
+  included, by building only on it. The window is one step long, it closes with the forking seat's next move, and
+  what is decided between are two moves the forking seat made itself. Once it is closed, neither seat goes back
+  alone. The other seat cannot switch to the move it did not build on: a branch both seats went on outweighs any
+  move it adds alone to the other. The forking seat cannot switch between its two moves: it cannot add a change of
+  seat to a branch the other seat did not build on. If the other seat built on both, its two moves are a fork of
+  its own, and the same window applies to them, one index later and the other way round. With PL010 the window
+  opens only when a person really moved on two devices at once.
 - **For two seats, and only two until decided for more.** With more seats, two together can add changes of seat
   without the third. The kit refuses a match of more than two seats until this rule is decided for more; the format
   still carries a list of players (PL002), so nothing in the bytes changes when it is.
