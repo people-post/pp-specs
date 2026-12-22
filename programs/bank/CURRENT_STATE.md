@@ -40,7 +40,11 @@ malformed request, checked before the signature; an unknown call answers `unsupp
 changed) · CALLS' amounts and payees: `unknown_payee`, a payment to oneself or of nothing refused, a refund's original
 a `transfer` or `capture`, `stale_debit` carrying the leaf's `amount`, a hold expiring before its period refused, money
 coming back never refused for the cap (2026-12-22, no frozen byte changed) · BA019 the cap counts only deposits: no
-call is refused for it, a payment in may take a balance past it, CALLS drops `over_cap` (Hongwei, 2026-12-22).
+call is refused for it, a payment in may take a balance past it, CALLS drops `over_cap` (Hongwei, 2026-12-22) · FORMATS
+§ 6 gains the ledger's statement leaf (PG019) for each `pp-bank:balance` statement of the period, amount none, never
+carried forward and none past a final commitment, so an `included` challenge has a leaf to answer it; § 5: the receipt
+keys sign nothing else in the series' domain; the vector cases (a statement leaf's key, a padded tree with statement
+leaves) follow with pp-bank's build of the leaves (Hongwei, 2026-12-22, pp-specs #123, no frozen byte changed).
 
 ## Open
 
