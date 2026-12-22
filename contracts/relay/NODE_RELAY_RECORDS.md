@@ -198,8 +198,10 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   an older priced offer for an unknown network reads `invalid_request`. A check that names no code refuses with
   `invalid_request`.
 - **The answers.** `offer-set` answers `{}` when the offer is taken or was already held. `offers` answers
-  `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client checks each offer (the relay's
-  id, its owner as provider, the signature) and ignores one that fails: it reads as no offer, not as an error.
+  `{ "schema_version": 1, "offers": [ …offer JSON… ] }`, at most one per `who`. A client takes the first offer for each
+  `who` and checks it (the relay's id, its owner as provider, the signature); one that fails is ignored: that `who`
+  reads as no offer, not as an error. A further offer for a `who` already seen is ignored without being checked, so a
+  list longer than this contract allows costs a client no more than one check per `who`.
 
 ### What the relay says of itself
 
