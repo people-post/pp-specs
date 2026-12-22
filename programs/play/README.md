@@ -2,8 +2,8 @@
 
 **Status:** proposed. The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL009).  
-**Scope:** a new public repository for the kit (its name is open), a small part in pp-cpp-comms' conversation layer,
-and the app that shows it.  
+**Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
+conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
 a port); pp-dude's
 [capability-repos](https://github.com/people-post/pp-dude/blob/main/projects/capability-repos/DECISIONS.md) CR029 (a
@@ -59,7 +59,7 @@ rules ship with the kit as the worked example and as the kit's own test of itsel
 
 | Phase | What | Where |
 |-------|------|-------|
-| **1. The kit alone** | The log, the rules interface, fair randomness, the game's rules; tests with a carrier that is a list in memory; a fuzz target for the decoder | the new repository, on the ground only |
+| **1. The kit alone** | The log, the rules interface, fair randomness, the game's rules; tests with a carrier that is a list in memory; a fuzz target for the decoder | `pp-cpp-play`, on the ground only |
 | **2. Carried by a conversation** | The record kind a conversation carries without reading it; the binding; the bytes as a contract with frozen vectors | pp-cpp-comms (its own design first), pp-specs `contracts/play` |
 | **3. Shown** | A match in a chat: invite, board, result line; plain first | the app |
 | **4. Later** | Real-time play on the live session; more than two players | after the live session is its own unit |
@@ -69,5 +69,4 @@ Phase 1 needs nothing that is not built, and does not wait for any other program
 
 ## Open
 
-- The repository's name and who looks after it.
 - The proving game, if another is preferred.
