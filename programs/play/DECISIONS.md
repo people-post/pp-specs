@@ -5,7 +5,8 @@ with one simple game, turn-based first). PL010–PL012 were accepted by him the 
 phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed and withdrawn the same day; its text
 is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
 games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) was
-accepted by him the same day.
+accepted by him the same day. An amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) is
+proposed.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -359,7 +360,8 @@ gives the same power.
 ## PL015 — The first games for more than two: Echo, then Ghost Line, then Harbours
 
 **Date:** 2026-12-22  
-**Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice)  
+**Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice); amended 2026-12-22:
+Echo's true option is sealed with the guesses, in one exchange (proposed until accepted)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
 contract.
@@ -367,8 +369,9 @@ contract.
 - **Echo, first.** A round:
   - a setter writes one to three topics, in their own words;
   - the next seat, the picker, takes one of them or writes their own, and in one move puts up three to seven
-    different options, open, with a commitment to the true one;
-  - the other seats then each seal a guess among the options, together, in one step;
+    different options, open;
+  - then every seat seals at once, in one step: the picker the true option, the other seats a guess among the
+    options; to the picker, writing the options and marking the true one can be one action in the app;
   - the guesses and the picker's true option are revealed together, and the rules score: the picker scores when
     some but not all guess right, the setter when the round used one of the setter's topics and the picker
     scored.
@@ -379,8 +382,8 @@ contract.
   picker gains nothing by holding back once it has seen the guesses. Giving up ends the match as an ending does, so a
   seat left alone when the others are gone loses nothing by closing it. With three seats and both guessers missing,
   the picker alone cannot end the match (an ending needs two); giving up is its way out, at no cost. What it needs
-  from the kit: more than two seats (PL014), a move that carries open text and a commitment at once, and one sealed
-  number per seat. It needs no chance in play and no matching of text.
+  from the kit: more than two seats (PL014) and one sealed number per seat. It needs no chance in play and no
+  matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
@@ -391,3 +394,9 @@ contract.
 **Rationale:** why play exists is the README's. Of the three, Echo asks least of the kit, and the other two are built
 on what it proves.  
 **Alternatives rejected:** none weighed in the kit; the three and their order are Hongwei's choice, from a shortlist.
+For Echo's round, the picker's true option sealed in the move that puts up the options (the text first accepted): it
+needs a commitment that carries open bytes and an exchange whose commitments come in two steps. Sealing the true option
+with the guesses is as fair: no commitment's content is seen before every seat has committed, so the truth is fixed and
+hidden before any guess is seen, and the picker cannot fit it to the guesses. What it changes: the picker is in the
+exchange, so the open point on a second commitment (README § Open before the format freezes) reaches the picker as it
+reaches every guesser; sealed in the options' move, it would not.
