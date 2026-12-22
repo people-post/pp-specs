@@ -161,8 +161,9 @@ at once (PL001).
 
 **Date:** 2026-12-22  
 **Status:** Proposed (amends PL007: where secrets come from; and PL005: which device may reveal)  
-**Decision:** A product hands the kit a seed: 32 secret bytes, the same on every device of the person, made by the
-product from the account's own key material, so nothing new is stored or carried between devices. The kit never
+**Decision:** A product hands the kit a seed: 32 secret bytes, the same on every device of the person, derived by
+the product from the account's own key material under a label used for play alone, so that the seed never equals
+and never reveals a key used for anything else, and nothing new is stored or carried between devices. The kit never
 stores it, sends it, or puts it in what a device keeps. Every secret of a match is a keyed hash of what it is for,
 under the seed, with one label of its own and a purpose:
 
@@ -188,8 +189,9 @@ exact bytes are part of the contract (phase 2).
   needs nothing kept.
 - **What a device keeps to go on after a restart holds no secrets:** the hashes of its own latest moves, the
   records not yet handed to the carrier, and its sealed choices not yet revealed.
-- **A change of the account's key:** a match uses the seed it began with; a product hands that seed in until the
-  match ends, or lets the match end unfinished.
+- **A change of the account's key:** a match uses the seed it began with, and a product does not keep old key
+  material for play. After the change, a match that still waits on one of that person's secrets cannot go on for
+  that seat, which gives up; a match that needs none (all in the open, already started) goes on.
 
 **Rationale:** drawn secrets made every device of a person different, so a product that commits for chance on all
 of a person's devices would fork the log at every exchange; they tied a reveal to one device; and they had to be
@@ -216,11 +218,14 @@ the rules still accept it there, as before. The rule depends only on the moves h
 - **A branch both players played on cannot be replaced by one late move.** A seat cannot add a change of seat
   alone: its own moves, a draw offer included, add none.
 - **The window that stays, said plainly:** until the seat that made two moves at an index answers on one branch,
-  the other seat's moves can decide between the two. It is one step long, it closes with that answer, and what is
-  decided between are two moves the seat made itself. With PL010 it opens only when a person really moved on two
-  devices at once.
-- **Stated for two seats.** With more, two seats together can add changes of seat without the third. The rule is
-  looked at again with the first game for more than two.
+  the other seat's moves can decide between the two: it may pick either, the one with the higher hash included, by
+  building only on it. It is one step long, it closes with that answer, and what is decided between are two moves
+  the seat made itself. What the other seat can never do is change its own move after seeing the answer: the answer
+  on one branch outweighs any move it makes alone on the other. With PL010 the window opens only when a person
+  really moved on two devices at once.
+- **For two seats, and only two until decided for more.** With more seats, two together can add changes of seat
+  without the third. The kit refuses a match of more than two seats until this rule is decided for more; the format
+  still carries a list of players (PL002), so nothing in the bytes changes when it is.
 
 **Rationale:** the accepted rule looked one index ahead: a move stood once another player had built on it, the lower
 hash when both were built on. A late second build, from a device that was offline or on purpose, then left both
