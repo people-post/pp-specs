@@ -411,51 +411,60 @@ shape.
 **Status:** Proposed (closes the first case of README § Open before the format freezes, for chance and sealed choices
 alike; stands without PL015's amendment)  
 **Decision:** A seat that holds two different commitments at one index, both naming the log's step before it and both
-fitting there, has given up. The two moves are the whole proof: no other move, seed or clock is read. The give-up is
-scored as PL012 says (the rules' function for giving up, handed what an ending is handed; when the rules say nothing,
-the match ends naming the seat).
+fitting there, has given up. The two moves are the whole proof: no other move, seed or clock is read. A double ends the
+match, scored as that seat's give-up (PL012's function, handed what an ending is handed; when the rules say nothing, the
+outcome names the seat). It ends the match in every game: whether a game that plays on after a give-up may also play on
+after a double, and what then happens to chance already revealed, is decided with that function when a game needs it
+(PL012).
 
-- **Where the log stops.** The give-up counts at the exchange's reveal index. The log stops after the step of reveals
-  if the moves held complete it; otherwise after the step of commitments if one is complete; otherwise after the step
+- **Where the log stops.** The give-up counts at the exchange's reveal index. The log stops after the step of reveals if
+  the moves held complete it; otherwise after the step of commitments if one is complete; otherwise after the step
   before them.
-- **What the rules are handed.** As for an ending (PL014), leaving out the moves of the seat that doubled. With the
-  step of reveals open, the others' reveals held for it are handed over whichever of the two steps of commitments they
-  name: the others' commitments are the same bytes in both, so a seat that revealed is scored on its reveal. With the
-  step of commitments open, the others' commitments held for it.
+- **What the rules are handed.** As for an ending (PL014), leaving out the moves of every seat that holds two
+  commitments at that index: each is scored as not revealing, so a seat that doubles after another did is not scored on
+  its changed choice. With the step of reveals open, the others' reveals held for it are handed over whichever of the
+  two steps of commitments they name: the others' commitments are the same bytes in both, so a seat that revealed is
+  scored on its reveal. With the step of commitments open, the others' commitments held for it.
 - **When it stands.** As an ending does: it stands unless every seat has moved above the step of reveals. A proof that
   arrives after every seat played on changes nothing, so it cannot undo a round the match went on from.
 - **An outcome already reached stays.** If the log had ended the match where it stops, that outcome is kept: a seat
   cannot turn a result into its give-up. Otherwise the seat gets what giving up there would give it, and no more.
 - **Order.** Of a double and an ending at the same reveal index, the double is taken; otherwise the lowest index stops
-  the match, as between endings. Two seats doubling in one step: the lower seat is named.
-- **The kit's own duties.** A device makes no second sealed commitment after the same step; one after another step is
-  a new commitment (its branch lost), not a second. A device commits for chance by itself only on its seat's seed, the
-  one the seat started the match with (the inviter's start commitment, or the acceptance the start names); a device on
-  another seed does not commit, and waits.
+  the match, as between endings. Of seats doubling in one step, the lower seat is named as the one that gave up; the
+  order picks only the name, and none of them is handed over.
+- **The kit's own duties.** A device makes no second sealed commitment after the same step; one after another step is a
+  new commitment (its branch lost), not a second. It makes none either when it holds its seat's commitment for that
+  step, from any device: another device's, or its own given back after a restore of older kept bytes. It stores its kept
+  bytes, the sealed choice among them, before the carrier gets the commitment, as the kit already does. A device commits
+  for chance by itself only on its seat's seed, the one the seat started the match with (the inviter's start commitment,
+  or the acceptance the start names); a device on another seed does not commit, and waits.
 - **It leans on the carrier** naming who gave a move and refusing a move given under another seat's name, so that one
-  seat cannot make another's double; that is the carriage point still open (§ Read with the app's group conversations
-  in the README).
+  seat cannot make another's double; that is the carriage point still open (§ Read with the app's group conversations in
+  the README).
 
-**What it costs:** an honest person who seals two different choices on two devices for the same step ends the match as
-their give-up; in a game where giving up loses, they lose it. After a change of the account's key, a device on the new
-seed is stuck in a match with chance; the person goes on from a device on the old seed, or gives up. Chance
-commitments of one seed are the same bytes on every device (PL010), so an honest person doubles on chance only across
-seeds, which the second duty prevents.  
+**What it costs:** an honest person whose two devices seal different choices for the same step, before either has heard
+of the other, ends the match as their give-up; in a game where giving up loses, they lose it. The duties leave only that
+case. After a change of the account's key, a device on the new seed is stuck in a match with chance; the person goes on
+from a device on the old seed, or gives up. Chance commitments of one seed are the same bytes on every device (PL010),
+so an honest person doubles on chance only across seeds, which the duty on the seed prevents.  
 **Tested:** in the kit's prototype (`pp-cpp-play`, `tests/double_test.cpp`), two and three seats, high card and every
 seat rolling at once: a double after the others' reveals ends the match as the seat's give-up, on whichever of the two
-steps the log took; the others' reveals are handed over from either step; a double while the step of commitments is
-open ends the match before that step; devices given the records in every order agree; a double after an honest round
-stands until every seat plays on, then is void, and before that gives exactly what giving up would (a loss, or the
-points so far); two seats doubling name the lower seat; a commitment given under another seat's name is refused and
-proves nothing; a double and an ending at one index give the double; a device on another seed does not commit for
-chance; two devices of one person sealing different choices end the match as its give-up.  
-**Rationale:** with a stall, a seat that has seen the others' reveals commits again; when the second step of
-commitments has the lower hash the log goes over to it and the devices that revealed are stuck, since a device reveals
-only on the step it first revealed on and a sealed choice only on the device that made it. The others could then only
-end the match, and an ending on that branch holds none of their reveals, so any seat could void a round after seeing
-how it came out (in Echo a guesser or the picker). With a second device of every other person, the seat could set a
-chance outcome. The double is what every such case leaves behind, so reading it as the seat's give-up closes them all,
-and the match ends rather than the kit entering the case.  
+steps the log took; the others' reveals are handed over from either step; a double while the step of commitments is open
+ends the match before that step; devices given the records in every order agree; a double after an honest round stands
+until every seat plays on, then is void, and before that gives exactly what giving up would (a loss, or the points so
+far); two seats doubling name the lower seat; a commitment given under another seat's name is refused and proves
+nothing; a double and an ending at one index give the double; a device on another seed does not commit for chance; two
+devices of one person sealing different choices end the match as its give-up; a second seat that doubles after another,
+sealing a changed choice on a device that never heard its first and revealing it there, is not scored on it, whichever
+step the log took (and a hand-over that left it in fails that test); a device given its seat's commitment for the step
+makes none.  
+**Rationale:** with a stall, a seat that has seen the others' reveals commits again; when the second step of commitments
+has the lower hash the log goes over to it and the devices that revealed are stuck, since a device reveals only on the
+step it first revealed on and a sealed choice only on the device that made it. The others could then only end the match,
+and an ending on that branch holds none of their reveals, so any seat could void a round after seeing how it came out
+(in Echo a guesser or the picker). With a second device of every other person, the seat could set a chance outcome. The
+double is what every such case leaves behind, so reading it as the seat's give-up closes them all, and the match ends
+rather than the kit entering the case.  
 **Alternatives rejected:** a rule for chance alone (the README's first reading): it leaves a sealed second commitment
 its stall, and a voided round. Counting the moves held in an incomplete step in PL011's weighing: by changes of seat an
 honest reveal after the step's last seat adds nothing, and counted per seat the seat that doubled reveals alone on its
