@@ -122,12 +122,15 @@ What is known about closing it:
 
 - **Two different chance commitments by one seat after the same move are proof against that seat**, since with
   derived secrets (PL010) every device of a person makes the same one there. A rule ending the match against that
-  seat closes the first two cases without new bytes. It needs its own care: during a change of the account's key a
-  device on the new seed and one on the old commit differently and both are honest, so a device would check its
+  seat closes the first two cases without new bytes. It is a rule for chance alone: two different sealed
+  commitments after the same move are what a person choosing on two devices makes honestly, and the state says
+  which kind of exchange it is. It needs its own care: during a change of the account's key a device
+  on the new seed and one on the old commit differently and both are honest, so a device would check its
   seed against the seat's earlier secret on the log before it commits; and the rule has to say what a proof that
   arrives late does to a match that went on, or ended, so that a seat cannot use it to undo a loss.
 - **Changing what a secret is derived from does not close it.** Taking the move a commitment follows as an input
-  closes the first case only, and the rule above closes that one too.
+  only turns the first case into a choice among answered outcomes, as in the third; the rule above closes that
+  case whole.
 - **The third case is not proof of anything**: two open moves at one index are what a person on two devices can
   make honestly. It is narrowed by which devices of a person answer a chance turn by themselves (one at a time),
   which is a product's behaviour as much as the kit's.
