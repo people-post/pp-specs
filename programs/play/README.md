@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL012
-and PL014–PL015 accepted).  
+and PL014–PL016 accepted).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
@@ -99,8 +99,9 @@ is built in the kit before `contracts/play` and its vectors exist. No product ca
 Hongwei chose the first games for more than two on 2026-12-22 (PL015, accepted 2026-12-22): Echo, then Ghost Line,
 then Harbours. They are rounds of answers given at the same moment. PL014 (accepted the same day) carries them by
 letting an index of the log hold a step, one move per seat of the turn. A step of one is today's move, so four in a
-row is unchanged. A seat that does not answer a step ends the match rather than being left behind. Echo needs that and
-one move kind more: open text with a commitment.
+row is unchanged. A seat that does not answer a step ends the match rather than being left behind. Echo needs nothing
+more: its options are an open move, and its guesses and true option one sealed exchange (PL015 as amended, accepted
+2026-12-22).
 
 ### Read with the app's group conversations (2026-12-22)
 
@@ -136,45 +137,34 @@ docs/architecture/MESSAGE_CATEGORIES.md). Design only; nothing waits on it.
 
 ## Open before the format freezes
 
-Found while building PL010–PL012 (2026-12-22); not decided. No game in the kit is exposed: four in a row has no
-chance after the start, and the start is not open to it (a person's devices make one acceptance). All of it needs
-the other person on two devices at once, each holding a different one of a seat's two moves first; with one device
-on the other side none of it can happen (once it answered one move that branch has a change of seat, a second move
-has none, and the device writes down what it made before the carrier gets it, so a restart does not make it a
-second device).
+Found while building PL010–PL012 and the steps of PL014 (2026-12-22); not decided except where it says. No game in
+the kit is exposed yet: four in a row has no chance after the start, and the start is not open to it (a person's
+devices make one acceptance). Echo is, through its sealed exchange.
 
-**Chance, when the other person's devices answer by themselves.** PL011's window, the other way round, lets a seat
-that made two moves decide between them once the other seat built on both. For open moves that takes a person
-moving on two devices at once. In a chance exchange a product's devices commit and reveal by themselves, so a seat
-can have both of its moves answered without the person doing anything. Three cases, by what the seat gains:
+**Chance and sealed choices, when the other person's devices answer by themselves.** PL011's window, the other way
+round, lets a seat that made two moves decide between them once the other seats built on both. For open moves that takes
+a person moving on two devices at once. In an exchange a product's devices commit and reveal by themselves, so a seat
+can have both of its moves answered without the person doing anything. Two cases:
 
-- **A second commitment, the seat committing first.** A secret is revealed as soon as all have committed, in no
-  fixed order, and with PL010's inputs a seat's secret is the same on every branch that forks inside the exchange.
-  The seat commits, one device of the other person answers and reveals; the seat now knows that secret, picks a
-  second commitment at the same index whose outcome with it is the one it wants, and gets a second device to
-  answer it. Its own reveal there is a second change of seat, so that branch stands: it sets the outcome.
-- **A second commitment, the seat committing second.** The other person's commitment comes before the fork and
-  binds its secret, so no choice of inputs makes that secret differ between the seat's two commitments. The seat
-  learns it from one device's reveal and sets the outcome the same way.
-- **Two open moves before a chance turn.** Each of the other person's devices answers the exchange on the branch
-  it holds; the secrets differ by branch (PL010), so the seat cannot set an outcome, but it sees one on each branch
-  and reveals on the one it likes: a choice among as many outcomes as devices answered.
+- **A second commitment: PL016 (accepted 2026-12-22).** All seats commit in one step, a secret is revealed once that
+  step is complete, and with PL010's inputs a seat's secret is the same on every branch built on the step before. The
+  seat sees the others' reveals, then commits again at the same index; the others' commitments make a second complete
+  step with it. When that step has the lower hash the log goes over to it, and the devices that revealed are stuck
+  there: a device reveals in an exchange only on the step of commitments it first revealed on, and a sealed choice only
+  on the device that made it. Left so, the others could only end the match with none of their reveals, so any seat could
+  void a round after seeing it; with a second device of every other person, the seat could set a chance outcome. PL016
+  reads the two commitments as the seat's give-up, scored with the others' reveals. What stays open of it: in a game
+  with chance in play that scores a give-up on points, a doubler's chosen roll can be in the state its give-up is scored
+  on; that game's rules settle it (PL016).
+- **Two open moves before an exchange.** Each of the other person's devices answers the exchange on the branch it holds;
+  the secrets differ by branch (PL010), so the seat cannot set an outcome, but it sees one on each branch and reveals on
+  the one it likes: a choice among as many outcomes as devices answered. It needs the other person on two devices at
+  once, each holding a different one of the seat's two moves first. It is not proof of anything: two open moves at one
+  index are what a person on two devices can make honestly. It is narrowed by which devices of a person answer a chance
+  turn by themselves (one at a time), which is a product's behaviour as much as the kit's. Open.
 
-What is known about closing it:
-
-- **Two different chance commitments by one seat after the same move are proof against that seat**, since with
-  derived secrets (PL010) every device of a person makes the same one there. A rule ending the match against that
-  seat closes the first two cases without new bytes. It is a rule for chance alone: two different sealed
-  commitments after the same move are what a person choosing on two devices makes honestly, and the state says
-  which kind of exchange it is. It needs its own care: during a change of the account's key a device
-  on the new seed and one on the old commit differently and both are honest, so a device would check its
-  seed against the seat's earlier secret on the log before it commits; and the rule has to say what a proof that
-  arrives late does to a match that went on, or ended, so that a seat cannot use it to undo a loss.
-- **Changing what a secret is derived from does not close it.** Taking the move a commitment follows as an input
-  only turns the first case into a choice among answered outcomes, as in the third; the rule above closes that
-  case whole.
-- **The third case is not proof of anything**: two open moves at one index are what a person on two devices can
-  make honestly. It is narrowed by which devices of a person answer a chance turn by themselves (one at a time),
-  which is a product's behaviour as much as the kit's.
-
-To decide as one design, with the first game that has chance in play.
+**Which moves a device holds past the limit at one index.** A device holds a few moves per seat at one index, and which
+ones depends on the order they came in, so honest devices can disagree from there on; a person on several devices out
+of touch with each other can get there across forks and restarts. The kit's candidate rule and why it is not yet closed
+are in `pp-cpp-play` docs/KIT.md § Open. What is held is part of the format, so it is settled before the format
+freezes, for every game.
