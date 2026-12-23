@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL012
-and PL014–PL015 accepted, PL016 proposed).  
+and PL014–PL016 accepted).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
@@ -100,7 +100,8 @@ Hongwei chose the first games for more than two on 2026-12-22 (PL015, accepted 2
 then Harbours. They are rounds of answers given at the same moment. PL014 (accepted the same day) carries them by
 letting an index of the log hold a step, one move per seat of the turn. A step of one is today's move, so four in a
 row is unchanged. A seat that does not answer a step ends the match rather than being left behind. Echo needs nothing
-more: its options are an open move, and its guesses and true option one sealed exchange (PL015 as amended, proposed).
+more: its options are an open move, and its guesses and true option one sealed exchange (PL015 as amended, accepted
+2026-12-22).
 
 ### Read with the app's group conversations (2026-12-22)
 
@@ -145,16 +146,16 @@ round, lets a seat that made two moves decide between them once the other seats 
 a person moving on two devices at once. In an exchange a product's devices commit and reveal by themselves, so a seat
 can have both of its moves answered without the person doing anything. Two cases:
 
-- **A second commitment: PL016 (proposed).** All seats commit in one step, a secret is revealed once that step is
-  complete, and with PL010's inputs a seat's secret is the same on every branch built on the step before. The seat sees
-  the others' reveals, then commits again at the same index; the others' commitments make a second complete step with
-  it. When that step has the lower hash the log goes over to it, and the devices that revealed are stuck there: a
-  device reveals in an exchange only on the step of commitments it first revealed on, and a sealed choice only on the
-  device that made it. Left so, the others could only end the match with none of their reveals, so any seat could void
-  a round after seeing it; with a second device of every other person, the seat could set a chance outcome. PL016
+- **A second commitment: PL016 (accepted 2026-12-22).** All seats commit in one step, a secret is revealed once that
+  step is complete, and with PL010's inputs a seat's secret is the same on every branch built on the step before. The
+  seat sees the others' reveals, then commits again at the same index; the others' commitments make a second complete
+  step with it. When that step has the lower hash the log goes over to it, and the devices that revealed are stuck
+  there: a device reveals in an exchange only on the step of commitments it first revealed on, and a sealed choice only
+  on the device that made it. Left so, the others could only end the match with none of their reveals, so any seat could
+  void a round after seeing it; with a second device of every other person, the seat could set a chance outcome. PL016
   reads the two commitments as the seat's give-up, scored with the others' reveals. What stays open of it: in a game
-  with chance in play that scores a give-up on points, a doubler's chosen roll can be in the state its give-up is
-  scored on; that game's rules settle it (PL016).
+  with chance in play that scores a give-up on points, a doubler's chosen roll can be in the state its give-up is scored
+  on; that game's rules settle it (PL016).
 - **Two open moves before an exchange.** Each of the other person's devices answers the exchange on the branch it holds;
   the secrets differ by branch (PL010), so the seat cannot set an outcome, but it sees one on each branch and reveals on
   the one it likes: a choice among as many outcomes as devices answered. It needs the other person on two devices at

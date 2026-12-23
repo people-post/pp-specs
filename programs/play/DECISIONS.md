@@ -6,8 +6,7 @@ phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed a
 is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
 games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) was
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
-amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) are proposed; each stands without the
-other.
+amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -362,7 +361,7 @@ gives the same power.
 
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice); amended 2026-12-22:
-Echo's true option is sealed with the guesses, in one exchange (proposed until accepted)  
+Echo's true option is sealed with the guesses, in one exchange (Hongwei, 2026-12-22)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
 contract.
@@ -408,9 +407,9 @@ shape.
 ## PL016 — Two commitments of one seat for one step end the match as its give-up
 
 **Date:** 2026-12-22  
-**Status:** Proposed (closes the first case of README § Open before the format freezes: for sealed choices always, for
-chance wherever giving up loses; a game with chance in play that scores a give-up on points is left to its rules, below;
-stands without PL015's amendment)  
+**Status:** Accepted (Hongwei, 2026-12-22; closes the first case of README § Open before the format freezes: for sealed
+choices always, for chance wherever giving up loses; a game with chance in play that scores a give-up on points is left
+to its rules, below)  
 **Decision:** A seat that holds two different commitments at one index, both naming the log's step before it and both
 fitting there, has given up. The two moves are the whole proof: no other move, seed or clock is read. A double ends the
 match, scored as that seat's give-up (PL012's function, handed what an ending is handed; when the rules say nothing, the
