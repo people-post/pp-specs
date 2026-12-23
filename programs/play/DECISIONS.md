@@ -7,7 +7,7 @@ is in this file's history. PL014 and PL015 were accepted by him the same day: mo
 games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) was
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
-second amendment to PL015 (in Echo, a seat that gives up is not among the winners) is proposed.
+second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -363,7 +363,7 @@ gives the same power.
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice); amended 2026-12-22:
 Echo's true option is sealed with the guesses, in one exchange (Hongwei, 2026-12-22); amended 2026-12-22: in Echo, a
-seat that gives up is not among the winners (proposed until accepted)  
+seat that gives up is not among the winners (Hongwei, 2026-12-23)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
 contract.
