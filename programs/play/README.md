@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL012
-and PL014–PL016 accepted).  
+and PL014–PL016 accepted; a second amendment to PL015 proposed).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
@@ -130,10 +130,10 @@ docs/architecture/MESSAGE_CATEGORIES.md). Design only; nothing waits on it.
   it could differ between devices. Moves are admitted as "a seat of this match", not by the group's member rule.
   Leaving a group with an open match gives up first, as a move. A member removed from the group stops receiving,
   its step stays incomplete, and the others end the match (PL014).
-- **On screen, the app's:** an ending is agreement with no clock ("waiting for", "end without", how many agreed);
-  a seat left alone with every other seat gone closes the match by giving up, which in Echo keeps the rounds
-  already scored (PL015); a device puts away a match whose seat is no longer a member of the group, or whose group
-  it left or that was dissolved. The look is the app's designers'.
+- **On screen, the app's:** an ending is agreement with no clock ("waiting for", "end without", how many agreed); a seat
+  left alone with every other seat gone closes the match by giving up, which in Echo keeps the rounds already scored and
+  does not win it (PL015 as amended, proposed); a device puts away a match whose seat is no longer a member of the
+  group, or whose group it left or that was dissolved. The look is the app's designers'.
 
 ## Open before the format freezes
 
