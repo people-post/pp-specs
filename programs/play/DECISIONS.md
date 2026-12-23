@@ -362,7 +362,7 @@ gives the same power.
 
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice); amended 2026-12-22:
-Echo's true option is sealed with the guesses, in one exchange (Hongwei, 2026-12-22); amended 2026-12-22: in Echo, a
+Echo's true option is sealed with the guesses, in one exchange (Hongwei, 2026-12-22); amended 2026-12-23: in Echo, a
 seat that gives up is not among the winners (Hongwei, 2026-12-23)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
