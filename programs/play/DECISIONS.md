@@ -6,7 +6,8 @@ phase 1 found, and amend PL005 and PL007 where they say so. PL013 was proposed a
 is in this file's history. PL014 and PL015 were accepted by him the same day: more than two seats, and the first
 games for more than two, from his choice of that day. An amendment to PL014 (an end move names no seats) was
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
-amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day.
+amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
+second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -361,7 +362,8 @@ gives the same power.
 
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; the games and their order are Hongwei's choice); amended 2026-12-22:
-Echo's true option is sealed with the guesses, in one exchange (Hongwei, 2026-12-22)  
+Echo's true option is sealed with the guesses, in one exchange (Hongwei, 2026-12-22); amended 2026-12-23: in Echo, a
+seat that gives up is not among the winners (Hongwei, 2026-12-23)  
 **Decision:** Three games, in this order. The names are working names: each is checked before anything a user sees
 carries it. Each game's rules live in `pp-cpp-play` as versioned rules (PL006), as four in a row's do, not in the
 contract.
@@ -376,14 +378,17 @@ contract.
     some but not all guess right, the setter when the round used one of the setter's topics and the picker
     scored.
 
-  The picker becomes the next round's setter. An ending scores the open round from the moves held for it: a guesser
-  with no reveal counts as wrong, so a guesser gains nothing by holding back its reveal once it has seen the others';
-  with no reveal of the picker, every guess that was revealed counts as right and the picker scores nothing, so a
-  picker gains nothing by holding back once it has seen the guesses. Giving up ends the match as an ending does, so a
-  seat left alone when the others are gone loses nothing by closing it. With three seats and both guessers missing,
-  the picker alone cannot end the match (an ending needs two); giving up is its way out, at no cost. What it needs
-  from the kit: more than two seats (PL014) and one sealed number per seat. It needs no chance in play and no
-  matching of text.
+  The picker becomes the next round's setter. An ending scores the open round from the moves held for it: a guesser with
+  no reveal counts as wrong, so a guesser gains nothing by holding back its reveal once it has seen the others'; with no
+  reveal of the picker, every guess that was revealed counts as right and the picker scores nothing, so a picker gains
+  nothing by holding back once it has seen the guesses. Giving up ends the match, scored as an ending, and the seat that
+  gave up is not among the winners: of the other seats, those with the most points win, and it is not a draw. So a seat
+  in the lead cannot end the match alone to win it, a seat behind the leaders that quits leaves the others' result as it
+  stands then (when is its choice, as when to end is the choice of the seats that end), and a double (PL016), being a
+  give-up, never wins; a reveal the seat holds back counts as any missing one does. A seat left alone when the others
+  are gone closes the match by giving up and does not win it: with three seats and both guessers missing, the picker
+  alone cannot end the match (an ending needs two), and giving up is its way out. What it needs from the kit: more than
+  two seats (PL014) and one sealed number per seat. It needs no chance in play and no matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
@@ -402,7 +407,12 @@ so a second commitment after seeing the guesses is a double (PL016) as a guesser
 give-up, scored as an ending with no reveal of the picker, so every revealed guess counts as right and the picker
 scores nothing. In the text first accepted, a second options' move after seeing the guesses is a second move at an
 index the guesses already built on, a fork the guesses' branch wins (PL011). The picker gains nothing in either
-shape.
+shape. For a give-up in Echo, scoring it as an ending with the seat that gave up ranked among the others (the text
+accepted first): a seat in the lead could end the match alone at any time and win it, while an ending needs two seats.
+Ranking only the others with all of them level a draw: a seat behind two level leaders could quit and turn its loss
+into a draw. A game with chance in play that scores a give-up on points can take Echo's line: it takes away the
+doubler's own gain, which PL016 leaves to the rules; with three or more seats the doubler's chosen roll still stands in
+the state the others are ranked on, so which of the others wins is that game's to weigh.
 
 ## PL016 — Two commitments of one seat for one step end the match as its give-up
 
