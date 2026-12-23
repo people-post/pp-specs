@@ -384,11 +384,11 @@ contract.
   nothing by holding back once it has seen the guesses. Giving up ends the match, scored as an ending, and the seat that
   gave up is not among the winners: of the other seats, those with the most points win, and it is not a draw. So a seat
   in the lead cannot end the match alone to win it, a seat behind the leaders that quits leaves the others' result as it
-  was, and a double (PL016), being a give-up, never wins; a reveal the seat holds back counts as any missing one does. A
-  seat left alone when the others are gone closes the match by giving up and does not win it: with three seats and both
-  guessers missing, the picker alone cannot end the match (an ending needs two), and giving up is its way out. What it
-  needs from the kit: more than two seats (PL014) and one sealed number per seat. It needs no chance in play and no
-  matching of text.
+  stands then (when is its choice, as when to end is the choice of the seats that end), and a double (PL016), being a
+  give-up, never wins; a reveal the seat holds back counts as any missing one does. A seat left alone when the others
+  are gone closes the match by giving up and does not win it: with three seats and both guessers missing, the picker
+  alone cannot end the match (an ending needs two), and giving up is its way out. What it needs from the kit: more than
+  two seats (PL014) and one sealed number per seat. It needs no chance in play and no matching of text.
 - **Where the options come from.** The picker writes them, or a model on the picker's device suggests them. The
   rules read the options as a payload and not where they came from; no device needs a model to check a move.
 - **Ghost Line, second,** on Echo's round: it adds a second sealed step to a round (a vote) and a host role. Its
@@ -410,8 +410,9 @@ index the guesses already built on, a fork the guesses' branch wins (PL011). The
 shape. For a give-up in Echo, scoring it as an ending with the seat that gave up ranked among the others (the text
 accepted first): a seat in the lead could end the match alone at any time and win it, while an ending needs two seats.
 Ranking only the others with all of them level a draw: a seat behind two level leaders could quit and turn its loss
-into a draw. A game with chance in play that scores a give-up on points can take Echo's line, which answers what
-PL016 leaves to its rules.
+into a draw. A game with chance in play that scores a give-up on points can take Echo's line: it takes away the
+doubler's own gain, which PL016 leaves to the rules; with three or more seats the doubler's chosen roll still stands in
+the state the others are ranked on, so which of the others wins is that game's to weigh.
 
 ## PL016 — Two commitments of one seat for one step end the match as its give-up
 
