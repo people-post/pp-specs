@@ -218,18 +218,21 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
 - `pp_ledger`, `pp_consensus`, `pp_chain_types`, `pp_program` and `pp_operation` are clear of Amp already.
 
 1. **What moves,** inside pp-ledger:
-   1. **The wire's words get a header and a target of their own:** `ledger/wire/Messages.h`, in namespace
-      `pp::ledger::wire`, target `pp_ledger_wire` (exported as `pp::ledger_wire`). It holds:
-      - the request types (`T_REQ_*`) and the helpers that read a request's body (`isChainDuty`,
-        `peekRequestType`, `withRemainingDeadline`);
-      - the 26 request and reply structs now nested in `Client`, with their codecs, signing messages and checks, which
-        leave `Client.cpp` unchanged;
-      - the error those codecs return (`wire::Error`, with `Roe`), which `Client::Error` becomes an alias of;
-      - `kMaxMessageBytes`, `kEnvelopeBytes` and `kMaxSmallRequestBytes`.
+   1. **The ledger's messages get a target of their own,** `pp_ledger_wire` (exported as `pp::ledger_wire`), in
+      namespace `pp::ledger::wire`, with two headers:
+      - `ledger/wire/Messages.h`, what the rules name: the 26 structs now nested in `Client` (state, signed evidence,
+        requests and replies), with their codecs, signing messages and checks, which leave `Client.cpp` unchanged; the
+        bounds and error codes the rules use (`kMaxTransfersToBlocks`, `kMaxProducerStatsBlocks`, `E_DUPLICATE_ID`);
+        the error the codecs return (`wire::Error`, with `Roe`), which `Client::Error` becomes an alias of; and
+        `kMaxMessageBytes`, `kEnvelopeBytes` and `kMaxSmallRequestBytes`.
+      - `ledger/wire/Requests.h`, what only the client and the node roles name: the request type ids (`T_REQ_*`) and
+        the helpers that read a request's body (`isChainDuty`, `peekRequestType`, `withRemainingDeadline`). No file
+        of `chain` names them.
 
       Its floor is `pp_ledger_common`, `pp_ledger`, `pp_chain_types` and pp-cpp-crypto. `Client` keeps every name as
       an alias (`using SignedTip = wire::SignedTip;`, as it already does for `Wallet`), so `Client::X` compiles
-      unchanged everywhere.
+      unchanged everywhere. The name is `wire`, not `rpc`: what the rules name is the ledger's state, its signed
+      evidence and its replies, which are messages, not calls.
    2. **The rules link the words, not the client:** `chain`'s headers include `ledger/wire/Messages.h` instead of
       `Client.h`, and `pp_chain` links `pp_ledger_wire` instead of `pp_client`.
    3. **The client keeps only `ILedgerTransport`.** `attachAmpTransport` and `setAmpPeer` move to the binding,
@@ -238,8 +241,9 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
       `pp_ledger_amp`.
    4. **`NetworkTuning` splits.** The ledger's own times (`rpcTimeout`, `requestQueueCapacity`,
       `startupSyncTimeout`, `serverQueueExpiry`, `blockWaitHold`, `dataTimeoutFor`, and their defaults) become
-      `LedgerTiming`, in a header with no Amp. `NetworkTuning` keeps Amp's `adp` and `mux` and derives from
-      `LedgerTiming`, so its users compile unchanged.
+      `LedgerTiming`, in a header with no Amp, which the client takes. `NetworkTuning` stays in the binding with Amp's
+      `adp` and `mux` and derives from `LedgerTiming`, so its users compile unchanged. That is its final shape, kept
+      after the major: the host tunes the node with one `NetworkTuning`, the ledger's times and Amp's together.
    5. **The largest message is the ledger's own number:** `kMaxMessageBytes` = 4 MiB + 64 KiB, the largest block a
       config may set plus `kEnvelopeBytes`, as its comment already says. Two compile-time checks hold it, each in the
       unit above the wire:
@@ -262,6 +266,16 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
 
    It takes a major because 5 removes calls that consumers use until 2–4 are released; 1 moves nothing a consumer
    must change.
+
+   **`lib-v8.0.0` changes no wire and no stored byte.** Earlier pp-ledger majors broke formats, and an operator must
+   not read this one as such. Its release notes and `docs/ops/RELEASE.md` say so. In particular, the programs rule
+   there ("every node runs the same library major as the release that switches them on") rests on formats changing
+   only at a major, and v8 changes none. A `lib-v7` node and a `lib-v8` node run in one network only once the
+   `mixed` run on the commit tagged `lib-v8.0.0` has passed, as for every pair.
+
+   It is a major of its own. As of pp-ledger's `main` 79b8239 none is planned for another reason: no pull request is
+   open, pg8 switches programs on, and finality's cheaper proof is a later decision. If a format major is settled
+   before step 5 is ready, step 5 rides it and saves a round of pins.
 3. **Done,** checked at 5 and on each consumer's release in 6:
    - `pp_chain`, `pp_client`, `pp_operation` and `pp_ledger_wire` configure and link with no Amp target. A CI job
      builds them alone and fails on an include under `amp/` or `ledger/network/` in their files.
@@ -273,10 +287,9 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
    - `"ampBudgets"` is still read from a node's config (`NodeConfig` is not touched), with a test that reads it.
    - A `mixed` run (`mixed.yml`, nodes of an older library tag beside the tagged commit's, in both topologies) passes
      on the commits tagged at 1 and at 5.
-4. **Not settled here,** for the reads:
-   - The name `wire` for the words' header and namespace (an alternative is `rpc`).
-   - Whether 5 waits for one more consumer than these three. None is known; pp-node's ledger test also includes
-     `AmpLedgerServer`, which is the node roles' and stays.  
+4. **No other consumer.** These three are every repository that includes `Client.h` or a header under
+   `ledger/network/`. pp-node's ledger test also includes `AmpLedgerServer`, which belongs to the node roles and
+   stays.  
 **Rationale:** the rules carry Amp only because their words sit in the client's header, so moving those words is
 most of the step, and an alias keeps every name. The binding then holds what is Amp's, as pp-bank's already does. The
 node roles stay out: they are the host, and changing them is the later, larger step.  
