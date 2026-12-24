@@ -260,16 +260,19 @@ open serves any number of requests for its blob.
 - **`url` is where the chunk's bytes are read:** a plain `GET` answers exactly that chunk. A read may begin for
   `url_ttl_s` seconds from the answer, at least 60 and at most 300; a read begun in that time is served to its end.
   Its host is the relay's choice and may differ from the relay's own.
-- **The reader does not trust the URL.** It takes only `https`, and only a host that is the host of the relay's
-  base URL or whose every address is public, checked after the name is resolved; it connects only to an address it
-  checked. It sends nothing that names it: no credentials, no
-  cookies, and none of the app's own headers, the relay protocol's client header included. It follows no redirect.
-  It reads no more than the chunk's length, which it knows from `byte_length` and `k`. It checks the bytes against
-  the id with `proof`.
-- **A URL whose time has passed is asked for again;** it says nothing against the relay. A reader asks only for
-  chunks it will begin to read within `url_ttl_s`. It counts that time on its own clock from when the answer
-  arrived, so a refusal in the last 5 seconds of it is read as the time having passed. A URL that is refused
-  earlier, or whose bytes do not check, is dropped, and the reader uses another source.
+- **The reader does not trust the URL.** It takes only `https`, and no URL that carries a user name or a
+  password. The host of the relay's base URL it reads as it reads the relay. Any other host it reads only at a
+  public address: it checks the address it connects to, not the name, so a name that has other addresses too is
+  read only at its public ones. It sends nothing that names it: no credentials, no cookies, and none of the app's
+  own headers, the relay protocol's client header included. It follows no redirect. It reads no more than the
+  chunk's length, which it knows from `byte_length` and `k`. It checks the bytes against the id with `proof`.
+- **A URL whose time has passed is asked for again, once;** it says nothing against the relay. A reader asks
+  only for chunks it will begin to read within `url_ttl_s`. It counts that time on its own clock from when the
+  answer arrived, so a refusal in the last 5 seconds of it is read as the time having passed. A chunk whose URL
+  runs out of time a second time ends the fetch from this relay.
+- **A URL at fault is dropped, and the reader uses another source:** one the reader does not take, one that is
+  refused earlier than that, one that answers with more than the chunk's length, and one whose bytes do not
+  check. It is not asked for again: the fault is the URL's, and the same relay would give the like again.
 - **The relay counts a read when it gives the URL** ([§ Gates](#gates)), so a chunk asked for twice counts twice. A
   URL already given stays good until its time ends, even if the blob is withheld or its last hold ends meanwhile.
 - **An empty `chunks` asks only for the length:** the answer has `byte_length`, `chunk_count` and `url_ttl_s`, and
