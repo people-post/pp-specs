@@ -459,7 +459,12 @@ In [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json): `store`, 
   another length, an id with a scheme byte that is not known.
 - **The signed bytes** of `relay-store-hold`, `relay-store-release`, `relay-store-list`, `relay-store-put` and
   `relay-store-get`, and of the end notice (`relay-end`). The HTTPS binding signs the same bytes, so these cases
-  cover it. The two headers of a put get cases of their own when the first client of the binding is built.
+  cover it.
+- **A put's two headers over HTTPS** (`store.put_headers`): for a chunk in the middle and the last chunk of the
+  5 MiB blob, and for the 1-byte blob, the path, the signed put open, `X-PP-Store-Open` made from it and
+  `X-PP-Store-Proof`, which is empty for a blob of one chunk. The open's signature differs each time it is signed,
+  so a reader checks these rows by reading them: the header decodes to the open, the open verifies as a
+  `relay-store-put`, and the proof is the chunk's path.
 - A card with a `device_features` entry, one whose count does not match the card's devices, and the features each
   gives the account.
 - For `offer-set`: an offer whose limits pass the relay's, with the refusal and its `body.limits`; a priced offer
