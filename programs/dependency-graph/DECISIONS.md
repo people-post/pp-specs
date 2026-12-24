@@ -125,21 +125,24 @@ its defence: the less a part exposes, the less can couple to it, and the easier 
 1. **What moves** from pp-cpp-mesh, into namespace `pp::live`: `live` (the paths of a session, their choice and
    migration, their messages and port), the relay attach client (`MediaRelayAttach`) and the three call-only pieces of
    `reach` (DG003, 3), with their tests, the fuzz target for the path messages and the lab's live scenarios.
-2. **What stays** in pp-cpp-mesh, which corrects DG003, 3 on `media_plane`: the relay server and its control codec,
-   the media frame and channel (the relay reads the frame's header, so it is one shared word, DG004), reach and
-   connectivity, and the mesh's wiring of the relay client (`MeshMediaRelay`, part of connectivity). The attach
-   client takes what it needs through a ports struct that the mesh defines. The mesh never depends on pp-cpp-comms,
-   in its lab either.
+2. **What stays** in pp-cpp-mesh, which corrects DG003, 3 on `media_plane`: the relay server and the relay client
+   (`l4/media_relay`, with the control codec of both sides), the media frame and channel (the relay reads the frame's
+   header, so it is one shared word, DG004), reach and connectivity, and the mesh's wiring of the relay client
+   (`MeshMediaRelay`, part of connectivity). The attach client, which moves, is what decides when to quote and attach;
+   it takes what it needs through a ports struct that the mesh defines. The mesh never depends on pp-cpp-comms, in
+   its lab either.
 3. **Order,** each its own release:
    1. pp-cpp-mesh, a minor: what the unit needs from the host becomes stated API, with nothing opened beyond it
       (DG006, 2): the host's guest view of Amp, which a hosted library already uses (pp-cpp-amp adds to that view the
-      few lane calls the unit still lacks), the ports struct, and each helper header the unit includes.
+      few calls the unit still lacks: a lane tick, link events and one published read), the ports struct, and each
+      helper header the unit includes.
    2. pp-cpp-comms, a minor: the unit lands with its tests; every pp-cpp-comms file switches to it in the same change;
       the module check refuses an include of the moved headers. The app is built against the candidate.
    3. pp-dude switches its own uses.
    4. pp-cpp-mesh, a major: the old copy goes, once no consumer's `main` names it.
 
-   No step changes the wire or stored data. Between 2 and 4 no binary runs both copies on one connectivity.
+   No step changes the wire or stored data. Between 2 and 4 no binary serves the live protocol from both copies on
+   one connectivity.
 4. **Before the relay seat key** ([MEDIA_FRAMES](../../contracts/media/MEDIA_FRAMES.md), control v2): the client's
    side of it (the name, the seat key, when to attach and when to send a key) is then written once, in pp-cpp-comms
    beside the epoch secret it starts from. pp-cpp-mesh implements the relay's side.  
