@@ -263,7 +263,9 @@ open serves any number of requests for its blob.
 - **The reader does not trust the URL.** It takes only `https`, and no URL that carries a user name or a
   password. The host of the relay's base URL it reads as it reads the relay. Any other host it reads only at a
   public address: it checks the address it connects to, not the name, so a name that has other addresses too is
-  read only at its public ones. It sends nothing that names it: no credentials, no cookies, and none of the app's
+  read only at its public ones. It connects to that host itself, never through a proxy it was set to use, or the
+  address checked would be the proxy's. An IPv4 address written inside an IPv6 one (`::ffff:a.b.c.d`,
+  `64:ff9b::/96`, `2002::/16`) is judged as the IPv4 address. It sends nothing that names it: no credentials, no cookies, and none of the app's
   own headers, the relay protocol's client header included. It follows no redirect. It reads no more than the
   chunk's length, which it knows from `byte_length` and `k`. It checks the bytes against the id with `proof`.
 - **A URL whose time has passed is asked for again, once;** it says nothing against the relay. A reader asks
