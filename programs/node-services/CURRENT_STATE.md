@@ -21,6 +21,9 @@ node only for what it offers (2026-12-19, a direction; built in pp-cpp-mesh and 
 
 ## Proposed or open
 
+- **NS019** the store over HTTPS ([contracts/relay/STORE.md § Over HTTPS](../../contracts/relay/STORE.md#over-https)):
+  the same store and the same signed bytes; a chunk put by one request with the open and the proof in headers,
+  chunks fetched from short-lived URLs the relay gives. Proposed 2026-12-24; not built.
 - **NS016**'s format ([contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md)): not frozen until
   pp-specs carries its vectors at a release tag.
 - **NS015**'s open risks: exit operators' legal and abuse exposure, iOS and Android VPN rules, desktop TUN, circuit
