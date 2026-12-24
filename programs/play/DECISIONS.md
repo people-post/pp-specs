@@ -630,7 +630,10 @@ case that shows it broken, which a test carrier built to break it can play again
     game that plays on after a give-up (PL012's later function) gives each seat's give-up that index, and owes ending
     the match when one seat is left.
   - *The count.* 376 + 8 × 16 + 8 = 512: with eight seats, every index outside the turn spent and every seat's give-up
-    but the last played on, the last ending still has an index below 512. With fewer seats, more is left.
+    but the last played on, the last ending still has an index below 512. With fewer seats, more is left. Eight is the
+    most seats a match has: the format's limit on the players' list (2 to 8, the kit's FORMAT.md § Limits), stated here
+    because the count rests on it. An invitation naming more is not made, and one received is refused, so no match of
+    more exists; a later format version that raises it lowers the turn's limit with it.
   - *Counted on the log, as settled.* The counts are of the steps on the branch a device settles, so a fork counts on
     each branch apart: offers on a branch that loses spend nothing on the one that stands. Two devices of one person
     offering at the same place make the same record, counted once. An acceptance is never counted against the seat
