@@ -73,8 +73,8 @@ counts repairs answered, asked of the publisher, and missed.
 JSON frames, each with `"v"` and `"op"`; replies carry `"ok"`, and when false a `"code"` (below) and `"error"`, a line
 of text for a log, never read by code. Codecs: pp-cpp-mesh `l4/media_relay/`.
 
-**Control v2 is accepted (Hongwei, 2026-12-24) and being built.** Until a release of pp-cpp-mesh implements it,
-relays and clients speak v1 only.
+**Control v2 is accepted (Hongwei, 2026-12-24) and being built.** Until releases of pp-cpp-mesh (the relay) and
+pp-cpp-comms (the client) implement it, relays and clients speak v1 only.
 
 `"v"` is `2`. A relay answers a message whose `"v"` is newer than it reads with `bad_version` and
 `supported_versions`, the list it reads. A relay that reads `2` reads `1` too
@@ -222,4 +222,4 @@ still served reads v2, and off by default from then; an operator may turn it off
 
 `name`, `seat_key` and `key_id` for given `session_id`, `peer` and `epoch_secret`, and `epoch_secret` for each
 label, are frozen as vectors when the first implementation is built, written by the repository that implements each
-function (pp-cpp-mesh; pp-cpp-comms for the epoch secret).
+function (pp-cpp-mesh, the relay: `key_id`; pp-cpp-comms, the client: `name`, `seat_key` and the epoch secret).
