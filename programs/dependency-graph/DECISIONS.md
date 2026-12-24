@@ -203,7 +203,10 @@ that home is a decision of its own).
 (a row's keys are read by their shape); the mesh's relay rule leaves the codec at step 6 for a bound of the codec's
 own, with the mesh applying its rule where a row becomes its input; `OwnCards`' card keeper is a port beside it, not
 in identity; `PeerAccountBook`'s include was for a contact helper, which moves to `ContactIdentity`; core's two gates
-list the forwarding headers until step 6.
+list the forwarding headers until step 6; people's peers library links the client only where the build has it.  
+**Refined in step 2** (2026-12-24; the design has it): pp-cpp-comms' `OurRelaysDirectory` is a client of both
+directories, serving the mesh's node list, so its line on comms' `[mesh-types]` list stays; whether it ends is decided
+with step 6, when the mesh's client keeps the node list alone.
 
 ## DG009 — The ledger's rules and formats off Amp
 
