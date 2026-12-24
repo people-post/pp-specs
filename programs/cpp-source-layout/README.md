@@ -169,7 +169,7 @@ pp-cpp-common/
 
 ### 5.4 `pp-cpp-mesh` (`include/mesh/`, `namespace pp::mesh`)
 
-**Current state:** Already native (`include/mesh/{types,host,connectivity,dht,discovery,l4,media_plane,reach,reachability,shared,testing}/`, `src/<mod>/` with `serve/` + `client/` and colocated `tests/`).  
+**Current state:** Already native (`include/mesh/{host,connectivity,dht,discovery,l4,reach,reachability,shared,testing}/`, `src/<mod>/` with `serve/` + `client/` and colocated `tests/`). Its `types/` seam is `include/mesh/types/` in pp-cpp-mesh-types. Since v15.0.0 it has no `live/` or `media_plane/`: a live session's paths and the relay attach client are pp-cpp-comms' ([dependency-graph DG007](../dependency-graph/DECISIONS.md)).  
 **Target convention:** Keep as-is — reference example of `types/` seam and `serve/` vs `client/` split.
 
 ### 5.5 `pp-cpp-ui` (`include/ui/`, `namespace ui`)
