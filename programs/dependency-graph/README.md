@@ -82,7 +82,7 @@ Modules first, repositories after (DG005). No step changes the wire.
 3. **The live session as one unit:** the mesh's half joins pp-cpp-comms' `live`. This moves the call path across
    repositories; its plan and order are DG007. Done 2026-12-24.
 4. **Identity as its own unit** in pp-cpp-core, with the directory's client out of it, and the people directory's
-   words in a contract below both (DG008, proposed; [design](DESIGN.md)).
+   words in a contract below both (DG008, accepted; [design](DESIGN.md)).
 5. **Path and relay choice out of core:** hop policy, relay sets and their memory. Its plan comes after step 4.
 
 ## Holding the line

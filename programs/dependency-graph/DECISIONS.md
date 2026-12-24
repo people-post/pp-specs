@@ -155,7 +155,7 @@ written once, in its home.
 ## DG008 — Step 4: identity as its own unit; the people directory's words in core
 
 **Date:** 2026-12-24  
-**Status:** Proposed. Design only until the store over HTTPS and the group icon are released and pinned (pp-cpp-core
+**Status:** Accepted (Hongwei, 2026-12-24). Design only until the store over HTTPS and the group icon are released and pinned (pp-cpp-core
 v7.24.0, pp-cpp-comms' release that takes it, pp-node's move to it)  
 **Decision:** DG005's step 4 is taken as in [DESIGN.md](DESIGN.md):
 
