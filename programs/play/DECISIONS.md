@@ -8,8 +8,8 @@ games for more than two, from his choice of that day. An amendment to PL014 (an 
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
-PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24; an amendment to it (a match can always
-end) is proposed the same day.
+PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24, and an amendment to it (a match can
+always end) the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -499,7 +499,7 @@ secret: it only turns the case into a choice among answered outcomes, as in the 
 ## PL017 — What the kit needs from its carrier, each with the case that breaks it
 
 **Date:** 2026-12-24  
-**Status:** Accepted (Hongwei, 2026-12-24); amendment proposed 2026-12-24: a match can always end (below)  
+**Status:** Accepted (Hongwei, 2026-12-24); amended 2026-12-24: a match can always end (below; Hongwei, 2026-12-24)  
 **Decision:** PL004's carrier is held to seven requirements, said in the kit's words (a record, a person, a device, a
 match) and naming no way of meeting them; how a conversation meets them is the carrier's design. Each comes with the
 case that shows it broken, which a test carrier built to break it can play against the kit.
@@ -606,7 +606,7 @@ case that shows it broken, which a test carrier built to break it can play again
   kit makes the owed moves above and waits. The kit gains test carriers that each break one requirement and show the
   case above, and the matches that agree with a carrier meeting all seven; a carrier built elsewhere can run the same
   set against itself.
-- **Amendment (2026-12-24, proposed): a match can always end.** Found in review of the kit's side. The count above took
+- **Amendment (2026-12-24, accepted): a match can always end.** Found in review of the kit's side. The count above took
   only the turn's steps, but a draw offer and an acceptance that does not complete the draw take an index each, outside
   the turn. A seat offering before every step filled all 512 indices of a 64-round Echo match of three seats one step
   before its end: nobody could play, give up or end it, so a losing seat could void the result alone. This amendment
