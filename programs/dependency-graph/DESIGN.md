@@ -221,7 +221,9 @@ data.
 
 Between steps 1 and 6 both spellings build; after step 6 only core's. A consumer's branch that has moved is built
 against step 6's candidates before they are tagged. Folding the mesh's major into step 6 leaves one mesh major and
-one round of consumer moves, not two.
+one round of consumer moves, not two. pp-bank, pp-ledger-apps and pp-ledger also pin pp-cpp-core or
+pp-cpp-mesh-types but name nothing step 6 removes, so each moves at its own next pin; pp-node's build carries
+pp-ledger across the core major.
 
 ## 4. Done
 
@@ -236,7 +238,8 @@ Step 4 is done when all of these hold on `main`:
 5. pp-cpp-mesh-types has no people words, and pp-cpp-mesh names none.
 6. What is kept or sent in these words reads and writes as before, byte for byte (§ 1): a test loads the contacts a
    device stored before step 1 and compares what it saves (the kind stays a string; ids, icons and device rows keep
-   their keys and order); the contract's codecs write the same bytes as before for every case; and a core test holds
+   their keys and order); the contract's codecs write the same bytes as before for every case, the group payloads among them as the group
+   icon's release leaves them; and a core test holds
    the peer key stores' spelling of the kind (`account`, `peer_id`) equal to the codec's.
 7. The live session holds all six timers in its own options and reads none from `MeshLimits`, a value set in the
    config file reaches it, and `MeshLimits` has none of the six (§ 2.6).
