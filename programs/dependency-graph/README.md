@@ -53,10 +53,11 @@ The graph names units, not repositories (DG003):
 - **Link is pp-cpp-amp and reach is pp-cpp-mesh,** and they stay two repositories: the ledger and the bank use links
   without reach.
 - **pp-cpp-comms holds two halves:** records, and realtime (live, calls, media).
-- **The live session is in two places today:** pp-cpp-mesh's `live` and `media_plane` with three call-only pieces of
-  `reach`, and pp-cpp-comms' `live` module. On paper it is one unit.
+- **The live session is in two places today:** pp-cpp-mesh's `live`, its relay attach client and three call-only
+  pieces of `reach`, and pp-cpp-comms' `live` module. It is one unit, and the mesh's half moves to pp-cpp-comms
+  (DG007); the relay server, the media frame and the mesh's wiring of the relay client stay in the mesh.
 
-A repository is split, merged or moved only by a decision of its own, with a plan; nothing here orders one.
+A repository is split, merged or moved only by a decision of its own, with a plan; DG007 is the first.
 
 ## Where the code differed on 2026-12-22
 
@@ -79,7 +80,7 @@ Modules first, repositories after (DG005). No step changes the wire.
    includes only there and in `live`.
 2. **Calls reach the network only through live,** inside pp-cpp-comms: path choice is the live session's job.
 3. **The live session as one unit:** the mesh's half joins pp-cpp-comms' `live`. This moves the call path across
-   repositories and gets its own plan first.
+   repositories; its plan and order are DG007.
 4. **Identity as its own unit** in pp-cpp-core, with the directory's client out of it.
 
 ## Holding the line
