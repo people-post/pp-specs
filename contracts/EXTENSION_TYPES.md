@@ -46,7 +46,7 @@ nothing, so they are **never assigned**, in either form:
 | `0x0101` | `0x8101` | the account card, the envelope, the KEM binding and the peer request |
 | `0x7fff` | `0xffff` | the bank's formats |
 
-Three more notes on the low ids:
+Four more notes on the low ids:
 
 - **`0x0001` and `0x0002` are never listed for a relay certificate.** `relay_certificate_vectors.json` carries
   `0x0001` as its unknown entry. Both ids are other objects' (rule 2), so in a certificate they read as unknown, and
@@ -56,6 +56,8 @@ Three more notes on the low ids:
   v14.2.0 does not know it; a reader since takes it as a relays entry cut short, which names none. Either way the
   record verifies and the entry is kept, so the published bytes and their outcomes stand. A case with `0x0042` is to
   be added to that file, so that a DHT record too has an entry no reader knows.
+- **`0x0002` is never listed for a DHT record.** That file's ordering case (`ext_unsorted`) carries it beside
+  `0x0001`.
 - **`0x8001` is never assigned.** Those two files use it as the unknown critical entry.
 
 `ext_area_vectors.json` uses ids only to show the area's encoding (order, lengths, the invalid `0x0000` and
