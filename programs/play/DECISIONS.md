@@ -8,7 +8,7 @@ games for more than two, from his choice of that day. An amendment to PL014 (an 
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
-PL017 (what the kit needs from its carrier) is proposed.
+PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -498,7 +498,7 @@ secret: it only turns the case into a choice among answered outcomes, as in the 
 ## PL017 — What the kit needs from its carrier, each with the case that breaks it
 
 **Date:** 2026-12-24  
-**Status:** Proposed  
+**Status:** Accepted (Hongwei, 2026-12-24)  
 **Decision:** PL004's carrier is held to seven requirements, said in the kit's words (a record, a person, a device, a
 match) and naming no way of meeting them; how a conversation meets them is the carrier's design. Each comes with the
 case that shows it broken, which a test carrier built to break it can play against the kit.
