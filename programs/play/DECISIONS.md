@@ -8,7 +8,8 @@ games for more than two, from his choice of that day. An amendment to PL014 (an 
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
-PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24.
+PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24, and an amendment to it (a match can
+always end) the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -498,7 +499,7 @@ secret: it only turns the case into a choice among answered outcomes, as in the 
 ## PL017 — What the kit needs from its carrier, each with the case that breaks it
 
 **Date:** 2026-12-24  
-**Status:** Accepted (Hongwei, 2026-12-24)  
+**Status:** Accepted (Hongwei, 2026-12-24); amended 2026-12-24: a match can always end (below; Hongwei, 2026-12-24)  
 **Decision:** PL004's carrier is held to seven requirements, said in the kit's words (a record, a person, a device, a
 match) and naming no way of meeting them; how a conversation meets them is the carrier's design. Each comes with the
 case that shows it broken, which a test carrier built to break it can play against the kit.
@@ -605,6 +606,47 @@ case that shows it broken, which a test carrier built to break it can play again
   kit makes the owed moves above and waits. The kit gains test carriers that each break one requirement and show the
   case above, and the matches that agree with a carrier meeting all seven; a carrier built elsewhere can run the same
   set against itself.
+- **Amendment (2026-12-24, accepted): a match can always end.** Found in review of the kit's side. The count above took
+  only the turn's steps, but a draw offer and an acceptance that does not complete the draw take an index each, outside
+  the turn. A seat offering before every step filled all 512 indices of a 64-round Echo match of three seats one step
+  before its end: nobody could play, give up or end it, so a losing seat could void the result alone. This amendment
+  corrects two places above and keeps the rest. In C7, Echo's "about 260" is the turn's steps only (257). In the kit's
+  side, "each game's longest match" is played under the turn's limit below. The 512 indices and C7's 4096 stand.
+  - *The invariant.* A move that ends a match (a give-up, an acceptance that completes a draw, an end move) is never
+    refused for want of an index, on any branch a device settles. *Broken when* the moves that do not end a match can
+    fill every index, as in the case above.
+  - *What takes an index.* Each step of the turn, the start included; a draw offer; an acceptance; a give-up. An end
+    move takes none of its own: it stands at the step open at the head (PL014). A seat's two commitments take none
+    either: its give-up stands at the reveal index (PL016).
+  - *The turn.* At most 376 steps of the turn in a match, the start included. A match whose turn has had that many
+    ends there, scored by the rules as an ending with no step open (PL014). Every game's rules end a match before that
+    (four in a row in 43, Echo at 64 rounds in 257), and the kit's tests play each game's longest match under it. A
+    seat cannot add a step of the turn: what the turn asks is the rules'.
+  - *Outside the turn.* Each seat has 16 indices outside the turn in a match. A draw offer takes one for itself and one
+    for each acceptance it can draw that does not complete the draw (players − 1 in all), counted against the seat that
+    offers. That count holds because an acceptance is of the offer that stands, made once per seat for it, and never by
+    the seat that offered, as the kit's rule for accepting already says: at most players − 2 acceptances come before the
+    one that completes it. An offer past the 16 is refused; an acceptance never is. So two seats may offer 16 times
+    each, three seats 8, eight seats 2, and one seat cannot spend another's.
+  - *Giving up.* Each seat has one more index, for its giving up. Today a give-up ends the match (PL012's default). A
+    game that plays on after a give-up (PL012's later function) gives each seat's give-up that index, and owes ending
+    the match when one seat is left.
+  - *The count.* 376 + 8 × 16 + 8 = 512: with eight seats, every index outside the turn spent and every seat's give-up
+    but the last played on, the last ending still has an index below 512. With fewer seats, more is left. Eight is the
+    most seats a match has: the format's limit on the players' list (2 to 8, the kit's FORMAT.md § Limits), stated here
+    because the count rests on it. An invitation naming more is not made, and one received is refused, so no match of
+    more exists; a later format version that raises it lowers the turn's limit with it.
+  - *Counted on the log, as settled.* The counts are of the steps on the branch a device settles, so a fork counts on
+    each branch apart: offers on a branch that loses spend nothing on the one that stands. Two devices of one person
+    offering at the same place make the same record, counted once. An acceptance is never counted against the seat
+    that accepts, so no seat is left unable to accept.
+  - *A barred device's log.* A device told "never" (C7) takes the records not taken out of the match and settles
+    again from the start. Its log is then the one a device that never held those records settles to, which is what
+    the other devices can hold. A carrier answers "taken" for a record it already keeps, past the bound too, so a
+    device never drops a record the others hold.
+  - *The case, met.* Three seats, 64 rounds of Echo, one seat offering before every step and another accepting each
+    offer: the offering seat's offers stop after 8, and the match ends where its rules say, 257 steps of the turn and
+    16 indices outside it, 273 in all.
 
 **Rationale:** PL004 asked little of the carrier so that a list in memory could be one; PL014 and PL016 then made who
 sent a record decide a result (two end moves from two seats; two commitments of one seat), and the held-moves candidate
