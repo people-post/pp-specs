@@ -17,7 +17,10 @@ repository) · NS016 the provider receipt (as pp-dude PM014; signer and 7-day li
 NS017 one store: opaque blobs, the id a hash of the bytes, holders, a lifetime and a read rule per hold (2026-12-18; its
 contract accepted, nothing built) ·
 NS018 a node contacts only who contacts it and the parties its operator named (helpers, listed), and a host asks a
-node only for what it offers (2026-12-19, a direction; built in pp-cpp-mesh and pp-node).
+node only for what it offers (2026-12-19, a direction; built in pp-cpp-mesh and pp-node) ·
+NS019 the store over HTTPS ([contracts/relay/STORE.md § Over HTTPS](../../contracts/relay/STORE.md#over-https)): the
+same store and the same signed bytes; a chunk put by one request with the open and the proof in headers, chunks fetched
+from short-lived URLs the relay gives (2026-12-24; its contract accepted, nothing built).
 
 ## Proposed or open
 

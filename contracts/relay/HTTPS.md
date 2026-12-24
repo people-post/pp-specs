@@ -30,6 +30,8 @@ an answer is JSON with the refusal's status as the HTTP status and `{ error, cod
 | `offers` (new, node relays) | `GET /v1/offers` |
 | `relay-receipt` (new, [provider receipt](PROVIDER_RECEIPT.md)) | `POST /v1/receipts/renew` |
 | `receipt-revoke` (new, provider receipt) | `POST /v1/receipts/revoke` |
+| `store-hold`, `-release`, `-list`, `store-report` (new, [the store](STORE.md#over-https)) | `POST /v1/store/hold`, `/release`, `/list`, `/report` |
+| the store's bytes (new) | `PUT /v1/store/blobs/:blob_id/chunks/:k`, `POST /v1/store/get` |
 
 The bodies, answers and per-call rules: pp-dude
 [SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md), until

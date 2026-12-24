@@ -4,8 +4,9 @@
 [first-loop](../../programs/first-loop/DECISIONS.md) FL014). Its bytes are frozen by
 [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json), published here 2026-12-18 (pp-specs v1.8.0). The
 blob id and its chunk check, the card entry, the end notice and the client's calls (put and get included) are built
-in pp-cpp-core; no relay serves a store yet. New: five signed calls at sign version 4, one Amp protocol for the
-bytes, the blob id, and a provider's end notice.
+in pp-cpp-core; pp-node serves it on Amp. New: five signed calls at sign version 4, one Amp protocol for the
+bytes, the blob id, and a provider's end notice. The HTTPS binding ([§ Over HTTPS](#over-https)) is accepted
+(2026-12-24, node-services NS019); no relay serves it yet. It adds no signed bytes.
 
 How a relay keeps data for its accounts. The **store** is a service of its own beside the mailbox
 ([README § Names](README.md#names)). It does not know what the data is for.
@@ -21,8 +22,8 @@ How a relay keeps data for its accounts. The **store** is a service of its own b
 - **A reference names content, not a place.** The same id finds the same bytes on any relay that has them, so moving
   to another provider is putting the blob there again.
 
-The calls are written apart from their transport, as the relay protocol's are. This file gives the Amp binding; an
-HTTPS binding is added when a relay serves the store over HTTPS.
+The calls are written apart from their transport, as the relay protocol's are. This file gives the Amp binding and
+the HTTPS binding. A relay serves either or both; the store is the same store on each.
 
 ## The blob id
 
@@ -197,6 +198,103 @@ wanted; those the client has are already checked.
 **Timeouts.** Each side waits 8 s for the next message, counted afresh from each message. A side that waits longer
 closes the channel; the transfer resumes on a new one.
 
+### Over HTTPS
+
+A relay that serves the store over HTTPS answers the same calls under its base URL ([HTTPS.md](HTTPS.md)). The
+blob id, the holds, the gates, the limits and the refusals are the ones in this file; only the carriage differs.
+The signed bytes are the same, at sign version 4, and the audience is the relay's PeerId. So a call signed for one
+relay is never taken by another, on either transport.
+
+| Call | Method and path | Request | Answer |
+|------|-----------------|---------|--------|
+| `store-hold` | `POST /v1/store/hold` | The call's `body`, as on the relay protocol | `{ "state", "until", "read", "chunk_count", "need"? }` |
+| `store-release` | `POST /v1/store/release` | The call's `body` | `{}` |
+| `store-list` | `POST /v1/store/list` | The call's `body` | `{ "holds": [ … ], "next"?, "usage": { … } }` |
+| `store-report` | `POST /v1/store/report` | `{ "blob_id", "reason" }`, unsigned | `{}`, always |
+| put a chunk | `PUT /v1/store/blobs/{blob_id}/chunks/{k}` | The chunk's bytes, and two headers | `{ "chunk": k, "need_count": m, "state"? }` |
+| get chunks | `POST /v1/store/get` | A get open's `body`, and `chunks` | `{ "byte_length", "chunk_count", "url_ttl_s", "chunks": [ … ] }` |
+
+`{blob_id}` is the id as text (`blob:…`), and `{k}` the chunk's number in decimal. Each path checks its own
+domain: `/hold` takes `relay-store-hold`, `/release` `relay-store-release`, `/list` `relay-store-list`, a put's
+header `relay-store-put`, and a signed `/get` `relay-store-get`. A body signed for another call does not check.
+
+**An open is used again.** HTTP has no channel to ride, so a put and a signed get each carry an open, and one open
+serves many requests:
+
+- **A relay does not refuse an open because it has seen it.** It takes it for as long as it takes its `timestamp`
+  as any signed call's ([PROTOCOL.md § The order a relay checks a signed call](PROTOCOL.md#the-order-a-relay-checks-a-signed-call)).
+- **A client signs a fresh open once the one it has is 60 seconds old.** Relays take a timestamp for longer than
+  that, so a client that keeps this rule is not refused for time while its clock is right.
+- An open the relay no longer takes is refused `401`, as a signed call outside its time is. The client signs a
+  fresh one and tries once more.
+
+**Putting a chunk.** An upload starts from `store-hold`'s `need`. To learn again what is missing, the account
+sends the same hold again, with the same `until` and `read`: it changes nothing and answers `need`. Past 64 ranges
+it puts those and asks again.
+
+- **`X-PP-Store-Open`** is the put open's `body` (the signed object of
+  [§ The bytes](#the-bytes-pprelay-store100)): its UTF-8 JSON in base64url without padding. At sign version 4 that
+  is about 6 KB. A relay takes request headers of at least 16 KiB in all.
+- **The open's blob id must be the one in the path.** A put whose open names another blob is refused
+  `invalid_request`.
+- **`X-PP-Store-Proof`** is the chunk's audit path: each hash in base64url without padding, joined by `.`. It is
+  empty, or left out, for a blob of one chunk.
+- **The request's body** is the chunk's bytes and nothing else, as `application/octet-stream`.
+- **One open serves any chunk of its blob.** An open does not name a chunk, and need not: the relay takes only
+  bytes that check against the id, and a chunk it already has is answered as taken, without a write. So a repeated
+  request changes nothing.
+- **The relay takes a put only from an account that holds the blob** and may add
+  ([§ Gates](#gates)). It checks the chunk against the id, writes it so that it survives a power cut, and then
+  answers `{ "chunk": k, "need_count": m }`. The answer that brings `m` to 0 carries `"state": "complete"`.
+- A chunk that does not check is refused `bad_chunk`, with `need_count`. Nothing else is affected.
+- The client keeps at most 4 puts unanswered.
+
+**Getting chunks.** The request is a get open's `body`, signed or unsigned, with one more member: `chunks`, the
+numbers of 0 to 16 chunks. A signed open's signature covers what it covers on Amp; `chunks` is not signed, and one
+open serves any number of requests for its blob.
+
+- **The answer** gives `byte_length` and `chunk_count`, and for each chunk asked
+  `{ "chunk": k, "proof": [ "…", … ], "url": "https://…" }`. A chunk the relay has lost is listed as
+  `{ "chunk": k, "code": "blob_damaged" }`, with no `url`; the others are served. A chunk number at or past
+  `chunk_count` refuses the whole request, `bad_chunk`.
+- **`url` is where the chunk's bytes are read:** a plain `GET` answers exactly that chunk. A read may begin for
+  `url_ttl_s` seconds from the answer, at least 60 and at most 300; a read begun in that time is served to its end.
+  Its host is the relay's choice and may differ from the relay's own.
+- **The reader does not trust the URL.** It takes only `https`, and only a host that is the host of the relay's
+  base URL or whose every address is public, checked after the name is resolved; it connects only to an address it
+  checked. It sends nothing that names it: no credentials, no
+  cookies, and none of the app's own headers, the relay protocol's client header included. It follows no redirect.
+  It reads no more than the chunk's length, which it knows from `byte_length` and `k`. It checks the bytes against
+  the id with `proof`.
+- **A URL whose time has passed is asked for again;** it says nothing against the relay. A reader asks only for
+  chunks it will begin to read within `url_ttl_s`. It counts that time on its own clock from when the answer
+  arrived, so a refusal in the last 5 seconds of it is read as the time having passed. A URL that is refused
+  earlier, or whose bytes do not check, is dropped, and the reader uses another source.
+- **The relay counts a read when it gives the URL** ([§ Gates](#gates)), so a chunk asked for twice counts twice. A
+  URL already given stays good until its time ends, even if the blob is withheld or its last hold ends meanwhile.
+- **An empty `chunks` asks only for the length:** the answer has `byte_length`, `chunk_count` and `url_ttl_s`, and
+  counts no read. As on Amp, the length is the relay's word until the first chunk checks, so a reader that would
+  not take a blob of that length stops here.
+- Checking that a relay still has a blob is a get of one chunk the checker picks, read and checked.
+- The reader keeps at most 4 chunk reads unanswered.
+
+**Resume** needs no channel. For an upload, the same `store-hold` again says which chunks are still needed
+(`store-list` says only how many). For a fetch, the reader asks for the chunks it still wants.
+
+**Whether a relay serves it.** A relay that does not serve the store over HTTPS answers these paths `404` with no
+store code. An app then uses that relay's Amp binding, if it has one, or another source. A relay that does serve it
+says what it offers in `store-list`'s `usage` ([§ Limits](#limits)).
+
+**Refusals** are the HTTP status with `{ "error", "code" }`, as for every call over HTTPS. What a refusal's `body`
+carries on Amp (`retry_at`, `usage`, `reason`, `need_count`, `chunk`) stands beside those two, in the same object:
+
+```json
+{ "error": "…", "code": "read_limit", "retry_at": 0 }
+```
+
+A relay that bounds how often an account calls answers `rate_limited`
+([PROTOCOL.md § Refusals](PROTOCOL.md#refusals)), with `retry_at` when it can say.
+
 ## Gates
 
 An account's **standing** at a relay is one of three:
@@ -296,6 +394,8 @@ end's network made it so. A relayed hop is another operator's bandwidth, which n
   relay already has.
 - A link can become direct after it was relayed. A call refused as `relayed` may be tried once more on a new link;
   after that the app uses another source.
+- **Over HTTPS every link counts as direct.** `usage.serving` is true, `usage.reach` is `direct`, and nothing is
+  refused as `relayed`.
 
 ## Read by anyone
 
@@ -358,7 +458,8 @@ In [`node_relay_vectors.json`](../../vectors/node_relay_vectors.json): `store`, 
 - **Proofs refused:** a chunk of the wrong size, an index past the end, one changed hash in the path, a path of
   another length, an id with a scheme byte that is not known.
 - **The signed bytes** of `relay-store-hold`, `relay-store-release`, `relay-store-list`, `relay-store-put` and
-  `relay-store-get`, and of the end notice (`relay-end`).
+  `relay-store-get`, and of the end notice (`relay-end`). The HTTPS binding signs the same bytes, so these cases
+  cover it. The two headers of a put get cases of their own when the first client of the binding is built.
 - A card with a `device_features` entry, one whose count does not match the card's devices, and the features each
   gives the account.
 - For `offer-set`: an offer whose limits pass the relay's, with the refusal and its `body.limits`; a priced offer
