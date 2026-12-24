@@ -127,7 +127,7 @@ its defence: the less a part exposes, the less can couple to it, and the easier 
    `reach` (DG003, 3), with their tests, the fuzz target for the path messages and the lab's live scenarios.
 2. **What stays** in pp-cpp-mesh, which corrects DG003, 3 on `media_plane`: the relay server and its control codec,
    the media frame and channel (the relay reads the frame's header, so it is one shared word, DG004), reach and
-   connectivity, and the host's wiring of the relay client (`MeshMediaRelay`). The attach client takes what it needs
+   connectivity, and the mesh's wiring of the relay client (`MeshMediaRelay`, part of connectivity). The attach client takes what it needs
    through a ports struct that the mesh defines. The mesh never depends on pp-cpp-comms, in its lab either.
 3. **Order,** each its own release:
    1. pp-cpp-mesh, a minor: what the unit needs from the host becomes stated API, with nothing opened beyond it

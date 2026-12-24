@@ -55,7 +55,7 @@ The graph names units, not repositories (DG003):
 - **pp-cpp-comms holds two halves:** records, and realtime (live, calls, media).
 - **The live session is in two places today:** pp-cpp-mesh's `live`, its relay attach client and three call-only
   pieces of `reach`, and pp-cpp-comms' `live` module. It is one unit, and the mesh's half moves to pp-cpp-comms
-  (DG007); the relay server, the media frame and the host's wiring of the relay client stay in the mesh.
+  (DG007); the relay server, the media frame and the mesh's wiring of the relay client stay in the mesh.
 
 A repository is split, merged or moved only by a decision of its own, with a plan; DG007 is the first.
 
