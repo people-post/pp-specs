@@ -8,6 +8,7 @@ games for more than two, from his choice of that day. An amendment to PL014 (an 
 accepted by him the same day. PL016 (two commitments of one seat for one step end the match as its give-up) and an
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
+PL017 (what the kit needs from its carrier) is proposed.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -493,3 +494,81 @@ its stall, and a voided round. Counting the moves held in an incomplete step in 
 honest reveal after the step's last seat adds nothing, and counted per seat the seat that doubled reveals alone on its
 own step and weighs the same, so the lower hash decides again. Taking the move a commitment follows as an input of the
 secret: it only turns the case into a choice among answered outcomes, as in the second case.
+
+## PL017 — What the kit needs from its carrier, each with the case that breaks it
+
+**Date:** 2026-12-24  
+**Status:** Proposed  
+**Decision:** PL004's carrier is held to six requirements, said in the kit's words (a record, a person, a device, a
+match) and naming no way of meeting them; how a conversation meets them is the carrier's design. Each comes with the
+case that shows it broken, which a test carrier built to break it can play against the kit.
+
+- **Who may lie.** Anything between the sending device and a receiving device, or holding a copy for later, may lie in
+  every way it is not made to prove: name any sender, drop, delay, reorder, repeat, give old records again, give some
+  of a match's records and say that is all. That includes the person's own other devices, other players and their
+  devices, members of the conversation who are not seats, and every machine that passes or holds a copy. Only the
+  sending device and the receiving device are trusted, each for itself. The kit copes with order, repeats and old
+  records itself. Who sent a record it cannot check: C1 is the one requirement whose failure changes a result.
+  Dropping and withholding (C2, C3, C5) delay a match, and can lead the seats that still hear each other to end it
+  without the one they do not hear (PL014); they cannot make a record say what its sender did not.
+- **C1 — Who sent a record, and nobody else can say so.** For every record it gives a match, the carrier names the
+  person who first sent it, and the receiving device can tell that for itself, from what only the sender could have
+  made, whoever gave it the copy. A record it cannot tell this for is not given to the match. One person has one id on
+  every device of theirs (PL010). *Broken when* anyone else can get a record given as the person's: a copy of seat A's
+  commitment with another choice, given to B's device as from A, makes two commitments of A at one index, A's give-up
+  (PL016), and A loses a match it played honestly. The same lie gives a seat an end move it never made (PL014) or fills
+  its held moves at an index.
+- **C2 — Every device of every seat, the sender's own included.** Seats are the invitation's, not the conversation's
+  membership: a seat's records are not dropped because the person's membership changed after they sent them; members
+  who are not seats may receive them, and the kit ignores what they send. *Broken when* a person's other device does
+  not get the person's own records: device 2 never hears device 1's commitment and commits with its own kept choice;
+  if the two differ, the person has doubled and given up (PL016). PL016's duty "none when the seat's commitment for the
+  step is held from any device" works only if the device can hold it.
+- **C3 — A record refused for now comes again.** The carrier gives back every record of a match it holds when the
+  match asks, in any order, repeats allowed; a record refused once (more than 64 past the log, its step below not yet
+  held, or under the held-moves candidate refused before the move built on it) comes again after anything new arrives
+  for the match, within a bounded time counted while the device is awake and the match open on it. *Broken when* it
+  never comes again: a device back after a while gets move 70 before moves 6 to 69, refuses 70 as too far ahead, takes
+  the rest and never sees 70 again; its log stops at 69 while the others play on, and two honest players' devices
+  disagree for good on where the match is.
+- **C4 — A record handed over is not lost.** Once the carrier takes a record, it delivers it and gives it back on this
+  device too, through a restart. The carrier answers whether it took the record; one it did not take stays in the
+  match's outbox, as one a failed store leaves (a change to the kit's port, below). *Broken when* a taken record is
+  lost: a device commits, the carrier takes it, the next exchange stores kept bytes without it in the outbox, and the
+  app closes before the record left; the kept bytes say the move was made, so the device never makes it again and the
+  others never see it. The seat's step stays incomplete and the others can only end the match without it.
+- **C5 — As long as the match, for a device that comes late.** A match's records can be had by any device of a seat
+  for as long as any seat's device keeps the match, however old they are. A device that comes later (a new device, one
+  restored from nothing, one back after days) gets all of them, each with its sender as C1 says; never a state, since
+  the kit rebuilds and checks every move. *Broken when* a record of a live match can no longer be had: a seat's only
+  device is away 40 days and the carrier has forgotten records older than 30; the device asks, gets only recent ones
+  with no step below them, and can never rebuild the log the others hold.
+- **C6 — Records unread.** The carrier never reads a record: no seat, no turn, no state; whatever wakes a device decides
+  without reading it. A record is at most 4096 bytes of its own; what the carrier adds to carry it is not counted. No
+  order, no exactly-once, no acknowledgement, no clock, no presence, no membership read, and no turn order where those
+  who carry can see it. *Broken when* the carrier acts on what a record says: it drops a seat's second commitment at an
+  index as a repeat, so a device that got both names the double and ends the match while one that got one plays on.
+- **After days offline,** a seat's device resumes from its kept bytes and exchanges before the person moves (as the
+  kit already asks): it sends what its outbox holds (C4), gets every record however old (C5), each with its sender
+  (C1), and gets again what it refused as too far ahead (C3). It may find the match ended without it (an ending stands
+  unless every seat moved above it, PL014), an exchange closed without its reveal (scored as not revealing), or the
+  match open at its turn; its own moves the others did not have in time are forks the log settles (PL011). The carrier
+  needs nothing for this beyond C1 to C5: no clock and no notion of being away.
+- **The kit's side.** The port's `send` answers whether the carrier took the record, and `exchange` treats a refusal as
+  it treats a failed store: nothing more is sent, the outbox stays for the next exchange, and the error says so. The
+  kit gains test carriers that each break one requirement and show the case above, and the matches that agree with a
+  carrier meeting all six; a carrier built elsewhere can run the same set against itself.
+
+**Rationale:** PL004 asked little of the carrier so that a list in memory could be one; PL014 and PL016 then made who
+sent a record decide a result (two end moves from two seats; two commitments of one seat), and the held-moves candidate
+(README § Open before the format freezes) needs a refused record to come again. Stating each requirement with the case
+that breaks it gives the carrier's design something to test against, and keeps the kit's words out of the carrier's
+mechanism and the carrier's out of the kit. The bounded time of C3 is counted while the device is awake and the match
+open, because a sleeping device settles nothing either way.  
+**Left to the carrier's design:** how a receiving device tells who sent a copy someone else held (one leaning: a
+signature per record that travels with every copy), and what it does with a copy it cannot tell this for; the bound of
+C3; who keeps a match's records for a seat with no device left (so far: each account keeps its own).  
+**Alternatives rejected:** the kit signing its own records (PL005: the conversation already authenticates a sender,
+and signing again adds key handling to the kit for a proof nobody uses while rankings are out); a carrier that promises
+order (PL004); requirements stated as a carrier's mechanism (they would tie the kit to one carrier, and a list in memory
+could not meet them).
