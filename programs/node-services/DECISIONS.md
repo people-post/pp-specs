@@ -488,7 +488,7 @@ from links seen) and pp-node's home-node project (the two settings, the page's w
 ## NS019 — The store over HTTPS: the same store, with the bytes by chunk
 
 **Date:** 2026-12-24  
-**Status:** Proposed. Not built. The bytes are [contracts/relay/STORE.md § Over HTTPS](../../contracts/relay/STORE.md#over-https)  
+**Status:** Accepted (Hongwei, 2026-12-24). Not built. The bytes are [contracts/relay/STORE.md § Over HTTPS](../../contracts/relay/STORE.md#over-https)  
 **Context:** The store ([NS017](#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold)) was
 written apart from its transport and given an Amp binding. A relay reached only over HTTPS keeps files for days,
 not for as long as they are wanted, and nothing it keeps can belong to a group. The first need is small and
