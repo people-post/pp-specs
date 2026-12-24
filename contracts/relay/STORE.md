@@ -214,21 +214,35 @@ relay is never taken by another, on either transport.
 | put a chunk | `PUT /v1/store/blobs/{blob_id}/chunks/{k}` | The chunk's bytes, and two headers | `{ "chunk": k, "need_count": m, "state"? }` |
 | get chunks | `POST /v1/store/get` | A get open's `body`, and `chunks` | `{ "byte_length", "chunk_count", "url_ttl_s", "chunks": [ … ] }` |
 
-`{blob_id}` is the id as text (`blob:…`), and `{k}` the chunk's number in decimal.
+`{blob_id}` is the id as text (`blob:…`), and `{k}` the chunk's number in decimal. Each path checks its own
+domain: `/hold` takes `relay-store-hold`, `/release` `relay-store-release`, `/list` `relay-store-list`, a put's
+header `relay-store-put`, and a signed `/get` `relay-store-get`. A body signed for another call does not check.
 
-**Putting a chunk.** HTTP has no channel to ride, so each put carries the open.
+**An open is used again.** HTTP has no channel to ride, so a put and a signed get each carry an open, and one open
+serves many requests:
+
+- **A relay does not refuse an open because it has seen it.** It takes it for as long as it takes its `timestamp`
+  as any signed call's ([PROTOCOL.md § The order a relay checks a signed call](PROTOCOL.md#the-order-a-relay-checks-a-signed-call)).
+- **A client signs a fresh open once the one it has is 60 seconds old.** Relays take a timestamp for longer than
+  that, so a client that keeps this rule is not refused for time while its clock is right.
+- An open the relay no longer takes is refused `401`, as a signed call outside its time is. The client signs a
+  fresh one and tries once more.
+
+**Putting a chunk.** An upload starts from `store-hold`'s `need`. To learn again what is missing, the account
+sends the same hold again, with the same `until` and `read`: it changes nothing and answers `need`. Past 64 ranges
+it puts those and asks again.
 
 - **`X-PP-Store-Open`** is the put open's `body` (the signed object of
   [§ The bytes](#the-bytes-pprelay-store100)): its UTF-8 JSON in base64url without padding. At sign version 4 that
-  is about 6 KB, so a relay's HTTP stack must take a header of that size.
+  is about 6 KB. A relay takes request headers of at least 16 KiB in all.
 - **The open's blob id must be the one in the path.** A put whose open names another blob is refused
   `invalid_request`.
 - **`X-PP-Store-Proof`** is the chunk's audit path: each hash in base64url without padding, joined by `.`. It is
   empty, or left out, for a blob of one chunk.
-- **The request's body** is the chunk's bytes and nothing else.
-- **One open serves any chunk of its blob** for as long as the relay takes its timestamp. An open does not name a
-  chunk, and need not: the relay takes only bytes that check against the id, and a chunk it already has is answered
-  as taken, without a write. So a repeated request changes nothing.
+- **The request's body** is the chunk's bytes and nothing else, as `application/octet-stream`.
+- **One open serves any chunk of its blob.** An open does not name a chunk, and need not: the relay takes only
+  bytes that check against the id, and a chunk it already has is answered as taken, without a write. So a repeated
+  request changes nothing.
 - **The relay takes a put only from an account that holds the blob** and may add
   ([§ Gates](#gates)). It checks the chunk against the id, writes it so that it survives a power cut, and then
   answers `{ "chunk": k, "need_count": m }`. The answer that brings `m` to 0 carries `"state": "complete"`.
@@ -236,38 +250,48 @@ relay is never taken by another, on either transport.
 - The client keeps at most 4 puts unanswered.
 
 **Getting chunks.** The request is a get open's `body`, signed or unsigned, with one more member: `chunks`, the
-numbers of 0 to 16 chunks. A signed open's signature covers what it covers on Amp; `chunks` is not signed.
+numbers of 0 to 16 chunks. A signed open's signature covers what it covers on Amp; `chunks` is not signed, and one
+open serves any number of requests for its blob.
 
 - **The answer** gives `byte_length` and `chunk_count`, and for each chunk asked
   `{ "chunk": k, "proof": [ "…", … ], "url": "https://…" }`. A chunk the relay has lost is listed as
   `{ "chunk": k, "code": "blob_damaged" }`, with no `url`; the others are served. A chunk number at or past
   `chunk_count` refuses the whole request, `bad_chunk`.
-- **`url` is where the chunk's bytes are read:** a plain `GET` answers exactly that chunk. It is good for
-  `url_ttl_s` seconds from the answer, at least 60. Its host is the relay's choice and may differ from the relay's
-  own.
-- **The reader does not trust the URL.** It takes only `https`. It sends nothing that names it: no credentials and
-  no cookies. It follows no redirect. It reads no more than the chunk's length, which it knows from `byte_length`
-  and `k`. It checks the bytes against the id with `proof`. A URL that fails any of these, or does not answer, is
-  dropped, and the reader uses another source.
-- **The relay counts a read when it gives the URL** ([§ Gates](#gates)). A URL already given stays good until it
-  ends, even if the blob is withheld or its last hold ends in that time.
+- **`url` is where the chunk's bytes are read:** a plain `GET` answers exactly that chunk. A read may begin for
+  `url_ttl_s` seconds from the answer, at least 60 and at most 300; a read begun in that time is served to its end.
+  Its host is the relay's choice and may differ from the relay's own.
+- **The reader does not trust the URL.** It takes only `https`, and only a host that is the relay's own or whose
+  every address is public, checked after the name is resolved. It sends nothing that names it: no credentials, no
+  cookies, and none of the app's own headers, the relay protocol's client header included. It follows no redirect.
+  It reads no more than the chunk's length, which it knows from `byte_length` and `k`. It checks the bytes against
+  the id with `proof`.
+- **A URL whose time has passed is asked for again;** it says nothing against the relay. A reader asks only for
+  chunks it will begin to read within `url_ttl_s`. A URL that is refused in its time, or whose bytes do not check,
+  is dropped, and the reader uses another source.
+- **The relay counts a read when it gives the URL** ([§ Gates](#gates)), so a chunk asked for twice counts twice. A
+  URL already given stays good until its time ends, even if the blob is withheld or its last hold ends meanwhile.
 - **An empty `chunks` asks only for the length:** the answer has `byte_length`, `chunk_count` and `url_ttl_s`, and
   counts no read. As on Amp, the length is the relay's word until the first chunk checks, so a reader that would
   not take a blob of that length stops here.
 - Checking that a relay still has a blob is a get of one chunk the checker picks, read and checked.
 - The reader keeps at most 4 chunk reads unanswered.
 
-**Resume** needs no channel. For an upload, `store-hold` or `store-list` says what is still needed. For a fetch,
-the reader asks for the chunks it still wants.
+**Resume** needs no channel. For an upload, the same `store-hold` again says which chunks are still needed
+(`store-list` says only how many). For a fetch, the reader asks for the chunks it still wants.
 
 **Whether a relay serves it.** A relay that does not serve the store over HTTPS answers these paths `404` with no
 store code. An app then uses that relay's Amp binding, if it has one, or another source. A relay that does serve it
 says what it offers in `store-list`'s `usage` ([§ Limits](#limits)).
 
-**Refusals** are the HTTP status with `{ "error", "code" }`, as for every call over HTTPS; what a refusal's `body`
-carries on Amp (`retry_at`, `usage`, `reason`, `need_count`, `chunk`) stands beside them. A relay that bounds how
-often an account calls answers `rate_limited` ([PROTOCOL.md § Refusals](PROTOCOL.md#refusals)), with `retry_at`
-when it can say.
+**Refusals** are the HTTP status with `{ "error", "code" }`, as for every call over HTTPS. What a refusal's `body`
+carries on Amp (`retry_at`, `usage`, `reason`, `need_count`, `chunk`) stands beside those two, in the same object:
+
+```json
+{ "error": "…", "code": "read_limit", "retry_at": 0 }
+```
+
+A relay that bounds how often an account calls answers `rate_limited`
+([PROTOCOL.md § Refusals](PROTOCOL.md#refusals)), with `retry_at` when it can say.
 
 ## Gates
 

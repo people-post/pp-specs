@@ -503,19 +503,22 @@ relay means an app keeps a long-lived file one way everywhere, and a blob id nam
 3. **A chunk is put by one request** that carries the signed open and the chunk's proof beside the bytes. HTTP has
    no channel, so there is no session to ride. One open serves any chunk of its blob while the relay takes its
    timestamp: only bytes that check against the id are ever taken, so nothing is gained by binding an open to a
-   chunk, and a signature per megabyte is saved.
-4. **Chunks are fetched from URLs the relay gives,** each with its proof and good for a short stated time. Where a
-   relay keeps the bytes is then its own matter, and the relay need not carry them itself. The reader trusts no
-   URL: https only, nothing sent that names it, no redirect, no more than the chunk's length, every chunk checked
-   against the id.
+   chunk, and a signature per megabyte is saved. A client signs a fresh open every 60 seconds, so it need not know
+   a relay's time window.
+4. **Chunks are fetched from URLs the relay gives,** each with its proof. A read may begin for a short stated time,
+   60 to 300 seconds. Where a relay keeps the bytes is then its own matter, and the relay need not carry them
+   itself. The reader trusts no URL: https only, a host that is the relay's own or public, nothing sent that names
+   it, no redirect, no more than the chunk's length, every chunk checked against the id.
 5. **A relay says it has no store over HTTPS by answering 404,** and what it offers in `store-list`'s `usage`. No
    new call announces it.
 6. **Over HTTPS every link counts as direct.**
 
-**Consequences:** a URL already given cannot be taken back, so a blob withheld or released stays readable through
-it for up to its stated time. Accepted: the time is short, and the reader already had the right to read when it
-asked. The "4 in flight" bound is the client's to keep; a relay that cannot count requests in flight bounds by
-rate and answers `rate_limited`.  
+**Consequences:** a URL already given cannot be taken back, so a blob withheld or released can still be begun
+through it for up to its stated time, 300 seconds at most. Accepted: the time is short, and the reader already had
+the right to read when it asked. The host a URL names, which may not be the relay, learns the reader's address and
+when it read; for a blob many read, that is each of them. It learns no account, and the relay chose it. The "4 in
+flight" bound is the client's to keep; a relay that cannot count requests in flight bounds by rate and answers
+`rate_limited`.  
 **Alternatives rejected:** a second store contract for HTTPS relays (two models, and a blob id that means two
 things); the relay carrying every chunk itself on a get (it would fix where a relay may keep its bytes); a session
 token given by an open call (state to keep and expire, for nothing a signature does not already give); one upload
