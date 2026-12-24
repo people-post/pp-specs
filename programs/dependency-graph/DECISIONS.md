@@ -268,10 +268,16 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
    must change.
 
    **`lib-v8.0.0` changes no wire and no stored byte.** Earlier pp-ledger majors broke formats, and an operator must
-   not read this one as such. Its release notes and `docs/ops/RELEASE.md` say so. In particular, the programs rule
-   there ("every node runs the same library major as the release that switches them on") rests on formats changing
-   only at a major, and v8 changes none. A `lib-v7` node and a `lib-v8` node run in one network only once the
-   `mixed` run on the commit tagged `lib-v8.0.0` has passed, as for every pair.
+   not read this one as such. Its release notes and `docs/ops/RELEASE.md` say so. A `lib-v7` node and a `lib-v8`
+   node run in one network only once the `mixed` run on the commit tagged `lib-v8.0.0` has passed, as for every
+   pair.
+
+   **The programs rule.** `docs/ops/RELEASE.md` asks that "every node runs the same library major as the release
+   that switches them on". It means the same formats, but by its letter a v8 node in a network whose programs a v7
+   release switched on breaks it. Step 5 rewords it, in the same change as `lib-v8.0.0`, to name what it means:
+   every node runs a library of the same format generation, with `lib-v7` and `lib-v8` one generation. The rewording
+   is a rule for running networks, so it is put to Hongwei before the tag. Until he accepts it, the rule stands by
+   its letter: no v8 node joins a network with programs on.
 
    It is a major of its own. As of pp-ledger's `main` 79b8239 none is planned for another reason: no pull request is
    open, pg8 switches programs on, and finality's cheaper proof is a later decision. If a format major is settled
@@ -287,6 +293,8 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
    - `"ampBudgets"` is still read from a node's config (`NodeConfig` is not touched), with a test that reads it.
    - A `mixed` run (`mixed.yml`, nodes of an older library tag beside the tagged commit's, in both topologies) passes
      on the commits tagged at 1 and at 5.
+   - At 5: `RELEASE.md`'s programs rule is reworded to the format generation, and Hongwei has accepted the wording
+     before the tag. Until then, no v8 node runs in a network with programs on.
 4. **No other consumer.** These three are every repository that includes `Client.h` or a header under
    `ledger/network/`. pp-node's ledger test also includes `AmpLedgerServer`, which belongs to the node roles and
    stays.  
