@@ -202,9 +202,9 @@ that home is a decision of its own).
 ## DG009 — The ledger's rules and formats off Amp
 
 **Date:** 2026-12-24  
-**Status:** Proposed. Plan only: no code before it is accepted. It runs beside step 4 (DG008) and does not displace
-the pricing work for the app, which comes first. The ledger's node roles reaching Amp through a port are a later step,
-judged after this one and not part of it  
+**Status:** Accepted (Hongwei, 2026-12-24). Code starts after this merges, in the order below. It runs beside step 4
+(DG008) and does not displace the pricing work for the app, which comes first. The ledger's node roles reaching Amp
+through a port are a later step, judged after this one and not part of it  
 **Decision:** The money row (formats and rules, on the ground, a transport through a port) is met by pp-ledger's
 libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test files left out:
 

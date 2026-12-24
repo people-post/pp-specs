@@ -84,7 +84,7 @@ Modules first, repositories after (DG005). No step changes the wire.
 4. **Identity as its own unit** in pp-cpp-core, with the directory's client out of it, and the people directory's
    words in a contract below both (DG008, accepted; [design](DESIGN.md)).
    Beside it, **the ledger's rules and formats off Amp:** pp-ledger's rules link the wire's words instead of its client,
-   and its client reaches Amp only through the binding (DG009, proposed).
+   and its client reaches Amp only through the binding (DG009, accepted).
 5. **Path and relay choice out of core:** hop policy, relay sets and their memory. Its plan comes after step 4.
 
 ## Holding the line
