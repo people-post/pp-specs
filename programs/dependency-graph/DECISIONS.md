@@ -143,6 +143,6 @@ its defence: the less a part exposes, the less can couple to it, and the easier 
 4. **Before the relay seat key** ([MEDIA_FRAMES](../../contracts/media/MEDIA_FRAMES.md), control v2): the client's
    side of it (the name, the seat key, when to attach and when to send a key) is then written once, in pp-cpp-comms
    beside the epoch secret it starts from. pp-cpp-mesh implements the relay's side.  
-**Rationale:** one job was split over two repositories, and pp-cpp-comms was the only user of the mesh's half
-(pp-node, the ledger and the bank use none of it). Moving it before the seat key means that code is written once, in
-its home.
+**Rationale:** one job was split over two repositories, and pp-cpp-comms and pp-dude were the only users of the
+mesh's half (pp-node, the ledger and the bank use none of it). Moving it before the seat key means that code is
+written once, in its home.
