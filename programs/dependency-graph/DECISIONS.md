@@ -119,7 +119,9 @@ its defence: the less a part exposes, the less can couple to it, and the easier 
 ## DG007 — The live session's mesh half moves to pp-cpp-comms
 
 **Date:** 2026-12-24  
-**Status:** Accepted (Hongwei, 2026-12-24)  
+**Status:** Accepted (Hongwei, 2026-12-24). Done 2026-12-24: pp-cpp-mesh v14.12.0 (step 1), pp-cpp-comms v0.62.0
+(step 2), pp-dude's switch on its `main` (step 3), pp-cpp-mesh v15.0.0 (step 4). Each consumer moves its pin to
+v15 with its own release  
 **Decision:** DG005's step 3 is taken: the live session becomes one unit, in pp-cpp-comms' `live` module.
 
 1. **What moves** from pp-cpp-mesh, into namespace `pp::live`: `live` (the paths of a session, their choice and
