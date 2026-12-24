@@ -10,8 +10,7 @@ until it moves here. **The types are listed here and nowhere else.**
 ## Rules
 
 1. **One registry for every signed object.** A type means one thing wherever it appears. An id is never given a
-   second meaning in another object, and never reused. One id was taken twice before this page existed, `0x0001`
-   (its two rows below); it stays as released, and no other id is or will be.
+   second meaning in another object, and never reused.
 2. **A type is listed for the objects that may carry it.** A known id in an object it is not listed for reads as
    unknown: ignored and kept when not critical, "update needed" when critical.
 3. **Not critical unless an older reader must refuse the object.** A non-critical entry a reader does not know is
@@ -24,7 +23,6 @@ until it moves here. **The types are listed here and nowhere else.**
 | Type | Critical | Name | Objects | Value defined in |
 |------|----------|------|---------|------------------|
 | `0x0001` | no | `amp_relays` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
-| `0x0001` | no | `relays` | DHT peer-routing record | pp-cpp-mesh [docs/DHT.md](https://github.com/people-post/pp-cpp-mesh/blob/main/docs/DHT.md) (since its v14.2.0): the relays a host is parked on; another layout than the card's |
 | `0x0002` | no | `delivery` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
 | `0x0003` | no | `owned_relays` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
 | `0x0004` | no | `owner` | relay certificate | [relay/NODE_RELAY_RECORDS.md § Ownership](relay/NODE_RELAY_RECORDS.md#ownership) |
@@ -32,8 +30,9 @@ until it moves here. **The types are listed here and nowhere else.**
 | `0x0006` | no | `pay_to` | offer | [relay/NODE_RELAY_RECORDS.md § Ownership](relay/NODE_RELAY_RECORDS.md#ownership), [relay/PAYMENT.md](relay/PAYMENT.md) |
 | `0x0007` | no | `device_features` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
 | `0x0008` | no | `group_picture` | group roster statement, group roster change | pp-cpp-comms [group-chat G024](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md) and its conversation wire page (accepted 2026-12-24; not released) |
+| `0x0009` | no | `relays` | DHT peer-routing record | pp-cpp-mesh [docs/DHT.md](https://github.com/people-post/pp-cpp-mesh/blob/main/docs/DHT.md): the relays a host is parked on (accepted 2026-12-24; from its next 15.x release) |
 
-The next free id is `0x0009`.
+The next free id is `0x000a`.
 
 ## Ids the vectors use as "an entry nobody knows"
 
@@ -46,19 +45,20 @@ nothing, so they are **never assigned**, in either form:
 | `0x0101` | `0x8101` | the account card, the envelope, the KEM binding and the peer request |
 | `0x7fff` | `0xffff` | the bank's formats |
 
-Four more notes on the low ids:
+Two more hold by rule 2, not by an unused id:
 
-- **`0x0001` and `0x0002` are never listed for a relay certificate.** `relay_certificate_vectors.json` carries
-  `0x0001` as its unknown entry. Both ids are other objects' (rule 2), so in a certificate they read as unknown, and
-  must stay so.
-- **The DHT record's `0x0001` cases are no longer "an entry nobody knows".** `dht_record_vectors.json` carries
-  `0x0001` with the value `01 02 03` (`one_non_critical`, `signed_one_non_critical`). A reader from before pp-cpp-mesh
-  v14.2.0 does not know it; a reader since takes it as a relays entry cut short, which names none. Either way the
-  record verifies and the entry is kept, so the published bytes and their outcomes stand. A case with `0x0042` is to
-  be added to that file, so that a DHT record too has an entry no reader knows.
-- **`0x0002` is never listed for a DHT record.** That file's ordering case (`ext_unsorted`) carries it beside
-  `0x0001`.
-- **`0x8001` is never assigned.** Those two files use it as the unknown critical entry.
+- **`0x0001` and `0x0002` are never listed for a DHT record or a relay certificate.** `dht_record_vectors.json` and
+  `relay_certificate_vectors.json` carry `0x0001` (and the DHT record's ordering case, `ext_unsorted`, `0x0002`) as
+  entries nobody knows. Both ids are the account card's (`amp_relays`, `delivery`), so in those two objects they read
+  as unknown, and must stay so.
+- **`0x8001` is never assigned.** The same two files use it as the unknown critical entry.
+
+**One id that was moved.** pp-cpp-mesh v14.2.0 to v15.0.x wrote the DHT record's relays under `0x0001`, the account
+card's id, with another layout. The DHT was never switched on in a deployed node, so the entry moved to `0x0009`
+before it was, and rule 1 holds without an exception. A reader of those versions takes the DHT file's `0x0001` cases
+(value `01 02 03`) as a relays entry cut short, which names none; every other reader takes them as unknown. Either
+way the record verifies and the entry is kept, so the published bytes and their outcomes stand. The file's `0x0042`
+cases show an unknown entry to every reader.
 
 `ext_area_vectors.json` uses ids only to show the area's encoding (order, lengths, the invalid `0x0000` and
 `0x8000`); it says nothing about what a type means.
