@@ -622,10 +622,12 @@ case that shows it broken, which a test carrier built to break it can play again
     ends there, scored by the rules as an ending with no step open (PL014). Every game's rules end a match before that
     (four in a row in 43, Echo at 64 rounds in 257), and the kit's tests play each game's longest match under it. A
     seat cannot add a step of the turn: what the turn asks is the rules'.
-  - *Outside the turn.* Each seat has 16 indices outside the turn in a match. A draw offer takes one for itself and
-    one for each acceptance it can draw that does not complete the draw (players − 1 in all), counted against the
-    seat that offers. An offer past the 16 is refused; an acceptance never is. So two seats may offer 16 times each,
-    three seats 8, eight seats 2, and one seat cannot spend another's.
+  - *Outside the turn.* Each seat has 16 indices outside the turn in a match. A draw offer takes one for itself and one
+    for each acceptance it can draw that does not complete the draw (players − 1 in all), counted against the seat that
+    offers. That count holds because an acceptance is of the offer that stands, made once per seat for it, and never by
+    the seat that offered, as the kit's rule for accepting already says: at most players − 2 acceptances come before the
+    one that completes it. An offer past the 16 is refused; an acceptance never is. So two seats may offer 16 times
+    each, three seats 8, eight seats 2, and one seat cannot spend another's.
   - *Giving up.* Each seat has one more index, for its giving up. Today a give-up ends the match (PL012's default). A
     game that plays on after a give-up (PL012's later function) gives each seat's give-up that index, and owes ending
     the match when one seat is left.
