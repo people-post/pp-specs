@@ -270,11 +270,12 @@ open serves any number of requests for its blob.
   chunk's length, which it knows from `byte_length` and `k`. It checks the bytes against the id with `proof`.
 - **A URL whose time has passed is asked for again, once;** it says nothing against the relay. A reader asks
   only for chunks it will begin to read within `url_ttl_s`. It counts that time on its own clock from when the
-  answer arrived, so a refusal in the last 5 seconds of it is read as the time having passed. A chunk whose URL
-  runs out of time a second time ends the fetch from this relay.
+  answer arrived, so a refusal in the last 5 seconds of it is read as the time having passed. A refusal is any
+  answer but `200`, whatever it carries and however long it is. A chunk whose URL runs out of time a second time
+  ends the fetch from this relay.
 - **A URL at fault is dropped, and the reader uses another source:** one the reader does not take, one that is
-  refused earlier than that, one that answers with more than the chunk's length, and one whose bytes do not
-  check. It is not asked for again: the fault is the URL's, and the same relay would give the like again.
+  refused earlier than that, one that answers `200` with more than the chunk's length, and one whose bytes do
+  not check. It is not asked for again: the fault is the URL's, and the same relay would give the like again.
 - **The relay counts a read when it gives the URL** ([§ Gates](#gates)), so a chunk asked for twice counts twice. A
   URL already given stays good until its time ends, even if the blob is withheld or its last hold ends meanwhile.
 - **An empty `chunks` asks only for the length:** the answer has `byte_length`, `chunk_count` and `url_ttl_s`, and
