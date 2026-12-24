@@ -104,6 +104,10 @@ relays and clients speak v1 only.
 
 A client acts on `code` only. A reply with no code, or one the client does not know, is a plain failure.
 
+`quote`, `accept` and `attach` are read on any channel. Every other op needs the channel's seat: on a channel with
+none the relay answers `bad_request` and closes the channel. `bad_version` on a channel with a seat leaves the seat as
+it is; on a channel with none the relay closes the channel after the reply.
+
 Data is priced by bitrate like any track (no fee of its own). A relay that does not answer `data: true` drops a
 participant's data frames at ingest (`not_carried`).
 
@@ -170,7 +174,9 @@ attaches, and the session keeps that answer until it is empty.
 
 - **Admitting older seats:** v1 and v2 seats share the session, and every seat is forwarded to every other, as with
   v1. The relay records the keys v2 seats send and answers `key` with `ok`.
-- **Not admitting them:** a v1 `attach` is refused (`refused`), and the rules below hold.
+- **Not admitting them:** a v1 `attach` is refused (`refused`), and the rules below hold. A v1 `quote` is refused
+  the same way when its session does not admit older seats, or when the name has no session and the setting is off;
+  the `attach` still decides, since a session can open or empty between the two.
 
 ### Keys and links
 
