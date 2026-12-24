@@ -73,9 +73,10 @@ progress, held or awaiting a reply, finish or are closed by their owner. Checks 
 lookups) run after the whole request, on the host's worker, never at open; per-account rate limits stay above the server
 and answer in the protocol (a `rate_limited` reply), so released clients see the same answers. pp-node's `RelayEndpoint`
 (including the mailbox's held `watch`) and pp-ledger's `AmpLedgerServer` move onto it; pp-ledger's queue and in-flight
-limit stay in pp-ledger. The mesh's `LivePaths` is not request/reply and does not move; if "hold an inbound channel
-until its first message, with a deadline and a cap" proves generic, Amp offers it beside the server, with `LivePaths`'
-surface and the `/pp/realtime/1.0.0` wire unchanged and pp-cpp-comms' call lab gating the change.  
+limit stay in pp-ledger. The mesh's `LivePaths` is not request/reply and does not move onto the server (it later
+moves repository, to pp-cpp-comms: dependency-graph DG007); if "hold an inbound channel until its first message, with
+a deadline and a cap" proves generic, Amp offers it beside the server, with `LivePaths`' surface and the
+`/pp/realtime/1.0.0` wire unchanged and pp-cpp-comms' call lab gating the change.  
 **Rationale:** two hand-written servers on the same port surface. pp-ledger uses Amp's port, not the mesh's, so the
 server belongs in Amp, on its promised surface.  
 **Alternatives rejected:** in the mesh (pp-ledger does not depend on it); in pp-node (the mesh and pp-ledger do not).
