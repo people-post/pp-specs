@@ -168,3 +168,9 @@ ones depends on the order they came in, so honest devices can disagree from ther
 of touch with each other can get there across forks and restarts. The kit's candidate rule and why it is not yet closed
 are in `pp-cpp-play` docs/KIT.md § Open. What is held is part of the format, so it is settled before the format
 freezes, for every game.
+
+**Agreement past a flooding seat's bound** (PL017, C7). A seat that sends more records than the bound lets in can make
+devices show different outcomes for the match it wrecked; it cannot fill a device or have an honest seat named as the
+one that failed to move. That is enough while nothing of value rides on a result. Before rankings, or anything else
+of value, depend on results, agreement past the bound is decided: every device carrying on, inside its own records,
+the other seats' records its log rests on, or another route.
