@@ -151,3 +151,45 @@ v15 with its own release
 **Rationale:** one job was split over two repositories, and pp-cpp-comms and pp-dude were the only users of the
 mesh's half (pp-node, the ledger and the bank use none of it). Moving it before the seat key means that code is
 written once, in its home.
+
+## DG008 — Step 4: identity as its own unit; the people directory's words in core
+
+**Date:** 2026-12-24  
+**Status:** Proposed. Design only until the store over HTTPS and the group icon are released and pinned (pp-cpp-core
+v7.24.0, pp-cpp-comms' release that takes it, pp-node's move to it)  
+**Decision:** DG005's step 4 is taken as in [DESIGN.md](DESIGN.md):
+
+1. **The people directory's words get a contract unit in pp-cpp-core,** below both its client and the people code:
+   the two calls (`IPeopleDirectory`: search, look up by account), the hit, its device rows (an id, opaque addresses,
+   the relays it names carried through untouched, `updated_at`), `ContactId`, `ContactIdKind`, `ProfileIconRef` and
+   their codecs. It ends with no mesh-types; until then its value types are aliases of mesh-types', so consumers move
+   by spelling alone. The client implements it and parses straight into it; a reader includes the contract, never
+   the client.
+2. **Identity is one library,** `pp_core_identity`, on the card, its files where they are. It asks for a card through
+   a port in its own words, which the directory client binds. Its floor is pp-cpp-common, pp-cpp-crypto, core's
+   `crypto`, `error`, `base` and `types`, and the card; CI builds it alone on that floor and refuses a mesh include or
+   name in it.
+3. **`MeshConfig.h` moves** from core's `types/` to `product/`, its only core user, with a forwarding header for one
+   minor. Then `pp_core_types`, which every core library links, no longer carries pp-cpp-mesh-types.
+4. **mesh-types' `IDirectoryClient` splits:** the node list (`ListMeshNodes`, `MeshNodeHit`, `DirectoryEndpoint`,
+   `MeshCapabilitiesAd`) stays there; the people calls and words leave it in one mesh-types major, which also takes
+   the six live-path timers out of `MeshLimits`. pp-cpp-mesh deprecates its people calls in a minor and removes them
+   in its next major; pp-dude takes the node list from core's client first.
+5. **Order,** each its own release, pp-node before the app: the core minor (step 1); the consumers move (2); pp-dude's
+   node list (3); pp-cpp-mesh's deprecations, then its major (4); the mesh-types major (5); the core major that
+   removes the aliases and forwarding and pins it (6). Each release's pins and tags are in the design's table. No
+   step changes the wire or stored data; stored contacts load and save byte for byte.
+6. **Path and relay choice** (`MeshHopPolicy`, `RelaySetRules`, `MeshNodeReputation`, `LastGoodRelayStore`,
+   `ContactAddressDisclosure`) is not identity's or the directory's. It stays in core outside identity for this step,
+   on a named list that only shrinks; where it goes is a later step with its own decision.  
+**Rationale:** DG004, 4 put the directory's words with the service's contract, but the mesh uses the same interface
+for its node list, and pp-cpp-mesh cannot pin pp-cpp-core. The two halves are two words (DG004, 1): the node list is
+reach's and stays in the mesh's vocabulary; the people half is the directory service's, whose client is in
+pp-cpp-core. The contact's words go with it, below people, because contacts are made of them. Today every core library
+sees mesh-types through one header in `types/`, so moving that header is what lets identity configure without the
+mesh. Keeping identity's paths spares its consumers an include change in 154 files.  
+**Alternatives rejected:** the people words left in mesh-types as a shared value (DG004, 2: the mesh needs them only
+for calls it is giving up, and the bank and the ledger have no use for them); the contact's words in the directory
+client (contacts would sit above the client); identity moved to a folder of its own now (every consumer's includes
+change, for no reader's need); path and relay choice given a home in this step (its callers are in three places, and
+that home is a decision of its own).
