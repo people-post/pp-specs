@@ -50,7 +50,9 @@ identity, group payloads), so the codecs' bytes are a stored format and a wire f
 the active path's silence to fail over and to be lost, the reconnect window, the migration's timeout). Core's product
 codec reads and writes them under the config file's mesh limits (`active_heartbeat_ms` … `migrate_timeout_ms`,
 [`ConfigSectionsJson.cpp`](https://github.com/people-post/pp-cpp-core/blob/main/src/core/product/ConfigSectionsJson.cpp)).
-pp-cpp-comms' `live` reads five of them from that struct; nothing reads the reconnect window.
+pp-cpp-comms' `live` reads all six from that struct, the reconnect window only as a fallback: a path set's own
+`reconnect_window` option wins, and the product always sets it (to the live session's constant), so the value from
+the config file never takes effect.
 
 **Who else uses the directory's words.** pp-cpp-mesh reads the directory over Amp and over any `IDirectoryClient`
 ([`NameDirectory.h`](https://github.com/people-post/pp-cpp-mesh/blob/main/include/mesh/discovery/NameDirectory.h)):
@@ -184,18 +186,21 @@ release.
 
 The six timers are the live session's, not the mesh host's: pp-cpp-comms' `live` owns the paths since DG007.
 
-- **At the end** `MeshLimits` has none of them. The live session's own options carry five: the active and standby
-  heartbeats, the active path's silence to fail over and to be lost, and the migration's timeout. The reconnect
-  window goes: nothing reads it.
+- **At the end** `MeshLimits` has none of them, and the live session's own options hold all six. Five come from the
+  host's settings: the active and standby heartbeats, the active path's silence to fail over and to be lost, and the
+  migration's timeout. The reconnect window stays only as the path set's own option, with the live session's
+  constant as its default; its `MeshLimits` fallback and its config key go.
 - **The app's config file does not change.** The five keys stay where they are, with their names and ranges. Core's
   product codec reads them into plain durations of its own in the host's settings (`product/MeshConfig.h`), and the
   host hands them to the live session. `reconnect_window_ms` in a file is read and ignored, never written, so an old
   file still loads.
 - **Order:** in step 1 core's settings gain the five fields beside the old ones, and the codec fills both. In step 2
-  pp-cpp-comms' `live` takes them through its own options, with defaults equal to its constants. In step 5
+  pp-cpp-comms' `live` takes the five through its own options, with defaults equal to its constants, and stops
+  reading `MeshLimits`' reconnect window (the path set's option, always set, is the only one). In step 5
   mesh-types 3.0.0 removes the six. In step 6 core stops filling `MeshLimits`.
 - **Check:** a test that a value set in the config file reaches the live session (the redial hold is the case that
-  broke before), and that the live session's defaults equal its constants.
+  broke before), that the live session's defaults equal its constants, and that it reads none of the six from
+  `MeshLimits`.
 
 Core names them by what they are (a path's heartbeat, silence and migration timers), not by the repository that reads
 them.
@@ -208,7 +213,7 @@ data.
 | Step | Release | What it does | Pins and tags |
 |------|---------|--------------|---------------|
 | 1 | pp-cpp-core, a minor | Adds `pp_core_directory`: `IPeopleDirectory`, the people words as aliases and the device row's helpers (§ 2.1), and their codecs; `people/types/DirectoryJson.h` forwards to the codecs. Core's readers of the directory take an `IPeopleDirectory`; their constructors that take `mesh::IDirectoryClient` stay, deprecated, and the HTTP client implements both. Adds `pp_core_identity` and its two checks; `AccountKeyResolver` moves to the client and binds identity's card port, with a forwarding header at its old path. Moves `MeshConfig.h` to `product/` with a forwarding header, and gives the host's settings the five live timers beside `MeshLimits`' (§ 2.6). Drops `PeerAccountBook.cpp`'s stray include. | Tag the merge commit. Consumers move to it in their next release, pp-node first. |
-| 2 | pp-cpp-comms, a minor; pp-node; pp-dude | Each spells the people words as core's, includes the contract instead of mesh-types' directory headers, and `product/MeshConfig.h` instead of `types/`. pp-cpp-comms' `live` takes the five timers through its own options (§ 2.6), and its `[mesh-types]` list keeps only `RelayNames` and gains nothing. | Each pins step 1's core. pp-node, then pp-cpp-comms, then pp-dude pins both. |
+| 2 | pp-cpp-comms, a minor; pp-node; pp-dude | Each spells the people words as core's, includes the contract instead of mesh-types' directory headers, and `product/MeshConfig.h` instead of `types/`. pp-cpp-comms' `live` holds all six timers in its own options, five of them filled from the host's settings, and reads none from `MeshLimits` (§ 2.6); its `[mesh-types]` list keeps only `RelayNames` and gains nothing. | Each pins step 1's core. pp-node, then pp-cpp-comms, then pp-dude pins both. |
 | 3 | pp-dude | Takes the node list from core's client (`ListMeshNodes`) for its node cache instead of the mesh's `DirectoryClientNameDirectory`. Not a gate: if it lands before step 6, the mesh's `INameDirectory` goes whole in 16.0.0; if not, its node-list half (`ListService` and the record converters, which name no person type) stays until a later mesh major. | pp-dude alone. |
 | 4 | pp-cpp-mesh, a 15.x minor | Deprecates, by doc comment only (consumers build with warnings as errors), `INameDirectory::Resolve`, `DirectoryClientNameDirectory::Resolve`, `NameRecordFromDirectoryHit` and the Amp directory client's two person calls; marks the six timers as leaving `MeshLimits` at 16.0.0. | Tag. No consumer has to move. |
 | 5 | pp-cpp-mesh-types 3.0.0 | Removes the people words (`SearchPeople`, `LookupByAccount`, `DirectoryHit`, `ContactId`, `ContactIdKind`, `ProfileIconRef` and the helpers only they use); `IDirectoryClient` keeps the node list. Takes the six live-path timers out of `MeshLimits`. | Tag. Pinned first by step 6's two majors. |
@@ -233,5 +238,5 @@ Step 4 is done when all of these hold on `main`:
    device stored before step 1 and compares what it saves (the kind stays a string; ids, icons and device rows keep
    their keys and order); the contract's codecs write the same bytes as before for every case; and a core test holds
    the peer key stores' spelling of the kind (`account`, `peer_id`) equal to the codec's.
-7. The live session reads the five timers from its own options, a value set in the config file reaches it, and
-   `MeshLimits` has none of the six (§ 2.6).
+7. The live session holds all six timers in its own options and reads none from `MeshLimits`, a value set in the
+   config file reaches it, and `MeshLimits` has none of the six (§ 2.6).

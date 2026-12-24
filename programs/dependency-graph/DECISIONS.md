@@ -175,8 +175,9 @@ v7.24.0, pp-cpp-comms' release that takes it, pp-node's move to it)
    minor. Then `pp_core_types`, which every core library links, no longer carries pp-cpp-mesh-types.
 4. **mesh-types' `IDirectoryClient` splits:** the node list (`ListMeshNodes`, `MeshNodeHit`, `DirectoryEndpoint`,
    `MeshCapabilitiesAd`) stays there; the people calls and words leave it in one mesh-types major, which also takes
-   the six live-path timers out of `MeshLimits`. The live session's own options carry five of them, the app's config
-   file is unchanged, and the reconnect window goes. pp-cpp-mesh deprecates its people calls in a minor and removes
+   the six live-path timers out of `MeshLimits`. The live session's own options hold all six, five filled from the
+   host's settings with the app's config file unchanged; the reconnect window's `MeshLimits` fallback and config key
+   go. pp-cpp-mesh deprecates its people calls in a minor and removes
    them in the major that pins the new mesh-types.
 5. **Order,** each its own release, pp-node before the app: the core minor (step 1); the consumers move (2); pp-dude's
    node list, not a gate (3); pp-cpp-mesh's deprecations (4); the mesh-types major (5); the core major and
