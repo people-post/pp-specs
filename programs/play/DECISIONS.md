@@ -570,21 +570,24 @@ case that shows it broken, which a test carrier built to break it can play again
   second, each an end move or a move far ahead, fills the other players' devices until they can take nothing more, in
   this match or any other.
 - **Past the bound.** A device that is told "never" for a record of its own takes it out of the outbox, makes nothing
-  more in that match, and waits; the others end the match without the seat (PL014). An honest device never gets there.
-  A device whose carrier tells it that another seat has passed the bound makes the moves its seat still owes at the
-  step open at its log's head, then its end move there (PL014), so that its person's other devices know (C2). Nobody
-  is made to act on it: whether to end, and where, stays PL014's, two seats together at their own head.
+  more in that match, and waits; the others end the match without the seat (PL014). An honest device never gets there. A
+  device whose carrier tells it that another seat has passed the bound makes the moves its seat still owes at the step
+  open at its log's head, then waits, as it would for any seat it does not hear; the carrier's word is for the app to
+  show the person why the match waits. It makes no end move by itself: an end move the kit made on a signal could be
+  completed by the flooding seat, at an index that seat picked by when it flooded, and the match would end where one
+  seat chose. Ending stays the person's act under PL014, on any device, two seats together at their own head.
   - *The case.* Seats H, B and C, one step each. H sends B's devices more than 4096 records and C fewer, so B's device
-    refuses H's move at index j: its log stops at step j−1, it makes its move at j if the turn names it, and its end
-    move at j. C's and H's devices hold every move at j and play on; when B's seat makes no move above j, C and H can
-    end the match at their head (PL014), and there B is the seat with no move held.
-  - *What each device ends with.* B's device: the match waits at step j−1, or ends there if a second seat ends at j.
-    C's and H's devices: the ending at their head, B named as the seat that stopped. B's other device: as C's if its
-    own carrier held H's move at j, and then the person can play on from it, so B does not stop; as B's if not.
+    refuses H's move at index j: its log stops at step j−1, it makes its move at j if the turn names it, and waits. C's
+    and H's devices hold every move at j and play on; when B's seat makes no move above j, C and H can end the match at
+    their head (PL014), and there B is the seat with no move held.
+  - *What each device ends with.* B's device: the match waits at step j−1, showing why, until B's person ends it there
+    with another seat or the match ends without it. C's and H's devices: the ending at their head, B named as the seat
+    that stopped. B's other device: as C's if its own carrier held H's move at j, and then the person can play on from
+    it, so B does not stop; as B's if not. No end move of B's seat lies at j for H to complete.
   - *What is not promised.* In a match a flooding seat wrecked, devices may show different outcomes, and other devices
     may show an honest seat as the one that stopped. No device is filled (C7). A join rule that let the others end at
     the flooded seat's index was tried and dropped: from any other device a flooded seat and a seat that ends early to
-    escape a result look the same (its moves at one index, its end move there, nothing above), so the same rule would
+    escape a result look the same (moves at one index, nothing above), so the same rule would
     let any one seat choose where a match ends, which PL014 gives only to two seats together. This holds only while
     nothing of value rides on a result: agreement past the bound is decided before rankings, or anything else of
     value, depend on results (README § Open before the format freezes).
@@ -599,9 +602,9 @@ case that shows it broken, which a test carrier built to break it can play again
   match is at most 512 indices long, a format limit set before the format freezes (a move at a later index is refused,
   and the kit's tests play each game's longest match under it); a later format version raises it if a game needs more. A
   device makes no more than 4096 records in one match. The port says which seats passed the bound in a match, and the
-  kit makes the owed moves and the end move above. The kit gains test carriers that each break one requirement and show
-  the case above, and the matches that agree with a carrier meeting all seven; a carrier built elsewhere can run the
-  same set against itself.
+  kit makes the owed moves above and waits. The kit gains test carriers that each break one requirement and show the
+  case above, and the matches that agree with a carrier meeting all seven; a carrier built elsewhere can run the same
+  set against itself.
 
 **Rationale:** PL004 asked little of the carrier so that a list in memory could be one; PL014 and PL016 then made who
 sent a record decide a result (two end moves from two seats; two commitments of one seat), and the held-moves candidate
