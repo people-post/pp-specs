@@ -36,17 +36,21 @@ stored contact is made of: `ContactTypes.h` is included by 16 core files, 21 of 
 peer key stores use the kind's spelling, and `DirectoryJson.h` (16 pp-cpp-comms files, 10 of pp-dude) mixes the
 contact's codecs with the directory hit's.
 
-**What identity already is.** 61 non-test files of `people/` reach no mesh-types header. Among them is the identity
-set: the account and its card (`IdentityStore`, `AccountCard`, `AccountCardRequest`, `AccountCardPolicy`,
-`AccountStateCodec`, `CardKeys`, `CardMessaging`, `OwnedRelays`, `PeerCards`, `RelayGrantSigner`), the device
-(`DevicePeerId`, `DeviceFeatures`, `LinkDeviceCoordinator`, `LinkDeviceExchange`, `LinkOffer`), the account's keys
-(`RetiredKeychainBackup`, `RegistrationStatus`, `ProfileIdentityView.h`) and `types/` (`KeyCard`, `IdentityTypes`,
-`ILocalAccount`, `IAccountSigningAccess`, `IContactTrustAccess`, `RelayGrant`, `ShortPersonId`), on the card
-(`people/card`). Two more join once they stop reading a directory helper: `PeerKemKeyStore.cpp` and
-`PeerSigningKeyStore.cpp` include `DirectoryJson.h` only to spell `ContactIdKind::Account` and `PeerId`.
+**Most of `people/` already reaches no mesh-types header:** 61 of its non-test files. That is why identity's files
+can be one library without moving (§ 2.2); it is not what decides which files are identity's. `PeerKemKeyStore.cpp`
+and `PeerSigningKeyStore.cpp` include `DirectoryJson.h` only to spell `ContactIdKind::Account` and `PeerId`.
 
-What the identity set reaches: pp-cpp-common, pp-cpp-crypto, and core's own `crypto/`, `error/`, `base/` (`Secret.h`)
-and `types/` (`CommonNames.h`, `SchemaVersion.h`, `ProtocolIds.h`, `PlatformLimits.h`, `SecureBlobStore.h`).
+**Where these words are kept.** In pp-cpp-core one stored file is written with the contact's codecs: the contacts
+(`ContactJson`: a contact's ids, device rows and icon). The peer key stores file each key under the kind's spelling
+(`account`, `peer_id`) and the identity's value, in memory. In pp-cpp-comms 15 production files and in pp-dude 9 call
+the same codecs, for records they store (conversations, group membership) and for what they send (a peer request's
+identity, group payloads), so the codecs' bytes are a stored format and a wire format both.
+
+**The live paths' timers.** pp-cpp-mesh-types' `MeshLimits` carries six of them (the active and standby heartbeats,
+the active path's silence to fail over and to be lost, the reconnect window, the migration's timeout). Core's product
+codec reads and writes them under the config file's mesh limits (`active_heartbeat_ms` … `migrate_timeout_ms`,
+[`ConfigSectionsJson.cpp`](https://github.com/people-post/pp-cpp-core/blob/main/src/core/product/ConfigSectionsJson.cpp)).
+pp-cpp-comms' `live` reads five of them from that struct; nothing reads the reconnect window.
 
 **Who else uses the directory's words.** pp-cpp-mesh reads the directory over Amp and over any `IDirectoryClient`
 ([`NameDirectory.h`](https://github.com/people-post/pp-cpp-mesh/blob/main/include/mesh/discovery/NameDirectory.h)):
@@ -90,6 +94,11 @@ client pin. It ends depending on pp-cpp-common alone.
 The client parses the service's answer straight into these types. A reader (contacts, people search, the shadow cache)
 includes the contract and is handed an `IPeopleDirectory`; it never includes the client's header.
 
+**The device row's two helpers** come with it: the preferred row (the newest) and flattening the rows into a hit's
+ids and addresses (`PreferredDirectoryEndpoint` and `FlattenDirectoryEndpoints` in mesh-types today, which leave it
+with the people words). `ContactTypes.h` flattens a contact's rows with the contract's helper, and a file on § 2.5's
+list that reads a contact's rows (`MeshHopPolicy.cpp` picks the preferred one) reads them as the contract's rows.
+
 **Until step 6 the value types are aliases** of mesh-types' (`using ContactId = mesh::ContactId;` and so on, the
 device row of `mesh::DirectoryEndpoint`), so a consumer moves by spelling alone: a `Contact`'s `ids`, a hit a
 consumer builds and a hit core hands back are one type under either name. In step 6 they become core's own structs
@@ -97,15 +106,38 @@ with the same fields, and the contract stops including mesh-types. `IPeopleDirec
 
 ### 2.2 Identity
 
-The identity set of § 1 becomes one library, `pp_core_identity`, built on the card. Its files stay where they are, so
-no consumer changes an include: 120 pp-cpp-comms files, 24 of pp-dude and 10 of pp-node include identity headers
-today. A move to a folder of its own waits for a reason of its own (DG003, 1: if identity becomes a repository).
+Identity's job is the account, its keys, its card and the card's entries, the device's id, and checking them. Its
+files are those that job names, and one library, `pp_core_identity`, built on the card; the build then shows they
+need nothing else (each file of the set includes only files of the set, the card, and the floor below). The files
+stay where they are, so no consumer changes an include: 120 pp-cpp-comms files, 24 of pp-dude and 10 of pp-node
+include identity headers today. A move to a folder of its own waits for a reason of its own (DG003, 1: if identity
+becomes a repository).
+
+| In | Files | Why |
+|----|-------|-----|
+| The account and its keys | `IdentityStore`, `types/ILocalAccount`, `types/IAccountSigningAccess`, `types/IdentityTypes` | The local account: its keys and what may sign with them |
+| The card and its entries | `AccountCard`, `CardKeys`, `types/KeyCard`, `CardMessaging`, `OwnedRelays`, `DeviceFeatures` | The card that states the account, and the entries it carries |
+| The device's id | `DevicePeerId` | The id a device is known by under its account |
+| Checking them | `PeerCards`, `PeerKemKeyStore`, `PeerSigningKeyStore` | A peer's card, and the keys taken only from a card that checked |
+
+| Out, above identity in `people/` | Files | Why |
+|-----|-------|-----|
+| Getting a card | `AccountCardRequest`, `AccountCardPolicy` | Asking a device for its card and answering: a port's work, not checking (DG004, 4) |
+| A relay's word | `types/RelayGrant`, `RelayGrantSigner` | A relay service's signed grant, made with identity's key: the service's word |
+| Device linking | `LinkDeviceCoordinator`, `LinkDeviceExchange`, `LinkOffer` | Kept undecided, out of this step |
+| The account's other state | `AccountStateCodec`, `RegistrationStatus` | Group members as the locker keeps them; where the account is registered |
+| What people see | `ProfileIdentityView`, `types/ShortPersonId`, `types/IContactTrustAccess` | A screen's projection, a label, a contacts port for payments |
+| Going | `RetiredKeychainBackup` | Deprecated; it goes at core's next major |
+
+No file of the first table needs one of the second, so the smallest set holds (DG006).
 
 - **What it needs from outside, it asks through a port.** Getting a card is a service's job (DG004, 4): identity
   declares the port in its own words (an account's key card by its account id) and the directory client binds it.
-  `AccountKeyResolver` is that binding today and moves to the client.
-- **The peer key stores** spell the kind in their own words (the stored strings `account` and `peer_id`); they include
-  no directory header, the contract's included, since it names mesh-types until step 6.
+  `AccountKeyResolver` is that binding today. It moves to the client in step 1, with a forwarding header at its
+  old path until step 6.
+- **The peer key stores** spell the kind in their own words (`account` and `peer_id`); they include no directory
+  header, the contract's included, since it names mesh-types until step 6. A core test above both holds their
+  spelling equal to the contract's codec.
 - **Its floor** is pp-cpp-common, pp-cpp-crypto, core's `crypto`, `error`, `base` and `types`, and the card.
 - **Its check,** in two parts, both in pp-cpp-core's CI:
   1. **It configures alone.** `cmake/PpCoreIdentity.cmake` and `cmake/consumers/identity` do for identity what
@@ -123,7 +155,7 @@ today. A move to a folder of its own waits for a reason of its own (DG003, 1: if
   contract instead of mesh-types. `ContactTypes.h` takes the contract's device row where it flattens a hit's devices.
 - **The directory client** stays in core's `net/`, where `HttpDirectoryClient` is: it implements `IPeopleDirectory`
   and keeps the node list (`ListMeshNodes`, `MeshNodeHit`, `DirectoryEndpoint`, `MeshCapabilitiesAd`) in
-  mesh-types' words. It also binds identity's card port (`AccountKeyResolver`).
+  mesh-types' words. It also binds identity's card port: `AccountKeyResolver` moves here.
 - **mesh-types' `IDirectoryClient` splits:** the node list stays there as the mesh's own interface; the two people
   calls leave it (§ 3, step 5).
 
@@ -133,8 +165,8 @@ It is the mesh's settings for a host (bootstrap peers, advertised addresses, lim
 media relay), read from the app's config file. In core only `product/` uses it (`ConfigSectionsJson.h`,
 `MeshRole.h`), and `product/MeshRole.cpp` includes mesh-types itself. It moves to `src/core/product/MeshConfig.h`.
 The old path keeps a forwarding header for one minor, and `pp_core_types` keeps its mesh-types link only for it; both
-go in the core major (§ 3, step 6). Whether the struct belongs in pp-cpp-mesh-types instead is that repository's
-owner's call; nothing in core needs it lower than `product/`.
+go in the core major (§ 3, step 6). It is the host's settings section, so `product/` is its home; the mesh takes
+nothing of that type.
 
 ### 2.5 What stays in core outside identity, on a list that only shrinks
 
@@ -148,6 +180,26 @@ mesh-types; the list never grows. Where they go is a later step with its own dec
 `PeerAccountBook.cpp` includes `MeshHopPolicy.h` and uses only the contact's words; that include goes in the first
 release.
 
+### 2.6 The live paths' timers leave `MeshLimits`
+
+The six timers are the live session's, not the mesh host's: pp-cpp-comms' `live` owns the paths since DG007.
+
+- **At the end** `MeshLimits` has none of them. The live session's own options carry five: the active and standby
+  heartbeats, the active path's silence to fail over and to be lost, and the migration's timeout. The reconnect
+  window goes: nothing reads it.
+- **The app's config file does not change.** The five keys stay where they are, with their names and ranges. Core's
+  product codec reads them into plain durations of its own in the host's settings (`product/MeshConfig.h`), and the
+  host hands them to the live session. `reconnect_window_ms` in a file is read and ignored, never written, so an old
+  file still loads.
+- **Order:** in step 1 core's settings gain the five fields beside the old ones, and the codec fills both. In step 2
+  pp-cpp-comms' `live` takes them through its own options, with defaults equal to its constants. In step 5
+  mesh-types 3.0.0 removes the six. In step 6 core stops filling `MeshLimits`.
+- **Check:** a test that a value set in the config file reaches the live session (the redial hold is the case that
+  broke before), and that the live session's defaults equal its constants.
+
+Core names them by what they are (a path's heartbeat, silence and migration timers), not by the repository that reads
+them.
+
 ## 3. The order
 
 Each step is its own release. pp-node moves its pins before the app, as in DG007. No step changes the wire or stored
@@ -155,15 +207,16 @@ data.
 
 | Step | Release | What it does | Pins and tags |
 |------|---------|--------------|---------------|
-| 1 | pp-cpp-core, a minor | Adds `pp_core_directory`: `IPeopleDirectory`, the people words as aliases (§ 2.1) and their codecs; `people/types/DirectoryJson.h` forwards to the codecs. Core's readers of the directory take an `IPeopleDirectory`; their constructors that take `mesh::IDirectoryClient` stay, deprecated, and the HTTP client implements both. Adds `pp_core_identity`, its card port bound by `AccountKeyResolver`, and its two checks. Moves `MeshConfig.h` to `product/` with a forwarding header. Drops `PeerAccountBook.cpp`'s stray include. | Tag the merge commit. Consumers move to it in their next release, pp-node first. |
-| 2 | pp-cpp-comms, a minor; pp-node; pp-dude | Each spells the people words as core's, includes the contract instead of mesh-types' directory headers, and `product/MeshConfig.h` instead of `types/`. pp-cpp-comms' `[mesh-types]` list keeps only `RelayNames` and gains nothing. | Each pins step 1's core. pp-node, then pp-cpp-comms, then pp-dude pins both. |
-| 3 | pp-dude | Takes the node list from core's client (its `ProductMesh` node cache) instead of the mesh's `DirectoryClientNameDirectory`, so the mesh's `INameDirectory` is used whole or not at all. | pp-dude alone. |
-| 4 | pp-cpp-mesh, a 15.x minor, then 16.0.0 | The minor deprecates `INameDirectory::Resolve`, `NameRecordFromDirectoryHit` and the Amp directory's person calls. The major removes them, once no consumer's `main` names them, and takes the waiting `query_peer_keys` change from its `docs/NEXT_MAJOR.md`. | Tag each. Consumers move to 16 in their own releases, pp-node first. |
-| 5 | pp-cpp-mesh-types 3.0.0 | Removes the people words (`SearchPeople`, `LookupByAccount`, `DirectoryHit`, `ContactId`, `ContactIdKind`, `ProfileIconRef` and the helpers only they use); `IDirectoryClient` keeps the node list. Takes the six live-path timers out of `MeshLimits` (pp-cpp-comms' `live` owns them since DG007). | Tag. pp-cpp-core is the first to pin it, in step 6. |
-| 6 | pp-cpp-core, a major | The aliases become core's own types with the same fields; the deprecated constructors and the forwarding headers (`types/MeshConfig.h`, the old `DirectoryJson.h` names) go; `pp_core_types` drops `pp_mesh_types`. Pins mesh-types 3.0.0. | Tag. pp-cpp-mesh, then pp-node, pp-cpp-comms and pp-dude move to mesh-types 3 and this core together, each in its own release, pp-node before the app. |
+| 1 | pp-cpp-core, a minor | Adds `pp_core_directory`: `IPeopleDirectory`, the people words as aliases and the device row's helpers (§ 2.1), and their codecs; `people/types/DirectoryJson.h` forwards to the codecs. Core's readers of the directory take an `IPeopleDirectory`; their constructors that take `mesh::IDirectoryClient` stay, deprecated, and the HTTP client implements both. Adds `pp_core_identity` and its two checks; `AccountKeyResolver` moves to the client and binds identity's card port, with a forwarding header at its old path. Moves `MeshConfig.h` to `product/` with a forwarding header, and gives the host's settings the five live timers beside `MeshLimits`' (§ 2.6). Drops `PeerAccountBook.cpp`'s stray include. | Tag the merge commit. Consumers move to it in their next release, pp-node first. |
+| 2 | pp-cpp-comms, a minor; pp-node; pp-dude | Each spells the people words as core's, includes the contract instead of mesh-types' directory headers, and `product/MeshConfig.h` instead of `types/`. pp-cpp-comms' `live` takes the five timers through its own options (§ 2.6), and its `[mesh-types]` list keeps only `RelayNames` and gains nothing. | Each pins step 1's core. pp-node, then pp-cpp-comms, then pp-dude pins both. |
+| 3 | pp-dude | Takes the node list from core's client (`ListMeshNodes`) for its node cache instead of the mesh's `DirectoryClientNameDirectory`. Not a gate: if it lands before step 6, the mesh's `INameDirectory` goes whole in 16.0.0; if not, its node-list half (`ListService` and the record converters, which name no person type) stays until a later mesh major. | pp-dude alone. |
+| 4 | pp-cpp-mesh, a 15.x minor | Deprecates, by doc comment only (consumers build with warnings as errors), `INameDirectory::Resolve`, `DirectoryClientNameDirectory::Resolve`, `NameRecordFromDirectoryHit` and the Amp directory client's two person calls; marks the six timers as leaving `MeshLimits` at 16.0.0. | Tag. No consumer has to move. |
+| 5 | pp-cpp-mesh-types 3.0.0 | Removes the people words (`SearchPeople`, `LookupByAccount`, `DirectoryHit`, `ContactId`, `ContactIdKind`, `ProfileIconRef` and the helpers only they use); `IDirectoryClient` keeps the node list. Takes the six live-path timers out of `MeshLimits`. | Tag. Pinned first by step 6's two majors. |
+| 6 | pp-cpp-core, a major, and pp-cpp-mesh 16.0.0 | Each pins mesh-types 3.0.0. Core: the aliases become core's own types with the same fields; the deprecated constructors and the forwarding headers (`types/MeshConfig.h`, `AccountKeyResolver.h`, the old `DirectoryJson.h` names) go; `pp_core_types` drops `pp_mesh_types`; the codec stops filling `MeshLimits`' timers. The mesh: step 4's deprecated calls go, and it takes the waiting `query_peer_keys` change from its `docs/NEXT_MAJOR.md`. Moving the mesh's pin is a major on its own: `MeshLimits` and `IDirectoryClient` are in its public API. | Tag both. pp-node, pp-cpp-comms and pp-dude move to the three together, each in its own release, pp-node first. |
 
 Between steps 1 and 6 both spellings build; after step 6 only core's. A consumer's branch that has moved is built
-against each removal's candidate (step 4's and step 6's) before that removal is tagged.
+against step 6's candidates before they are tagged. Folding the mesh's major into step 6 leaves one mesh major and
+one round of consumer moves, not two.
 
 ## 4. Done
 
@@ -176,6 +229,9 @@ Step 4 is done when all of these hold on `main`:
 4. pp-cpp-comms' `[mesh-types]` list holds `RelayNames` only (the shared value DG004, 2 allows), by include and by
    name.
 5. pp-cpp-mesh-types has no people words, and pp-cpp-mesh names none.
-6. The contacts a device stored before step 1 load and save byte for byte: a test loads files written by the release
-   before step 1 and compares what it saves (the kind stays a string; ids, icons and device rows keep their keys and
-   order).
+6. What is kept or sent in these words reads and writes as before, byte for byte (§ 1): a test loads the contacts a
+   device stored before step 1 and compares what it saves (the kind stays a string; ids, icons and device rows keep
+   their keys and order); the contract's codecs write the same bytes as before for every case; and a core test holds
+   the peer key stores' spelling of the kind (`account`, `peer_id`) equal to the codec's.
+7. The live session reads the five timers from its own options, a value set in the config file reaches it, and
+   `MeshLimits` has none of the six (§ 2.6).

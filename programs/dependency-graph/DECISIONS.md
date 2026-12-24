@@ -165,20 +165,24 @@ v7.24.0, pp-cpp-comms' release that takes it, pp-node's move to it)
    their codecs. It ends with no mesh-types; until then its value types are aliases of mesh-types', so consumers move
    by spelling alone. The client implements it and parses straight into it; a reader includes the contract, never
    the client.
-2. **Identity is one library,** `pp_core_identity`, on the card, its files where they are. It asks for a card through
-   a port in its own words, which the directory client binds. Its floor is pp-cpp-common, pp-cpp-crypto, core's
+2. **Identity is one library,** `pp_core_identity`, on the card, its files where they are. Its files are those its
+   job names (the account, its keys, its card and the card's entries, the device's id, checking them), and the build
+   shows they need nothing else; getting a card, a relay's grant and device linking stay outside it. It asks for a
+   card through a port in its own words, which the directory client binds. Its floor is pp-cpp-common, pp-cpp-crypto, core's
    `crypto`, `error`, `base` and `types`, and the card; CI builds it alone on that floor and refuses a mesh include or
    name in it.
 3. **`MeshConfig.h` moves** from core's `types/` to `product/`, its only core user, with a forwarding header for one
    minor. Then `pp_core_types`, which every core library links, no longer carries pp-cpp-mesh-types.
 4. **mesh-types' `IDirectoryClient` splits:** the node list (`ListMeshNodes`, `MeshNodeHit`, `DirectoryEndpoint`,
    `MeshCapabilitiesAd`) stays there; the people calls and words leave it in one mesh-types major, which also takes
-   the six live-path timers out of `MeshLimits`. pp-cpp-mesh deprecates its people calls in a minor and removes them
-   in its next major; pp-dude takes the node list from core's client first.
+   the six live-path timers out of `MeshLimits`. The live session's own options carry five of them, the app's config
+   file is unchanged, and the reconnect window goes. pp-cpp-mesh deprecates its people calls in a minor and removes
+   them in the major that pins the new mesh-types.
 5. **Order,** each its own release, pp-node before the app: the core minor (step 1); the consumers move (2); pp-dude's
-   node list (3); pp-cpp-mesh's deprecations, then its major (4); the mesh-types major (5); the core major that
-   removes the aliases and forwarding and pins it (6). Each release's pins and tags are in the design's table. No
-   step changes the wire or stored data; stored contacts load and save byte for byte.
+   node list, not a gate (3); pp-cpp-mesh's deprecations (4); the mesh-types major (5); the core major and
+   pp-cpp-mesh's major, each pinning it, and the consumers move to the three together (6). Each release's pins and
+   tags are in the design's table. No step changes the wire or stored data; what is kept or sent in these words reads
+   and writes byte for byte.
 6. **Path and relay choice** (`MeshHopPolicy`, `RelaySetRules`, `MeshNodeReputation`, `LastGoodRelayStore`,
    `ContactAddressDisclosure`) is not identity's or the directory's. It stays in core outside identity for this step,
    on a named list that only shrinks; where it goes is a later step with its own decision.  
