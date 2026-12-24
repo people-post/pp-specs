@@ -22,13 +22,13 @@ until it moves here. **The types are listed here and nowhere else.**
 
 | Type | Critical | Name | Objects | Value defined in |
 |------|----------|------|---------|------------------|
-| `0x0001` | no | `amp_relays` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md#amp_relays-0x0001) |
-| `0x0002` | no | `delivery` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md#delivery-0x0002) |
-| `0x0003` | no | `owned_relays` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md#owned_relays-0x0003) |
+| `0x0001` | no | `amp_relays` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
+| `0x0002` | no | `delivery` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
+| `0x0003` | no | `owned_relays` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
 | `0x0004` | no | `owner` | relay certificate | [relay/NODE_RELAY_RECORDS.md § Ownership](relay/NODE_RELAY_RECORDS.md#ownership) |
 | `0x0005` | — | `authority` (reserved) | invite, offer, revoke, provider receipt and its revoke | [relay/NODE_RELAY_RECORDS.md § Ownership](relay/NODE_RELAY_RECORDS.md#ownership); defined with organisation accounts |
 | `0x0006` | no | `pay_to` | offer | [relay/NODE_RELAY_RECORDS.md § Ownership](relay/NODE_RELAY_RECORDS.md#ownership), [relay/PAYMENT.md](relay/PAYMENT.md) |
-| `0x0007` | no | `device_features` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md#device_features-0x0007) |
+| `0x0007` | no | `device_features` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
 | `0x0008` | no | `group_picture` | group roster statement, group roster change | pp-cpp-comms [group-chat G024](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md) and its conversation wire page (accepted 2026-12-24; not released) |
 
 The next free id is `0x0009`.
