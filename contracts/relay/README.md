@@ -45,7 +45,8 @@ is a capability of its own (`mailbox`: `MailboxStore`, `<profile dir>/mailbox/ma
 Until capability-repos CR025 step 2 moves them here, the detailed bodies and answers of
 each call are in pp-dude's [SERVICE_ENDPOINTS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SERVICE_ENDPOINTS.md),
 the signed formats in its [release-compatibility SIGNED_FORMATS](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/SIGNED_FORMATS.md),
-and the extension area and its type registry in its [SIGNED_EXTENSIONS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SIGNED_EXTENSIONS.md).
+and the extension area in its [SIGNED_EXTENSIONS](https://github.com/people-post/pp-dude/blob/main/docs/contracts/SIGNED_EXTENSIONS.md).
+The extension types' registry is here: [EXTENSION_TYPES.md](../EXTENSION_TYPES.md).
 This folder names them where it relies on them, and adds only what is new.
 
 **Vectors:** today's calls are frozen in [`relay_sign_vectors.json`](../../vectors/relay_sign_vectors.json) and the

@@ -1,8 +1,7 @@
 # The account card's relay entries
 
-**Status:** Draft (pp-node node-relay NR004, NR009, NR011). The first rows of the extension-type registry
-(pp-dude SIGNED_EXTENSIONS § Extension types, empty at release 1); the rows are added there with this draft's
-acceptance, and move here with that file.
+**Status:** Draft (pp-node node-relay NR004, NR009, NR011). The first rows of the extension-type registry, which is
+[EXTENSION_TYPES.md](../EXTENSION_TYPES.md): every type's id and the objects that carry it are listed there.
 
 All three are **non-critical**: an app or relay that does not know them skips them and keeps them, so the card's
 signature still verifies and every release-1 reader accepts the card. Values are binary in the pp wire profile
@@ -17,8 +16,8 @@ signature still verifies and every release-1 reader accepts the card. Values are
 
 The certificate's half of ownership and the reserved authority entry are in
 [NODE_RELAY_RECORDS.md](NODE_RELAY_RECORDS.md), with types `0x0004` to `0x0006`. The types are one registry for every
-signed object, so `device_features` takes the next free one. It is not a relay entry; it is listed here because the
-registry is.
+signed object ([EXTENSION_TYPES.md](../EXTENSION_TYPES.md)), so `device_features` took the next free one. It is not a
+relay entry; its value is written here because the card's other entries are.
 
 ## `amp_relays` (0x0001)
 

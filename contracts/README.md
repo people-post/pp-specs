@@ -14,3 +14,6 @@ bindings ([node-relay](https://github.com/people-post/pp-node/blob/main/projects
 | [`sharing/`](sharing/README.md): the card (`.ppcard`, `pp-card-v1:`) and the shared files (`.ppop`, `.ppcert`) | Draft |
 | [`bank/`](bank/README.md): a bank's formats (entries, receipts, the period's tree, the series, vault and bond) and its calls | Accepted (formats 2026-12-21, calls 2026-12-22) |
 | [`media/`](media/README.md): the channel byte, the media frame, the data track's frames and repairs, the media relay's control | Accepted (2026-12-11) |
+
+Across them all: [EXTENSION_TYPES.md](EXTENSION_TYPES.md), the one registry of the signed extension area's types
+(Draft).
