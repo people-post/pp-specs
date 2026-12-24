@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-22). The direction is Hongwei's (2026-12-22): the aim below, a small kit first with one simple game
 to prove it, and turn-based before real-time. The decisions are in [DECISIONS.md](DECISIONS.md) (PL001–PL012
-and PL014–PL016 accepted, with both amendments to PL015).  
+and PL014–PL017 accepted, with both amendments to PL015).  
 **Scope:** a new public repository for the kit, `pp-cpp-play` (name agreed 2026-12-22), a small part in pp-cpp-comms'
 conversation layer, and the app that shows it.  
 **Builds on:** [VISION.md](../../VISION.md); the [dependency graph](../dependency-graph/README.md) (DG001: a need is
@@ -71,7 +71,7 @@ rules ship with the kit as the worked example and as the kit's own test of itsel
 | Phase | What | Where |
 |-------|------|-------|
 | **1. The kit alone** | The log, the rules interface, commit and reveal, the game's rules; tests with a carrier that is a list in memory (late, repeated and out-of-order moves, two devices of one player); fuzz targets for the decoder and for the rules (the same log replayed gives the same state) | `pp-cpp-play`, on the ground only |
-| **2. Carried by a conversation** | The record kind a conversation carries without reading it; the binding; the bytes as a contract with frozen vectors | pp-cpp-comms (its own design first), pp-specs `contracts/play` |
+| **2. Carried by a conversation** | The record kind a conversation carries without reading it, meeting PL017's requirements; the binding; the bytes as a contract with frozen vectors | pp-cpp-comms (its own design first), pp-specs `contracts/play` |
 | **3. Shown** | A match in a chat: invite, board, result line; plain first | the app |
 | **4. Later** | Real-time play on the live session, with a rules interface of its own; cheaper chance for dice-heavy games | after the live session is its own unit |
 
@@ -168,3 +168,9 @@ ones depends on the order they came in, so honest devices can disagree from ther
 of touch with each other can get there across forks and restarts. The kit's candidate rule and why it is not yet closed
 are in `pp-cpp-play` docs/KIT.md § Open. What is held is part of the format, so it is settled before the format
 freezes, for every game.
+
+**Agreement past a flooding seat's bound** (PL017, C7). A seat that sends more records than the bound lets in cannot
+fill a device; it can make devices show different outcomes for the match it wrecked, an honest seat shown as the one
+that stopped included. That is enough while nothing of value rides on a result. Before rankings, or anything else
+of value, depend on results, agreement past the bound is decided: every device carrying on, inside its own records,
+the other seats' records its log rests on, or another route.
