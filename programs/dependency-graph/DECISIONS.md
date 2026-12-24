@@ -161,14 +161,15 @@ v7.24.0, pp-cpp-comms' release that takes it, pp-node's move to it)
 
 1. **The people directory's words get a contract unit in pp-cpp-core,** below both its client and the people code:
    the two calls (`IPeopleDirectory`: search, look up by account), the hit, its device rows (an id, opaque addresses,
-   the relays it names carried through untouched, `updated_at`), `ContactId`, `ContactIdKind`, `ProfileIconRef` and
-   their codecs. It ends with no mesh-types; until then its value types are aliases of mesh-types', so consumers move
+   the relays it names under the codec's own bound, `updated_at`), `ContactId`, `ContactIdKind`, `ProfileIconRef` and
+   their codecs. It ends with no mesh-types, on pp-cpp-common and pp-cpp-crypto; until then its value types are aliases of mesh-types', so consumers move
    by spelling alone. The client implements it and parses straight into it; a reader includes the contract, never
    the client.
 2. **Identity is one library,** `pp_core_identity`, on the card, its files where they are. Its files are those its
    job names (the account, its keys, its card and the card's entries, the device's id, checking them), and the build
    shows they need nothing else; getting a card, a relay's grant and device linking stay outside it. It asks for a
-   card through a port in its own words, which the directory client binds. Its floor is pp-cpp-common, pp-cpp-crypto, core's
+   peer's keys through ports in its own words (the key stores' resolvers), which the directory client binds; people's
+   `OwnCards` keeps our own card through a port beside it (`IAccountCardKeeper`), which the client fills too. Its floor is pp-cpp-common, pp-cpp-crypto, core's
    `crypto`, `error`, `base` and `types`, and the card; CI builds it alone on that floor and refuses a mesh include or
    name in it.
 3. **`MeshConfig.h` moves** from core's `types/` to `product/`, its only core user, with a forwarding header for one
@@ -197,7 +198,12 @@ mesh. Keeping identity's paths spares its consumers an include change in 154 fil
 for calls it is giving up, and the bank and the ledger have no use for them); the contact's words in the directory
 client (contacts would sit above the client); identity moved to a folder of its own now (every consumer's includes
 change, for no reader's need); path and relay choice given a home in this step (its callers are in three places, and
-that home is a decision of its own).
+that home is a decision of its own).  
+**Refined in step 1** (2026-12-24; the design has each): the contract's floor takes pp-cpp-crypto
+(a row's keys are read by their shape); the mesh's relay rule leaves the codec at step 6 for a bound of the codec's
+own, with the mesh applying its rule where a row becomes its input; `OwnCards`' card keeper is a port beside it, not
+in identity; `PeerAccountBook`'s include was for a contact helper, which moves to `ContactIdentity`; core's two gates
+list the forwarding headers until step 6.
 
 ## DG009 — The ledger's rules and formats off Amp
 
