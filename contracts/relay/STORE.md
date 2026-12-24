@@ -219,8 +219,10 @@ relay is never taken by another, on either transport.
 **Putting a chunk.** HTTP has no channel to ride, so each put carries the open.
 
 - **`X-PP-Store-Open`** is the put open's `body` (the signed object of
-  [§ The bytes](#the-bytes-pprelay-store100)): its UTF-8 JSON in base64url without padding. Its blob id is the one
-  in the path.
+  [§ The bytes](#the-bytes-pprelay-store100)): its UTF-8 JSON in base64url without padding. At sign version 4 that
+  is about 6 KB, so a relay's HTTP stack must take a header of that size.
+- **The open's blob id must be the one in the path.** A put whose open names another blob is refused
+  `invalid_request`.
 - **`X-PP-Store-Proof`** is the chunk's audit path: each hash in base64url without padding, joined by `.`. It is
   empty, or left out, for a blob of one chunk.
 - **The request's body** is the chunk's bytes and nothing else.
@@ -234,7 +236,7 @@ relay is never taken by another, on either transport.
 - The client keeps at most 4 puts unanswered.
 
 **Getting chunks.** The request is a get open's `body`, signed or unsigned, with one more member: `chunks`, the
-numbers of 1 to 16 chunks. A signed open's signature covers what it covers on Amp; `chunks` is not signed.
+numbers of 0 to 16 chunks. A signed open's signature covers what it covers on Amp; `chunks` is not signed.
 
 - **The answer** gives `byte_length` and `chunk_count`, and for each chunk asked
   `{ "chunk": k, "proof": [ "…", … ], "url": "https://…" }`. A chunk the relay has lost is listed as
@@ -249,8 +251,10 @@ numbers of 1 to 16 chunks. A signed open's signature covers what it covers on Am
   dropped, and the reader uses another source.
 - **The relay counts a read when it gives the URL** ([§ Gates](#gates)). A URL already given stays good until it
   ends, even if the blob is withheld or its last hold ends in that time.
-- As on Amp, the length is the relay's word until the first chunk checks, and checking that a relay still has a
-  blob is a get of one chunk the checker picks, read and checked.
+- **An empty `chunks` asks only for the length:** the answer has `byte_length`, `chunk_count` and `url_ttl_s`, and
+  counts no read. As on Amp, the length is the relay's word until the first chunk checks, so a reader that would
+  not take a blob of that length stops here.
+- Checking that a relay still has a blob is a get of one chunk the checker picks, read and checked.
 - The reader keeps at most 4 chunk reads unanswered.
 
 **Resume** needs no channel. For an upload, `store-hold` or `store-list` says what is still needed. For a fetch,
