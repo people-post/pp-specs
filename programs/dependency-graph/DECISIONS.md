@@ -198,3 +198,90 @@ for calls it is giving up, and the bank and the ledger have no use for them); th
 client (contacts would sit above the client); identity moved to a folder of its own now (every consumer's includes
 change, for no reader's need); path and relay choice given a home in this step (its callers are in three places, and
 that home is a decision of its own).
+
+## DG009 — The ledger's rules and formats off Amp
+
+**Date:** 2026-12-24  
+**Status:** Proposed. Plan only: no code before it is accepted. It runs beside step 4 (DG008) and does not displace
+the pricing work for the app, which comes first. The ledger's node roles reaching Amp through a port are a later step,
+judged after this one and not part of it  
+**Decision:** The money row (formats and rules, on the ground, a transport through a port) is met by pp-ledger's
+libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test files left out:
+
+- 19 files name Amp: 7 public headers under `include/ledger/network/`, 4 files of `src/network`, 5 of `src/server`,
+  2 of `src/client` and 1 of `src/testing`.
+- None of them is a rule or a format. But the rules engine links Amp all the same: `pp_chain` links `pp_client`, and
+  `pp_client` links `pp_ledger_amp`, both `PUBLIC`.
+- The rules need only words from the client. 11 files of `chain` use `Client::SignedTip`, `AuthorityProof`,
+  `Equivocation`, `SignedFinal`, `BeaconState` and the like. These are nested in `Client.h`, which also includes the
+  Amp runtime for two calls, `attachAmpTransport` and `setAmpPeer`.
+- `pp_ledger`, `pp_consensus`, `pp_chain_types`, `pp_program` and `pp_operation` are clear of Amp already.
+
+1. **What moves,** inside pp-ledger:
+   1. **The wire's words get a header and a target of their own:** `ledger/wire/Messages.h`, in namespace
+      `pp::ledger::wire`, target `pp_ledger_wire` (exported as `pp::ledger_wire`). It holds:
+      - the request types (`T_REQ_*`) and the helpers that read a request's body (`isChainDuty`,
+        `peekRequestType`, `withRemainingDeadline`);
+      - the 26 request and reply structs now nested in `Client`, with their codecs, signing messages and checks, which
+        leave `Client.cpp` unchanged;
+      - the error those codecs return (`wire::Error`, with `Roe`), which `Client::Error` becomes an alias of;
+      - `kMaxMessageBytes`, `kEnvelopeBytes` and `kMaxSmallRequestBytes`.
+
+      Its floor is `pp_ledger_common`, `pp_ledger`, `pp_chain_types` and pp-cpp-crypto. `Client` keeps every name as
+      an alias (`using SignedTip = wire::SignedTip;`, as it already does for `Wallet`), so `Client::X` compiles
+      unchanged everywhere.
+   2. **The rules link the words, not the client:** `chain`'s headers include `ledger/wire/Messages.h` instead of
+      `Client.h`, and `pp_chain` links `pp_ledger_wire` instead of `pp_client`.
+   3. **The client keeps only `ILedgerTransport`.** `attachAmpTransport` and `setAmpPeer` move to the binding,
+      `pp_ledger_amp`, as one call: `network::attachAmp(Client&, AmpHost&, peerKey, multiaddr)`. `AmpLedgerTransport`
+      moves with them. `Client.h` then includes nothing under `ledger/network/`, and `pp_client` stops linking
+      `pp_ledger_amp`.
+   4. **`NetworkTuning` splits.** The ledger's own times (`rpcTimeout`, `requestQueueCapacity`,
+      `startupSyncTimeout`, `serverQueueExpiry`, `blockWaitHold`, `dataTimeoutFor`, and their defaults) become
+      `LedgerTiming`, in a header with no Amp. `NetworkTuning` keeps Amp's `adp` and `mux` and derives from
+      `LedgerTiming`, so its users compile unchanged.
+   5. **The largest message is the ledger's own number:** `kMaxMessageBytes` = 4 MiB + 64 KiB, the largest block a
+      config may set plus `kEnvelopeBytes`, as its comment already says. Two compile-time checks hold it, each in the
+      unit above the wire:
+      - `chain`'s `ConfigPolicy` checks `kMaxBlockBytesCeiling + wire::kEnvelopeBytes == wire::kMaxMessageBytes`.
+      - The binding checks `AmpChannelLimits::kMaxBulkFrameBytes == wire::kMaxMessageBytes`. Equal, not merely
+        enough, so that what a node accepts does not change in this step.
+
+   The node roles (`src/server`, `RoleRunner`), `LedgerRpcProtocol`'s channel policy, `NodeConfig` and the apps in
+   `src/app` stay as they are: they are the host and the binding.
+2. **Order,** each its own release, pp-node before any app (the pins follow the usual order):
+
+   | # | Release | What | Pins |
+   |---|---------|------|------|
+   | 1 | pp-ledger `lib-v7.N.0`, a minor | 1.1, 1.2, 1.4 and 1.5; `network::attachAmp` added. `Client`'s two Amp calls are kept and deprecated by doc comment | — |
+   | 2 | pp-node | `LedgerSource.h` includes the wire header; `CheckedLedger.cpp` calls `network::attachAmp` (1 + 1 files; `LedgerRole.cpp` stays on `RoleRunner`) | `lib-v7.N.0` |
+   | 3 | pp-ledger-apps | `RecoveryParts.h` includes the wire header; `ChainLink`'s Amp connect moves into a binding target of its own (2 files) | `lib-v7.N.0` |
+   | 4 | pp-bank | `ClientChainView.h` includes the wire header and `pp_bank_chain` links `pp::ledger_wire` instead of `pp_client`; `LedgerClient.cpp` calls `network::attachAmp` | `lib-v7.N.0` |
+   | 5 | pp-ledger `lib-v8.0.0`, a major | 1.3: `Client`'s two Amp calls and its Amp includes go; `pp_client` no longer links `pp_ledger_amp` | — |
+   | 6 | pp-node, then pp-ledger-apps and pp-bank | each moves its pin, with its own release | `lib-v8.0.0` |
+
+   It takes a major because 5 removes calls that consumers use until 2–4 are released; 1 moves nothing a consumer
+   must change.
+3. **Done,** checked at 5 and on each consumer's release in 6:
+   - `pp_chain`, `pp_client`, `pp_operation` and `pp_ledger_wire` configure and link with no Amp target. A CI job
+     builds them alone and fails on an include under `amp/` or `ledger/network/` in their files.
+   - pp-ledger-apps and pp-bank configure and link every target but their binding with no Amp: Amp appears only in
+     pp-bank's host binding and in pp-ledger-apps' link target.
+   - Every byte equal. The moved types' encodings (`binaryPack` and the `lts` strings) are pinned by a golden test
+     written against `lib-v7.10.0` before the move and kept after it. The client's fuzz seeds and every pp-specs
+     vector pp-ledger reads pass unchanged. Nothing stored and nothing on the wire changes.
+   - `"ampBudgets"` is still read from a node's config (`NodeConfig` is not touched), with a test that reads it.
+   - A `mixed` run (`mixed.yml`, nodes of an older library tag beside the tagged commit's, in both topologies) passes
+     on the commits tagged at 1 and at 5.
+4. **Not settled here,** for the reads:
+   - The name `wire` for the words' header and namespace (an alternative is `rpc`).
+   - Whether 5 waits for one more consumer than these three. None is known; pp-node's ledger test also includes
+     `AmpLedgerServer`, which is the node roles' and stays.  
+**Rationale:** the rules carry Amp only because their words sit in the client's header, so moving those words is
+most of the step, and an alias keeps every name. The binding then holds what is Amp's, as pp-bank's already does. The
+node roles stay out: they are the host, and changing them is the later, larger step.  
+**Alternatives rejected:**
+- Only making `Client.h` free of Amp, with `pp_chain` still linking `pp_client`: the rules would still sit on the
+  client, a unit above them.
+- One release with no deprecation: consumers' `main` would break between the pp-ledger tag and their own moves.
+- Moving the node roles in the same step: they are the host, the larger change, and judged after this one.
