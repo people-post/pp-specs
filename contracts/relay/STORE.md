@@ -418,11 +418,12 @@ are not reported.
 
 A reader's own check of every chunk is what it counts on. This is what a relay does so that the check passes:
 
-- **Checked in, checked out.** The relay checks every chunk it takes against the id, and every chunk it serves.
-- **Read back.** A relay reads all it keeps against the ids from time to time, without being asked.
-- **Damage is told, and any holder repairs it.** A chunk that no longer matches is marked missing. The blob's
-  holders see `damaged` with `need_count`; a get of that chunk is refused `blob_damaged`, so the reader goes to
-  another source, and the other chunks are still served. Any holder puts the missing chunks again as it would for
+- **Checked in, checked out.** A relay checks every chunk it takes against the id. One that carries the bytes
+  itself checks every chunk it serves too.
+- **Read back.** A relay may read all it keeps against the ids from time to time, without being asked.
+- **Damage is told, and any holder repairs it.** A chunk a relay finds no longer matches is marked missing. The
+  blob's holders see `damaged` with `need_count`; a get of that chunk is refused `blob_damaged`, so the reader goes
+  to another source, and the other chunks are still served. Any holder puts the missing chunks again as it would for
   a pending blob, and the blob is `complete` when the last one lands. Where a relay keeps each holder's bytes
   apart, a holder sees and repairs its own.
 
