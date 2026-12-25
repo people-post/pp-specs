@@ -202,7 +202,8 @@ attaches, and the session keeps that answer until it is empty.
   - A key that is current for seats of `P` different peers takes no further peer: `attach` answers `key_full`. The
     client attaches again at the same relay with a newer key as soon as it holds one, waits about 10 seconds for one,
     and only then reports the attach as failed.
-  - A name holds at most `4 × P` seats; past that `attach` answers `busy`.
+  - A name holds at most `4 × P` seats, and at most `P` where its session admits older seats, as a v1 session did
+    (every seat there is forwarded to every other); past that `attach` answers `busy`.
   - A peer holds at most 2 seats under a name. A third `attach` from that peer replaces its oldest seat.
   - A relay's own host, seated on its own relay, is never refused for room.
 
