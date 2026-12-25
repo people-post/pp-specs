@@ -60,6 +60,10 @@
       "imported_from": "pp-browser:capabilities/base/src/foundation/crypto/tests/data/link_handshake_vectors.json"
     },
     {
+      "file": "media_relay_seat_vectors.json",
+      "sha256": "d69c6dc043ba71bf47c9035ae824fbde39614f3f17bf3baca6e21840138ec3bc"
+    },
+    {
       "file": "node_relay_vectors.json",
       "sha256": "d69fec8334c3f40cb9c594553bb6937f8d6c6ddb3c68e2b43b7bf6a186c5e58b"
     },

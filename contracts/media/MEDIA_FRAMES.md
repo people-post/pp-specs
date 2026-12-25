@@ -220,6 +220,11 @@ still served reads v2, and off by default from then; an operator may turn it off
 
 ### Vector cases
 
-`name`, `seat_key` and `key_id` for given `session_id`, `peer` and `epoch_secret`, and `epoch_secret` for each
-label, are frozen as vectors when the first implementation is built, written by the repository that implements each
-function (pp-cpp-mesh, the relay: `key_id`; pp-cpp-comms, the client: `name`, `seat_key` and the epoch secret).
+In [`media_relay_seat_vectors.json`](../../vectors/media_relay_seat_vectors.json), written by pp-cpp-comms, the client:
+
+- **`epoch_secrets`:** a media key's epoch secret under each label: two keys of a call, and a show with the first of
+  them (the label alone sets the two apart).
+- **`names`:** a session's `name` at a relay: one session at two relays, two sessions at one, and an id beyond ASCII.
+- **`seat_keys`:** a seat's `seat_key`: two epochs at one relay, one epoch at two, and a show's.
+
+`key_id` for given `seat_key`s is frozen when the relay is built, written by pp-cpp-mesh, in a file of its own.

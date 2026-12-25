@@ -1,0 +1,88 @@
+{
+  "format": "pp media relay seat vectors v1",
+  "about": "A seat at a media relay, control v2 (contracts/media/MEDIA_FRAMES.md, Seats and keys), from fixed inputs: the epoch secret of a media key under each product's label, a session's name at a relay, and a seat's key there. `_wire` is the base64url text a frame carries.",
+  "epoch_secrets": [
+    {
+      "name": "a call's first epoch",
+      "media_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "label": "call_relay_seat",
+      "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e"
+    },
+    {
+      "name": "a call's next epoch",
+      "media_key_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "label": "call_relay_seat",
+      "epoch_secret_hex": "ffbd3619ec5c12582ff3fb5b0c9535b24dcdf6b024d133c6733f3f098a357b71"
+    },
+    {
+      "name": "a show, from the same key as the call's",
+      "media_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "label": "broadcast_relay_seat",
+      "epoch_secret_hex": "2915628698c8d970300781ca1107a850dad5be4f590c537158f1ae098e5a02a5"
+    }
+  ],
+  "names": [
+    {
+      "name": "a call at relay A",
+      "session_id": "call:00000000-0000-4000-8000-000000000001",
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "a01e11efa1f688429f34b168183b403b",
+      "session_name_wire": "oB4R76H2iEKfNLFoGDtAOw"
+    },
+    {
+      "name": "the call at relay B",
+      "session_id": "call:00000000-0000-4000-8000-000000000001",
+      "peer": "QmeKYz9h9AozszFqAkRzwxx4xGheEMYRVrLHuh7EMG7Bie",
+      "session_name_hex": "54e74467e6c5144c13663405e1b72e4a",
+      "session_name_wire": "VOdEZ-bFFEwTZjQF4bcuSg"
+    },
+    {
+      "name": "a show at relay A",
+      "session_id": "live:show:00ff",
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "3f6349844129d1772bb434f466e76cf9",
+      "session_name_wire": "P2NJhEEp0XcrtDT0Zuds-Q"
+    },
+    {
+      "name": "a session id beyond ASCII",
+      "session_id": "live:café",
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "988434ea1c945ecfcdfb1f6442876536",
+      "session_name_wire": "mIQ06hyUXs_N-x9kQodlNg"
+    }
+  ],
+  "seat_keys": [
+    {
+      "name": "a call's first epoch at relay A",
+      "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e",
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "a01e11efa1f688429f34b168183b403b",
+      "seat_key_hex": "8bfdcd2d4105575b6c52ca600401aab1c9afed21007f333acd749ee36a228624",
+      "seat_key_wire": "i_3NLUEFV1tsUspgBAGqscmv7SEAfzM6zXSe42oihiQ"
+    },
+    {
+      "name": "its next epoch at relay A",
+      "epoch_secret_hex": "ffbd3619ec5c12582ff3fb5b0c9535b24dcdf6b024d133c6733f3f098a357b71",
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "a01e11efa1f688429f34b168183b403b",
+      "seat_key_hex": "40cb17d55e07a84dacd69d08dc62fc663b5585dda481da0c26b2e3355fdf5a78",
+      "seat_key_wire": "QMsX1V4HqE2s1p0I3GL8ZjtVhd2kgdoMJrLjNV_fWng"
+    },
+    {
+      "name": "its first epoch at relay B",
+      "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e",
+      "peer": "QmeKYz9h9AozszFqAkRzwxx4xGheEMYRVrLHuh7EMG7Bie",
+      "session_name_hex": "54e74467e6c5144c13663405e1b72e4a",
+      "seat_key_hex": "dda4ba5ffa3efee91bb3fbd21a36eb702896d159e587048bbf566621d096b0db",
+      "seat_key_wire": "3aS6X_o-_ukbs_vSGjbrcCiW0VnlhwSLv1ZmIdCWsNs"
+    },
+    {
+      "name": "a show at relay A",
+      "epoch_secret_hex": "2915628698c8d970300781ca1107a850dad5be4f590c537158f1ae098e5a02a5",
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "3f6349844129d1772bb434f466e76cf9",
+      "seat_key_hex": "131f3650742fb583f48ecdce0d9a034bddb382e4e34b4c4990e8a1a7530dffb3",
+      "seat_key_wire": "Ex82UHQvtYP0js3ODZoDS92zguTjS0xJkOihp1MN_7M"
+    }
+  ]
+}
