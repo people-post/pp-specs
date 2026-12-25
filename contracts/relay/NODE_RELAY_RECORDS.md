@@ -155,8 +155,8 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   - The same holds when the relay's own room for all mailboxes is full: room is made from the recipient's read
     records only, never from another account's.
   - Nothing tells a reader that a record was made room for: a poll, a watch or a stream's history goes on to the next
-    record there is. A device that was away while another one read can so miss a record, and only in a mailbox that
-    filled within its retention. A record sent again after it was made room for is stored again; taking a message
+    record there is. A device that was away while another one read can therefore miss a record, and only in a mailbox
+    that filled within its retention. A record sent again after it was made room for is stored again; taking a message
     once stays the client's.
 - `price_minor` is 0 on every relay today. **New** (first-loop FL011): an offer to friends with a price
   above 0 is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and
