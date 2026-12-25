@@ -53,6 +53,9 @@ complex than it needs to be. Refuse a change that would make your part worse, an
 - Prefer the simpler design, and build what a real use needs before what might be needed.
 - Prefer the sound design to the fast one. The code is open, so its quality is its defence: a small, clear part with
   few dependencies is hard to break and easy for anyone to check. Quality comes before the number of features.
+- Ask of a provider only what can be checked, and build the app for the worst one. We run the best version of each
+  service that we can. An app counts on nothing a provider does out of its sight, because somewhere someone runs one
+  that does not ([contracts](contracts/README.md#what-a-contract-requires-of-a-provider)).
 - Keep it worth using for itself. Decentralized systems usually lose on convenience; an app nobody chooses balances
   nothing.
 
