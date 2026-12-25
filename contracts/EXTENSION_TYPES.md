@@ -34,9 +34,10 @@ until it moves here. **The types are listed here and nowhere else.**
 | `0x0007` | no | `device_features` | account card | [relay/CARD_ENTRIES.md](relay/CARD_ENTRIES.md) |
 | `0x0008` | no | `group_picture` | group roster statement, group roster change | pp-cpp-comms [group-chat G024](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md) and its conversation wire page; cases in [`group_roster_vectors.json`](../vectors/group_roster_vectors.json) (accepted 2026-12-24; not released) |
 | `0x0009` | no | `relays` | DHT peer-routing record | pp-cpp-mesh [docs/DHT.md](https://github.com/people-post/pp-cpp-mesh/blob/main/docs/DHT.md): the relays a host is parked on (accepted 2026-12-24; from its next 15.x release) |
+| `0x000a` | no | `removed_order` | group roster statement | pp-cpp-comms [group-chat G026](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md) and its conversation wire page: for each account the statement lists as removed, the oldest first, the first two bytes of its removal's change id; a hint for the device that makes the next statement, and no reader refuses a statement for what it holds; cases in [`group_roster_vectors.json`](../vectors/group_roster_vectors.json) (proposed 2026-12-25; not released) |
 | `0x0200`–`0x020b` | no | `group_slot` (twelve) | group roster statement, group roster change | pp-cpp-comms [group-chat G025](https://github.com/people-post/pp-cpp-comms/blob/main/projects/group-chat/DECISIONS.md): a value of at most 240 bytes: `u64` version, then the bytes of the slot's use (at most 232); who may change a slot depends on its id alone. None is given out yet (accepted 2026-12-24; not released) |
 
-The next free id is `0x000a`. A single type never takes an id of a block.
+The next free id is `0x000b`. A single type never takes an id of a block.
 
 ## Ids the vectors use as "an entry nobody knows"
 

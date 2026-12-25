@@ -46,7 +46,7 @@
     },
     {
       "file": "group_roster_vectors.json",
-      "sha256": "ec5cd8ffabf9403f2b8fe7535b048ce58c423cd5157846457c0e39b0d0d1a237",
+      "sha256": "747ec31c3b4d1d6b4973eb996e68da856b93cf9c87380edf3fce3e9c849eeda0",
       "imported_from": "pp-browser:capabilities/messaging/src/lib/messaging/tests/data/group_roster_vectors.json"
     },
     {
