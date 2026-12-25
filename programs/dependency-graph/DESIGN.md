@@ -173,7 +173,8 @@ No file of the first table needs one of the second, so the smallest set holds (D
   and keeps the node list (`ListMeshNodes`, `MeshNodeHit`, `DirectoryEndpoint`, `MeshCapabilitiesAd`) in
   mesh-types' words. A client of both directories is an `IDirectoryBackend` (`net/IDirectoryBackend.h`: the mesh's
   `IDirectoryClient` and `IPeopleDirectory` in one), the word the failover and switchable clients and the org's
-  backend factory hold since step 6, when mesh-types' client no longer carries the people calls. It also binds identity's key ports and people's card keeper: `AccountKeyResolver` moves here.
+  backend factory hold since step 6, when mesh-types' client no longer carries the people calls. It also binds
+  identity's key ports and people's card keeper: `AccountKeyResolver` moves here.
 - **mesh-types' `IDirectoryClient` splits:** the node list stays there as the mesh's own interface; the two people
   calls leave it (§ 3, step 5).
 
