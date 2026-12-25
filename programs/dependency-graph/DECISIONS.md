@@ -326,7 +326,9 @@ node roles stay out: they are the host, and changing them is the later, larger s
 ## DG010 — Step 5: path and relay choice leave pp-cpp-core
 
 **Date:** 2026-12-24  
-**Status:** Accepted (Hongwei, 2026-12-25). Code starts after this merges, in the order below  
+**Status:** Accepted (Hongwei, 2026-12-25). Done 2026-12-25, in the order below: pp-cpp-core v8.1.0 (row 1),
+pp-cpp-mesh v16.3.0 (2), pp-node lib-v5.1.0 (3), pp-cpp-comms v0.70.0 (4), pp-dude's `main` (5), pp-cpp-core v9.0.0 (6),
+then pp-node lib-v5.2.0, pp-cpp-comms v0.73.0 and pp-dude's `main` (7)  
 **Decision:** The order's step 5 ([README](README.md#the-order)). Its homes follow the words and the callers (DG001),
 as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
 

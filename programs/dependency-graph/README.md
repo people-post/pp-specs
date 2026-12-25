@@ -88,6 +88,7 @@ Modules first, repositories after (DG005). No step changes the wire.
    and its client reaches Amp only through the binding (DG009, accepted).
 5. **Path and relay choice out of core:** hop policy, relay sets and their memory go to pp-cpp-mesh's reach, the
    call's relay ranking to pp-cpp-comms' `live`, and core keeps the contacts as plain PeerId sets (DG010, accepted).
+   Done 2026-12-25.
 6. **pp-cpp-comms' halves cut inside the repository:** the module check and the runs by part, voice off media, then
    calls onto ports of their own (DG011, accepted).
 
