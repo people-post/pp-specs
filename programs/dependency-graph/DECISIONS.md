@@ -155,8 +155,8 @@ written once, in its home.
 ## DG008 — Step 4: identity as its own unit; the people directory's words in core
 
 **Date:** 2026-12-24  
-**Status:** Accepted (Hongwei, 2026-12-24). Design only until the store over HTTPS and the group icon are released and pinned (pp-cpp-core
-v7.24.0, pp-cpp-comms' release that takes it, pp-node's move to it)  
+**Status:** Accepted (Hongwei, 2026-12-24). Done 2026-12-25: its last step is pp-cpp-mesh-types v3.0.0, pp-cpp-core
+v8.0.0 and pp-cpp-mesh v16.0.0, taken by pp-node lib-v5.0.0, pp-cpp-comms v0.69.0 and pp-dude's `main` (`8ac967f0`)  
 **Decision:** DG005's step 4 is taken as in [DESIGN.md](DESIGN.md):
 
 1. **The people directory's words get a contract unit in pp-cpp-core,** below both its client and the people code:
@@ -327,8 +327,8 @@ node roles stay out: they are the host, and changing them is the later, larger s
 
 **Date:** 2026-12-24  
 **Status:** Accepted (Hongwei, 2026-12-25). Done 2026-12-25, in the order below: pp-cpp-core v8.1.0 (row 1),
-pp-cpp-mesh v16.3.0 (2), pp-node lib-v5.1.0 (3), pp-cpp-comms v0.70.0 (4), pp-dude's `main` (5), pp-cpp-core v9.0.0 (6),
-then pp-node lib-v5.2.0, pp-cpp-comms v0.73.0 and pp-dude's `main` (7)  
+pp-cpp-mesh v16.3.0 (2), pp-node lib-v5.1.0 (3), pp-cpp-comms v0.70.0 (4), pp-dude's `main` at `e695427f` (5),
+pp-cpp-core v9.0.0 (6), then pp-node lib-v5.2.0, pp-cpp-comms v0.73.0 and pp-dude's `main` at `68996cbb` (7)  
 **Decision:** The order's step 5 ([README](README.md#the-order)). Its homes follow the words and the callers (DG001),
 as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
 

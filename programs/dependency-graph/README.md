@@ -83,7 +83,7 @@ Modules first, repositories after (DG005). No step changes the wire.
 3. **The live session as one unit:** the mesh's half joins pp-cpp-comms' `live`. This moves the call path across
    repositories; its plan and order are DG007. Done 2026-12-24.
 4. **Identity as its own unit** in pp-cpp-core, with the directory's client out of it, and the people directory's
-   words in a contract below both (DG008, accepted; [design](DESIGN.md)).
+   words in a contract below both (DG008, accepted; [design](DESIGN.md)). Done 2026-12-25.
    Beside it, **the ledger's rules and formats off Amp:** pp-ledger's rules link the wire's words instead of its client,
    and its client reaches Amp only through the binding (DG009, accepted).
 5. **Path and relay choice out of core:** hop policy, relay sets and their memory go to pp-cpp-mesh's reach, the
