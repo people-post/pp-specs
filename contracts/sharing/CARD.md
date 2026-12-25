@@ -44,7 +44,7 @@ pp-card-v1:<base64url, unpadded, of the JSON below>
 
 ### File form
 
-- Extension `.ppcard`; a UTF-8 JSON object, at most 128 KiB (a card file fits in a chat message).
+- Extension `.ppcard`; a UTF-8 JSON object, at most 128 KiB.
 - The apps register the extension, so a tap or a shared file opens the app that reads it
   ([FILES.md](FILES.md)).
 - A `.ppcard` never holds a secret ([FILES.md § Never a secret](FILES.md#never-a-secret)).
