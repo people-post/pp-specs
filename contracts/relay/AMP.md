@@ -77,6 +77,9 @@ A held exchange so a connected device need not poll:
 
 - **Size:** one message is at most 256 KiB (Amp's control-class channel limit, as the chat and history protocols). A
   `send` whose body would exceed it is refused by the client before sending; the record itself is at most 128 KiB.
+  The bound is on each record: a relay does not read one, and a sender whose sealed copies for one account do not fit
+  a record sends them in several, each a `send` of its own, kept and counted on its own. A record over the bound is
+  refused with status 400, and sending it again changes nothing.
 - **Timeouts:** a call's answer is awaited for 8 s (the control channel's default read timeout); a client may retry a
   timed-out call once, like a transport failure over HTTPS.
 - **Busy:** a relay past its limits answers `busy` (503), optionally with `retry_after_s` in `body`, and its service
