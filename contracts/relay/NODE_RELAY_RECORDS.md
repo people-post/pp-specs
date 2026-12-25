@@ -145,11 +145,19 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
 - **What the limits count, and how a full mailbox makes room.** `max_records` and `max_bytes` count the records a
   mailbox holds for one account, read or not. A record leaves at the end of its retention, by `clear_inbox`, or as
-  this entry says. Every device of an account polls the same mailbox, so `ack_inbox` deletes nothing: it marks the
-  records up to its cursor as read for the account. When a `send` would pass a limit, the relay first makes room from
-  that account's read records, oldest first, and stores the new one; it answers `busy` only when unread records
-  alone fill the mailbox. A device that was away while another one read can so miss a record, and only in a mailbox
-  that filled within its retention.
+  this entry says.
+  - Every device of an account polls the same mailbox, so `ack_inbox` deletes nothing: it marks as read, for the
+    account, the records the mailbox holds up to that cursor. A cursor past what the mailbox holds marks no record
+    that arrives later, and a later, lower cursor changes nothing.
+  - When a `send` would pass a limit, the relay first makes room from the recipient's read records, oldest first, and
+    only as much as the new record needs; then it stores the record. If the read records cannot make that room, none
+    is removed and the answer is `busy`: unread records are never removed to make room.
+  - The same holds when the relay's own room for all mailboxes is full: room is made from the recipient's read
+    records only, never from another account's.
+  - Nothing tells a reader that a record was made room for: a poll, a watch or a stream's history goes on to the next
+    record there is. A device that was away while another one read can so miss a record, and only in a mailbox that
+    filled within its retention. A record sent again after it was made room for is stored again; taking a message
+    once stays the client's.
 - `price_minor` is 0 on every relay today. **New** (first-loop FL011): an offer to friends with a price
   above 0 is paid by a plain ledger transfer, as [PAYMENT.md](PAYMENT.md) says. It has `period` `month` (30 days) and
   carries a `pay_to` entry (`0x0006`) in its extension area: the ledger's `networkId` (1 to 256 bytes, no control
