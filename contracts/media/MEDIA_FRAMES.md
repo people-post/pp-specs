@@ -227,4 +227,7 @@ In [`media_relay_seat_vectors.json`](../../vectors/media_relay_seat_vectors.json
 - **`names`:** a session's `name` at a relay: one session at two relays, two sessions at one, and an id beyond ASCII.
 - **`seat_keys`:** a seat's `seat_key`: two epochs at one relay, one epoch at two, and a show's.
 
-`key_id` for given `seat_key`s is frozen when the relay is built, written by pp-cpp-mesh, in a file of its own.
+In [`media_relay_key_id_vectors.json`](../../vectors/media_relay_key_id_vectors.json), written by pp-cpp-mesh, the
+relay:
+
+- **`key_ids`:** the `key_id` a relay keeps for each `seat_key` of `seat_keys` above, row for row.
