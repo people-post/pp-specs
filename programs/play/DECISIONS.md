@@ -9,7 +9,8 @@ accepted by him the same day. PL016 (two commitments of one seat for one step en
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
 PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24, and an amendment to it (a match can
-always end) the same day.
+always end) the same day. PL018 (a device holds every record up to the carrier's bound; an ending on a step breaks a
+tie) is proposed the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -668,3 +669,71 @@ conversation, which the conversation does not have today, and phase 2's carrier 
 and signing again adds key handling to the kit for a proof nobody uses while rankings are out); a carrier that promises
 order (PL004); requirements stated as a carrier's mechanism (they would tie the kit to one carrier, and a list in memory
 could not meet them).
+
+## PL018 — A device holds every record up to the carrier's bound; an ending on a step breaks a tie
+
+**Date:** 2026-12-24  
+**Status:** Proposed (amends PL014: what end moves do in the pick; PL017: C3's case and C7's reason)  
+**Decision:** A device holds every record of a match its carrier gives it, up to PL017 C7's bound, and pushes none out.
+At an index where two steps have the same weight under PL011, a step on which an ending would stand stands before the
+lower hash.
+
+- **What a device holds.** Every move, end move and acceptance of the match the carrier gives it, whatever its index,
+  the log, or how many the seat has at that index, up to 4096 records of one person in one match (C7). The kit's own
+  limits on what it holds go: 4 moves and 4 end moves of a seat at one index, 4 acceptances of a seat, and 64 indices
+  past the log. An end move is held whatever the log is, and judged where it is used, as it is now. What a device holds
+  is then the records it was given, in whatever order they came; two devices given the same records (C2, C5) hold the
+  same, and the log, which depends only on what is held (PL011), is the same on both.
+- **What another seat rests on is never pushed out.** Nothing held is pushed out, so a move another seat answered,
+  directly or after further moves of the same seat, and a step an ending rests on, stay held whatever else arrives.
+  *Broken when* holding is limited at an index and ranked: a seat that sends lower hashes at an index pushes out its
+  move that another seat answered after the seat's own next move (a draw offer); and two seats together, one sending
+  moves at the index and the other naming each of them from the index above, out of turn, make every one look answered,
+  so the hash pushes out the move the third seat answered. A rank read from the records alone cannot tell a colluding
+  seat's move from an answer: telling them apart takes the position, which depends on the indices below.
+- **The bound, kind by kind.** Each index is below 512 (PL017); a move at a later one is refused for good. Of one
+  person, at most 4096 records in a match, whatever their kinds and indices: a seat may send moves and end moves at any
+  index below 512, ahead of the log or on any branch, until it has sent 4096, and nothing it sends pushes out anything
+  held. Past 4096 the carrier answers "never" (C7). A device given more than that by a carrier that breaks C7 refuses
+  the rest, and only there does what it holds depend on the order they came in. An acceptance that arrives after the
+  start, other than the one the start names, is refused for good, as now.
+- **An ending on a step breaks a tie.** At an index where two complete steps have the same weight, a step with an ending
+  that would stand on it at the next index (end moves of at least two seats naming it and fitting the position after it,
+  PL014) stands before the lower hash. End moves still add no weight and are not weighed: an ending holds the step it
+  rests on as an answer does, only where the answers alone do not decide. Every device that holds the same records reads
+  the same end moves, so the pick is the same whatever the order.
+  - *The case.* Seat A plays at an index; seats B and C end the match on that step. A sends another move at that index
+    with a lower hash. Both weigh the same; the ending decides, and A's first move stands with the ending on it.
+  - *Two seats against a third.* A plays; C, whose turn it is next, answers. A sends another move at that index and A
+    and B end the match on it. The answered move weighs more, so it stands: an ending never outweighs an answer. Until
+    C's answer arrives, a device without it puts A's other move on the log, with the ending on it: that is PL011's
+    window (A decides between its own two moves until answered) and PL014's ending by two seats at their top, nothing
+    new.
+  - *Taking an ending back.* An end move cannot be withdrawn, and one seat cannot stop an ending from standing: it takes
+    end moves of two seats, and an ending stops standing only when every seat has moved above it (PL014), and those
+    moves are weight on that branch, which then decides.
+- **Steps of several moves.** A step of several is formed from at most the 4 lowest-hash moves of each seat that fit
+  there, which bounds the work of forming steps whatever a seat sends; every device holds the same moves, so it forms
+  the same steps. A seat's second commitment for a step of commitments is its give-up (PL016), whichever of its
+  commitments are formed. No game has a step of several seats' open moves (none does today) until a decision says what
+  several open moves of one seat in one such step mean.
+- **PL017 read with this.** Nothing in the kit is refused for now any more, so C3's case (a record too far past the log,
+  never given again) no longer arises in this kit; C3 stays as the carrier's duty, for any kit that refuses for now.
+  C7's 4096 stands; it is now the whole of what one person can make a device hold in a match, against an honest seat's
+  need of about one record per index (three devices of one person playing a whole match apart make at most 1536). The
+  most a device holds of one match is unchanged: 4096 records of each seat.
+- **The kit's side.** The holding limits above leave docs/FORMAT.md § Limits, and their tests change with them. The
+  cases above become tests, and the match fuzz target gains a match of three seats with endings before the kit releases
+  this.
+
+**Rationale:** the kit held a few moves per seat at an index so that one sender could not make a device keep moves
+without end. PL017 C7 now bounds that at the carrier, counted without reading, so the kit's smaller limit only made what
+a device holds depend on the order records came in, and honest devices could disagree. A rank within the limit was
+tried, "answered first, then the lowest hash", and broken twice (above). Holding everything needs no rank. Separately,
+PL014 settles the log as though no end moves were held. An ending should hold the step it rests on as an answer does,
+and as a tie-break it cannot be used to outweigh an answer.  
+**Alternatives rejected:** the first 4 moves a device saw (order decides); the 4 lowest hashes (a seat pushes out its
+own move after another seat answered it); answered first, then the lowest hash, with answers read directly or through
+the seat's own moves (two seats together push out the third's answered move); counting an end move as a change of seat
+(any seat could add weight out of turn, and two seats could outweigh a third's answer); ending the passes of giving
+again after a set number (no proof that devices then agree).
