@@ -52,7 +52,8 @@ The graph names units, not repositories (DG003):
   heavy vendored libraries and a slower, security-reviewed pace.
 - **Link is pp-cpp-amp and reach is pp-cpp-mesh,** and they stay two repositories: the ledger and the bank use links
   without reach.
-- **pp-cpp-comms holds two halves:** records, and realtime (live, calls, media).
+- **pp-cpp-comms holds two halves:** records, and realtime (live, calls, media). They are cut by ports inside the
+  repository; a repository of its own for either is decided later (DG011).
 - **The live session is one unit, in pp-cpp-comms' `live` module.** It was in two places: pp-cpp-mesh had `live`,
   the relay attach client and three call-only pieces of `reach`. That half moved to pp-cpp-comms (DG007, done with
   pp-cpp-mesh v15.0.0); the relay server, the media frame and the mesh's wiring of the relay client stay in the mesh.
@@ -87,6 +88,11 @@ Modules first, repositories after (DG005). No step changes the wire.
    and its client reaches Amp only through the binding (DG009, accepted).
 5. **Path and relay choice out of core:** hop policy, relay sets and their memory go to pp-cpp-mesh's reach, the
    call's relay ranking to pp-cpp-comms' `live`, and core keeps the contacts as plain PeerId sets (DG010, accepted).
+6. **pp-cpp-comms' halves cut inside the repository:** the module check and the runs by part, voice off media, then
+   calls onto ports of their own (DG011, accepted).
+
+Beside the order, **how a lower change reaches the app:** pp-node's library is released for its own changes, and the
+app may pin a lower library ahead of it on a recorded proof (DG012, accepted).
 
 ## Holding the line
 
