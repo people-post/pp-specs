@@ -17,3 +17,24 @@ bindings ([node-relay](https://github.com/people-post/pp-node/blob/main/projects
 
 Across them all: [EXTENSION_TYPES.md](EXTENSION_TYPES.md), the one registry of the signed extension area's types
 (Draft).
+
+## What a contract requires of a provider
+
+A provider is whoever runs a service for others: a relay, a node, a bank, a media relay. Anyone can run one, and not
+every one is run as ours are.
+
+- **A contract requires only what a client can check:** the bytes and their signatures, proofs and hashes, the shape
+  of calls and answers, the refusal codes, and what a client sees by asking again.
+- **What a provider does out of a client's sight** is written as what a provider does or may do: what it keeps or
+  deletes and for how long, whom else it shows it to, what it counts, what it logs, whether it checked something
+  before it took it. That text describes the best version, which the organisation's own services run. It is not a
+  requirement, and no app depends on it.
+- **An app is built for the worst provider:** one that keeps everything for good, shows it to anyone, counts nothing
+  and lies wherever it cannot be caught. The app's safety comes from what it does itself: it seals what is not
+  public, checks what it is given, and refuses what does not verify.
+- **A provider's word about itself is a hint** (a count, a limit, a state, what it offers) until something signed or
+  checkable stands behind it. An app that shows it, shows it as that provider's word.
+
+The first contract written this way is the store
+([relay/STORE.md § What a client counts on](relay/STORE.md#what-a-client-counts-on), node-services NS020). The others
+are being read against it.
