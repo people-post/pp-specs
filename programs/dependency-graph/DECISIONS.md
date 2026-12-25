@@ -551,13 +551,15 @@ pp-node, pp-cpp-comms and pp-dude move as they do today
 **Decision:** Read against the code by the owners of pp-node, pp-cpp-comms and pp-dude, whose corrections are in it.
 
 1. **pp-node's library (`lib-vX.Y.Z`) is not released only to move pins.** Its pins move with its next release that
-   changes its own code, when the node itself needs something from below, and at each release cut of the app: there
-   the library is tagged on exactly the set the app ships. On a release branch the check of 3 takes no record: the
-   set is the library's own list, so nothing pinned ahead is shipped.
+   changes its own code, and at each release cut of the app: there the library is tagged on exactly the set the app
+   ships. On a release branch the check of 3 takes no record: the set is the pinned library tag's own list, so nothing
+   pinned ahead is shipped. When the node itself needs something from below, pp-node's `main` moves its pins without a
+   library tag of its own, so `main` may be ahead of the last library tag.
 2. **Between those, pp-dude may pin a lower library ahead of pp-node's list, on a proof.** The proof is pp-node's own
-   full build and suite, tools included and warnings as errors, of the commit of the library tag pp-dude pins, on
-   exactly pp-dude's set: every repository both pin, at the tag and the commit it names. It runs in pp-node, by a
-   workflow that takes the tag and the set.
+   full build and suite, as its own runs do them on each platform, warnings as errors and its tools where it builds
+   them, of the commit of the library tag pp-dude pins, on exactly pp-dude's set: every repository pp-node's build
+   uses, at the tag and the commit pp-dude's build uses for it. It runs in pp-node, by a workflow that takes the tag
+   and the set.
 3. **The proof is recorded in git.** pp-dude's pin pull request commits a small record: the library tag and its
    commit, every lower tag of the set and its commit, the run, the date and the result. A check in pp-dude refuses a
    set that differs from pp-node's own list on a repository both pin and has no record that matches it, and a lower
@@ -566,11 +568,12 @@ pp-node, pp-cpp-comms and pp-dude move as they do today
    round's set when the lower tags are there, without waiting for a tag of pp-node.
 5. **A lower tag that breaks pp-node's build or tests is a release of pp-node,** whatever its number says. A proof
    that fails goes to pp-node's owner.
-6. **Before it is in force:** pp-node has the proof workflow; pp-dude has the record and the check, and what it
-   builds from pp-node's own root (the standalone node beside the app, and its lab image) takes pp-dude's set. Each
-   repository's own documents say the new way in the same pull requests.
-7. **A released tag never moves.** A pin is a name, so every repository whose tags are pinned keeps a released tag
-   from being changed or deleted, and the record of 3 names commits, so a tag that names another commit is refused.
+6. **Before it is in force:** pp-node has the proof workflow; pp-dude has the record and the check, the release
+   branch's part of 1 in it, and what it builds from pp-node's own root (the standalone node beside the app, and its
+   lab image) takes pp-dude's set. Each repository's own documents say the new way in the same pull requests.
+7. **A released tag never moves.** A pin is a name. The record of 3 names commits, so the check refuses a tag that
+   names another commit than the one proved. Each repository whose tags are pinned also keeps a released tag from
+   being changed or deleted; that setting is its maintainers'.
 8. **Unchanged:** the node as a product (its binaries, packages and images, from its release branches) builds on
    pp-node's own pins, and moves them when a lower fix matters to a node; a pin names a tag on the dependency's
    `main`; reviews; no step changes the wire, so a node and an app on different lower tags meet as two released
