@@ -143,6 +143,11 @@ signed = "pp-browser:relay-offer" 00 ‖ u8 1 ‖ LenUtf8 provider ‖ 32 bytes 
   u64 in the signed bytes and JSON integers in the record, so 0 to 2⁶³ − 1 (the JSON form's integers are i64: a larger
   value is not written, and is refused when read). They are plain JSON numbers, never strings, fractions or exponents,
   and are exact at every size: a reader parses values above 2⁵³ as 64-bit integers, not as doubles.
+- **The order of a mailbox.** A mailbox hands an account its records in the order it stored them: the answer to
+  `poll_inbox` lists them oldest first, and a cursor names a place in that order. A record stored later is never handed
+  over before one stored earlier that the mailbox still holds. So a sender whose second record can only be read after
+  its first leaves the first at a relay, and the second at the same relay once that one is taken. `stream_history`
+  has its own order, by the stream's index key, as its call says.
 - **What the limits count, and how a full mailbox makes room.** `max_records` and `max_bytes` count the records a
   mailbox holds for one account, read or not. A record leaves at the end of its retention, by `clear_inbox`, or as
   this entry says.
