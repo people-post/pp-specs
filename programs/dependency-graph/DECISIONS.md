@@ -326,7 +326,7 @@ node roles stay out: they are the host, and changing them is the later, larger s
 ## DG010 — Step 5: path and relay choice leave pp-cpp-core
 
 **Date:** 2026-12-24  
-**Status:** Proposed. Nothing is built until Hongwei accepts it  
+**Status:** Accepted (Hongwei, 2026-12-25). Code starts after this merges, in the order below  
 **Decision:** The order's step 5 ([README](README.md#the-order)). Its homes follow the words and the callers (DG001),
 as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
 
