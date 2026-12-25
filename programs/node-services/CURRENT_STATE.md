@@ -20,7 +20,10 @@ NS018 a node contacts only who contacts it and the parties its operator named (h
 node only for what it offers (2026-12-19, a direction; built in pp-cpp-mesh and pp-node) ·
 NS019 the store over HTTPS ([contracts/relay/STORE.md § Over HTTPS](../../contracts/relay/STORE.md#over-https)): the
 same store and the same signed bytes; a chunk put by one request with the open and the proof in headers, chunks fetched
-from short-lived URLs the relay gives (2026-12-24; its contract accepted, nothing built).
+from short-lived URLs the relay gives (2026-12-24; its contract accepted, nothing built) ·
+NS020 the store asks of a relay only what a client can check
+([contracts/relay/STORE.md § What a client counts on](../../contracts/relay/STORE.md#what-a-client-counts-on)): no
+call, answer or signed byte changes (2026-12-25).
 
 ## Proposed or open
 

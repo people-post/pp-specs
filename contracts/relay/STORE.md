@@ -6,7 +6,9 @@
 blob id and its chunk check, the card entry, the end notice and the client's calls (put and get included) are built
 in pp-cpp-core; pp-node serves it on Amp. New: five signed calls at sign version 4, one Amp protocol for the
 bytes, the blob id, and a provider's end notice. The HTTPS binding ([§ Over HTTPS](#over-https)) is accepted
-(2026-12-24, node-services NS019); no relay serves it yet. It adds no signed bytes.
+(2026-12-24, node-services NS019); no relay serves it yet. It adds no signed bytes. Accepted (2026-12-25,
+node-services NS020): the lines that say which of this a client counts on
+([§ What a client counts on](#what-a-client-counts-on)); they change no call and no bytes.
 
 How a relay keeps data for its accounts. The **store** is a service of its own beside the mailbox
 ([README § Names](README.md#names)). It does not know what the data is for.
@@ -15,7 +17,8 @@ How a relay keeps data for its accounts. The **store** is a service of its own b
   with its name, its type and its key, is a record an app keeps; it points at a blob.
 - **The id proves the bytes.** A blob's id is a hash of its bytes as stored. The relay checks it when it takes them,
   and a reader checks every chunk it gets. A relay is trusted to have a blob, never for what is in it.
-- **Holders.** An account holds a blob for a lifetime, against its quota. A blob lives while anyone holds it.
+- **Holders.** An account holds a blob for a lifetime, against its quota. A relay gives a blob while anyone holds
+  it.
 - **A lifetime per hold:** an expiry, or until the holder lets go.
 - **A read rule per hold:** the relay's accounts, or anyone.
 - **A plan is a quota.** Nothing is metered ([PAYMENT.md](PAYMENT.md)).
@@ -24,6 +27,19 @@ How a relay keeps data for its accounts. The **store** is a service of its own b
 
 The calls are written apart from their transport, as the relay protocol's are. This file gives the Amp binding and
 the HTTPS binding. A relay serves either or both; the store is the same store on each.
+
+## What a client counts on
+
+A relay is someone else's machine. This contract requires of a relay only what a client can check: the answers it
+gives and the bytes it serves. What a relay does where no client sees it (whether it deletes, how many copies it
+keeps, what it counts) is its operator's. Where this file describes such a thing, it says what a relay does or may
+do, and no app depends on it. So an app:
+
+- **seals whatever is not public.** Whoever was given a blob's bytes, or a URL for them, has them
+  ([§ Holds](#holds));
+- **takes letting go as the end of its hold and its charge,** not as the end of the bytes;
+- **has the bytes for every hold it makes,** and puts them when the relay asks;
+- **checks every chunk against the id,** from every relay.
 
 ## The blob id
 
@@ -71,17 +87,28 @@ A hold is an account's claim on a blob at a relay:
 | `until` | When the hold ends, in Unix milliseconds; `0` for until the holder lets go |
 | `read` | Who this holder lets read the blob: `accounts` (the relay's registered accounts) or `anyone` |
 
-- **A blob lives while anyone holds it.** When its last hold ends, the relay removes it.
-- **Holding what is there needs no upload.** A hold on a blob the relay already has whole stands at once.
+- **A blob is given while anyone holds it.** When its last hold ends, the relay gives it to no new asker
+  ([§ Gates](#gates)): a client can check that. Whether and when the relay removes the bytes, no client can check,
+  so no app counts on it. Over HTTPS, bytes behind a URL already given may stay readable
+  ([§ Over HTTPS](#over-https)).
+- **A hold may need the bytes.** For a blob it already has whole, a relay may let the hold stand at once, or ask
+  this holder for the bytes as if it had none: a relay may keep each holder's bytes apart. Whoever makes a hold has
+  the bytes to put.
 - **Each holder is charged the blob's full length.** What an account holds costs it the same whether or not another
-  account holds it too, so a charge never tells that someone does. The relay stores the blob once.
+  account holds it too, so a charge never tells that someone does. How many copies the relay keeps is its own
+  matter.
 - **Holding again changes the hold:** another `until`, or another read rule.
 - **A blob is read under the widest rule among its holds.** One hold that says `anyone` lets anyone read it.
+- **The read rule says whom the relay gives the blob to,** not who can read its bytes after that. A blob that no
+  hold marks `anyone` is given only to a signed get from an account with standing, never to the unsigned open
+  ([§ Gates](#gates)): a client can check that. Whoever was given the bytes has them, and over HTTPS so does
+  whoever has a URL the relay gave, for as long as the relay keeps it good.
 - **Nothing lists a blob's holders.** An account sees its own holds only.
 - **Knowing an id is what lets an account read.** So an app seals whatever is not public: the id of sealed bytes
-  cannot be guessed, and it travels only inside sealed messages. A hold on bytes the relay already has confirms they
-  are there, but only to someone who knew the id. Marking a blob one can read as `anyone` gives nothing one could
-  not do by putting the bytes again oneself, so it needs no proof of having them.
+  cannot be guessed, and it travels only inside sealed messages. A hold that stands at once on bytes the relay
+  already has confirms they are there, but only to someone who knew the id; a relay that asks every new holder for
+  the bytes tells not even that. Marking a blob one can read as `anyone` gives nothing one could not do by putting
+  the bytes again oneself, so it needs no proof of having them.
 
 ## The calls
 
@@ -97,10 +124,11 @@ On `/pp/rpc/relay/1.0.0` ([AMP.md](AMP.md)). Three are signed calls
 | `store-list` | **`relay-store-list`**: account_id, LenUtf8 after, u64 limit, timestamp | `{ "holds": [ … ], "next"?, "usage": { … } }` ([§ Limits](#limits)) |
 | `store-report` | unsigned: `blob_id`, `reason` | `{}`, always ([§ Read by anyone](#read-by-anyone)) |
 
-- **`store-hold` makes or changes a hold.** For a blob the relay has whole, the answer's `state` is `complete`: the
-  hold stands and there is nothing to send. Otherwise the hold is `pending`, and `need` lists the chunks still
-  missing as ranges `[[from, to), …]`, at most 64 of them; the account puts them
-  ([§ The bytes](#the-bytes-pprelay-store100)).
+- **`store-hold` makes or changes a hold.** When the relay needs no bytes for it, the answer's `state` is
+  `complete`: the hold stands and there is nothing to send. Otherwise the hold is `pending`, and `need` lists the
+  chunks still missing as ranges `[[from, to), …]`, at most 64 of them; the account puts them
+  ([§ The bytes](#the-bytes-pprelay-store100)). A relay that has the blob from another holder may answer either
+  ([§ Holds](#holds)).
 - **A hold is taken only if it fits.** A pending hold reserves the blob's length against the account's quota and,
   for a blob the relay has not got, against the relay's own bound and its disk. So an upload that began can finish,
   and a full relay says so before a byte moves.
@@ -172,8 +200,8 @@ they ride the session the open was checked on.
 6. The client keeps at most 4 chunks unanswered.
 
 - **Any order, any holder, any time.** Each chunk is checked alone, so chunks arrive in any order and from any
-  holder's channel. Two accounts putting the same blob only send some chunks twice. The relay never holds a byte it
-  has not checked, and a wrong byte costs one chunk, not the upload.
+  holder's channel. Where a relay keeps one copy, two accounts putting the same blob only send some chunks twice.
+  The relay never holds a byte it has not checked, and a wrong byte costs one chunk, not the upload.
 - **A pending blob is dropped** when no chunk of it has arrived from any holder for the time the relay states
   (`pending_s`), not that long after it began: a large upload that keeps moving is not cut.
 
@@ -257,9 +285,10 @@ open serves any number of requests for its blob.
   `{ "chunk": k, "proof": [ "…", … ], "url": "https://…" }`. A chunk the relay has lost is listed as
   `{ "chunk": k, "code": "blob_damaged" }`, with no `url`; the others are served. A chunk number at or past
   `chunk_count` refuses the whole request, `bad_chunk`.
-- **`url` is where the chunk's bytes are read:** a plain `GET` answers exactly that chunk. A read may begin for
-  `url_ttl_s` seconds from the answer, at least 60 and at most 300; a read begun in that time is served to its end.
-  Its host is the relay's choice and may differ from the relay's own.
+- **`url` is where the chunk's bytes are read:** a plain `GET` answers exactly that chunk. `url_ttl_s` is at least
+  60 and at most 300. A read may begin for at least that many seconds from the answer, and a read begun in that
+  time is served to its end. A relay may keep a URL good for longer, or for as long as it keeps the bytes; a reader
+  does not count on it. The URL's host is the relay's choice and may differ from the relay's own.
 - **The reader does not trust the URL.** It takes only `https`, and no URL that carries a user name or a
   password. The host of the relay's base URL it reads as it reads the relay. Any other host it reads only at a
   public address: it checks the address it connects to, not the name, so a name that has other addresses too is
@@ -276,8 +305,11 @@ open serves any number of requests for its blob.
 - **A URL at fault is dropped, and the reader uses another source:** one the reader does not take, one that is
   refused earlier than that, one that answers `200` with more than the chunk's length, and one whose bytes do
   not check. It is not asked for again: the fault is the URL's, and the same relay would give the like again.
-- **The relay counts a read when it gives the URL** ([§ Gates](#gates)), so a chunk asked for twice counts twice. A
-  URL already given stays good until its time ends, even if the blob is withheld or its last hold ends meanwhile.
+- **A relay that counts reads counts one when it gives the URL** ([§ Gates](#gates)), so a chunk asked for twice
+  counts twice. A URL already given stays good at least until its time ends, even if the blob is withheld or its
+  last hold ends meanwhile. How much longer is the relay's own matter.
+- **A URL is as good as the bytes to whoever has it.** A reader keeps it to itself and for this read. An app never
+  sends a URL on or keeps one in what it signs: a reference names content, not a place.
 - **An empty `chunks` asks only for the length:** the answer has `byte_length`, `chunk_count` and `url_ttl_s`, and
   counts no read. As on Amp, the length is the relay's word until the first chunk checks, so a reader that would
   not take a blob of that length stops here.
@@ -319,9 +351,10 @@ An account's **standing** at a relay is one of three:
   expired, and a blob only accounts may read asked for by the unsigned open are all `blob_not_found`. Nobody can
   probe for blobs that are not public. A reader often asks without knowing whether a blob is there, so this is an
   ordinary answer.
-- **A relay bounds what an account reads in a day,** and what strangers read. Past the bound a read is refused
-  `read_limit` with `retry_at`. This is what keeps a looping client off a home uplink; nothing counts fetches of one
-  blob, so a group of any size can fetch.
+- **A relay may bound what an account reads in a day,** and what strangers read. `usage` says the account's bound,
+  `0` for none. Past a bound a read is refused `read_limit` with `retry_at`, and a client takes that answer from
+  any relay. This is what keeps a looping client off a home uplink; nothing counts fetches of one blob, so a group
+  of any size can fetch.
 
 ## When it ends
 
@@ -374,18 +407,25 @@ to its accounts, beside their own use, in `store-list`'s `usage`:
 - **`reach` is a hint.** It says nothing about a reader's own network, and a router can drop a mapping between two
   checks (a relay checks about every half hour). The link a transfer is opened on decides.
 
-A relay also bounds all its blobs together, each counted once, and keeps a reserve of free disk that blobs never
-use, so that a full store stops neither the mailbox nor the node. Those two, and the bounds on strangers, are the
-operator's and are not reported.
+A relay may also bound all it keeps together, and keep a reserve of free disk that blobs never use, so that a
+full store stops neither the mailbox nor the node. Those two, and the bounds on strangers, are the operator's and
+are not reported.
+
+- **`bytes_held` is the relay's count,** and may be rough. What a client counts on: a hold the relay took is not
+  refused for quota while its upload goes on ([§ The calls](#the-calls)).
 
 ## Keeping the bytes true
 
-- **Checked in, checked out.** The relay checks every chunk it takes against the id, and every chunk it serves.
-- **Read back.** A relay reads all it keeps against the ids from time to time, without being asked.
-- **Damage is told, and any holder repairs it.** A chunk that no longer matches is marked missing. The blob's
-  holders see `damaged` with `need_count`; a get of that chunk is refused `blob_damaged`, so the reader goes to
-  another source, and the other chunks are still served. Any holder puts the missing chunks again as it would for
-  a pending blob, and the blob is `complete` when the last one lands.
+A reader's own check of every chunk is what it counts on. This is what a relay does so that the check passes:
+
+- **Checked in, checked out.** A relay checks every chunk it takes against the id. One that carries the bytes
+  itself checks every chunk it serves too.
+- **Read back.** A relay may read all it keeps against the ids from time to time, without being asked.
+- **Damage is told, and any holder repairs it.** A chunk a relay finds no longer matches is marked missing. The
+  blob's holders see `damaged` with `need_count`; a get of that chunk is refused `blob_damaged`, so the reader goes
+  to another source, and the other chunks are still served. Any holder puts the missing chunks again as it would for
+  a pending blob, and the blob is `complete` when the last one lands. Where a relay keeps each holder's bytes
+  apart, a holder sees and repairs its own.
 
 ## Only on a direct link
 
@@ -412,7 +452,8 @@ Designed here so that the model is whole. An operator switches it on; by default
 - **A blob anyone may read** is fetched by the unsigned open, with no account. The relay learns nothing of the
   reader but its link. What strangers read is bounded, per peer and all together (`read_limit`).
 - **The operator answers for what its relay shows the world.** Anyone may report such a blob (`store-report`,
-  bounded per peer; the answer is always `{}`, and a report of a blob that is not public reaches nobody). The
+  bounded per peer; the answer is always `{}`, and a report of a blob that is not public reaches nobody; a relay
+  where nobody may publish answers `{}` too, and need do nothing with it). The
   operator may **withhold** a reported blob: reads and new holds of it are refused `blob_withheld`, and its holders
   see `withheld` in `store-list`. The answer stays `blob_withheld` even after the operator deletes the bytes, so a
   holder knows it was the operator and not an expiry.
