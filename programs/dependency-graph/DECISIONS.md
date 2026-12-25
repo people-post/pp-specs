@@ -212,6 +212,8 @@ with step 6, when the mesh's client keeps the node list alone.
 core's `IDirectoryBackend`; a consumer links mesh-types itself where it includes it; a consumer's include check may
 allow `product/MeshConfig.h` by name for the modules that run the app's mesh; comms' `[mesh-types]` line for
 `OurRelaysDirectory` stays while that file names the node list's hit; the mesh's name directory goes whole in 16.0.0.
+**Followed by** step 5 (DG010, 2026-12-24): design § 2.5's list leaves core, and the names v8.0.0 kept deprecated
+go in the same major.
 
 ## DG009 — The ledger's rules and formats off Amp
 
@@ -320,3 +322,149 @@ node roles stay out: they are the host, and changing them is the later, larger s
   client, a unit above them.
 - One release with no deprecation: consumers' `main` would break between the pp-ledger tag and their own moves.
 - Moving the node roles in the same step: they are the host, the larger change, and judged after this one.
+
+## DG010 — Step 5: path and relay choice leave pp-cpp-core
+
+**Date:** 2026-12-24  
+**Status:** Proposed. Nothing is built until Hongwei accepts it  
+**Decision:** The order's step 5 ([README](README.md#the-order)). Its homes follow the words and the callers (DG001),
+as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
+
+- Five files of `people/` hold path and relay choice, 1147 lines with their headers: `MeshHopPolicy`,
+  `RelaySetRules`, `MeshNodeReputation`, `LastGoodRelayStore` and `ContactAddressDisclosure`. They are the only files
+  of `people/` that include pp-cpp-mesh-types, and `pp_core_people` links it only for them. People's peers library
+  links it too, for nothing: none of its files includes a mesh-types header.
+- Nothing else in core calls them: a grep of their names over `src/`, leaving the five out, finds only
+  `people/CMakeLists.txt` and the five's own tests. No `product/`, `net/` or `crypto/` file names one.
+- Two repositories call them, and no other: pp-cpp-comms' `live` (`LiveHopRanking`, `LiveHopRelayDeps`) and pp-dude's
+  mesh wiring (`MeshConnectivityWiring`, `ProductMesh`, `SessionMesh`, and the call probe). pp-node, pp-bank,
+  pp-ledger-apps, pp-cpp-play and pp-cpp-mesh include none of them. Seven more pp-cpp-comms files include
+  `MeshHopPolicy.h` and use nothing of it but `PeerIdFromContact(s)`, which `ContactIdentity.h` has had since DG008's
+  step 1. Those includes simply go.
+- Five functions read a `Contact`: `CollectContactHopCandidates`, `ContactPeerIds`, `TrustedRelayPeerIds`,
+  `MakeRelaySetContext` (for its anchors) and `BuildAddressDisclosurePolicy`. Each turns contacts into PeerIds,
+  accounts or address rows. The rest names mesh-types' words only, and `MeshNodeReputation` and `LastGoodRelayStore`
+  name no mesh word and no contact.
+
+1. **A move, not a redesign.** Nothing in step 5 changes which relay or hop is picked, which score a hop gets, or what
+   is kept on disk. Every test case moves with its code and is unchanged (4). What would change a choice is named in 6
+   and is not part of it.
+2. **The homes:**
+   1. **Core's `people/` keeps the contact half, with no mesh word,** in one header, `people/ContactPeerSets.h`:
+      - `ContactPeerIds` (as today).
+      - `FriendlyPeerIds`: the Friendly contacts' PeerIds, `TrustedRelayPeerIds`' contact half.
+      - `ContactHopRows`: for each contact not Blocked, its first PeerId and the addresses that name it, or all its
+        addresses when none does, as plain (PeerId, addresses) pairs. These are `CollectContactHopCandidates`' inputs
+        today, read the same way.
+      - `ContactDisclosureSets`: the PeerIds and account ids that go to `contacts`, `friendly` and `blocked`, as sets
+        of strings.
+   2. **pp-cpp-mesh's reach takes the choice in the mesh's words,** in a folder of its own, `mesh/reach/relays/`, in
+      namespace `pp::mesh`, under the same names:
+      - The relay-set rules: `RelaySetContext`, `MakeRelaySetContext`, `ApplyRelaySetRules`, `AnchorLed` and
+        `kMaxUnknownBetweenAnchors`.
+      - The claims audit: `ObservedNode`, `ClaimsContradicted` and `AuditNodeClaims`.
+      - `MeshNodeReputation` and `LastGoodRelayStore`. Each keeps its file and its schema at the path its caller
+        gives, written with pp-cpp-common's `AtomicFileWrite` as the mesh's directory cache writes its own.
+      - The circuit hop list: `BuildCircuitHopList`, which takes the contact rows as plain pairs, and its parts.
+      - `KeepCircuitRelays`, `KeepTrustedRelays`, `TrustedRelayPeerIds`, `DirectoryNodesForDial` and
+        `ProviderServeScopeMask`.
+
+      Where two callers would wrap the same contact set into mesh words, the mesh takes the plain set, so neither
+      caller writes the wrap. `TrustedRelayPeerIds` takes the Friendly PeerIds and adds the org seeds', read with
+      pp-cpp-amp's `PeerIdFromMultiaddr`. `BuildCircuitHopList` builds the contacts' candidates from the rows. The
+      disclosure sets have one caller, pp-dude, which builds `mesh::AddressDisclosurePolicy` from them; a second
+      caller would move that into the mesh too.
+   3. **pp-cpp-comms' `live` takes the media hop ranking as its own:** `RankMediaHopsEscalating`,
+      `ResidualCapacityForLoad` and `ExcludeSelfHop`, with `RankMediaHops` and `CandidateRelayScopes` as their inner
+      parts. Which relay suits a call is the live session's policy (DG007), and `LiveHopRanking` is the only caller.
+   4. **Two functions go with no replacement,** having no caller and no named need: `CollectLedgerGatewayHopCandidates`
+      and `ExcludePeerIds`. `CollectDirectoryHopCandidates`, `CollectDhtHopCandidates`, `OrderCircuitHops` and
+      `CompareNodeVersions` are kept as the moved functions' inner parts, public only where a moved test needs them.
+
+   Mesh's and comms' text names no repository above them: their docs say "the caller", never the app.
+3. **Order,** each its own release; consumers' moved branches build against the major's candidate before it is
+   tagged, as in DG008's step 6:
+
+   | # | Release | What | Pins |
+   |---|---------|------|------|
+   | 1 | pp-cpp-core, a minor | Adds `ContactPeerSets.h` (2.1). The five headers are deprecated by doc comment only | — |
+   | 2 | pp-cpp-mesh, a minor | Adds `mesh/reach/relays/` (2.2) with its tests (4). Additive: the next free 16.x number | — |
+   | 3 | pp-node | Moves its pins at its next release; it names nothing of the five | 1, 2 |
+   | 4 | pp-cpp-comms, a minor | `live` holds the media ranking (2.3) and takes the rest from the mesh and core's sets; the seven idle includes go; its uses of 5's names move | 1, 2 |
+   | 5 | pp-dude | Its mesh wiring takes the mesh's and core's names; its uses of 5's names move | 1, 2, 4 |
+   | 6 | pp-cpp-core, a major | The five files and every deprecated name of 5 go; `pp_core_people` and the peers library drop `pp_mesh_types`; the module check refuses a mesh-types include under `people/` | — |
+   | 7 | pp-node, pp-cpp-comms, pp-dude | Each moves its pin to 6, in its own release, pp-node first | 6 |
+
+   Reviews as usual: pp-node's owner reviews the mesh's minor. The relay-set rules and the claims audit decide whom
+   a device trusts on what a stranger writes in the directory, so this design's reader reads that part as well.
+4. **The tests move with their cases unchanged:**
+   - To the mesh: `RelaySetRulesTest`'s six cases, which hold (by `RelaySetRules.h`' numbers) rule 7
+     (`ASecondRelayOfAnOperatorIsTriedAfterTheOthers`, `AnAnchorLeadsAndUnknownNodesCannotCrowdThemOut`), rules 6 and
+     8 (`WhatThisProfileDistrustsGoesLastNeverOut`), the version floor (`NodesBelowTheVersionFloorAreTriedLater`) and
+     rules 5 and 6 (`OnlyAClaimInTheLiarsFavourIsContradicted`, `TheAuditDemotesTheContradictedNodeAndItsOperator`);
+     `MeshNodeReputationTest`'s; `LastGoodRelayStoreTest`'s four; and eleven of `MeshHopPolicyTest`'s twenty (the
+     circuit order, the directory's and the DHT's candidates, the trusted and circuit relays, the directory's
+     addresses, the provider's scope).
+   - To `live`: the seven cases of the media ranking (escalation, scopes, the DHT's public scope, capacity and
+     affinity, seeds first, self, the hop's said load).
+   - In core: `ContactPeerIdHelpers`, and `ContactAddressDisclosureTest` against the sets. A case split across two
+     homes (`TrustedRelaysAreOrgSeedsAndFriendlyContacts`, the disclosure case) keeps its inputs and expected output
+     in both: core's half checks the sets, and the mesh's or the caller's half gets the same strings.
+   - Dropped: `CollectLedgerGatewayFiltersCapability`, with its function.
+   - The two files: the mesh's test loads a fixture written by core's code as of v8.0.0, bytes checked in, and saves
+     it byte for byte, beside the round trip of the new code.
+5. **Every deprecated name in core goes in 6,** with its callers on each `main` today (2026-12-24):
+
+   | Name | Callers outside core |
+   |------|----------------------|
+   | `base/Diag.h`, `Metrics.h`, `ShareableLine.h`, `StartupTiming.h` (pp-cpp-common's names under `pp::core`) | pp-dude: 33 files include them and 7 lines name them as `pp::core::` (listed below). pp-cpp-comms, pp-node, pp-bank: none |
+   | `EnvRead.h`'s top-level `WarnNotAWholeNumber` | none |
+   | `ProfileSecretsEngine::Vault()`, both | pp-cpp-comms: `OwnAccount.cpp` (2 calls), `ConversationsFacade::RecoveryPhrase` (it checks the PIN: `VerifyPin` does that). pp-dude: `pin_gate_controller_test.cpp` (6 lines) |
+   | `LinkDeviceCoordinator::ImportAccount` on the vault | pp-cpp-comms: `OwnAccount.cpp` (2 calls) and `link_device_coordinator_test.cpp` (1), to the engine's overload |
+   | `NodeClaimClient::ClaimTook` | none |
+   | `RetiredKeychainBackup.h` (`RemoveRetiredKeychainBackup`, `kRetiredKeychainBackupRemoveAt` = app 1.2.0) | none |
+   | `RecoveryKeys::relay_operator_seed` (label `relay-operator`) | none |
+
+   None stays, so no second major follows for leftovers. The `relay-operator` label's outputs stay in
+   `vectors/recovery_seed_vectors.json`: core's test derives that label itself, so the file it writes is unchanged,
+   and the label is never reused. pp-dude's 33 files, on its `main` at `ab1c914b`: `src/ai/AppActionWords.h`,
+   `src/ai/hub/AgentSession.cpp`, `.h`, `src/ai/hub/tests/agent_session_news_read_test.cpp`,
+   `src/app/Application.cpp`, `Bootstrap.cpp`, `main.cpp`, `src/gui/MascotPackController.cpp`,
+   `src/platform/CallSystemUi_Ios.mm`, `PendingNotificationTap.h`, `src/present/CallMetricsTracker.h`,
+   `CallPresenter.cpp`, `CallSystemUiBridge.cpp`, `CallWakePlaceholder.h`, `ChatPresenter.cpp`, `QrShownMetrics.cpp`,
+   `src/present/chat/AgentTurnController.cpp`, `AttachmentSends.cpp`, `ChatController.cpp`, `ChatOpenMetrics.h`,
+   `ChatTranscriptScroller.h`, `MessagingUpkeep.cpp`, `PictureSends.cpp`, `src/present/contacts/ContactsController.cpp`,
+   `src/present/settings/tests/own_devices_test.cpp`, `src/present/shell/DeferredStartup.cpp`,
+   `src/present/tests/call_system_ui_bridge_test.cpp`, `src/product/MeshNetworkReaction.cpp`, `SessionMesh.cpp`,
+   `src/product/tests/mesh_network_reaction_test.cpp`, `product_stack_mesh_test.cpp`, `src/scan/QrScanner.cpp` and
+   `tests/settings_security_devices_layout_test.cpp`; the 7 lines are `src/app/main.cpp` 110, 112, 113, 122, 178 and
+   187, and `own_devices_test.cpp` 136.
+6. **Later, not in step 5,** each a change of its own because it could change a choice or a thread:
+   - The mesh's reach filling its own inputs from what moved in: `CircuitRendezvousDeps`' `rendezvous_candidates` and
+     `last_good_relays` from the hop list and the store, `ICircuitHopReach::LastGoodRelayPeerKey()` from the store,
+     and the relay pick through `MeshConnectivity::ChoosePeers` and `PeerReachSelect`. Today the caller writes that
+     glue, and it stays the caller's in step 5.
+   - Whether the DHT client's own soft reputation joins `MeshNodeReputation`, or stays apart.
+   - The three items after it: pp-cpp-comms' hub settings holding the whole `MeshConfig`, a home for `MessageCipher`,
+     `EncryptedPayload` and `LinkHandshake`, and the split of device linking.
+7. **Done,** on `main` after 7:
+   1. No library of `people/` links pp-cpp-mesh-types, and core's module check refuses a mesh-types include under
+      `people/`. Core includes mesh-types only in `net/` (the node list), `product/` (the host's mesh settings) and
+      `runtime/` (the mesh's executors).
+   2. Every case of 4 passes in its new home, unchanged.
+   3. The two files load from the v8.0.0 fixture and save byte for byte; `recovery_seed_vectors.json` is written
+      byte for byte.
+   4. No name of 5 is left in core, and no consumer names one.
+
+**Rationale:** the five files sit in `people/` only because they once needed contacts, and the contact part is a few
+lines that turn contacts into PeerIds. With that half left in core as plain sets, each rule lands where its words are:
+the relay sets, the node memory and the circuit list on the mesh, which already takes the list a device pushes
+(mesh-types' `MeshReachRole`), and the call's relay on the live session. Core's people then names no mesh word.
+Folding the deprecated names into the same major saves the consumers a second round of pins.  
+**Alternatives rejected:**
+- All of it to pp-cpp-comms: the device's mesh wiring is neither records nor the live session, and it would sit
+  above the mesh it configures.
+- All of it to pp-cpp-mesh-types: logic and files in the shared types unit, which every repository pins.
+- Each caller wrapping contacts into mesh words: the same wrap written twice, once in each caller.
+- Wiring the moved parts into reach in the same step: it changes who calls the store and on which thread, so it is
+  judged on its own (6).
