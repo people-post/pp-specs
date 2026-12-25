@@ -207,6 +207,11 @@ list the forwarding headers until step 6; people's peers library links the clien
 **Refined in step 2** (2026-12-24; the design has it): pp-cpp-comms' `OurRelaysDirectory` is a client of both
 directories, serving the mesh's node list, so its line on comms' `[mesh-types]` list stays; whether it ends is decided
 with step 6, when the mesh's client keeps the node list alone.
+**Refined in step 6** (2026-12-24; the design has each): the codec's relay bound is the first eight names of 1 to
+128 ASCII letters and digits, and the node list keeps the mesh's rule in the client; a client of both directories is
+core's `IDirectoryBackend`; a consumer links mesh-types itself where it includes it; a consumer's include check may
+allow `product/MeshConfig.h` by name for the modules that run the app's mesh; comms' `[mesh-types]` line for
+`OurRelaysDirectory` stays while that file names the node list's hit; the mesh's name directory goes whole in 16.0.0.
 
 ## DG009 — The ledger's rules and formats off Amp
 
