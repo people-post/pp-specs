@@ -69,7 +69,7 @@ A bank is a provider: a client goes by what it can check, and takes the rest as 
   ([FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond)).
 - **The bank's word:** `describe` beyond the three accounts it names, `balance`, that `statement` left nothing out,
   the fields a `stale_debit` refusal carries, `anchors`, and `watch`. A client may show them, as the bank's. It signs
-  nothing over them and pays nothing on them.
+  nothing over them but a fee the person agreed to, and pays on nothing of them but a reference it rebuilt itself.
 - **The bank's to do, and not forced by a call:** when a deposit is credited, when a release or a payout is applied.
   Where the ledger gives the owner a way of its own, the call says so.
 
@@ -97,9 +97,9 @@ account's state with `counter` 0 ([FORMATS § 1](FORMATS.md#1-conventions): deri
 restored identity has it again). The account's later periods follow from it (FORMATS § 6). Answer: `{ "account",
 "period" }`, the period its leaf starts in. Opening again with the same key and state answers the same, which is how a
 restored app finds where its chain starts (its `move` entries, from `statement`, give the counter since); another state
-is refused (`key_reused`). Both answers are the bank's word, and a restored app then goes by its leaf in a committed
-tree (`proof`): a credit left out shows in the leaf's credit list, and a receipt the committed leaf contradicts is what
-a challenge is opened with ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
+is refused (`key_reused`). The answer is the bank's word, as `statement` is, and a restored app then goes by its leaf
+in a committed tree (`proof`): a credit left out shows in the leaf's credit list, and a receipt the committed leaf
+contradicts is what a challenge is opened with ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
 
 ### `balance`, `statement`
 
@@ -121,8 +121,9 @@ once final (BA018). The bank keeps each reference it hands out with its account,
   reference is open until a deposit is credited under it.
 - At `open_refs`, the answer is the account's oldest open reference with its own nonce, and the new nonce is dropped.
 - The client keeps the nonce the answer carries, never the one it sent.
-- The client pays only the vault it checked on the ledger (FORMATS § 7). An answer that names another `vault` is
-  refused, and nothing is paid on it.
+- The client pays only the vault it checked on the ledger (FORMATS § 7), and only a reference it rebuilt from its own
+  raw Account ID and the answer's `ref_nonce` (FORMATS § 2). An answer that names another `vault`, or whose
+  `reference` is another, is refused, and nothing is paid on it.
 
 A deposit under a reference already used is credited like the first. A restored identity's references are the
 watcher's open point ([programs/bank CURRENT_STATE](../../programs/bank/CURRENT_STATE.md)): this answer does not
@@ -152,9 +153,9 @@ doesn't verify (`bad_authorization`). The `stale_debit` refusal carries a hint o
 
 **A client signs only over what it holds signed.** The refusal's fields are unsigned: they tell a client to fetch
 `statement`. It then signs over its latest receipt, in the period it works out from the series' terms and the ledger's
-time. A receipt that shows the first authorization applied is the payment made. It signs one payment a second time
-only when the first authorization can no longer be applied: a receipt shows another debit has moved the leaf past its
-`prevDebited`, or its period has ended.
+time. A receipt that shows the first authorization applied is the payment made. Signed over its latest receipt, a
+payment signed again never lowers the leaf twice: `debited` only rises, and each authorization names the `debited` it
+starts from (FORMATS § 5).
 
 A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it already has (`state_reused`).
 
@@ -188,8 +189,8 @@ in and money coming back (a `release`, a `refund`, the release signed ahead) may
   purpose names any other account (`bad_authorization`).
 - **`withdraw`** lowers the caller's leaf by the payout's `amount` and the fee; the bank proposes the payout to the
   vault with the debit's statement (DESIGN § 4.2). When the bank does not, the owner proposes it itself, on the ledger
-  at the vault, with its committed leaf. A payout the ledger refused stays owed until its owner points it
-  elsewhere, on the ledger at the vault (`redirect`), not through the bank.
+  at the vault, with the debit's statement (its receipt) or with its committed leaf. A payout the ledger refused
+  stays owed until its owner points it elsewhere, on the ledger at the vault (`redirect`), not through the bank.
 - **`move`** moves the whole leaf to a fresh one under `new_state`, the account's state with the next `counter`, after a
   dispute showed its state (FORMATS § 6).
   `credited` is the leaf's amount less the fee; a credit that arrived since it was signed makes it stale
