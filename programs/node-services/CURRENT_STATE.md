@@ -24,6 +24,9 @@ from short-lived URLs the relay gives (2026-12-24; its contract accepted, nothin
 
 ## Proposed or open
 
+- **NS020** the store asks of a relay only what a client can check
+  ([contracts/relay/STORE.md § What a client counts on](../../contracts/relay/STORE.md#what-a-client-counts-on)):
+  proposed 2026-12-25. No call, answer or signed byte changes.
 - **NS016**'s format ([contracts/relay/PROVIDER_RECEIPT.md](../../contracts/relay/PROVIDER_RECEIPT.md)): not frozen until
   pp-specs carries its vectors at a release tag.
 - **NS015**'s open risks: exit operators' legal and abuse exposure, iOS and Android VPN rules, desktop TUN, circuit

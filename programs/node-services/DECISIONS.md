@@ -525,3 +525,43 @@ token given by an open call (state to keep and expire, for nothing a signature d
 URL per chunk given by the relay (the relay would keep bytes it has not checked).  
 **Where it is built:** the relay that serves it; the client in pp-cpp-core beside the Amp one; a first use in
 pp-cpp-comms.
+
+---
+
+## NS020 — The store asks of a relay only what a client can check
+
+**Date:** 2026-12-25  
+**Status:** Proposed. Amends [NS017](#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold) and
+[NS019](#ns019--the-store-over-https-the-same-store-with-the-bytes-by-chunk); the text is
+[contracts/relay/STORE.md § What a client counts on](../../contracts/relay/STORE.md#what-a-client-counts-on)  
+**Context:** The store's contract said what a relay does with a blob where no client sees it: that it removes the
+bytes when the last hold ends, keeps one copy, bounds reads, and lets a URL run out. A relay that does otherwise
+cannot be told from one that keeps to it, and a relay that means harm keeps what it was given whatever a contract
+says. An app's safety was never in those lines: it seals what is not public and checks every chunk against the id.
+Lines nobody can check fix how a relay is built for nothing in return.  
+**Decision:** the contract requires of a relay only what a client can check: the answers it gives and the bytes it
+serves. The rest is written as what a relay does or may do, and no app depends on it.
+
+1. **Stays required:** the blob id, chunks and proofs; the calls, their answers and refusals; that an account with
+   standing gets a blob by its id without holding it; that the unsigned open is never given a blob no hold marks
+   `anyone`; that a blob whose last hold has ended is given to no new asker; that each holder is charged the blob's
+   full length; that a hold the relay took is not refused for quota while its upload goes on; that `store-report`
+   answers `{}`.
+2. **A relay may keep a chunk URL good for longer than it states.** `url_ttl_s` stays within 60 to 300 and is the
+   least time, so clients built to NS019 read every such relay.
+3. **The read rule says whom the relay gives a blob to,** not who can read the bytes after that.
+4. **The end of a hold is the end of the hold and its charge.** Whether and when the bytes go is the relay's own
+   matter.
+5. **A relay may keep each holder's bytes apart** and ask a new holder for bytes it already has from another. An
+   answer that stands at once told the asker that someone holds the blob; such a relay tells nobody.
+6. **A relay may bound reads or not,** and may count an account's use roughly.
+7. **A relay does with a report what it chooses,** nothing where nobody may publish.
+
+**Consequences:** an app treats a URL as the bytes: it keeps one to itself, for one read, and never sends one on
+or signs one. An app that lets a blob go does not tell its person the bytes are gone. Nothing changes for a client
+built to NS017 and NS019: no call, no answer and no signed bytes differ, and the vectors stand.  
+**Alternatives rejected:** `url_ttl_s` 0 for a URL with no end (clients built to NS019 refuse a get answer outside
+60 to 300); leaving `store-report` out where nobody may publish (one more case for a client, for a path that costs a
+relay nothing); a get for holders only (a file's readers and a group's members do not hold, and a relay would learn
+who reads together).  
+**Where it is built:** nowhere new. Relays and clients as they are keep to it.
