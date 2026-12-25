@@ -531,7 +531,7 @@ pp-cpp-comms.
 ## NS020 — The store asks of a relay only what a client can check
 
 **Date:** 2026-12-25  
-**Status:** Proposed. Amends [NS017](#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold) and
+**Status:** Accepted (Hongwei, 2026-12-25). Amends [NS017](#ns017--one-store-opaque-blobs-holders-a-lifetime-and-a-read-rule-per-hold) and
 [NS019](#ns019--the-store-over-https-the-same-store-with-the-bytes-by-chunk); the text is
 [contracts/relay/STORE.md § What a client counts on](../../contracts/relay/STORE.md#what-a-client-counts-on)  
 **Context:** The store's contract said what a relay does with a blob where no client sees it: that it removes the

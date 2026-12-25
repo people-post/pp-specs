@@ -6,8 +6,8 @@
 blob id and its chunk check, the card entry, the end notice and the client's calls (put and get included) are built
 in pp-cpp-core; pp-node serves it on Amp. New: five signed calls at sign version 4, one Amp protocol for the
 bytes, the blob id, and a provider's end notice. The HTTPS binding ([§ Over HTTPS](#over-https)) is accepted
-(2026-12-24, node-services NS019); no relay serves it yet. It adds no signed bytes. **Proposed (2026-12-25,
-node-services NS020):** the lines that say which of this a client counts on
+(2026-12-24, node-services NS019); no relay serves it yet. It adds no signed bytes. Accepted (2026-12-25,
+node-services NS020): the lines that say which of this a client counts on
 ([§ What a client counts on](#what-a-client-counts-on)); they change no call and no bytes.
 
 How a relay keeps data for its accounts. The **store** is a service of its own beside the mailbox
