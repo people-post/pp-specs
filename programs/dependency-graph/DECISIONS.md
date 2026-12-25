@@ -548,8 +548,9 @@ there before anything is run again.
 ## DG012 — pp-node's library is released for its own changes; the app may pin ahead on a recorded proof
 
 **Date:** 2026-12-25  
-**Status:** Accepted (Hongwei, 2026-12-25). In force once 6's two parts are on `main`; until then the pins of
-pp-node, pp-cpp-comms and pp-dude move as they do today  
+**Status:** Accepted (Hongwei, 2026-12-25). In force since 2026-12-25: 6's two parts are on `main` (pp-node
+33a0ef27 and 17f0c880, the proof workflow; pp-dude 2f250c71, the record, the check and the standalone node on the
+app's set)  
 **Decision:** Read against the code by the owners of pp-node, pp-cpp-comms and pp-dude, whose corrections are in it.
 
 1. **pp-node's library (`lib-vX.Y.Z`) is not released only to move pins.** Its pins move with its next release that

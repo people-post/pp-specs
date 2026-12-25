@@ -93,7 +93,7 @@ Modules first, repositories after (DG005). No step changes the wire.
    calls onto ports of their own (DG011, accepted).
 
 Beside the order, **how a lower change reaches the app:** pp-node's library is released for its own changes, and the
-app may pin a lower library ahead of it on a recorded proof (DG012, accepted).
+app may pin a lower library ahead of it on a recorded proof (DG012, in force since 2026-12-25).
 
 ## Holding the line
 
