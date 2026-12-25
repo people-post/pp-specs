@@ -552,14 +552,14 @@ pp-node, pp-cpp-comms and pp-dude move as they do today
 
 1. **pp-node's library (`lib-vX.Y.Z`) is not released only to move pins.** Its pins move with its next release that
    changes its own code, and at each release cut of the app: there the library is tagged on exactly the set the app
-   ships. On a release branch the check of 3 takes no record: the set is the pinned library tag's own list, so nothing
-   pinned ahead is shipped. When the node itself needs something from below, pp-node's `main` moves its pins without a
-   library tag of its own, so `main` may be ahead of the last library tag.
+   ships. On a release branch the check of 3 takes no record: on every repository both pin, the set is the pinned
+   library tag's own list, so nothing pinned ahead is shipped. When the node itself needs something from below,
+   pp-node's `main` moves its pins without a library tag of its own, so `main` may be ahead of the last library tag.
 2. **Between those, pp-dude may pin a lower library ahead of pp-node's list, on a proof.** The proof is pp-node's own
    full build and suite, as its own runs do them on each platform, warnings as errors and its tools where it builds
    them, of the commit of the library tag pp-dude pins, on exactly pp-dude's set: every repository pp-node's build
-   uses, at the tag and the commit pp-dude's build uses for it. It runs in pp-node, by a workflow that takes the tag
-   and the set.
+   uses, at the tag and the commit pp-dude's build uses for it, and one pp-dude's build does not use at pp-node's own
+   pin. It runs in pp-node, by a workflow that takes the tag and the set.
 3. **The proof is recorded in git.** pp-dude's pin pull request commits a small record: the library tag and its
    commit, every lower tag of the set and its commit, the run, the date and the result. A check in pp-dude refuses a
    set that differs from pp-node's own list on a repository both pin and has no record that matches it, and a lower
