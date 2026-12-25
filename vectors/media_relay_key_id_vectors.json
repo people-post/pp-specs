@@ -1,0 +1,26 @@
+{
+  "format": "pp media relay key id vectors v1",
+  "about": "The id a media relay keeps for a seat key, control v2 (contracts/media/MEDIA_FRAMES.md, Seats and keys): key_id = SHA-256(\"pp-mesh media-relay key id v2\" || seat_key), its first 16 bytes. The seat keys are those of media_relay_seat_vectors.json, row for row.",
+  "key_ids": [
+    {
+      "name": "a call's first epoch at relay A",
+      "seat_key_hex": "cb3f755813e65f9d2474415d540b186af3bb3823a10259f6be5ce94b33ad4774",
+      "key_id_hex": "31063f3ad39383a8018b1241f0fdfbe8"
+    },
+    {
+      "name": "its next epoch at relay A",
+      "seat_key_hex": "4ec6b7bfc21c65a0fb6483bdd6fe8ed0c006ba54d476a0e0851d5f6434d4d3d4",
+      "key_id_hex": "12be89bbe278b557e6dbabf9a95f8d93"
+    },
+    {
+      "name": "its first epoch at relay B",
+      "seat_key_hex": "7e95c0aa51e7d6deb0724d4ea595aba0b72e5124a2cbea3cadb2a37a71d47a2c",
+      "key_id_hex": "88e082d2bbbbc42a39828d922230336e"
+    },
+    {
+      "name": "a show at relay A",
+      "seat_key_hex": "f31be60ea0e79b8782e4da57f2ac470510e3055bd67bc0085cf2d6a4dfb0a577",
+      "key_id_hex": "a5e61b2be7628d3b9bad6a3d7eae9777"
+    }
+  ]
+}
