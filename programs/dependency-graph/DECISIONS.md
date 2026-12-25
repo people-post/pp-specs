@@ -331,11 +331,17 @@ node roles stay out: they are the host, and changing them is the later, larger s
 as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
 
 - Five files of `people/` hold path and relay choice, 1147 lines with their headers: `MeshHopPolicy`,
-  `RelaySetRules`, `MeshNodeReputation`, `LastGoodRelayStore` and `ContactAddressDisclosure`. They are the only files
-  of `people/` that include pp-cpp-mesh-types, and `pp_core_people` links it only for them. People's peers library
-  links it too, for nothing: none of its files includes a mesh-types header.
+  `RelaySetRules`, `MeshNodeReputation`, `LastGoodRelayStore` and `ContactAddressDisclosure`. They are the only
+  non-test files of `people/` that include pp-cpp-mesh-types, and `pp_core_people` links it only for them. People's
+  peers library links it too, for nothing: none of its files includes a mesh-types header.
 - Nothing else in core calls them: a grep of their names over `src/`, leaving the five out, finds only
-  `people/CMakeLists.txt` and the five's own tests. No `product/`, `net/` or `crypto/` file names one.
+  `people/CMakeLists.txt` and the five's own tests. No `product/`, `net/` or `crypto/` file names one. One more test
+  includes `MeshHopPolicy.h`, `peer_account_book_test.cpp`, for `PeerIdFromContact` alone; its include becomes
+  `ContactIdentity.h`.
+- One test of `people/` outside the five includes mesh-types: `contact_json_compat_test.cpp` checks, in one line, that
+  mesh-types' `NamedRelays` keeps the four names it should from the relays core's codec read (DG008's step 6). That
+  rule is mesh-types' own and its tests hold it (`relay_names_test.cpp`: junk, ourselves, repeats, the cap of four),
+  so in the major that line goes and the case keeps its core half: the relays as read, and as written again.
 - Two repositories call them, and no other: pp-cpp-comms' `live` (`LiveHopRanking`, `LiveHopRelayDeps`) and pp-dude's
   mesh wiring (`MeshConnectivityWiring`, `ProductMesh`, `SessionMesh`, and the call probe). pp-node, pp-bank,
   pp-ledger-apps, pp-cpp-play and pp-cpp-mesh include none of them. Seven more pp-cpp-comms files include
@@ -392,8 +398,11 @@ as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
    | 3 | pp-node | Moves its pins at its next release; it names nothing of the five | 1, 2 |
    | 4 | pp-cpp-comms, a minor | `live` holds the media ranking (2.3) and takes the rest from the mesh and core's sets; the seven idle includes go; its uses of 5's names move | 1, 2 |
    | 5 | pp-dude | Its mesh wiring takes the mesh's and core's names; its uses of 5's names move | 1, 2, 4 |
-   | 6 | pp-cpp-core, a major | The five files and every deprecated name of 5 go; `pp_core_people` and the peers library drop `pp_mesh_types`; the module check refuses a mesh-types include under `people/` | — |
+   | 6 | pp-cpp-core, a major | The five files and every deprecated name of 5 go; `pp_core_people` and the peers library drop `pp_mesh_types`; the module check refuses a mesh-types include under `people/`, tests included. Before the tag, pp-node's, pp-cpp-comms' and pp-dude's moved branches build and pass against its candidate, with the mesh of 2 | — |
    | 7 | pp-node, pp-cpp-comms, pp-dude | Each moves its pin to 6, in its own release, pp-node first | 6 |
+
+   pp-bank, pp-ledger-apps and pp-ledger also pin pp-cpp-core but name nothing that 6 removes, so each moves its pin
+   at its own next release.
 
    Reviews as usual: pp-node's owner reviews the mesh's minor. The relay-set rules and the claims audit decide whom
    a device trusts on what a stranger writes in the directory, so this design's reader reads that part as well.
