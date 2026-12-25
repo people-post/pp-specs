@@ -513,8 +513,9 @@ v0.72.1, test files left out:
 1. **The check and the runs by part, first.** The module check names the two halves: records include nothing of
    `live`, `media` or `calls`, with voice as the one exception until 2; `calls` → records is a list that only
    shrinks. A pull request that changes records alone leaves out `live`'s and `media`'s tests; one that changes
-   `live` or `calls` alone leaves out records'. A change to pins, the build or scripts runs everything, and so do
-   `main` and every tag. The one job that says a pull request passed stays, and checks that what was planned ran.
+   `live` or `calls` alone leaves out records'. One that changes `media` runs messaging's tests until 2. A change to
+   pins, the build or scripts runs everything, and so do `main` and every tag. The one job that says a pull request
+   passed stays, and checks that what was planned ran.
 2. **Voice off media:** the device port, so that messaging asks for a microphone and a speaker in its own words.
 3. **Calls reach records only through ports that calls own,** bound in one module, as `net_binding` binds records to
    the network. A call's control message becomes a value of calls' own, and the binding turns it into records'
@@ -527,13 +528,15 @@ v0.72.1, test files left out:
 No step changes the wire or a stored format.
 
 **Rationale:** the longest chain of repositories is given by what each part is for: ground, link, reach, the live
-session, the product. What can change is how much rides on it. Records are most of pp-cpp-comms' changes and need
-none of link or reach, so they are taken off that chain where it costs nothing: in the code, by DG001's ports, and in
-what a change has to run. A full run's test time on that version was 2,147 s over 4,154 tests: `media` 1,017 s,
+session, the product. What can change is how much rides on it. Records need none of link or reach, so they are
+taken off that chain where it costs nothing: in the code, by DG001's ports, and in what a change has to run. Of the
+last 100 changes merged to pp-cpp-comms' `main`, 39 touched records alone, 28 realtime alone, 16 both and 17 neither.
+A full run's test time on that code, with the next release's pins, was 2,147 s over 4,154 tests: `media` 1,017 s,
 `calls` 851 s, `messaging` 110 s, `live` 96 s, the other seven modules 73 s. A change to records alone leaves out
 about half of that after 1 and about nine tenths after 3, and is no longer held by a timing test of the other half.
-What 1 costs: a timing fault of the half left out shows on `main`, not in the pull request, and is named there before
-anything is run again.  
+Of the 39, 13 also touched pins, the build or scripts and so run everything: about one change in four gets the
+shorter run. What 1 costs: a timing fault of the half left out shows on `main`, not in the pull request, and is named
+there before anything is run again.  
 **Alternatives rejected:**
 - Two repositories as siblings, joined in the app: the two bindings and the lab tool would have no home below the
   app, and nothing below it would test a message over a real link.
@@ -549,21 +552,22 @@ pp-node, pp-cpp-comms and pp-dude move as they do today
 
 1. **pp-node's library (`lib-vX.Y.Z`) is not released only to move pins.** Its pins move with its next release that
    changes its own code, when the node itself needs something from below, and at each release cut of the app: there
-   the library is tagged on exactly the set the app ships, as the check of release branches asks.
+   the library is tagged on exactly the set the app ships. On a release branch the check of 3 takes no record: the
+   set is the library's own list, so nothing pinned ahead is shipped.
 2. **Between those, pp-dude may pin a lower library ahead of pp-node's list, on a proof.** The proof is pp-node's own
    full build and suite, tools included and warnings as errors, of the commit of the library tag pp-dude pins, on
    exactly pp-dude's set: every repository both pin, at the tag and the commit it names. It runs in pp-node, by a
    workflow that takes the tag and the set.
 3. **The proof is recorded in git.** pp-dude's pin pull request commits a small record: the library tag and its
    commit, every lower tag of the set and its commit, the run, the date and the result. A check in pp-dude refuses a
-   set that differs from pp-node's own list and has no record that matches it, and a lower tag older than one a
-   library it builds asks for.
+   set that differs from pp-node's own list on a repository both pin and has no record that matches it, and a lower
+   tag older than one a library it builds asks for.
 4. **pp-cpp-comms' pins stay equal to pp-dude's,** as today: its pin moves ride its own releases. It moves to a
    round's set when the lower tags are there, without waiting for a tag of pp-node.
 5. **A lower tag that breaks pp-node's build or tests is a release of pp-node,** whatever its number says. A proof
    that fails goes to pp-node's owner.
 6. **Before it is in force:** pp-node has the proof workflow; pp-dude has the record and the check, and what it
-   builds from pp-node's own root (the standalone node beside the app, and its image) takes pp-dude's set. Each
+   builds from pp-node's own root (the standalone node beside the app, and its lab image) takes pp-dude's set. Each
    repository's own documents say the new way in the same pull requests.
 7. **A released tag never moves.** A pin is a name, so every repository whose tags are pinned keeps a released tag
    from being changed or deleted, and the record of 3 names commits, so a tag that names another commit is refused.
@@ -572,16 +576,16 @@ pp-node, pp-cpp-comms and pp-dude move as they do today
    `main`; reviews; no step changes the wire, so a node and an app on different lower tags meet as two released
    versions do.
 
-**Rationale:** counted on the tags, 27 of pp-node's last 30 library releases moved pins and 15 did nothing else;
-of pp-cpp-comms' last 30, 9 and 2. Each of the 15 was a pull request, a review, a merge and a tag in pp-node for a
-change made somewhere else, with pp-cpp-comms and the app waiting behind it. The libraries below never did this to
-each other: pp-cpp-crypto's own list asks for pp-cpp-common v1.10.0 in a build that uses v1.17.0. A library tag that
-only moves pins records a set and a green run; the record of 3 holds the same two things, where they last. So a
-lower change the app needs reaches it in one pull request, and pins move slowly, pulled by need, in pp-node as
-everywhere else. A change that breaks a library's code still takes every step.  
+**Rationale:** counted on the tags, 27 of pp-node's last 30 library releases moved pins, and 15 changed nothing but
+pins, the version and documents; of pp-cpp-comms' last 30, 9 and 2. Each of the 15 was a pull request, a review, a
+merge and a tag in pp-node for a change made somewhere else, with pp-cpp-comms and the app waiting behind it. The
+libraries below never did this to each other: pp-cpp-crypto's own list asks for pp-cpp-common v1.10.0 in a build that
+uses v1.17.0. A library tag that only moves pins records a set and a green run; the record of 3 holds the same two
+things, where they last. So a lower change the app needs reaches it in one pull request, and pins move slowly, pulled
+by need, in pp-node as everywhere else. A change that breaks a library's code still takes every step.  
 **Alternatives rejected:**
-- The same for pp-cpp-comms: 2 releases in 30, and the app runs none of its tests, so each round would need a second
-  proof for almost nothing.
+- The same for pp-cpp-comms: 2 such releases in 30, and the app runs none of its tests, so each round would need a
+  second proof for almost nothing.
 - A proof that is only a run: its logs are kept for a limited time, and nobody could check the set afterwards.
 - Proofs of each library on a set of its own: two green runs on two sets say nothing about the third the app builds.
 - Equal pins as today, with pp-node and pp-cpp-comms moving at the same time: about half an hour a round, counted
