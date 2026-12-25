@@ -1,0 +1,88 @@
+{
+  "format": "pp media relay seat vectors v1",
+  "about": "A seat at a media relay, control v2 (contracts/media/MEDIA_FRAMES.md, Seats and keys), from fixed inputs: the epoch secret of a media key under each product's label, a session's name at a relay, and a seat's key there. `_wire` is the base64url text a frame carries.",
+  "epoch_secrets": [
+    {
+      "name": "a call's first epoch",
+      "media_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "label": "call_relay_seat",
+      "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e"
+    },
+    {
+      "name": "a call's next epoch",
+      "media_key_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "label": "call_relay_seat",
+      "epoch_secret_hex": "ffbd3619ec5c12582ff3fb5b0c9535b24dcdf6b024d133c6733f3f098a357b71"
+    },
+    {
+      "name": "a show, from the same key as the call's",
+      "media_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "label": "broadcast_relay_seat",
+      "epoch_secret_hex": "2915628698c8d970300781ca1107a850dad5be4f590c537158f1ae098e5a02a5"
+    }
+  ],
+  "names": [
+    {
+      "name": "a call at relay A",
+      "session_id": "call:00000000-0000-4000-8000-000000000001",
+      "peer": "12D3KooWVectorRelayA",
+      "session_name_hex": "7ab46092a945bb5b370808efece0ee2e",
+      "session_name_wire": "erRgkqlFu1s3CAjv7ODuLg"
+    },
+    {
+      "name": "the call at relay B",
+      "session_id": "call:00000000-0000-4000-8000-000000000001",
+      "peer": "12D3KooWVectorRelayB",
+      "session_name_hex": "b7a78f6132ad920f39fff2a145baf2ab",
+      "session_name_wire": "t6ePYTKtkg85__KhRbryqw"
+    },
+    {
+      "name": "a show at relay A",
+      "session_id": "live:show:00ff",
+      "peer": "12D3KooWVectorRelayA",
+      "session_name_hex": "c459cb5fa6523fa85b1db3a846f5cf89",
+      "session_name_wire": "xFnLX6ZSP6hbHbOoRvXPiQ"
+    },
+    {
+      "name": "a session id beyond ASCII",
+      "session_id": "live:café",
+      "peer": "12D3KooWVectorRelayA",
+      "session_name_hex": "141f205ba372ab8619aa3bd63a758762",
+      "session_name_wire": "FB8gW6Nyq4YZqjvWOnWHYg"
+    }
+  ],
+  "seat_keys": [
+    {
+      "name": "a call's first epoch at relay A",
+      "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e",
+      "peer": "12D3KooWVectorRelayA",
+      "session_name_hex": "7ab46092a945bb5b370808efece0ee2e",
+      "seat_key_hex": "cb3f755813e65f9d2474415d540b186af3bb3823a10259f6be5ce94b33ad4774",
+      "seat_key_wire": "yz91WBPmX50kdEFdVAsYavO7OCOhAln2vlzpSzOtR3Q"
+    },
+    {
+      "name": "its next epoch at relay A",
+      "epoch_secret_hex": "ffbd3619ec5c12582ff3fb5b0c9535b24dcdf6b024d133c6733f3f098a357b71",
+      "peer": "12D3KooWVectorRelayA",
+      "session_name_hex": "7ab46092a945bb5b370808efece0ee2e",
+      "seat_key_hex": "4ec6b7bfc21c65a0fb6483bdd6fe8ed0c006ba54d476a0e0851d5f6434d4d3d4",
+      "seat_key_wire": "Tsa3v8IcZaD7ZIO91v6O0MAGulTUdqDghR1fZDTU09Q"
+    },
+    {
+      "name": "its first epoch at relay B",
+      "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e",
+      "peer": "12D3KooWVectorRelayB",
+      "session_name_hex": "b7a78f6132ad920f39fff2a145baf2ab",
+      "seat_key_hex": "7e95c0aa51e7d6deb0724d4ea595aba0b72e5124a2cbea3cadb2a37a71d47a2c",
+      "seat_key_wire": "fpXAqlHn1t6wck1OpZWroLcuUSSiy-o8rbKjenHUeiw"
+    },
+    {
+      "name": "a show at relay A",
+      "epoch_secret_hex": "2915628698c8d970300781ca1107a850dad5be4f590c537158f1ae098e5a02a5",
+      "peer": "12D3KooWVectorRelayA",
+      "session_name_hex": "c459cb5fa6523fa85b1db3a846f5cf89",
+      "seat_key_hex": "f31be60ea0e79b8782e4da57f2ac470510e3055bd67bc0085cf2d6a4dfb0a577",
+      "seat_key_wire": "8xvmDqDnm4eC5NpX8qxHBRDjBVvWe8AIXPLWpN-wpXc"
+    }
+  ]
+}
