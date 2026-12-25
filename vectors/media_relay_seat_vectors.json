@@ -25,64 +25,64 @@
     {
       "name": "a call at relay A",
       "session_id": "call:00000000-0000-4000-8000-000000000001",
-      "peer": "12D3KooWVectorRelayA",
-      "session_name_hex": "7ab46092a945bb5b370808efece0ee2e",
-      "session_name_wire": "erRgkqlFu1s3CAjv7ODuLg"
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "a01e11efa1f688429f34b168183b403b",
+      "session_name_wire": "oB4R76H2iEKfNLFoGDtAOw"
     },
     {
       "name": "the call at relay B",
       "session_id": "call:00000000-0000-4000-8000-000000000001",
-      "peer": "12D3KooWVectorRelayB",
-      "session_name_hex": "b7a78f6132ad920f39fff2a145baf2ab",
-      "session_name_wire": "t6ePYTKtkg85__KhRbryqw"
+      "peer": "QmeKYz9h9AozszFqAkRzwxx4xGheEMYRVrLHuh7EMG7Bie",
+      "session_name_hex": "54e74467e6c5144c13663405e1b72e4a",
+      "session_name_wire": "VOdEZ-bFFEwTZjQF4bcuSg"
     },
     {
       "name": "a show at relay A",
       "session_id": "live:show:00ff",
-      "peer": "12D3KooWVectorRelayA",
-      "session_name_hex": "c459cb5fa6523fa85b1db3a846f5cf89",
-      "session_name_wire": "xFnLX6ZSP6hbHbOoRvXPiQ"
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "3f6349844129d1772bb434f466e76cf9",
+      "session_name_wire": "P2NJhEEp0XcrtDT0Zuds-Q"
     },
     {
       "name": "a session id beyond ASCII",
       "session_id": "live:café",
-      "peer": "12D3KooWVectorRelayA",
-      "session_name_hex": "141f205ba372ab8619aa3bd63a758762",
-      "session_name_wire": "FB8gW6Nyq4YZqjvWOnWHYg"
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "988434ea1c945ecfcdfb1f6442876536",
+      "session_name_wire": "mIQ06hyUXs_N-x9kQodlNg"
     }
   ],
   "seat_keys": [
     {
       "name": "a call's first epoch at relay A",
       "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e",
-      "peer": "12D3KooWVectorRelayA",
-      "session_name_hex": "7ab46092a945bb5b370808efece0ee2e",
-      "seat_key_hex": "cb3f755813e65f9d2474415d540b186af3bb3823a10259f6be5ce94b33ad4774",
-      "seat_key_wire": "yz91WBPmX50kdEFdVAsYavO7OCOhAln2vlzpSzOtR3Q"
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "a01e11efa1f688429f34b168183b403b",
+      "seat_key_hex": "8bfdcd2d4105575b6c52ca600401aab1c9afed21007f333acd749ee36a228624",
+      "seat_key_wire": "i_3NLUEFV1tsUspgBAGqscmv7SEAfzM6zXSe42oihiQ"
     },
     {
       "name": "its next epoch at relay A",
       "epoch_secret_hex": "ffbd3619ec5c12582ff3fb5b0c9535b24dcdf6b024d133c6733f3f098a357b71",
-      "peer": "12D3KooWVectorRelayA",
-      "session_name_hex": "7ab46092a945bb5b370808efece0ee2e",
-      "seat_key_hex": "4ec6b7bfc21c65a0fb6483bdd6fe8ed0c006ba54d476a0e0851d5f6434d4d3d4",
-      "seat_key_wire": "Tsa3v8IcZaD7ZIO91v6O0MAGulTUdqDghR1fZDTU09Q"
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "a01e11efa1f688429f34b168183b403b",
+      "seat_key_hex": "40cb17d55e07a84dacd69d08dc62fc663b5585dda481da0c26b2e3355fdf5a78",
+      "seat_key_wire": "QMsX1V4HqE2s1p0I3GL8ZjtVhd2kgdoMJrLjNV_fWng"
     },
     {
       "name": "its first epoch at relay B",
       "epoch_secret_hex": "194d926c4eed2c038d8a94d51384115cfc839f67ad95d103eaa5630948355d2e",
-      "peer": "12D3KooWVectorRelayB",
-      "session_name_hex": "b7a78f6132ad920f39fff2a145baf2ab",
-      "seat_key_hex": "7e95c0aa51e7d6deb0724d4ea595aba0b72e5124a2cbea3cadb2a37a71d47a2c",
-      "seat_key_wire": "fpXAqlHn1t6wck1OpZWroLcuUSSiy-o8rbKjenHUeiw"
+      "peer": "QmeKYz9h9AozszFqAkRzwxx4xGheEMYRVrLHuh7EMG7Bie",
+      "session_name_hex": "54e74467e6c5144c13663405e1b72e4a",
+      "seat_key_hex": "dda4ba5ffa3efee91bb3fbd21a36eb702896d159e587048bbf566621d096b0db",
+      "seat_key_wire": "3aS6X_o-_ukbs_vSGjbrcCiW0VnlhwSLv1ZmIdCWsNs"
     },
     {
       "name": "a show at relay A",
       "epoch_secret_hex": "2915628698c8d970300781ca1107a850dad5be4f590c537158f1ae098e5a02a5",
-      "peer": "12D3KooWVectorRelayA",
-      "session_name_hex": "c459cb5fa6523fa85b1db3a846f5cf89",
-      "seat_key_hex": "f31be60ea0e79b8782e4da57f2ac470510e3055bd67bc0085cf2d6a4dfb0a577",
-      "seat_key_wire": "8xvmDqDnm4eC5NpX8qxHBRDjBVvWe8AIXPLWpN-wpXc"
+      "peer": "QmTWkSQAcGsETogTFKrPJ3GzdHG3vP9UwXVyp2HeK9YBvP",
+      "session_name_hex": "3f6349844129d1772bb434f466e76cf9",
+      "seat_key_hex": "131f3650742fb583f48ecdce0d9a034bddb382e4e34b4c4990e8a1a7530dffb3",
+      "seat_key_wire": "Ex82UHQvtYP0js3ODZoDS92zguTjS0xJkOihp1MN_7M"
     }
   ]
 }
