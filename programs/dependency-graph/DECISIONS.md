@@ -372,20 +372,33 @@ as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
       - `MeshNodeReputation` and `LastGoodRelayStore`. Each keeps its file and its schema at the path its caller
         gives, written with pp-cpp-common's `AtomicFileWrite` as the mesh's directory cache writes its own.
       - The circuit hop list: `BuildCircuitHopList`, which takes the contact rows as plain pairs, and its parts.
+        Two of them stay public, as the caller uses them alone: `CollectSeedHopCandidates` (the org seeds) and
+        `CollectContactHopCandidates`, which takes the contact rows and builds their candidates (the introducers).
       - `KeepCircuitRelays`, `KeepTrustedRelays`, `TrustedRelayPeerIds`, `DirectoryNodesForDial` and
         `ProviderServeScopeMask`.
 
       Where two callers would wrap the same contact set into mesh words, the mesh takes the plain set, so neither
       caller writes the wrap. `TrustedRelayPeerIds` takes the Friendly PeerIds and adds the org seeds', read with
-      pp-cpp-amp's `PeerIdFromMultiaddr`. `BuildCircuitHopList` builds the contacts' candidates from the rows. The
-      disclosure sets have one caller, pp-dude, which builds `mesh::AddressDisclosurePolicy` from them; a second
-      caller would move that into the mesh too.
+      pp-cpp-amp's `PeerIdFromMultiaddr`. `CollectContactHopCandidates` builds the contacts' candidates from the rows,
+      for `BuildCircuitHopList` and for a caller that wants them alone. The disclosure sets have one caller, pp-dude,
+      which builds `mesh::AddressDisclosurePolicy` from them; a second caller would move that into the mesh too.
    3. **pp-cpp-comms' `live` takes the media hop ranking as its own:** `RankMediaHopsEscalating`,
       `ResidualCapacityForLoad` and `ExcludeSelfHop`, with `RankMediaHops` and `CandidateRelayScopes` as their inner
       parts. Which relay suits a call is the live session's policy (DG007), and `LiveHopRanking` is the only caller.
    4. **Two functions go with no replacement,** having no caller and no named need: `CollectLedgerGatewayHopCandidates`
       and `ExcludePeerIds`. `CollectDirectoryHopCandidates`, `CollectDhtHopCandidates`, `OrderCircuitHops` and
       `CompareNodeVersions` are kept as the moved functions' inner parts, public only where a moved test needs them.
+   5. **Every public name of the five headers has a place.** All 31, with a grep of each over pp-cpp-comms' and
+      pp-dude's `main` (code, not docs):
+
+      | Place | Names | Called by |
+      |-------|-------|-----------|
+      | pp-cpp-mesh, public | `CollectSeedHopCandidates`, `CollectContactHopCandidates` (from the rows), `BuildCircuitHopList`, `DirectoryNodesForDial`, `KeepCircuitRelays`, `KeepTrustedRelays`, `TrustedRelayPeerIds`, `ProviderServeScopeMask`, `RelaySetContext`, `MakeRelaySetContext`, `ApplyRelaySetRules`, `AnchorLed`, `kMaxUnknownBetweenAnchors`, `ObservedNode`, `ClaimsContradicted`, `AuditNodeClaims`, `MeshNodeReputation`, `LastGoodRelayStore` | pp-cpp-comms: `BuildCircuitHopList`, `KeepTrustedRelays`, `TrustedRelayPeerIds`, the relay-set context and rules, `MeshNodeReputation`. pp-dude: all but `kMaxUnknownBetweenAnchors` and `ClaimsContradicted`, which the moved tests name |
+      | pp-cpp-mesh, inner | `CollectDirectoryHopCandidates`, `CollectDhtHopCandidates`, `OrderCircuitHops`, `CompareNodeVersions` | none |
+      | pp-cpp-comms' `live`, public | `RankMediaHopsEscalating`, `ResidualCapacityForLoad`, `ExcludeSelfHop` | pp-cpp-comms |
+      | pp-cpp-comms' `live`, inner | `RankMediaHops`, `CandidateRelayScopes` | none |
+      | pp-cpp-core, `ContactPeerSets.h` | `ContactPeerIds`; `BuildAddressDisclosurePolicy` becomes `ContactDisclosureSets`, which the caller turns into the mesh's policy | pp-dude |
+      | Dropped | `CollectLedgerGatewayHopCandidates`, `ExcludePeerIds` | none |
 
    Mesh's and comms' text names no repository above them: their docs say "the caller", never the app.
 3. **Order,** each its own release; consumers' moved branches build against the major's candidate before it is
@@ -413,7 +426,8 @@ as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
      rules 5 and 6 (`OnlyAClaimInTheLiarsFavourIsContradicted`, `TheAuditDemotesTheContradictedNodeAndItsOperator`);
      `MeshNodeReputationTest`'s; `LastGoodRelayStoreTest`'s four; and eleven of `MeshHopPolicyTest`'s twenty (the
      circuit order, the directory's and the DHT's candidates, the trusted and circuit relays, the directory's
-     addresses, the provider's scope).
+     addresses, the provider's scope). The circuit-order cases are also `CollectSeedHopCandidates`' and
+     `CollectContactHopCandidates`', which they call.
    - To `live`: the seven cases of the media ranking (escalation, scopes, the DHT's public scope, capacity and
      affinity, seeds first, self, the hop's said load).
    - In core: `ContactPeerIdHelpers`, and `ContactAddressDisclosureTest` against the sets. A case split across two
@@ -428,7 +442,7 @@ as DG008 § 2.5 left them to. Counted on pp-cpp-core v8.0.0 (`4b841b13`):
    |------|----------------------|
    | `base/Diag.h`, `Metrics.h`, `ShareableLine.h`, `StartupTiming.h` (pp-cpp-common's names under `pp::core`) | pp-dude: 33 files include them and 7 lines name them as `pp::core::` (listed below). pp-cpp-comms, pp-node, pp-bank: none |
    | `EnvRead.h`'s top-level `WarnNotAWholeNumber` | none |
-   | `ProfileSecretsEngine::Vault()`, both | pp-cpp-comms: `OwnAccount.cpp` (2 calls), `ConversationsFacade::RecoveryPhrase` (it checks the PIN: `VerifyPin` does that). pp-dude: `pin_gate_controller_test.cpp` (6 lines) |
+   | `ProfileSecretsEngine::Vault()`, both | pp-cpp-comms: `OwnAccount.cpp` (4 lines: two checks and the two `ImportAccount` calls' arguments), `ConversationsFacade::RecoveryPhrase` (it checks the PIN: `VerifyPin` does that). pp-dude: `pin_gate_controller_test.cpp` (6 lines) |
    | `LinkDeviceCoordinator::ImportAccount` on the vault | pp-cpp-comms: `OwnAccount.cpp` (2 calls) and `link_device_coordinator_test.cpp` (1), to the engine's overload |
    | `NodeClaimClient::ClaimTook` | none |
    | `RetiredKeychainBackup.h` (`RemoveRetiredKeychainBackup`, `kRetiredKeychainBackupRemoveAt` = app 1.2.0) | none |
