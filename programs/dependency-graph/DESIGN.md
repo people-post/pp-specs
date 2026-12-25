@@ -197,7 +197,7 @@ Path and relay choice is not identity's and not the directory's: `MeshHopPolicy`
 call's hop choice: pp-cpp-comms' `live`, calls through it), delivery's relay choice (pp-cpp-comms' messaging hub and
 `net_binding`) and the app's mesh wiring (pp-dude's `ProductMesh`, `SessionMesh`, `MeshConnectivityWiring`). They
 stay in core's `people/` for step 4, named in core's module check as the only `people/` files allowed to include
-mesh-types; the list never grows. Where they go is a later step with its own decision.
+mesh-types; the list never grows. Where they go is step 5's decision, DG010.
 
 `PeerAccountBook.cpp` includes `MeshHopPolicy.h` for `PeerIdFromContact` alone. That helper and its two siblings
 (`PeerIdsFromContact`, `IsContactPeerId`) read only a contact's ids and device rows, so they move to `ContactIdentity`
