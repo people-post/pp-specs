@@ -83,9 +83,10 @@ applies to new series only, so a running bank's deadlines never move.
 - **A final commitment** (`final`, PG025) ends the series: no period is due after it. A bank closes, or rotates its
   keys (§ 7), with one.
 - **A series' standing** is read, never stored (programs § 9.2): `current` before the next period's deadline, `late`
-  in the grace, `missed` after it, `closed` after a final commitment. A client shows what it reads at the tip; a slash
-  reads `missed` at the finalized slot. What a client does about each is
-  [DESIGN § 6.6](../../programs/bank/DESIGN.md#66-a-late-bank) (BA015).
+  in the grace, `missed` after it, `closed` after a final commitment. A client reads it at the later of the tip
+  block's slot and the slot its own clock is in, so an old tip cannot show a series that has since passed its
+  deadline as `current`. The clock decides only what the client shows: a slash reads `missed` at the finalized slot.
+  What a client does about each is [DESIGN § 6.6](../../programs/bank/DESIGN.md#66-a-late-bank) (BA015).
 
 
 ## 4. The journal entry (BA005)
@@ -225,10 +226,16 @@ A bank's bond terms are:
   genesis hash it pinned, the authority trail to a signed tip, the blocks under that tip, each account's proof in a
   block's state root, and the account's attachment, where a program keeps its state, held to the hash its proof
   commits ([WIRE_SCHEMA § Account proofs](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#account-proofs)).
-  A deposit or a payout a node lists is checked the same way, in a block under a checked tip
-  ([§ Transfers to an account](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#transfers-to-an-account)).
-  What stays a node's choice is which signed tip it shows, and what a list leaves out. So a client compares the
-  tip's time with its own clock and bounds how old a state it takes, and it counts on no list being complete.
+  - **An account that is gone is proven gone** the same way: an ended account's leaf is no longer in the state root.
+    So "the bond has ended" is checked, not a node's word.
+  - **A deposit or a payout** a node lists
+    ([§ Transfers to an account](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#transfers-to-an-account))
+    is the node's word until it is found in a block under a checked tip, as § Account proofs says. It is final only
+    when that block's `finalAt` is at or before the tip block's slot start, or the block is at or below the one the
+    beacon's signed statement of the final block names. A list's own "final" is the node's word.
+  - **What stays a node's choice** is which signed tip it shows, and what a list leaves out. So a client compares
+    the tip block's slot start with its own clock and bounds how old a state it takes, and it counts on no list
+    being complete.
 - **`pp-bank` keeps every window's rent paid, and a lead beyond it:** each commitment must pay the series', vault's and
   bond's rent through the next period's grace, the finality lag and the check window (PG046); `pp-bank` keeps each paid
   30 days ahead, so an operator who disappears leaves its customers weeks to slash the missed bank, not two days (DESIGN
