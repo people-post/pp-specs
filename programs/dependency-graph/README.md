@@ -90,7 +90,8 @@ Modules first, repositories after (DG005). No step changes the wire.
    call's relay ranking to pp-cpp-comms' `live`, and core keeps the contacts as plain PeerId sets (DG010, accepted).
    Done 2026-12-25.
 6. **pp-cpp-comms' halves cut inside the repository:** the module check and the runs by part, voice off media, then
-   calls onto ports of their own (DG011, accepted).
+   calls onto ports of their own (DG011, accepted). The check, the runs by part and calls' ports are done
+   (2026-12-26); voice off media is open.
 
 Beside the order, **how a lower change reaches the app:** pp-node's library is released for its own changes, and the
 app may pin a lower library ahead of it on a recorded proof (DG012, in force since 2026-12-25).

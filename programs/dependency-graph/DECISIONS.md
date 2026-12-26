@@ -497,7 +497,9 @@ Folding the deprecated names into the same major saves the consumers a second ro
 ## DG011 — pp-cpp-comms' two halves are cut inside the repository
 
 **Date:** 2026-12-25  
-**Status:** Accepted (Hongwei, 2026-12-25)  
+**Status:** Accepted (Hongwei, 2026-12-25). 1 is done (pp-cpp-comms v0.73.1) and 3 is done 2026-12-26 (v0.84.0,
+v0.85.0 and v0.86.0: the price of a first contact; the chat, the group and its copy state; the control message):
+`calls` includes nothing of records and the module check refuses it, tests too. 2 is open  
 **Decision:** The records half and the realtime half of pp-cpp-comms ([README](README.md#units-and-repositories))
 are cut by ports inside the repository. No repository is born for either now. Counted by pp-cpp-comms' owner on its
 v0.72.1, test files left out:
