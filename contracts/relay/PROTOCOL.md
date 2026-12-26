@@ -110,7 +110,7 @@ refusal. Released clients match this way, so a relay sends each code with its st
 | **`owner_only`** (new) | 403 | (node relays) The call is the owner's and the caller is not: [OWNER_STATUS.md § Refusals](OWNER_STATUS.md#refusals) |
 | `recipient_not_registered` | 404 | (send) Try the recipient's next relay |
 | `sender_key_required` | 401 | (send) Send once more with the sender's key |
-| `grant_expired`, `invalid_grant` | 401 | (send) One relay's word: the grant is the recipient's, signed. Keep it while it verifies and has not ended; try the recipient's next relay with it; ask the recipient for a new one. Send as a stranger only when none of the relays tried takes the send with the grant, once, and pay no price asked for that send |
+| `grant_expired`, `invalid_grant` | 401 | (send) One relay's word: the grant is the recipient's, signed. Keep it while it verifies and has not ended; try the recipient's next relay with it; ask the recipient for a new one. Only when none of the relays tried takes the send with the grant, send it once as a stranger. Pay no price asked for that send: it waits for a new grant |
 | `payment_required` | 402 | (send) The recipient's price (`initiation_floor` in the answer) |
 | **`payment_required`** on register and receipt, **`payment_unavailable`** (new) | 402, 503 | Paying a relay: [PAYMENT.md § Refusals](PAYMENT.md#refusals) |
 | `stranger_quota_exceeded` | 429 | (send) Wait and try again |
