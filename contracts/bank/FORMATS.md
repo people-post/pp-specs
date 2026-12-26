@@ -220,15 +220,18 @@ A bank's bond terms are:
   what a slash can't pay its customers (no good commitment, rounding, unclaimed shares) is recycled.
 - **The client counts a bank as bonded and reserved** (BA010, BA016) only when these hold: the series, vault and bond
   name each other and have the bank's account as owner; the bond is open, holds the keys that sign its receipts, slashes
-  all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead. Otherwise it is a
-  bank without a bond, trusted only by the person's choice.
+  all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead, counted from
+  the later of the tip block's slot and the slot the client's own clock is in, as a series' standing is read (§ 3).
+  Otherwise it is a bank without a bond, trusted only by the person's choice.
 - **How a client reads them.** Through a read it checks itself, never a ledger node's word: block 0 against the
   genesis hash it pinned, the authority trail to a signed tip, the blocks under that tip, each account's proof in
   the state root of the checked tip's block or of one a few blocks under it, and the account's attachment, where a
   program keeps its state, held to the hash its proof commits
   ([WIRE_SCHEMA § Account proofs](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#account-proofs)).
   - **An account that is gone is proven gone** the same way: an ended account's leaf is no longer in the state root.
-    So "the bond has ended" is checked, not a node's word.
+    So "the bond has ended" is checked, not a node's word. An id is free again once its account ends, so an account
+    found at a series', vault's or bond's id is the bank's only while its terms are the ones the client checked: the
+    client keeps their hash.
   - **A deposit or a payout is the vault's own record,** read the same way from the vault's attachment: its
     `deposits` and `payouts` rings
     ([WIRE_SCHEMA § The vault](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#the-vault)).
