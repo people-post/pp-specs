@@ -272,8 +272,9 @@ An app reads the registrar's answer: a `receipt` in register/finish means the pr
 option C for that provider. A provider moves to receipts with no change to the app's other calls.
 
 **An app keeps a receipt only from its provider's registrar.** The receipt a relay answers is kept when it names the
-provider whose registrar that relay is: the owner the app knows for the relay, by the invite or the card that named
-the relay when it was added, or by the relay's certificate when that owner's card lists the relay
+provider whose registrar that relay is. For a node relay that is the owner its certificate named when it was added,
+being the app's own account or the provider of the invite it holds. For a relay added by its address it is the
+owner its certificate names, when that owner's card lists the relay
 ([NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership)). One that names another provider is not kept,
 and a renewal that answers one leaves the held receipt as it is. Where the app knows no such owner it keeps no
 receipt from that relay, and the relay stays the registrar as under option C. The app need not check the signature:
