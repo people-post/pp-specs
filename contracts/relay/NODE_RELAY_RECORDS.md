@@ -225,6 +225,13 @@ call: over Amp `op: "offer-set"`, the body the offer's JSON. The offer signs its
   one signature check per known `who`, two today, however long the list is. The vectors' `offers.answers` hold an
   answer with one offer per `who`, a further offer for a `who` already seen, a first offer that fails, an unknown
   `who`, and a failing offer beside another `who`, each with the positions a client takes.
+- **No offer older than one seen.** An app keeps, for each relay and `who`, the newest `issued_at` of the offers it
+  has taken: ones that verified and were dated at most 5 minutes ahead of its own clock, as a relay takes one. An
+  offer served later with an older `issued_at` is not the owner's present terms. The app takes it neither as a price
+  nor as no offer: it shows that the relay serves terms that are not current, asks for no quote and pays nothing on
+  it. An owner's own offer counts as seen once the relay took it. An app that never saw the newer offer has nothing
+  to go by, and a relay that serves no offer at all reads as free: both are the relay's word
+  ([what a contract requires of a provider](../README.md#what-a-contract-requires-of-a-provider)).
 
 ### What the relay says of itself
 

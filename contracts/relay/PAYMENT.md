@@ -38,7 +38,8 @@ signing a new offer.
 
 ## The flow
 
-1. The app reads the relay's offer (`offers`) and checks its signature against the relay's owner.
+1. The app reads the relay's offer (`offers`), checks its signature against the relay's owner, and takes none older
+   than one it has seen ([NODE_RELAY_RECORDS.md § Giving a relay its offer](NODE_RELAY_RECORDS.md#giving-a-relay-its-offer)).
 2. The app sends `relay-pay-quote` to the relay, signed by the account ([§ The quote call](#the-quote-call)).
 3. The relay answers with a quote: where to pay, how much, the reference, and when the quote ends. The app checks it
    against the offer.

@@ -256,8 +256,9 @@ What a client does when a bank is late
 (BA013) does it, so every app and service behaves alike:
 
 - **Late is read, never told.** The client reads the series' standing (`current`, `late`, `missed`, `closed`) from
-  the ledger when it needs it, at the tip, computed there from the deadline, the grace and the slot
-  ([FORMATS § 3](../../contracts/bank/FORMATS.md#3-periods-ba006)).
+  the ledger when it needs it, under a checked tip, computed from the deadline, the grace and the later of the tip
+  block's slot and the slot the client's own clock is in ([FORMATS § 3](../../contracts/bank/FORMATS.md#3-periods-ba006)):
+  an old tip cannot show a bank that has since gone late as current.
   Nothing is stored and nobody announces it; the bank can't hide it.
   How the client reads the ledger is
   [BA013](DECISIONS.md#ba013--the-bank-in-four-pieces-contract-client-engine-host)'s open item

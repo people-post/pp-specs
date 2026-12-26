@@ -83,9 +83,10 @@ applies to new series only, so a running bank's deadlines never move.
 - **A final commitment** (`final`, PG025) ends the series: no period is due after it. A bank closes, or rotates its
   keys (§ 7), with one.
 - **A series' standing** is read, never stored (programs § 9.2): `current` before the next period's deadline, `late`
-  in the grace, `missed` after it, `closed` after a final commitment. A client shows what it reads at the tip; a slash
-  reads `missed` at the finalized slot. What a client does about each is
-  [DESIGN § 6.6](../../programs/bank/DESIGN.md#66-a-late-bank) (BA015).
+  in the grace, `missed` after it, `closed` after a final commitment. A client reads it at the later of the tip
+  block's slot and the slot its own clock is in, so an old tip cannot show a series that has since passed its
+  deadline as `current`. The clock decides only what the client shows: a slash reads `missed` at the finalized slot.
+  What a client does about each is [DESIGN § 6.6](../../programs/bank/DESIGN.md#66-a-late-bank) (BA015).
 
 
 ## 4. The journal entry (BA005)
@@ -219,8 +220,28 @@ A bank's bond terms are:
   what a slash can't pay its customers (no good commitment, rounding, unclaimed shares) is recycled.
 - **The client counts a bank as bonded and reserved** (BA010, BA016) only when these hold: the series, vault and bond
   name each other and have the bank's account as owner; the bond is open, holds the keys that sign its receipts, slashes
-  all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead. Otherwise it is a
-  bank without a bond, trusted only by the person's choice.
+  all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead, counted from
+  the later of the tip block's slot and the slot the client's own clock is in, as a series' standing is read (§ 3).
+  Otherwise it is a bank without a bond, trusted only by the person's choice.
+- **How a client reads them.** Through a read it checks itself, never a ledger node's word: block 0 against the
+  genesis hash it pinned, the authority trail to a signed tip, the blocks under that tip, each account's proof in
+  the state root of the checked tip's block or of one a few blocks under it, and the account's attachment, where a
+  program keeps its state, held to the hash its proof commits
+  ([WIRE_SCHEMA § Account proofs](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#account-proofs)).
+  - **An account that is gone is proven gone** the same way: an ended account's leaf is no longer in the state root.
+    So "the bond has ended" is checked, not a node's word. An id is free again once its account ends, so an account
+    found at a series', vault's or bond's id is the bank's only while its terms are the ones the client checked: the
+    client keeps their hash.
+  - **A deposit or a payout is the vault's own record,** read the same way from the vault's attachment: its
+    `deposits` and `payouts` rings
+    ([WIRE_SCHEMA § The vault](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#the-vault)).
+    A ring keeps only its last `depositsKept` or `payoutsKept` records. No list of transfers shows either.
+  - **Checked is not final.** The tip a read is checked under is mostly not final, and what it shows can still be
+    dropped by a rewind above the final block. A client that acts for money on a commitment or a vault record (a
+    challenge, a claim that something is committed) acts only once the block that recorded it is final. How a client
+    knows that is not settled here: it is part of the client's open item (BA013).
+  - **What stays a node's choice** is which signed tip it shows. So a client compares the tip block's slot start
+    with its own clock and bounds how old a state it takes. The bound is the client's.
 - **`pp-bank` keeps every window's rent paid, and a lead beyond it:** each commitment must pay the series', vault's and
   bond's rent through the next period's grace, the finality lag and the check window (PG046); `pp-bank` keeps each paid
   30 days ahead, so an operator who disappears leaves its customers weeks to slash the missed bank, not two days (DESIGN
