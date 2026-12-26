@@ -58,6 +58,21 @@ Every signed call's signature covers:
 `release` are pp-ledger's encoded `pp-ledger:leaf-debit` authorizations (WIRE_SCHEMA § Owned leaves), signed by the
 account's key for this bank.
 
+## What a client counts on
+
+A bank is a provider: a client goes by what it can check, and takes the rest as that bank's word
+([what a contract requires of a provider](../README.md#what-a-contract-requires-of-a-provider)).
+
+- **Checked:** a receipt (signed by a key the bond answers for, [FORMATS § 5](FORMATS.md#5-the-receipt-ba004)); the
+  account's leaf in a committed tree (`proof`, [FORMATS § 6](FORMATS.md#6-the-periods-tree)); and what it reads on the
+  ledger itself: the series, the vault, the bond, the commitments, a deposit, a payout
+  ([FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond)).
+- **The bank's word:** `describe` beyond the three accounts it names, `balance`, that `statement` left nothing out,
+  the fields a `stale_debit` refusal carries, `anchors`, and `watch`. A client may show them, as the bank's. It signs
+  nothing over them but a fee the person agreed to, and pays on nothing of them but a reference it rebuilt itself.
+- **The bank's to do, and not forced by a call:** when a deposit is credited, when a release or a payout is applied.
+  Where the ledger gives the owner a way of its own, the call says so.
+
 ## The calls
 
 ### `describe` (unsigned)
@@ -71,6 +86,10 @@ its balance to (a deposit past it is credited up to it, the rest returned);
 `fees` names the fee each call that lowers a leaf takes, 0 when it takes none; `open_refs` is how many deposit
 references an account may hold open and unused (`deposit_ref`).
 
+Nothing on the ledger bounds a fee. A bank takes at most the fee an authorization names, so the fee a person agreed
+to is the one their app signs: an app shows a fee as the bank's word, and asks the person before it signs a higher
+one than they have seen.
+
 ### `open`
 
 Opens the caller's account: the bank keeps its key and starts its leaf in the current period under `state`, the
@@ -78,13 +97,18 @@ account's state with `counter` 0 ([FORMATS § 1](FORMATS.md#1-conventions): deri
 restored identity has it again). The account's later periods follow from it (FORMATS § 6). Answer: `{ "account",
 "period" }`, the period its leaf starts in. Opening again with the same key and state answers the same, which is how a
 restored app finds where its chain starts (its `move` entries, from `statement`, give the counter since); another state
-is refused (`key_reused`).
+is refused (`key_reused`). The answer is the bank's word, as `statement` is, and a restored app then goes by its leaf
+in a committed tree (`proof`): a credit left out shows in the leaf's credit list, and a receipt the committed leaf
+contradicts is what a challenge is opened with ([FORMATS § 8](FORMATS.md#8-faults-challenges-and-claims)).
 
 ### `balance`, `statement`
 
 `balance` answers `{ "available", "held", "pending", "period" }` ([DESIGN §
 3.2](../../programs/bank/DESIGN.md#32-balances)). `statement` answers `{ "entries": [receipt, …], "more" }`: the
 caller's own entries after `after`, at most `limit`, each as its receipt (below), oldest first.
+
+`balance` is the bank's word, for showing. The checked figure is the one in the account's latest receipt, and then
+its leaf in a committed tree. Each entry of `statement` is checked as a receipt; that none is missing is not.
 
 ### `deposit_ref`
 
@@ -97,6 +121,9 @@ once final (BA018). The bank keeps each reference it hands out with its account,
   reference is open until a deposit is credited under it.
 - At `open_refs`, the answer is the account's oldest open reference with its own nonce, and the new nonce is dropped.
 - The client keeps the nonce the answer carries, never the one it sent.
+- The client pays only the vault it checked on the ledger (FORMATS § 7), and only a reference it rebuilt from its own
+  raw Account ID and the answer's `ref_nonce` (FORMATS § 2). An answer that names another `vault`, or whose
+  `reference` is another, is refused, and nothing is paid on it.
 
 A deposit under a reference already used is credited like the first. A restored identity's references are the
 watcher's open point ([programs/bank CURRENT_STATE](../../programs/bank/CURRENT_STATE.md)): this answer does not
@@ -120,9 +147,15 @@ the leaf's key in that period, its `prevDebited` the leaf's `debited` now, and i
 
 A bank refuses an authorization whose period, key or `prevDebited` isn't the leaf's now (`stale_debit`: sign again
 over the latest receipt), whose purpose isn't the call's opened, whose fee isn't `describe`'s, or whose signature
-doesn't verify (`bad_authorization`). The `stale_debit` refusal carries what to sign over: `{ "error", "period",
+doesn't verify (`bad_authorization`). The `stale_debit` refusal carries a hint of what changed: `{ "error", "period",
 "amount", "debited", "last_auth" }`, the bank's current period and the leaf's amount, `debited` and `lastAuth` now
 (the caller's own leaf, or the hold's it lowers).
+
+**A client signs only over what it holds signed.** The refusal's fields are unsigned: they tell a client to fetch
+`statement`. It then signs over its latest receipt, in the period it works out from the series' terms and the ledger's
+time. A receipt that shows the first authorization applied is the payment made. Signed over its latest receipt, a
+payment signed again never lowers the leaf twice: `debited` only rises, and each authorization names the `debited` it
+starts from (FORMATS § 5).
 
 A bank refuses a `state`, `hold_state` or `new_state` that gives a leaf key it already has (`state_reused`).
 
@@ -143,7 +176,10 @@ in and money coming back (a `release`, a `refund`, the release signed ahead) may
   this release whatever `describe` says later. A capture stays possible after `expiry_slot` until a release is applied
   (the ledger's rule for a hold's leaf), so the bank applies this release before any other entry on that leaf in that
   period, if nothing was captured. Not applied in that period, it is dead, and the payer signs its own `release`; so
-  does a payer once something was captured.
+  does a payer once something was captured. Either way the bank applies it: while a bank keeps committing, no call
+  and nothing on the ledger makes it. A hold it will not release stays until the series closes or is slashed, when a
+  hold's leaf is its payer's to claim after expiry (FORMATS § 8). It is the same open point as a withdrawal the bank
+  won't apply ([programs/bank CURRENT_STATE](../../programs/bank/CURRENT_STATE.md)).
 - **`capture`** pays the payee from the hold; **`release`** gives back what is left. Both name the hold's `seq`; a hold
   that is empty or that the bank no longer has is refused (`hold_gone`).
 - **`refund`** names the `seq` of the original movement to the caller (a `transfer` or a `capture`); the refunds of one
@@ -152,12 +188,13 @@ in and money coming back (a `release`, a `refund`, the release signed ahead) may
   payer's payment note (`payer`, FORMATS § 2): the payer says where its refund goes. The bank refuses a refund whose
   purpose names any other account (`bad_authorization`).
 - **`withdraw`** lowers the caller's leaf by the payout's `amount` and the fee; the bank proposes the payout to the
-  vault with the debit's statement (DESIGN § 4.2). A payout the ledger refused stays owed until its owner points it
-  elsewhere, on the ledger at the vault (`redirect`), not through the bank.
+  vault with the debit's statement (DESIGN § 4.2). When the bank does not, the owner proposes it itself, on the ledger
+  at the vault, with the debit's statement (its receipt) or with its committed leaf. A payout the ledger refused
+  stays owed until its owner points it elsewhere, on the ledger at the vault (`redirect`), not through the bank.
 - **`move`** moves the whole leaf to a fresh one under `new_state`, the account's state with the next `counter`, after a
   dispute showed its state (FORMATS § 6).
   `credited` is the leaf's amount less the fee; a credit that arrived since it was signed makes it stale
-  (`stale_debit`, whose `amount` is the one to sign over).
+  (`stale_debit`: the credit's receipt, from `statement`, gives the amount to sign over).
 
 **The answer** to each is the caller's **receipt**: `{ "entry": body, "legs": [{ "index", "leg", "statement" }, …],
 … }`, the entry's body ([FORMATS § 4](FORMATS.md#4-the-journal-entry-ba005)), each of the caller's legs, and its
@@ -212,8 +249,8 @@ Every refusal is a status and a code, as the relay's ([relay PROTOCOL § Refusal
 | `unknown_account` | 404 | No account with this id here: `open` first |
 | `unknown_payee` | 404 | (`transfer`, `hold`) The payee has no account at this bank: check the bank its payment details name |
 | `insufficient` | 409 | Available too small |
-| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now (or a `move`'s amount): sign again over the answer's `period`, `amount`, `debited` and `last_auth` |
-| `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's: fetch `describe` once and sign again |
+| `stale_debit` | 409 | The authorization's period, key or `prevDebited` isn't the leaf's now (or a `move`'s amount): fetch `statement` and sign again over the latest receipt; the answer's `period`, `amount`, `debited` and `last_auth` are a hint |
+| `bad_authorization` | 400 | The authorization doesn't verify, or its purpose or fee isn't the call's: fetch `describe` once and sign again, asking the person first when the fee is higher than they have seen |
 | `state_reused` | 409 | (`open`, `hold`, `move`) The state gives a leaf key the bank already has |
 | `hold_gone` | 410 | The hold is empty, released or unknown |
 | `key_reused` | 409 | The idempotency key was used with other fields |
