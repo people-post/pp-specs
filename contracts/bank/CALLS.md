@@ -213,7 +213,8 @@ is pp-ledger's encoded tree path. The app rebuilds each leaf and checks it as FO
 ### `anchors` (unsigned)
 
 `{ "anchors": [{ "period", "root", "total", "depth", "last_sequence", "deposits", "final" }] }`, the series' kept
-commitments, newest first, as the bank read them on the ledger; a client checks them there.
+commitments, newest first, as the bank read them on the ledger; a client checks them there, by a read it checks
+itself ([FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond)).
 
 ### `watch` (Amp)
 

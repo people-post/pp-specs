@@ -221,6 +221,14 @@ A bank's bond terms are:
   name each other and have the bank's account as owner; the bond is open, holds the keys that sign its receipts, slashes
   all three faults and has no `payTo`; and each of the three has its rent paid at least 14 days ahead. Otherwise it is a
   bank without a bond, trusted only by the person's choice.
+- **How a client reads them.** Through a read it checks itself, never a ledger node's word: block 0 against the
+  genesis hash it pinned, the authority trail to a signed tip, the blocks under that tip, each account's proof in a
+  block's state root, and the account's attachment, where a program keeps its state, held to the hash its proof
+  commits ([WIRE_SCHEMA § Account proofs](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#account-proofs)).
+  A deposit or a payout a node lists is checked the same way, in a block under a checked tip
+  ([§ Transfers to an account](https://github.com/people-post/pp-ledger/blob/main/docs/contracts/WIRE_SCHEMA.md#transfers-to-an-account)).
+  What stays a node's choice is which signed tip it shows, and what a list leaves out. So a client compares the
+  tip's time with its own clock and bounds how old a state it takes, and it counts on no list being complete.
 - **`pp-bank` keeps every window's rent paid, and a lead beyond it:** each commitment must pay the series', vault's and
   bond's rent through the next period's grace, the finality lag and the check window (PG046); `pp-bank` keeps each paid
   30 days ahead, so an operator who disappears leaves its customers weeks to slash the missed bank, not two days (DESIGN

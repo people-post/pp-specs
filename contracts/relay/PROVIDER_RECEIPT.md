@@ -182,7 +182,8 @@ The receipt is the account's; the request proves who sends it. The request is on
   5. over Amp, the session's PeerId is not that entry's `peer_id` → `account_card_mismatch`.
 
 So a device removed from the card loses every service of every provider once the provider's services see the newer
-card, without a new receipt.
+card, without a new receipt. That is so for requests signed with a device key. While every device holds the account
+key (the first case, as today), taking a device off the card ends none of its requests by itself.
 
 ## Revoke
 
@@ -269,6 +270,14 @@ answer from the relay.
 
 An app reads the registrar's answer: a `receipt` in register/finish means the provider issues receipts; none means
 option C for that provider. A provider moves to receipts with no change to the app's other calls.
+
+**An app keeps a receipt only from its provider's registrar.** The receipt a relay answers is kept when it names the
+provider whose registrar that relay is: the owner the app knows for the relay, by the invite or the card that named
+the relay when it was added, or by the relay's certificate when that owner's card lists the relay
+([NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership)). One that names another provider is not kept,
+and a renewal that answers one leaves the held receipt as it is. Where the app knows no such owner it keeps no
+receipt from that relay, and the relay stays the registrar as under option C. The app need not check the signature:
+every service does ([§ How a service verifies a receipt](#how-a-service-verifies-a-receipt)).
 
 ## Vector cases
 
