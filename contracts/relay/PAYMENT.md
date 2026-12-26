@@ -137,7 +137,7 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 |-------|----------|------|
 | `network` | yes | The quote's `network` |
 | `pay_to` | yes | The quote's `pay_to` |
-| `amount` | yes | The quote's `amount` less its `received`, a decimal string |
+| `amount` | yes | The quote's `amount` less its `received` and its `seen`, a decimal string (below) |
 | `reference` | yes | The quote's `reference` |
 | `expires_at` | yes | The quote's `expires_at` |
 
@@ -194,11 +194,16 @@ Then:
   so the time covers a relay that was off or behind, and a wallet that set a longer window.
 - **What is not credited is not returned.** An amount past the quote's, a transfer after the reference is credited or
   dropped, and a transfer with an unknown reference stay with the provider. The app says so before the person pays.
-- **The relay's view of the ledger.** A relay reads final transfers through a ledger node its operator trusts, with
-  the network's `networkId` and genesis pinned. Both come from the operator: a network card (the network's id, its
-  genesis hash and nodes to ask, the same card a wallet pins) or the relay's settings. A relay never pins what an
-  unknown node first tells it. A wrong view can credit what was not paid (the provider's loss) or
-  miss a payment (the payer's, bounded by one quote; the transfer itself stays provable on the ledger).
+- **The relay's view of the ledger.** A relay pins the network's `networkId` and genesis. Both come from the
+  operator: a network card (the network's id, its genesis hash and nodes to ask, the same card a wallet pins) or the
+  relay's settings. A relay never pins what an unknown node first tells it. It takes no ledger node at its word: it
+  checks what a node answers as a wallet does, against the pinned genesis and the ledger's own signatures (the
+  blocks, the transfers in them, and which block is final). So a node that lies cannot have it credit what was not
+  paid. A node that withholds or lags can delay a credit, and the relay asks the card's next node.
+- **No payer sees how a relay reads the ledger.** The point above is what a relay does
+  ([what a contract requires of a provider](../README.md#what-a-contract-requires-of-a-provider)). A relay that reads
+  with less care risks its provider's money first, by crediting what was not paid. It can also miss a payment: the
+  payer's loss, bounded by one quote, and the transfer itself stays provable on the ledger.
 - **When the relay stops.** It makes no quote and credits nothing, and answers `payment_unavailable` with the
   reason ([§ Refusals](#refusals)), while any of these holds: it has no ledger node to read; the node serves another
   network or genesis than the offer's and the pin; the ledger's service reports that its history is in doubt (a
@@ -227,8 +232,8 @@ A ledger's finality is a time, an hour at the least and a day by default. A paye
 - **By reference, at its newest place.** A wallet's resend can put the same transfer in a later block. Admission
   follows the reference and takes the later finality time; a transfer is never seen twice.
 - **What the provider risks.** Service for at most the ledger's finality bound and an hour, on a payment that never
-  becomes final. That needs the ledger to drop a block, which a payer cannot bring about. What is seen is the ledger
-  node's word, as what is final is.
+  becomes final. That needs the ledger to drop a block, which a payer cannot bring about. What is seen is checked as
+  what is final is ([§ What the relay counts](#what-the-relay-counts), the relay's view of the ledger).
 - **A relay that cannot read ahead** (a ledger node from before this read) admits nobody early and says no `seen`.
   It credits at finality, as before.
 
