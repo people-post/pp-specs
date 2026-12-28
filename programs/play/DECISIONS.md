@@ -130,7 +130,7 @@ give the same state. A match lasts days, so an update arrives in the middle of o
 ## PL007 — Commit and reveal, for chance and for sealed choices
 
 **Date:** 2026-12-22  
-**Status:** Accepted  
+**Status:** Accepted; read with PL019: a reveal after index 0 also lists the moves of the step it names  
 **Decision:** The kit has one commit-then-reveal exchange in the log, over any small payload. For chance, each seat
 commits to a 32-byte random secret by a labelled hash over the match, the seat and the secret, then reveals it; the
 value is the hash of the secrets in seat order. For a choice made at the same time by several seats, the payload is
@@ -269,7 +269,8 @@ function before a game needs it.
 
 **Date:** 2026-12-22  
 **Status:** Accepted (Hongwei, 2026-12-22; amends PL005: what an index holds; lifts PL011's two-seat limit; adds to
-PL012's function what an ending scores); amended 2026-12-22: an end move names no seats (Hongwei, 2026-12-22)  
+PL012's function what an ending scores); amended 2026-12-22: an end move names no seats (Hongwei, 2026-12-22); read
+with PL019: the step a reveal names is formed from the moves the reveal lists  
 **Decision:** An index of the log holds a **step**: the moves of the seats the turn names, one per seat, each naming
 the step before it and made in the state after it. A step is complete when it holds a move of every seat its turn
 names; the next step begins only after it. Its position is its moves applied in seat order.
@@ -445,8 +446,8 @@ after a double, and what then happens to chance already revealed, is decided wit
 - **An outcome already reached stays.** If the log had ended the match where it stops, that outcome is kept: a seat
   cannot turn a result into its give-up. Otherwise the seat gets what giving up there would give it, and no more.
 - **Order.** Of a double and an ending at the same reveal index, the double is taken; otherwise the lowest index stops
-  the match, as between endings. Of seats doubling in one step, every one is named as given up (PL019), and none of
-  them is handed over.
+  the match, as between endings. Of seats doubling in one step, every one is named as given up and the rules are not
+  asked (PL019: the scoring above is for one seat's double), and none of them is handed over.
 - **The kit's own duties.** A device makes no second sealed commitment after the same step; one after another step is a
   new commitment (its branch lost), not a second. It makes none either when it holds its seat's commitment for that
   step, from any device: another device's, or its own given back after a restore of older kept bytes. It stores its kept
@@ -475,14 +476,14 @@ seat rolling at once: a double after the others' reveals ends the match as the s
 steps the log took; the others' reveals are handed over from either step; a double while the step of commitments is open
 ends the match before that step; devices given the records in every order agree; a double after an honest round stands
 until every seat plays on, then is void, and before that gives exactly what giving up would (a loss, or the points so
-far); two seats doubling name the lower seat; a commitment given under another seat's name is refused and proves
-nothing; a double and an ending at one index give the double; a device on another seed does not commit for chance; two
-devices of one person sealing different choices end the match as its give-up; a second seat that doubles after another,
-sealing a changed choice on a device that never heard its first and revealing it there, is not scored on it, whichever
-step the log took (and a hand-over that left it in fails that test); a device given its seat's commitment for the step
-makes none; in a chance game, a doubler that picks its second secret from the other's reveal, with the other person's
-second device revealing on its step, has its chosen roll in the state: it loses where giving up loses, and wins on
-points where the rules score a give-up on points.  
+far); two seats doubling name the lower seat (PL019: both are named now); a commitment given under another seat's name
+is refused and proves nothing; a double and an ending at one index give the double; a device on another seed does not
+commit for chance; two devices of one person sealing different choices end the match as its give-up; a second seat that
+doubles after another, sealing a changed choice on a device that never heard its first and revealing it there, is not
+scored on it, whichever step the log took (and a hand-over that left it in fails that test); a device given its seat's
+commitment for the step makes none; in a chance game, a doubler that picks its second secret from the other's reveal,
+with the other person's second device revealing on its step, has its chosen roll in the state: it loses where giving up
+loses, and wins on points where the rules score a give-up on points.  
 **Rationale:** with a stall, a seat that has seen the others' reveals commits again; when the second step of commitments
 has the lower hash the log goes over to it and the devices that revealed are stuck, since a device reveals only on the
 step it first revealed on and a sealed choice only on the device that made it. The others could then only end the match,
@@ -808,12 +809,12 @@ doubled in one step is named as given up.
   opening another commitment of its own. A device then has to find which commitments, one of each seat, make the step
   the reveals name, and the tries are the product of what the seats opened: two seats that each open two thousand make
   four million.
-- **The list.** A reveal after index 0 carries, after its payload, the hashes of the moves of the step it names: a
-  count from 1 to 8, then that many move hashes in seat order (`pp-cpp-play` docs/FORMAT.md § Move gives the bytes).
-  The list, hashed as a step is, has to give the step the reveal names; a list of one is a step of one seat, whose hash
-  is the move's own. A reveal after index 0 with no list, with more than 8 hashes, or with a list that does not hash to
-  the step it names is refused for good, from its bytes alone. So is a list on any other move, and on the reveal at
-  index 0, which names no step.
+- **The list.** A reveal after index 0 carries, after its payload, the hashes of the moves of the step it names: a count
+  from 1 to 8, then that many move hashes in seat order (`pp-cpp-play` docs/FORMAT.md § Move gives the bytes). The list,
+  hashed as a step is (PL005), has to give the step the reveal names; a list of one is a step of one seat, whose hash is
+  the move's own. The reveal's own hash is taken over the reveal as it travels, the list included. A reveal after index
+  0 with no list, with more than 8 hashes, or with a list that does not hash to the step it names is refused for good,
+  from its bytes alone. So is a list on any other move, and on the reveal at index 0, which names no step.
 - **The step a reveal names.** A device forms it from exactly the listed moves, one of each seat of the turn, once it
   holds each of them and the reveal, each fits after one and the same step, and the reveal opens its own seat's
   commitment among them; whichever of them comes last. One reveal is enough. A reveal that lists a step it cannot
@@ -848,9 +849,10 @@ doubled in one step is named as given up.
 
 **What it costs:** 1 byte and 32 per move of the named step on every reveal after index 0: 65 bytes for a step of two
 moves, 257 for one of eight, so a sealed round at eight seats carries about 2 kB more. The list sits outside the sealed
-payload and takes nothing from its room. No match crosses the release that brings the list. A game that scores a give-up
-on the points so far is not asked when several seats double in one step: the outcome is the kit's, naming them, and
-whatever such a game wants for that case is decided with it (as PL016 leaves chance in play to the first such game).  
+payload and takes nothing from its room. No match crosses the release that brings the list. A start that names an
+acceptance never given waits for it, as it did before; that is not new. A game that scores a give-up on the points so
+far is not asked when several seats double in one step: the outcome is the kit's, naming them, and whatever such a game
+wants for that case is decided with it (as PL016 leaves chance in play to the first such game).  
 **Tested:** in the kit at its pull request's head (not released). The case above, two seats of three each sending a
 second commitment and a reveal for each, in all 24 orders of those four records, before and after the rest: the round's
 step stays and both doubles are void; the match goes on, or keeps the third seat's win, whether that came after the next
