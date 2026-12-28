@@ -691,8 +691,9 @@ repositories that are the graph's units.
 ## DG014 — Live and calls get a repository of their own, beside pp-cpp-comms; the app joins them
 
 **Date:** 2026-12-28  
-**Status:** Proposed (decides DG011's 4 for live and calls, and DG013's 7; takes up the shape DG011 rejected, two
-repositories as siblings joined in the app, for what has changed since: below)  
+**Status:** Proposed (decides DG011's 4 for live and calls, and DG013's 7; amends DG013's 6: the joins and the lab
+tool do not stay in pp-cpp-comms, and a major of pp-cpp-media becomes a breaking release of the new repository; takes
+up the shape DG011 rejected, two repositories as siblings joined in the app, for what has changed since: below)  
 **Decision:** The `live` and `calls` modules and the lab tool leave pp-cpp-comms for one new public repository,
 `pp-cpp-realtime`, with their history. It stands beside pp-cpp-comms: neither pins the other. The two joining modules,
 `calls_binding` and `voice_binding`, move into the app, which binds the ports (DG001). pp-cpp-comms keeps records and
@@ -720,9 +721,9 @@ owner, and read against the code by that owner and the app's.
      pp-cpp-comms; the join hands it calls' type name and detail.
    - **What the joins use is stated surface.** The interface files of pp-cpp-comms and of the new repository name
      every header the joins and their tests include; by the app's interface check 15 are named by none today. The
-     test kits they link get a
-     `[testing]` section in their module's `interface.txt`, as media has: `calls`, `live`, `conversation` and
-     `messaging`. They also link the mesh's test kit, a lower library's surface the app then depends on.
+     test kits they link get a `[testing]` section in their module's `interface.txt`, as media has: `calls`, `live`,
+     `conversation` and `messaging`. They also link the mesh's test kit, a lower library's surface the app then
+     depends on.
    - **The app's interface check reads `live`'s and `calls`' interface files from the new repository,** as it reads
      media's from pp-cpp-media; otherwise the two modules leave that check without an error once pp-cpp-comms no
      longer has them.
@@ -735,8 +736,9 @@ owner, and read against the code by that owner and the app's.
    - Calls against real records, before a release: a run in the app of the joins' tests and those three cases,
      against a named ref and commit of each of the two repositories, started by hand, its result written into the
      release's pull request. It is due when a release of either changes the ports between calls and the chat
-     (`ICallConversation`, `ICallChats`, `CallGroupCopy`) or how a group's copy catches up; each repository's
-     release notes for its maintainers say so. The app's nightly runs the same job at its pins. The job's workflow is
+     (`ICallConversation`, `ICallChats`, `CallGroupCopy`), what is answered through them (who is a member, a
+     member's standing, which copy of the list a device holds) or how a group's copy catches up; each repository's
+     `docs/RELEASE.md` says so. The app's nightly runs the same job at its pins. The job's workflow is
      reviewed by the app's maintainer, and who may start it is the maintainer's to say.
 5. **A new kind of call message takes three steps:** the new repository, pp-cpp-comms, the app. Records list each kind
    of message with how fresh it must be and how it travels, and a device refuses a call message of a kind its list
@@ -769,12 +771,15 @@ owner, and read against the code by that owner and the app's.
       in the app. After it, and before the app's next release cut, a received sound file is checked once on an
       Android phone: `voice_binding` holds the lines that hand the platform to messaging.
    None of these shares a pull request with an unrelated pin move, and none lands between a release cut of the app
-   and its release.
-8. **Its pins and its checks.** Its pins stay equal to the app's, as pp-cpp-comms' do (DG012's 4). One required check,
-   as pp-cpp-media has: lint, build and test on Linux, macOS and Windows, the iOS and Android builds, the sanitizers,
-   `live`'s fuzz target and a consumer build. Calls have no fuzz target, though their control codec reads bytes from
-   outside; whether CS027 asks for one is settled after the move. The timing tests of `live` and `calls` move with
-   their rule: a timing failure stops the work until its cause is named. Its own text names nothing above it.
+   and its release. From 2 to 5 `live` and `calls` take no other change: one that is due, such as what the mesh's
+   next minor asks of `live`, lands before 2 or after 5, since 3 checks the trees against v0.95.0.
+8. **Its pins and its checks.** DG012's 4 holds for it as for pp-cpp-comms: its pins stay equal to the app's, and move
+   to a round's set when the lower tags are there. pp-node pins neither, so DG012's proof never names it. One required
+   check, as pp-cpp-media has: lint, build and test on Linux, macOS and Windows, the iOS and Android builds, the
+   sanitizers, `live`'s fuzz target and a consumer build. Calls have no fuzz target, though their control codec reads
+   bytes from outside; whether CS027 asks for one is settled after the move. The timing tests of `live` and `calls`
+   move with their rule: a timing failure stops the work until its cause is named. Its own text names nothing above
+   it.
 9. **Not decided here:** a repository for `live` alone.
 
 **What it costs:**
@@ -805,13 +810,13 @@ tightened before the push. Not tried: the other platforms, a build of its own, t
 bed's place to hand in a group for the three cases that go to the app.  
 **Rationale:** in the graph the live session sits on reach and knows nothing of conversations, and calls are the one
 join of the two planes. Since DG011's 3 calls reach records only through ports of their own, so what joins them is a
-binding, and a binding is the product's. DG011 rejected this shape for two reasons. The bindings and the lab tool had
-no home below the app: the lab tool can now do without records, and the bindings are small, hold no rules, and have
-one user. Nothing below the app would test a message over a real link: `net_binding` and its tests stay in
-pp-cpp-comms, and most of the calls' bed needs no records. What is left of that reason is the cost named above, and
-4's run is its answer. The media move showed the rest: the order (the lower release, a move checked by its tree, the
-removal with the pin) held in one day, and a repository that pins a sibling only to join it adds a step to every fix
-of that sibling, which is why the joins do not stay in pp-cpp-comms.  
+binding, and a binding is the product's. DG011 rejected this shape for two reasons. The bindings and the lab tool had no
+home below the app: the lab tool can now do without records, and the bindings are small, hold no rules of calls or of
+records, and have one user. Nothing below the app would test a message over a real link: `net_binding` and its tests
+stay in pp-cpp-comms, and most of the calls' bed needs no records. What is left of that reason is the cost named above,
+and 4's run is its answer. The media move showed the rest: the order (the lower release, a move checked by its tree, the
+removal with the pin) held in one day, and a repository that pins a sibling only to join it adds a step to every fix of
+that sibling, which is why the joins do not stay in pp-cpp-comms.  
 **Alternatives rejected:**
 - The joins stay in pp-cpp-comms: it pins both pp-cpp-media and the new repository, and every call fix takes three
   steps (the new repository, pp-cpp-comms, the app) where it takes two today.

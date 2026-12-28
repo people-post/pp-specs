@@ -52,8 +52,8 @@ The graph names units, not repositories (DG003):
   heavy vendored libraries and a slower, security-reviewed pace.
 - **Link is pp-cpp-amp and reach is pp-cpp-mesh,** and they stay two repositories: the ledger and the bank use links
   without reach.
-- **pp-cpp-comms holds two halves:** records, and realtime (live, calls, media). They are cut by ports inside the
-  repository; a repository of its own for either is decided later (DG011).
+- **pp-cpp-comms holds two halves:** records, and realtime (live and calls; media too, until DG013 moved it). They
+  are cut by ports inside the repository; a repository of its own for either is decided later (DG011).
 - **Media gets a repository of its own, pp-cpp-media** (DG013, accepted): it stands alone in the graph, on the
   ground, and moves with its history. Live and calls stay in pp-cpp-comms until a decision of their own.
 - **Live and calls get a repository of their own** (DG014, proposed), beside pp-cpp-comms, neither pinning the other;
