@@ -374,7 +374,9 @@ because it is small).
 ## CS020 — Every third-party library has one home, chosen by what it is
 
 **Date:** 2026-12-11  
-**Status:** Accepted (Hongwei, 2026-12-11)  
+**Status:** Accepted (Hongwei, 2026-12-11); an amendment to its examples is proposed with DG013 (2026-12-28): Opus,
+named below as pp-cpp-comms', is leaf plumbing in `pp-cpp-third-party` once media and messaging's voice messages
+sit in two repositories  
 **Decision:** pp keeps its own copy of what its products depend on, one copy per library, in one home:
 
 1. A library that is part of a module's job lives in that module's repository, which patches and upgrades it; others
