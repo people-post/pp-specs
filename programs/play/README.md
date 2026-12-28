@@ -169,6 +169,14 @@ of touch with each other can get there across forks and restarts. The kit's cand
 are in `pp-cpp-play` docs/KIT.md § Open. What is held is part of the format, so it is settled before the format
 freezes, for every game. PL018 (proposed) would close it: a device holds every record up to the carrier's bound.
 
+**Two seats taking back a third's move with an offer and an acceptance** (PL011, PL014). An offer and an acceptance
+are each a change of seat, so two seats can add weight together out of turn. In a ring of three, A plays, B and C
+answer. A sends another move at its index, B answers it, A offers a draw and B accepts (an acceptance of one seat, not
+the draw): that branch counts more changes of seat than the one C answered, and the log drops C's move.
+Weighing only the turn's steps closes it, but then the other seat's offer no longer closes PL011's window in a match
+of two. Decided before the first game with a turn of one seat among three or more; the kit keeps the case as a test
+(`pp-cpp-play` tests, two seats take back with an offer and an acceptance).
+
 **Agreement past a flooding seat's bound** (PL017, C7). A seat that sends more records than the bound lets in cannot
 fill a device; it can make devices show different outcomes for the match it wrecked, an honest seat shown as the one
 that stopped included. That is enough while nothing of value rides on a result. Before rankings, or anything else

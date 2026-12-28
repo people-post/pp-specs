@@ -9,8 +9,8 @@ accepted by him the same day. PL016 (two commitments of one seat for one step en
 amendment to PL015 (Echo's true option sealed with the guesses, in one exchange) were accepted by him the same day. A
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
 PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24, and an amendment to it (a match can
-always end) the same day. PL018 (a device holds every record up to the carrier's bound; an ending on a step breaks a
-tie) is proposed the same day.
+always end) the same day. PL018 (a device holds every record up to the carrier's bound; the log is settled with its
+endings) is proposed the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -670,20 +670,22 @@ and signing again adds key handling to the kit for a proof nobody uses while ran
 order (PL004); requirements stated as a carrier's mechanism (they would tie the kit to one carrier, and a list in memory
 could not meet them).
 
-## PL018 — A device holds every record up to the carrier's bound; an ending on a step breaks a tie
+## PL018 — A device holds every record up to the carrier's bound; the log is settled with its endings
 
-**Date:** 2026-12-24  
-**Status:** Proposed (amends PL014: what end moves do in the pick; PL017: C3's case and C7's reason)  
+**Date:** 2026-12-24 (rewritten 2026-12-28)  
+**Status:** Proposed (amends PL011: the change of seat into a step counts with it; PL014: an ending in the pick, and
+how its void is read; PL016: the same for a double; PL017: C3's case and C7's reason)  
 **Decision:** A device holds every record of a match its carrier gives it, up to PL017 C7's bound, and pushes none out.
-At an index where two steps have the same weight under PL011, a step on which an ending would stand stands before the
-lower hash.
+The log is settled from everything held, endings included: a step whose settled branch holds a standing ending or double
+gives way only to a step on whose settled branch every seat has a move, and an ending's void is read on its step's
+settled branch, not on any branch held.
 
 - **What a device holds.** Every move, end move and acceptance of the match the carrier gives it, whatever its index,
   the log, or how many the seat has at that index, up to 4096 records of one person in one match (C7). The kit's own
   limits on what it holds go: 4 moves and 4 end moves of a seat at one index, 4 acceptances of a seat, and 64 indices
   past the log. An end move is held whatever the log is, and judged where it is used, as it is now. What a device holds
   is then the records it was given, in whatever order they came; two devices given the same records (C2, C5) hold the
-  same, and the log, which depends only on what is held (PL011), is the same on both.
+  same, and the log, which depends only on what is held, is the same on both.
 - **What another seat rests on is never pushed out.** Nothing held is pushed out, so a move another seat answered,
   directly or after further moves of the same seat, and a step an ending rests on, stay held whatever else arrives.
   *Broken when* holding is limited at an index and ranked: a seat that sends lower hashes at an index pushes out its
@@ -697,43 +699,89 @@ lower hash.
   held. Past 4096 the carrier answers "never" (C7). A device given more than that by a carrier that breaks C7 refuses
   the rest, and only there does what it holds depend on the order they came in. An acceptance that arrives after the
   start, other than the one the start names, is refused for good, as now.
-- **An ending on a step breaks a tie.** At an index where two complete steps have the same weight, a step with an ending
-  that would stand on it at the next index (end moves of at least two seats naming it and fitting the position after it,
-  PL014) stands before the lower hash. End moves still add no weight and are not weighed: an ending holds the step it
-  rests on as an answer does, only where the answers alone do not decide. Every device that holds the same records reads
-  the same end moves, so the pick is the same whatever the order.
+- **A step's weight counts the change of seat into it** (amends PL011). PL011 weighs a move by the changes of seat
+  along the branch that starts with it; a step now also counts the change from the step it names to it. The weight a
+  branch gives the fork below it then counts the same changes the pick above that fork counts, so the log never goes up
+  a branch through a step its weight did not count. *Broken when* it does not: at one index a seat's give-up on another
+  seat's move counts a change and that seat's own draw offer does not, but they weigh the same there, so the lower hash
+  can put the offer on the log over the give-up that weighed the branch below. A seat's own moves still add no change of
+  seat, and in a match of two the change into each move is the same at every fork of one seat's moves; where the turn
+  seat's answer and the other seat's own offer compete, the answer counts its change and stands.
+- **The settled branch.** Above a step, the log is settled the way it is at the top: at each index the same pick among
+  the steps naming the one below, endings included, until the lowest standing ending stops it. That continuation is the
+  step's settled branch. What a device settles is a function of everything it holds; how it keeps that up to date as
+  records arrive is the kit's.
+- **An ending's void is read on the settled branch** (amends how the kit read PL014). "Every seat still in the match has
+  moved above the log's step at k" asks for a move of every seat on the settled branch of the ending's step, strictly
+  above the log's step at k, as PL014's "the log's step" says. *Broken when* read on any branch held above k: the seats
+  that ended play on above k on branches of their own, one seat's move on a branch nobody built on voids the ending,
+  and the log comes back on a branch that seat never moved on. A double (PL016) stands
+  and is voided the same way, with its step of reveals for the ending's step.
+- **An ending in the pick.** A candidate at a fork is ended when its settled branch holds a standing ending or double.
+  At a fork with an ended candidate, the candidates not ended on whose settled branch, the candidate included, every
+  seat has a move stand first, by weight and then hash; when there is none, the ended candidates do, by weight and then
+  hash. At a fork with no ended candidate, PL011 picks as it is. The weight compared is PL011's (any branch).
+  End moves still add no weight and are not weighed: an ending decides only whether the candidate ended is passed over,
+  and only a branch every seat played on passes over it. Every device that holds the same records reads the same end
+  moves, so the pick is the same whatever the order.
   - *The case.* Seat A plays at an index; seats B and C end the match on that step. A sends another move at that index
-    with a lower hash. Both weigh the same; the ending decides, and A's first move stands with the ending on it.
-  - *Two seats against a third.* A plays; C, whose turn it is next, answers. A sends another move at that index and A
-    and B end the match on it. The answered move weighs more, so it stands: an ending never outweighs an answer. Until
-    C's answer arrives, a device without it puts A's other move on the log, with the ending on it: that is PL011's
-    window (A decides between its own two moves until answered) and PL014's ending by two seats at their top, nothing
-    new.
+    with a lower hash. The step with the ending stands.
+  - *Through a seat's own move.* A plays, then offers a draw on its own move, and B and C end the match on the offer.
+    A sends another move at the first index with a lower hash. The ending is on the first move's settled branch, so that
+    move stands: A alone cannot step from under an ending by forking below it.
+  - *What it costs.* A plays; C, whose turn it is next, answers. A sends another move at that index and A and B end the
+    match on it. The branch C answered lacks B, so the ending stands over C's answer, which the log drops. That is
+    PL014's limit read across a fork: two seats together drop steps above an index that only the others made. When B
+    too has played on the branch C answered, every seat is on it and it stands; the ending is not on the log.
+  - *An ending completed on a heavier branch.* Above the ending's step the log forks: one branch every seat moved on,
+    another, heavier, that one seat did not. The ending stands, on the heavier branch. One seat's end move then
+    completes an ending on the heavier branch: that branch is ended, the other has every seat on it, and the log comes
+    back on it, where the first ending is void. One seat's record brought the match back, but only onto a branch every
+    seat had played on above the ending, which is PL014's void.
   - *Taking an ending back.* An end move cannot be withdrawn, and one seat cannot stop an ending from standing: it takes
-    end moves of two seats, and an ending stops standing only when every seat has moved above it (PL014), and those
-    moves are weight on that branch, which then decides.
-- **Steps of several moves.** A step of several is formed from at most the 4 lowest-hash moves of each seat that fit
-  there, which bounds the work of forming steps whatever a seat sends; every device holds the same moves, so it forms
-  the same steps. A seat's second commitment for a step of commitments is its give-up (PL016), whichever of its
-  commitments are formed. No game has a step of several seats' open moves (none does today) until a decision says what
-  several open moves of one seat in one such step mean.
+    end moves of two seats, and an ended candidate gives way only to a branch every seat moved on.
+- **Steps of several moves.** A step of several is formed from each seat's lowest-hash move that fits there, and from
+  the moves a complete step of reveals at the next index names: each reveal names its seat's commitment, so the
+  commitments it names form a step too. A seat has more than one fitting move for such a step only by doubling, so this
+  forms the steps every round of reveals can rest on and bounds the work of forming steps by about twice the records
+  held, whatever a seat sends; every device holds the same moves, so it forms the same steps. A seat's second commitment
+  for a step of commitments is its give-up (PL016), whichever of its commitments are formed. A state whose turn is open
+  and names more than one seat ends the match drawn there, as a start the rules refuse does: no game has such a turn
+  (none does today) until a decision says what several open moves of one seat in one step mean.
 - **PL017 read with this.** Nothing in the kit is refused for now any more, so C3's case (a record too far past the log,
   never given again) no longer arises in this kit; C3 stays as the carrier's duty, for any kit that refuses for now.
   C7's 4096 stands; it is now the whole of what one person can make a device hold in a match, against an honest seat's
   need of about one record per index (three devices of one person playing a whole match apart make at most 1536). The
   most a device holds of one match is unchanged: 4096 records of each seat.
 - **The kit's side.** The holding limits above leave docs/FORMAT.md § Limits, and their tests change with them. The
-  cases above become tests, and the match fuzz target gains a match of three seats with endings before the kit releases
-  this.
+  cases above become tests, and the match fuzz targets gain a match of three seats with endings, gives-up, offers,
+  acceptances and sealed rounds, on several devices of a person, before the kit releases this. Settling from the start
+  on every record makes a flood cost the square of its size, so the kit keeps its tree of steps between records and
+  updates the new record's path, keeps each person's count, and tests a full-size flood at eight seats.
 
+**What changes in a match of two seats:** an ending needs both seats and its void asks for both, as now. At a fork of
+one seat's moves the change into each is the same, so the window of PL011 is as it is; four in a row's and Echo's tests
+do not change.  
+**Tested:** in the kit's prototype (not released). A fuzz target of three seats on five devices (two of one person, one
+of another, two of the third), with endings, gives-up, offers, acceptances, doubles in sealed rounds, partial delivery
+and restarts, checks that devices given the same records agree, that the log is the same settled from the start, and
+that once an ending stands, records of one seat alone never leave the match with no outcome unless every seat has a
+move on the new log from where it leaves the old one. The rule as first drafted here, PL011 without the change into a
+step, and the void read on any branch, each broke it, the first within minutes; this one held for an hour with each
+weight, PL011's and the settled branch's, and the two gave the same log on every input tried. The cases above run in
+every order of arrival; the fuzz targets of two seats, of Echo and of four in a row held unchanged.  
 **Rationale:** the kit held a few moves per seat at an index so that one sender could not make a device keep moves
 without end. PL017 C7 now bounds that at the carrier, counted without reading, so the kit's smaller limit only made what
 a device holds depend on the order records came in, and honest devices could disagree. A rank within the limit was
-tried, "answered first, then the lowest hash", and broken twice (above). Holding everything needs no rank. Separately,
-PL014 settles the log as though no end moves were held. An ending should hold the step it rests on as an answer does,
-and as a tie-break it cannot be used to outweigh an answer.  
+tried, "answered first, then the lowest hash", and broken twice (above). Holding everything needs no rank. With
+everything held, an ending has to hold the branch it stands on, or one seat steps from under it by a move below or
+beside it; reading its void on any branch let one seat's move bring the match back where the others never played. The
+settled branch reads both where the log would go, which is what PL014 meant by the log's step.  
 **Alternatives rejected:** the first 4 moves a device saw (order decides); the 4 lowest hashes (a seat pushes out its
 own move after another seat answered it); answered first, then the lowest hash, with answers read directly or through
 the seat's own moves (two seats together push out the third's answered move); counting an end move as a change of seat
-(any seat could add weight out of turn, and two seats could outweigh a third's answer); ending the passes of giving
-again after a set number (no proof that devices then agree).
+(any seat could add weight out of turn, and two seats could outweigh a third's answer); an ending as a tie-break only,
+read at the next index or on the step's settled branch (one seat's own later move, an answer on another branch, takes
+the ending back); weighing only the turn's steps (an offer of the other seat no longer closes PL011's window in a match
+of two); the 4 lowest-hash moves of each seat in a step of several (the steps formed grow as a power of the seats);
+ending the passes of giving again after a set number (no proof that devices then agree).
