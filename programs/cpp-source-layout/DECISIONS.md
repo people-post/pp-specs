@@ -374,19 +374,20 @@ because it is small).
 ## CS020 — Every third-party library has one home, chosen by what it is
 
 **Date:** 2026-12-11  
-**Status:** Accepted (Hongwei, 2026-12-11); an amendment to its examples is proposed with DG013 (2026-12-28): Opus,
-named below as pp-cpp-comms', is leaf plumbing in `pp-cpp-third-party` once media and messaging's voice messages
-sit in two repositories  
+**Status:** Accepted (Hongwei, 2026-12-11); its examples amended with DG013 (Hongwei, 2026-12-28): Opus, which 1
+named as pp-cpp-comms', is leaf plumbing in `pp-cpp-third-party` from that repository's v1.3.0, since media and
+messaging's voice messages come to sit in two repositories and neither patches it  
 **Decision:** pp keeps its own copy of what its products depend on, one copy per library, in one home:
 
 1. A library that is part of a module's job lives in that module's repository, which patches and upgrades it; others
    reach it only through that repository's targets (pp-cpp-crypto's BoringSSL, the SDL3 fork in pp-cpp-sdl (CS022),
-   pp-cpp-comms' Opus, …).
+   …).
 2. A building block several repositories need is one pp capability: JSON is pp-cpp-common's, and no other JSON library
    enters pp; HTTP (server, client, websockets) is one library in a narrow standalone target of pp-cpp-core's net, made
    from pp-ledger's copy of cpp-httplib, which pp-ledger and pp-node's status server then use.
-3. Leaf plumbing no module owns (zlib, sqlite, googletest) lives in `pp-cpp-third-party`, which depends on nothing: each
-   library its own target under its standard name (CS015), its provenance and local patches in `UPSTREAM.json`.
+3. Leaf plumbing no module owns (zlib, sqlite, googletest, Opus) lives in `pp-cpp-third-party`, which depends on
+   nothing: each library its own target under its standard name (CS015), its provenance and local patches in
+   `UPSTREAM.json`.
 
 A library moves to a module's repository when pp has to patch it for that module. A repository never carries a second
 copy of a library that has a home (pp-node's and pp-dude's sqlite both come from `pp-cpp-third-party`, in place of

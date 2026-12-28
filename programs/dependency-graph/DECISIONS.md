@@ -501,7 +501,8 @@ Folding the deprecated names into the same major saves the consumers a second ro
 v0.84.0, v0.85.0 and v0.86.0 (the price of a first contact; the chat, the group and its copy state; the control
 message); 2 is v0.87.0, where a second joining module, `voice_binding`, answers messaging's voice ports with `media`'s
 devices. Neither half includes the other, tests too, and the module check refuses it. With 2, four things need both
-halves below the app: `voice_binding` beside the three that 4 names. 4 is open  
+halves below the app: `voice_binding` beside the three that 4 names. 4 is decided for media by DG013, and open for
+live and calls  
 **Decision:** The records half and the realtime half of pp-cpp-comms ([README](README.md#units-and-repositories))
 are cut by ports inside the repository. No repository is born for either now. Counted by pp-cpp-comms' owner on its
 v0.72.1, test files left out:
@@ -604,7 +605,8 @@ by need, in pp-node as everywhere else. A change that breaks a library's code st
 ## DG013 — Media gets a repository of its own, pp-cpp-media
 
 **Date:** 2026-12-28  
-**Status:** Proposed (decides DG011's 4 for media alone; amends CS020's examples: Opus is leaf plumbing)  
+**Status:** Accepted (Hongwei, 2026-12-28; decides DG011's 4 for media alone; amends CS020's examples: Opus is leaf
+plumbing)  
 **Decision:** The media unit (capture, codec, playback) leaves pp-cpp-comms for a new public repository,
 `pp-cpp-media`, with its history. It is the only move: `live`, `calls` and the joining modules stay in pp-cpp-comms,
 and a repository for live and calls is a decision of its own, after pp-cpp-media has had a release or two. No wire,
