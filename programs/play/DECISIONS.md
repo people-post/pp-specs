@@ -867,10 +867,11 @@ orders each, the reverse among them so that reveals come before what they list, 
 100,000 cases. A reviewer's probe of doubling seats gives the same: 400,000 cases of ten orders, none different. A flood
 of eight seats in a sealed round, each reveal listing its seat's commitment and the others' first, hashes at most one
 step of several per record held, in any order, with nothing searched: one seat sending 2,047 commitments makes 2,049 to
-4,095 steps from 4,108 records, two seats 4,095 to 8,187 from 8,200, seven seats 14,325 to 28,647 from 28,660; one per
-reveal where the commitments do not come by falling hash. PL018's fuzz target of three seats on five devices gains a
-seat's second commitment with a reveal that copies another seat's list, a reveal listing a step that is not there, and
-the check that no other record takes away a step a reveal of the kit names: an hour on six workers, 974,848 runs, no
+4,095 steps from 4,108 records, two seats 4,095 to 8,187 from 8,200, seven seats 14,325 to 28,647 from 28,660; the lower
+counts, one step per reveal, are of the three orders run beside that of falling hash: the reveals first, the commitments
+first, and last the one commitment every reveal lists. PL018's fuzz target of three seats on five devices gains a seat's
+second commitment with a reveal that copies another seat's list, a reveal listing a step that is not there, and the
+check that no other record takes away a step a reveal of the kit names: an hour on six workers, 974,848 runs, no
 failure; the targets of two seats and of Echo ran 20 minutes each with none. A release before this one refuses a reveal
 with a list as a record followed by bytes: a reveal's bytes were given to that release's decoder. Bytes that release
 kept for a match are refused whole on resume, and this release resumes its own. Every acceptance a seat's person gives
