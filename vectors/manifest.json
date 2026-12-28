@@ -31,7 +31,7 @@
     },
     {
       "file": "dht_record_vectors.json",
-      "sha256": "5461e172b87828be143a3650c40feed03c3f3bb5f43d1d3bc3868d256cc0eeab",
+      "sha256": "18b5ba93d148011e785948f487b5af5441641afb98ec4d5dec76129dbce513d9",
       "imported_from": "pp-cpp-mesh:src/dht/tests/data/dht_record_vectors.json"
     },
     {
