@@ -831,11 +831,12 @@ doubled in one step is named as given up.
   where every seat played on, the two seats' doubles are void, and where the round ended the match its outcome is kept
   (PL016 § When it stands, § An outcome already reached stays).
 - **What changes in the format.** Only reveals after index 0. A commitment is what it was: it covers the match, the
-  exchange, the seat, the secret and the sealed payload, and not the list, which gives a seat no choice, since it has
-  to hash to the step the reveal already names. The format is proposed, not frozen (README § Open before the format
-  freezes), so its labels stay at version 1. A release of the kit from before this decision refuses a reveal with a
-  list whole, as bytes after its payload, so every device of a match runs a release with the list or none does: no
-  match crosses that release.
+  exchange, the seat, the secret and the sealed payload, and not the list, which gives a seat no choice, since it has to
+  hash to the step the reveal already names. The format is proposed, not frozen (README § Open before the format
+  freezes), so its labels stay at version 1. A release of the kit from before this decision refuses a reveal with a list
+  whole, as bytes after its payload, and this one refuses a reveal after index 0 without one, so the two do not play a
+  match together. Nor does a match pass from one to the other: the release that brings the list refuses the bytes the
+  one before kept for a match, whatever the game, so every match is finished on the release it began on.
 - **Every acceptance is held** (corrects PL018 § The bound, kind by kind). PL018 refused for good an acceptance that
   arrived after the start, other than the one the start names. With two starts held that name different acceptances of
   one seat, which acceptance a device refused depended on which start it was given first. Every acceptance its seat's
@@ -849,10 +850,11 @@ doubled in one step is named as given up.
 
 **What it costs:** 1 byte and 32 per move of the named step on every reveal after index 0: 65 bytes for a step of two
 moves, 257 for one of eight, so a sealed round at eight seats carries about 2 kB more. The list sits outside the sealed
-payload and takes nothing from its room. No match crosses the release that brings the list. A start that names an
-acceptance never given waits for it, as it did before; that is not new. A game that scores a give-up on the points so
-far is not asked when several seats double in one step: the outcome is the kit's, naming them, and whatever such a game
-wants for that case is decided with it (as PL016 leaves chance in play to the first such game).  
+payload and takes nothing from its room. A match begun before the release that brings the list is finished there or
+abandoned: a product moves all its devices to that release together. A start that names an acceptance never given waits
+for it, as it did before; that is not new. A game that scores a give-up on the points so far is not asked when several
+seats double in one step: the outcome is the kit's, naming them, and whatever such a game wants for that case is decided
+with it (as PL016 leaves chance in play to the first such game).  
 **Tested:** in the kit at its pull request's head (not released). The case above, two seats of three each sending a
 second commitment and a reveal for each, in all 24 orders of those four records, before and after the rest: the round's
 step stays and both doubles are void; the match goes on, or keeps the third seat's win, whether that came after the next
@@ -864,16 +866,17 @@ nothing forms nothing. Random records of three seats on held steps, hostile list
 orders each, the reverse among them so that reveals come before what they list, and the same as settling from the start:
 100,000 cases. A reviewer's probe of doubling seats gives the same: 400,000 cases of ten orders, none different. A flood
 of eight seats in a sealed round, each reveal listing its seat's commitment and the others' first, hashes at most one
-step of several per reveal, with nothing searched, whether the reveals come first, the commitments first, or last the
-one commitment every reveal lists: one seat sending 2,047 commitments makes 2,049 steps from 4,108 records, two seats
-4,095 from 8,200, seven seats 14,325 from 28,660. PL018's fuzz target of three seats on five devices gains a seat's
-second commitment with a reveal that copies another seat's list, a reveal listing a step that is not there, and the
-check that no other record takes away a step a reveal of the kit names: an hour on six workers, 974,848 runs, no
+step of several per record held, in any order, with nothing searched: one seat sending 2,047 commitments makes 2,049 to
+4,095 steps from 4,108 records, two seats 4,095 to 8,187 from 8,200, seven seats 14,325 to 28,647 from 28,660; one per
+reveal where the commitments do not come by falling hash. PL018's fuzz target of three seats on five devices gains a
+seat's second commitment with a reveal that copies another seat's list, a reveal listing a step that is not there, and
+the check that no other record takes away a step a reveal of the kit names: an hour on six workers, 974,848 runs, no
 failure; the targets of two seats and of Echo ran 20 minutes each with none. A release before this one refuses a reveal
-with a list as a record followed by bytes: a reveal's bytes were given to that release's decoder. Every acceptance a
-seat's person gives is held, a start before the acceptance it names waits for it, devices given two starts that name
-different acceptances agree in every order, and an acceptance counts in its person's 4096. Two seats doubling in one
-step are both named, in a match of two and of three; with several, the rules are not asked.  
+with a list as a record followed by bytes: a reveal's bytes were given to that release's decoder. Bytes that release
+kept for a match are refused whole on resume, and this release resumes its own. Every acceptance a seat's person gives
+is held, a start before the acceptance it names waits for it, devices given two starts that name different acceptances
+agree in every order, and an acceptance counts in its person's 4096. Two seats doubling in one step are both named, in a
+match of two and of three; with several, the rules are not asked.  
 **Rationale:** the step a round of reveals rests on has to be formed on every device from what it holds, whatever a
 seat sends beside it. A reveal named that step only by its hash, so a device had to rebuild it by trying, and any limit
 on the tries is a place where enough sent records change what is formed, at any later time. Saying the step in full
