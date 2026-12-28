@@ -760,13 +760,13 @@ settled branch, not on any branch held.
   updates the new record's path, keeps each person's count, and tests a full-size flood at eight seats.
 
 **What changes in a match of two seats:** one pick. At an index where a seat's move on its own move (a draw offer, a
-give-up) and the other seat's answer compete, PL011 weighs them the same and the lower hash stands; now the answer counts
-its change of seat and stands. The move that loses is made again at the next index, on the answer, if it still fits
-there, as PL011 says of a device that steps back. A give-up fits at any index, so it is not lost: the seat gives up one
-index later, with the same outcome. A draw offer is made again the same way and stands on the answer. The kit's tests
-show both, in every order of arrival. Nothing else changes: an ending needs both seats and its void asks for both, as
-now; at a fork of one seat's moves the change into each is the same, so the window of PL011 is as it is; four in a
-row's and Echo's tests do not change.  
+give-up) and the other seat's answer compete, PL011 weighs them the same and the lower hash stands; now the answer
+counts its change of seat and stands. The move that loses is made again at the next index, on the answer, if it still
+fits there, as PL011 says of a device that steps back. A give-up fits at any index, so it is not lost: the seat gives
+up one index later, with the same outcome. A draw offer is made again the same way and stands on the answer. The kit's
+tests show both, in every order of arrival. Nothing else changes: an ending needs both seats and its void asks for
+both, as now; at a fork of one seat's moves the change into each is the same, so the window of PL011 is as it is; four
+in a row's and Echo's tests do not change.  
 **Tested:** in the kit's prototype (not released). A fuzz target of three seats on five devices (two of one person, one
 of another, two of the third), with endings, gives-up, offers, acceptances, doubles in sealed rounds, partial delivery
 and restarts, checks that devices given the same records agree, that the log is the same settled from the start, and
