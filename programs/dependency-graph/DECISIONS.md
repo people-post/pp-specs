@@ -687,3 +687,120 @@ repositories that are the graph's units.
   without media, an edge the graph does not have.
 - One pp-cpp-comms release that takes core out of media and moves it: the files moved would equal no released tag,
   and the move could not be checked by its tree.
+
+## DG014 — Live and calls get a repository of their own, beside pp-cpp-comms; the app joins them
+
+**Date:** 2026-12-28  
+**Status:** Proposed (decides DG011's 4 for live and calls, and DG013's 7; takes up the shape DG011 rejected, two
+repositories as siblings joined in the app, for what has changed since: below)  
+**Decision:** The `live` and `calls` modules and the lab tool leave pp-cpp-comms for one new public repository,
+`pp-cpp-realtime`, with their history. It stands beside pp-cpp-comms: neither pins the other. The two joining modules,
+`calls_binding` and `voice_binding`, move into the app, which binds the ports (DG001). pp-cpp-comms keeps records and
+`net_binding`, and no longer pins pp-cpp-media. No wire, stored format, signed bytes, screen or behaviour changes; the
+include paths, the namespaces and the target names stay. Written from the design and the counts of pp-cpp-comms'
+owner, and read against the code by that owner and the app's.
+
+1. **What it builds on.** pp-cpp-common, pp-cpp-crypto, pp-cpp-mesh-types, pp-cpp-amp, pp-cpp-mesh, pp-cpp-core and
+   pp-cpp-media; pp-cpp-third-party (googletest) and this repository's vectors for its tests. Nothing of records: no
+   file of `live` or `calls`, tests included, includes a records module, and the module check has refused it since
+   DG011's 3. What calls need of a conversation (the chat a call lands in, a group's members and a member's standing,
+   which copy of the group's list a device holds, sending and receiving a call's control message, the call's line in
+   the chat, the price of a first contact, storage) is handed in through ports that calls own.
+2. **One repository, not two.** `live` includes nothing of `calls`; `calls` include `live` in 36 files. `live` has users
+   without calls (the app's broadcast, the lab tool, and real-time play later), and such a user builds the `live`
+   module alone, as today. Of the 80 changes among the last 200 merged to pp-cpp-comms' `main` that touched either,
+   39 touched both, so two repositories would make half of those a change of two releases. The edge is one way, so
+   `live` can be cut later if it gets a pace or a user of its own.
+3. **The joins go to the app.** `calls_binding` answers calls' ports with records, and `voice_binding` answers
+   messaging's voice ports with media's devices: about 900 lines, with the app as their only user. A binding knows
+   both sides and holds no rules of its own, and the product binds (DG001). Before they move:
+   - **No format is spelled in a join.** The system message that carries a call's control (its two keys, its content
+     type and the fields of its stored row) is made and read by a function of `delivery`, with its byte tests in
+     pp-cpp-comms; the join hands it calls' type name and detail.
+   - **The test kits the app links are stated surface:** `calls`, `live` and `conversation` get a `[testing]` section
+     in their `interface.txt`, as media has, and pp-cpp-comms' interface files name every header the joins use.
+4. **What is tested where.**
+   - A message over a real link: `net_binding`'s tests, which stay in pp-cpp-comms.
+   - A call in a group whose list changes: the test bed that runs calls on several devices. 25 of its 28 cases use
+     no records code, each device's member list being a set the test hands in; they go with calls and run on every
+     pull request of the new repository. Three need a group's real statements and catch-up, and go to the app with
+     the joins.
+   - Calls against real records, before a release: a run in the app of the joins' tests and those three cases,
+     against a named ref and commit of each of the two repositories, started by hand, its result written into the
+     release's pull request. It is due when a release of either changes the ports between calls and the chat
+     (`ICallConversation`, `ICallChats`, `CallGroupCopy`) or how a group's copy catches up; each repository's
+     release notes for its maintainers say so. The app's nightly runs the same job at its pins.
+5. **A new kind of call message takes three steps:** the new repository, pp-cpp-comms, the app. Records list each
+   kind of message with how fresh it must be and how it travels, and do not send a kind they do not list. That stays:
+   records decide how anything travels on their relay. The check that every call kind is listed is one of the joins'
+   tests.
+6. **The history comes with it,** as media's did (DG013's 3): the files of `live`, `calls` and the lab tool with
+   their commits, under every path they have had; a bare issue number becomes `pp-cpp-comms#123`; old messages that
+   name repositories above stay as written, and what is written from the move on names nothing above. The joins'
+   own short history stays in pp-cpp-comms, and the app's pull request names the commit they come from.
+7. **The order,** each library released for its own change (DG012):
+   1. The app pins pp-cpp-media v1.0.0 and pp-cpp-comms v0.94.0 (DG013's 4.5). The new repository is created only
+      after that is merged and green: DG013 asked for a release or two of pp-cpp-media first, and this takes one
+      release, in use by the app.
+   2. pp-cpp-comms v0.95.0: the lab tool answers calls' ports itself, with a plain list of chats, and uses nothing of
+      records (its message file keeps its form, shown by running the version scenarios on that step); 3's two
+      points; the texts in `live` and `calls` that name what is above them. After it the folders that move are a
+      released tag's.
+   3. `pp-cpp-realtime`: the history is pushed to `main` once and checked before the branch is protected: the three
+      folders' trees equal pp-cpp-comms v0.95.0's, read by the reviewer and by a second reader. Protection, the
+      required check and the rule that keeps a released tag are its maintainers' to set, before the first pull
+      request. That pull request brings the layout, the build, the CI and the documents, and v1.0.0 is tagged.
+   4. pp-cpp-comms v0.96.0 removes `live`, `calls`, the two joins, the lab tool and the pin of pp-cpp-media: a
+      breaking release. No repository's CI runs the joins' tests between this merge and 5, so they and the three
+      cases of 4 are run by hand on its head, with the app's branch built against it, before it merges.
+   5. The app: one pull request with the new pin, pp-cpp-comms v0.96.0, the two joins with their tests, and the run
+      of 4.
+   None of these shares a pull request with an unrelated pin move, and none lands between a release cut of the app
+   and its release.
+8. **Its pins and its checks.** Its pins stay equal to the app's, as pp-cpp-comms' do (DG012's 4). One required
+   check, as pp-cpp-media has: lint, build and test on Linux, macOS and Windows, the iOS and Android builds, the
+   sanitizers, the fuzz target and a consumer build. The timing tests of `live` and `calls` move with their rule: a
+   timing failure stops the work until its cause is named. Its own text names nothing above it.
+9. **Not decided here:** a repository for `live` alone.
+
+**What it costs:**
+- One more repository builds on five platforms, and one more pin is kept equal. A round of lower tags (a major of the
+  mesh or of pp-cpp-core, a fix in the ground) now waits for two releases side by side, pp-cpp-comms' and this
+  repository's, before the app can take it.
+- A change that crosses records and calls takes two releases and a pull request in the app. Of the last 200 changes
+  merged to pp-cpp-comms' `main`, 80 touched `live` or `calls`; 29 of those touched records too and 4 more a join
+  only. Many were clean-ups across the repository and the work that parted the halves: since calls left records'
+  types (v0.86.0), 5 touched `live` or `calls` and 2 of them records, too few to promise a rate.
+- It saves few releases today: of pp-cpp-comms' last 30, 19 changed records alone and 1 `live` or `calls` alone.
+- From the move on, a release of calls meets real records in the app, not below it: by the run of 4 when it is due,
+  and otherwise when the app pins it.
+- A media fix reaches the app through this repository, as it does through pp-cpp-comms today: three steps.
+- The app takes over the joins and their tests, about 900 and 2,750 lines; a second product that wants calls in its
+  chats writes or lifts them.
+- A fix for a release line that still holds `live` and `calls` inside pp-cpp-comms is made twice, by hand, as any
+  fix there already is.
+
+**Tried:** by pp-cpp-comms' owner on Linux, in a throwaway folder, on v0.94.0. `live` and `calls` alone, with
+pp-cpp-comms' build files, build (gcc 14, Release, warnings as errors) and 1,317 of 1,317 tests pass. The test bed cut
+to its 25 cases builds and passes with no symbol of records in the binary. The export gives 1,078 commits from
+2026-07-28 on, with the three folders' trees equal to v0.94.0's; its list of old paths is still too wide and is
+tightened before the push. Not tried: the other platforms, a build of its own, the lab tool without records, and the
+bed's place to hand in a group for the three cases that go to the app.  
+**Rationale:** in the graph the live session sits on reach and knows nothing of conversations, and calls are the one
+join of the two planes. Since DG011's 3 calls reach records only through ports of their own, so what joins them is a
+binding, and a binding is the product's. DG011 rejected this shape for two reasons. The bindings and the lab tool had
+no home below the app: the lab tool can now do without records, and the bindings are small, hold no rules, and have
+one user. Nothing below the app would test a message over a real link: `net_binding` and its tests stay in
+pp-cpp-comms, and most of the calls' bed needs no records. What is left of that reason is the cost named above, and
+4's run is its answer. The media move showed the rest: the order (the lower release, a move checked by its tree, the
+removal with the pin) held in one day, and a repository that pins a sibling only to join it adds a step to every fix
+of that sibling, which is why the joins do not stay in pp-cpp-comms.  
+**Alternatives rejected:**
+- The joins stay in pp-cpp-comms: it pins both pp-cpp-media and the new repository, and every call fix takes three
+  steps (the new repository, pp-cpp-comms, the app) where it takes two today.
+- A repository for the joins: one more repository and three or four steps, for 900 lines with one user.
+- Two repositories, one for `live` and one for `calls`: about half the changes to either touch both.
+- The new repository on pp-cpp-comms, as DG011 weighed it: no chain gets shorter, and a change to records, the most
+  frequent kind, takes a step more to reach the app.
+- Waiting for more releases of pp-cpp-media: they would tell of media's pace, not of this cut, which 7's first step
+  already holds until the app runs on media's first release.
