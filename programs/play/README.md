@@ -168,7 +168,8 @@ ones depends on the order they came in, so honest devices can disagree from ther
 of touch with each other can get there across forks and restarts. The kit's candidate rule and why it is not yet closed
 are in `pp-cpp-play` docs/KIT.md § Open. What is held is part of the format, so it is settled before the format
 freezes, for every game. PL018 (accepted 2026-12-28) closes it: a device holds every record up to the carrier's bound.
-PL019 (proposed) corrects two places in it: every acceptance is held, and a reveal lists the moves of the step it names.
+PL019 (accepted 2026-12-28) corrects two places in it: every acceptance is held, and a reveal lists the moves of
+the step it names.
 
 **Two seats taking back a third's move with an offer and an acceptance** (PL011, PL014). An offer and an acceptance
 are each a change of seat, so two seats can add weight together out of turn. In a ring of three, A plays, B and C

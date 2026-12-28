@@ -10,7 +10,8 @@ amendment to PL015 (Echo's true option sealed with the guesses, in one exchange)
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
 PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24, and an amendment to it (a match can
 always end) the same day. PL018 (a device holds every record up to the carrier's bound; the log is settled with its
-endings) was accepted by him on 2026-12-28.
+endings) was accepted by him on 2026-12-28, and PL019 (a reveal lists the moves of the step it names; every acceptance
+is held; every seat that doubled is named), which corrects it, the same day.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -796,9 +797,9 @@ ending the passes of giving again after a set number (no proof that devices then
 ## PL019 — A reveal lists the moves of the step it names; every acceptance is held; every seat that doubled is named
 
 **Date:** 2026-12-28  
-**Status:** Proposed (corrects PL018 in two places its kit review found: how a step a reveal names is formed, and
-acceptances after the start; amends PL007: what a reveal carries; PL014: how the step under a round of reveals is
-found; PL016: who is named when several seats double in one step)  
+**Status:** Accepted (Hongwei, 2026-12-28; corrects PL018 in two places its kit review found: how a step a reveal
+names is formed, and acceptances after the start; amends PL007: what a reveal carries; PL014: how the step under a
+round of reveals is found; PL016: who is named when several seats double in one step)  
 **Decision:** A reveal after index 0 lists the moves of the step it names, and a device forms that step from exactly
 those moves: nothing is searched. Every acceptance is held, and a start counts only the ones it names. Every seat that
 doubled in one step is named as given up.
@@ -849,12 +850,13 @@ doubled in one step is named as given up.
   one seat's give-up. The same in a match of two seats: when both double, both are named.
 
 **What it costs:** 1 byte and 32 per move of the named step on every reveal after index 0: 65 bytes for a step of two
-moves, 257 for one of eight, so a sealed round at eight seats carries about 2 kB more. The list sits outside the sealed
-payload and takes nothing from its room. A match begun before the release that brings the list is finished there or
-abandoned, in every game, those with no sealed round included: a product moves all its devices to that release together.
-A start that names an acceptance never given waits for it, as it did before; that is not new. A game that scores a
-give-up on the points so far is not asked when several seats double in one step: the outcome is the kit's, naming them,
-and whatever such a game wants for that case is decided with it (as PL016 leaves chance in play to the first such game).  
+moves, 257 for one of eight, so a sealed round at eight seats carries about 2 kB more. The list sits outside the
+sealed payload and takes nothing from its room. A match begun before the release that brings the list is finished
+there or abandoned, in every game, those with no sealed round included: a product moves all its devices to that
+release together. A start that names an acceptance never given waits for it, as it did before; that is not new. A game
+that scores a give-up on the points so far is not asked when several seats double in one step: the outcome is the
+kit's, naming them, and whatever such a game wants for that case is decided with it (as PL016 leaves chance in play to
+the first such game).  
 **Tested:** in the kit at its pull request's head (not released). The case above, two seats of three each sending a
 second commitment and a reveal for each, in all 24 orders of those four records, before and after the rest: the round's
 step stays and both doubles are void; the match goes on, or keeps the third seat's win, whether that came after the next
