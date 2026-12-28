@@ -501,8 +501,8 @@ Folding the deprecated names into the same major saves the consumers a second ro
 v0.84.0, v0.85.0 and v0.86.0 (the price of a first contact; the chat, the group and its copy state; the control
 message); 2 is v0.87.0, where a second joining module, `voice_binding`, answers messaging's voice ports with `media`'s
 devices. Neither half includes the other, tests too, and the module check refuses it. With 2, four things need both
-halves below the app: `voice_binding` beside the three that 4 names. 4 is decided for media by DG013, and open for
-live and calls  
+halves below the app: `voice_binding` beside the three that 4 names. 4 is decided for media by DG013, and for live
+and calls by DG014  
 **Decision:** The records half and the realtime half of pp-cpp-comms ([README](README.md#units-and-repositories))
 are cut by ports inside the repository. No repository is born for either now. Counted by pp-cpp-comms' owner on its
 v0.72.1, test files left out:
@@ -606,7 +606,7 @@ by need, in pp-node as everywhere else. A change that breaks a library's code st
 
 **Date:** 2026-12-28  
 **Status:** Accepted (Hongwei, 2026-12-28; decides DG011's 4 for media alone; amends CS020's examples: Opus is leaf
-plumbing)  
+plumbing); 6 is amended and 7 decided by DG014  
 **Decision:** The media unit (capture, codec, playback) leaves pp-cpp-comms for a new public repository,
 `pp-cpp-media`, with its history. It is the only move: `live`, `calls` and the joining modules stay in pp-cpp-comms,
 and a repository for live and calls is a decision of its own, after pp-cpp-media has had a release or two. No wire,
@@ -691,9 +691,10 @@ repositories that are the graph's units.
 ## DG014 — Live and calls get a repository of their own, beside pp-cpp-comms; the app joins them
 
 **Date:** 2026-12-28  
-**Status:** Proposed (decides DG011's 4 for live and calls, and DG013's 7; amends DG013's 6: the joins and the lab
-tool do not stay in pp-cpp-comms, and a major of pp-cpp-media becomes a breaking release of the new repository; takes
-up the shape DG011 rejected, two repositories as siblings joined in the app, for what has changed since: below)  
+**Status:** Accepted (Hongwei, 2026-12-28, with the name and the joins in the app; decides DG011's 4 for live and
+calls, and DG013's 7; amends DG013's 6: the joins and the lab tool do not stay in pp-cpp-comms, and a major of
+pp-cpp-media becomes a breaking release of the new repository; takes up the shape DG011 rejected, two repositories as
+siblings joined in the app, for what has changed since: below)  
 **Decision:** The `live` and `calls` modules and the lab tool leave pp-cpp-comms for one new public repository,
 `pp-cpp-realtime`, with their history. It stands beside pp-cpp-comms: neither pins the other. The two joining modules,
 `calls_binding` and `voice_binding`, move into the app, which binds the ports (DG001). pp-cpp-comms keeps records and

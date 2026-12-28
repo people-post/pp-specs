@@ -56,7 +56,7 @@ The graph names units, not repositories (DG003):
   are cut by ports inside the repository; a repository of its own for either is decided later (DG011).
 - **Media gets a repository of its own, pp-cpp-media** (DG013, accepted): it stands alone in the graph, on the
   ground, and moves with its history. Live and calls stay in pp-cpp-comms until a decision of their own.
-- **Live and calls get a repository of their own** (DG014, proposed), beside pp-cpp-comms, neither pinning the other;
+- **Live and calls get a repository of their own** (DG014, accepted), beside pp-cpp-comms, neither pinning the other;
   the two joining modules go to the app, which binds the ports.
 - **The live session is one unit, in pp-cpp-comms' `live` module.** It was in two places: pp-cpp-mesh had `live`,
   the relay attach client and three call-only pieces of `reach`. That half moved to pp-cpp-comms (DG007, done with
@@ -99,7 +99,7 @@ Modules first, repositories after (DG005). No step changes the wire.
 7. **Media to a repository of its own,** pp-cpp-media, after it stops using pp-cpp-core and Opus has moved to
    pp-cpp-third-party (DG013, accepted). Live and calls are not part of it.
 8. **Live and calls to a repository of their own,** beside pp-cpp-comms, with the joining modules in the app (DG014,
-   proposed).
+   accepted).
 
 Beside the order, **how a lower change reaches the app:** pp-node's library is released for its own changes, and the
 app may pin a lower library ahead of it on a recorded proof (DG012, in force since 2026-12-25).
