@@ -10,7 +10,7 @@ amendment to PL015 (Echo's true option sealed with the guesses, in one exchange)
 second amendment to PL015 (in Echo, a seat that gives up is not among the winners) was accepted by him on 2026-12-23.
 PL017 (what the kit needs from its carrier) was accepted by him on 2026-12-24, and an amendment to it (a match can
 always end) the same day. PL018 (a device holds every record up to the carrier's bound; the log is settled with its
-endings) is proposed the same day.
+endings) was accepted by him on 2026-12-28.
 
 ## PL001 — The aim is ordinary use, not a games product
 
@@ -673,8 +673,8 @@ could not meet them).
 ## PL018 — A device holds every record up to the carrier's bound; the log is settled with its endings
 
 **Date:** 2026-12-24 (rewritten 2026-12-28)  
-**Status:** Proposed (amends PL011: the change of seat into a step counts with it; PL014: an ending in the pick, and
-how its void is read; PL016: the same for a double; PL017: C3's case and C7's reason)  
+**Status:** Accepted (Hongwei, 2026-12-28; amends PL011: the change of seat into a step counts with it; PL014: an
+ending in the pick, and how its void is read; PL016: the same for a double; PL017: C3's case and C7's reason)  
 **Decision:** A device holds every record of a match its carrier gives it, up to PL017 C7's bound, and pushes none out.
 The log is settled from everything held, endings included: a step whose settled branch holds a standing ending or double
 gives way only to a step on whose settled branch every seat has a move, and an ending's void is read on its step's

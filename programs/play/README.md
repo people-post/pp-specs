@@ -167,7 +167,7 @@ can have both of its moves answered without the person doing anything. Two cases
 ones depends on the order they came in, so honest devices can disagree from there on; a person on several devices out
 of touch with each other can get there across forks and restarts. The kit's candidate rule and why it is not yet closed
 are in `pp-cpp-play` docs/KIT.md § Open. What is held is part of the format, so it is settled before the format
-freezes, for every game. PL018 (proposed) would close it: a device holds every record up to the carrier's bound.
+freezes, for every game. PL018 (accepted 2026-12-28) closes it: a device holds every record up to the carrier's bound.
 
 **Two seats taking back a third's move with an offer and an acceptance** (PL011, PL014). An offer and an acceptance
 are each a change of seat, so two seats can add weight together out of turn. In a ring of three, A plays, B and C
