@@ -811,7 +811,7 @@ doubled in one step is named as given up.
   four million.
 - **The list.** A reveal after index 0 carries, after its payload, the hashes of the moves of the step it names: a count
   from 1 to 8, then that many move hashes in seat order (`pp-cpp-play` docs/FORMAT.md § Move gives the bytes). The list,
-  hashed as a step is (PL005), has to give the step the reveal names; a list of one is a step of one seat, whose hash is
+  hashed as a step is (PL014), has to give the step the reveal names; a list of one is a step of one seat, whose hash is
   the move's own. The reveal's own hash is taken over the reveal as it travels, the list included. A reveal after index
   0 with no list, with more than 8 hashes, or with a list that does not hash to the step it names is refused for good,
   from its bytes alone. So is a list on any other move, and on the reveal at index 0, which names no step.
