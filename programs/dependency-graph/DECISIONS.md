@@ -501,7 +501,8 @@ Folding the deprecated names into the same major saves the consumers a second ro
 v0.84.0, v0.85.0 and v0.86.0 (the price of a first contact; the chat, the group and its copy state; the control
 message); 2 is v0.87.0, where a second joining module, `voice_binding`, answers messaging's voice ports with `media`'s
 devices. Neither half includes the other, tests too, and the module check refuses it. With 2, four things need both
-halves below the app: `voice_binding` beside the three that 4 names. 4 is open  
+halves below the app: `voice_binding` beside the three that 4 names. 4 is decided for media by DG013, and open for
+live and calls  
 **Decision:** The records half and the realtime half of pp-cpp-comms ([README](README.md#units-and-repositories))
 are cut by ports inside the repository. No repository is born for either now. Counted by pp-cpp-comms' owner on its
 v0.72.1, test files left out:
@@ -600,3 +601,89 @@ by need, in pp-node as everywhere else. A change that breaks a library's code st
 - Proofs of each library on a set of its own: two green runs on two sets say nothing about the third the app builds.
 - Equal pins as today, with pp-node and pp-cpp-comms moving at the same time: about half an hour a round, counted
   over ten rounds, and the pins-only releases stay.
+
+## DG013 — Media gets a repository of its own, pp-cpp-media
+
+**Date:** 2026-12-28  
+**Status:** Accepted (Hongwei, 2026-12-28; decides DG011's 4 for media alone; amends CS020's examples: Opus is leaf
+plumbing)  
+**Decision:** The media unit (capture, codec, playback) leaves pp-cpp-comms for a new public repository,
+`pp-cpp-media`, with its history. It is the only move: `live`, `calls` and the joining modules stay in pp-cpp-comms,
+and a repository for live and calls is a decision of its own, after pp-cpp-media has had a release or two. No wire,
+stored format, screen or behaviour changes; the include paths (`media/…`), the namespace and the target names stay.
+Read against the code by the owners of pp-cpp-comms and pp-cpp-third-party, whose findings are in it.
+
+1. **What it builds on.** pp-cpp-common (errors, log, metrics), pp-cpp-mesh-types (one header, the channel byte),
+   pp-cpp-sdl (the devices, CS022) and pp-cpp-third-party (Opus, and googletest for its tests). Not pp-cpp-core:
+   media includes one header of core's today, for names that are common's, and links two of its libraries, and one
+   test file holds two tests of a class of core's, which go to core; that goes first. It is the graph's row: media
+   depends on the ground and asks for devices.
+2. **Opus is leaf plumbing, in pp-cpp-third-party** (amends CS020's examples, which named it pp-cpp-comms'). Media's
+   engine and messaging's voice messages both use it, and pp's copy is upstream 1.5.2 unchanged. CS020 moves a library
+   to a module's repository when pp has to patch it for that module; here two repositories need it and neither patches
+   it, which is CS020's 3. It is carried as upstream's tree, every file byte for byte, with its training material,
+   documents and CI files left out and each cut listed in `UPSTREAM.json`, under its standard name `Opus::opus`
+   (CS015). Records then never fetch the media repository. If pp comes to patch Opus for media, CS020's rule moves
+   it then.
+3. **The history comes with it.** Media's files are exported with their commits, under every path they have had,
+   because the reasons for the audio code are in its log. Old messages stay as written, with one change: a bare issue
+   number (`#123`) becomes `pp-cpp-comms#123`, so that it does not point at the new repository's own numbers. Eight
+   old messages name repositories above media, most to say where code came from, others for a stored string or a
+   check; they stay, since a changed word would make them untrue. What is written from the move on names nothing
+   above media.
+4. **The order,** each library released for its own change (DG012):
+   1. pp-cpp-third-party v1.3.0 adds Opus.
+   2. pp-cpp-comms v0.93.0: media off pp-cpp-core, and Opus taken from pp-cpp-third-party, the repository's own copy
+      removed. After it the files that move are a released tag's.
+   3. pp-cpp-media: the history is pushed to `main` once, and checked before the branch is protected: the tip's tree
+      equals `modules/media` at pp-cpp-comms v0.93.0, read by the reviewer and by a second reader. The branch's
+      protection, its required check and the rule that keeps a released tag (DG012's 7) are its maintainers' to set,
+      before the first pull request. That pull request brings the layout (`src/media/`), the build, the CI and the
+      documents, with the pins pp-cpp-comms v0.93.0 has for the repositories both pin, and v1.0.0 is tagged: its
+      surface is stated (`interface.txt`) and in use.
+   4. pp-cpp-comms v0.94.0 pins pp-cpp-media and removes `modules/media` in the same pull request, so no build holds
+      two copies; pp-cpp-media stops a configure that already has its target.
+   5. The app pins both. Its pin of pp-cpp-third-party moves ahead of pp-node's list with them, on a recorded
+      proof (DG012's 2 and 3).
+5. **Its checks, from the first pull request:** one required check over lint (format, platform conditionals, log text,
+   the notices of CS023), build and test on Linux, macOS and Windows, the iOS and Android builds, the sanitizers and
+   a consumer build (CS013). Its own text names nothing above it. Media has no fuzz target today; whether its frame
+   reading is a reader of bytes from outside under CS027 is settled after the move.
+6. **What stays joined.** `live`'s and `calls`' public headers carry media's types, so a major of pp-cpp-media is a
+   breaking release of pp-cpp-comms for as long as they do. `voice_binding`, `calls_binding`, the lab tool, which
+   uses media's test kit, and the tests of calls and live that include media stay in pp-cpp-comms.
+7. **Not decided here:** a repository for live and calls, and where the joining modules and the lab tool live once
+   calls leave.
+
+**What it costs:** one more repository builds on five platforms, and one more pin is kept equal. A change that crosses
+media and calls or records takes two releases: of the last 90 changes merged to pp-cpp-comms' `main`, 11 touched media,
+7 of them with something else by the owner's count and 8 by the reviewer's, most of those cleanups or tests. Little test
+time is saved: a pull request that does not touch media leaves its tests out already (DG011's 1); pp-cpp-comms' full
+runs (`main`, a tag, a change to pins, the build or scripts) lose media's tests, 1,017 s of 2,147 s in DG011's count,
+and pp-cpp-media's own runs gain them. A fix for a release line that still holds media inside pp-cpp-comms is made
+twice, by hand. pp-cpp-third-party grows by about 4 MB of files (Opus after the cuts of 2) for the repositories that pin
+it without using Opus, and an Opus update takes one more step: that repository's tag, then the pins.  
+**Tried:** by pp-cpp-comms' owner on Linux, in a throwaway folder, on v0.92.0. Media with its tests builds with no
+target of pp-cpp-core, pp-cpp-crypto, pp-cpp-amp or pp-cpp-mesh (gcc 14, Release, warnings as errors), and 622 tests
+pass, the long matrices left out as CI leaves them. The change was one header and the link lines; the two tests of
+core's class were taken out (624 became 622), and a small throwaway build file stood in for pp-cpp-comms' and
+pp-cpp-core's build helpers. The export gives 383 commits from 2026-07-28 on at v0.92.0 (a few more by v0.93.0), and
+its tip has the tree of `modules/media` at v0.92.0. Not tried: the Apple, Android and Windows files without core (a
+search finds no name of core's in them; the CI of 4.2 shows it), and Opus built from pp-cpp-third-party.  
+**Rationale:** in the graph media is a unit that stands alone: capture, codec and playback, on the ground, asking for
+devices through a port. Since DG011's steps records build without it; `live`, `calls`, one joining module and the app
+are its users, and the app includes it directly. A repository of its own lets a product take media without pp-cpp-comms,
+takes most of the platform code out of a repository most of whose changes never touch it, and is the cut of DG011's 4
+with the least joined to it, so it goes first; whether live and calls get a repository, and how, is decided with what it
+taught. The costs above were weighed two days before this and read as "not alone, not now"; they stand, and are paid for
+repositories that are the graph's units.  
+**Alternatives rejected:**
+- Media in one repository with live and calls: messaging's voice messages need media's devices too
+  (`voice_binding`), so records' side would pin the calls' repository to record a voice message.
+- Waiting until live and calls are decided: the media cut does not depend on that decision and makes it smaller.
+- A fresh start with a pointer to the old history, as pp-cpp-mesh-types began: that was a few headers moved in one
+  commit; here the reasons are in the log.
+- Opus in pp-cpp-media, as CS020's example read: records would fetch the media repository for a codec they use
+  without media, an edge the graph does not have.
+- One pp-cpp-comms release that takes core out of media and moves it: the files moved would equal no released tag,
+  and the move could not be checked by its tree.

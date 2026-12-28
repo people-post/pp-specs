@@ -504,16 +504,18 @@ lives.
 
 1. **Part of a module's job: that module's repository.** It patches and upgrades the library, and others reach it only
    through its targets. pp-cpp-crypto: BoringSSL, libsodium, ML-KEM, ML-DSA. pp-cpp-ui: FreeType, HarfBuzz, libpng,
-   lunasvg. pp-cpp-sdl: SDL3, SDL3_image (§ 10). pp-cpp-comms: Opus. pp-cpp-mesh: miniupnpc. pp-ledger: CLI11. pp-dude:
+   lunasvg. pp-cpp-sdl: SDL3, SDL3_image (§ 10). pp-cpp-mesh: miniupnpc. pp-ledger: CLI11. pp-dude:
    qrcodegen, quirc. pp-cpp-core: curl.
 2. **A building block several repositories need: one pp capability.** JSON is pp-cpp-common's (`common/io/Json.h`); no
    other JSON library enters pp. HTTP becomes one library, server, client and websockets: pp-ledger's copy of
    cpp-httplib moves to a narrow standalone target in pp-cpp-core's net (as the card is, SC010), so pp-ledger uses it
    without the rest of pp-cpp-core, and pp-node's status server moves onto it. Whether its client replaces curl is a
    later question.
-3. **Leaf plumbing no module owns: `pp-cpp-third-party`.** zlib, sqlite and googletest, each pp's own copy with its
-   provenance (version, upstream commit, license, local patches) in `UPSTREAM.json`, each its own target under its
-   standard name (CS015), the repository depending on nothing. A repository that needs one pins it; the copies in
+3. **Leaf plumbing no module owns: `pp-cpp-third-party`.** zlib, sqlite, googletest and, from its v1.3.0, Opus (two
+   repositories use it and neither patches it,
+   [DG013](../dependency-graph/DECISIONS.md#dg013--media-gets-a-repository-of-its-own-pp-cpp-media)), each pp's own
+   copy with its provenance (version, upstream commit, license, local patches) in `UPSTREAM.json`, each its own target
+   under its standard name (CS015), the repository depending on nothing. A repository that needs one pins it; the copies in
    pp-cpp-core, pp-cpp-ui, pp-node, pp-dude and pp-ledger go. Not pp-cpp-common: every fetch of it would carry sqlite
    and googletest, and pp-cpp-ui does not depend on it.
 
