@@ -851,10 +851,10 @@ doubled in one step is named as given up.
 **What it costs:** 1 byte and 32 per move of the named step on every reveal after index 0: 65 bytes for a step of two
 moves, 257 for one of eight, so a sealed round at eight seats carries about 2 kB more. The list sits outside the sealed
 payload and takes nothing from its room. A match begun before the release that brings the list is finished there or
-abandoned: a product moves all its devices to that release together. A start that names an acceptance never given waits
-for it, as it did before; that is not new. A game that scores a give-up on the points so far is not asked when several
-seats double in one step: the outcome is the kit's, naming them, and whatever such a game wants for that case is decided
-with it (as PL016 leaves chance in play to the first such game).  
+abandoned, in every game, those with no sealed round included: a product moves all its devices to that release together.
+A start that names an acceptance never given waits for it, as it did before; that is not new. A game that scores a
+give-up on the points so far is not asked when several seats double in one step: the outcome is the kit's, naming them,
+and whatever such a game wants for that case is decided with it (as PL016 leaves chance in play to the first such game).  
 **Tested:** in the kit at its pull request's head (not released). The case above, two seats of three each sending a
 second commitment and a reveal for each, in all 24 orders of those four records, before and after the rest: the round's
 step stays and both doubles are void; the match goes on, or keeps the third seat's win, whether that came after the next
