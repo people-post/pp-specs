@@ -832,10 +832,9 @@ that sibling, which is why the joins do not stay in pp-cpp-comms.
 ## DG015 — The app links nothing of pp-node; the node beside it is a pp-node release
 
 **Date:** 2026-12-30  
-**Status:** Proposed (2026-12-30; amends DG012 and mesh-node-boundary MB008). Its direction was accepted by Hongwei
-on 2026-12-30 in pp-dude's
+**Status:** Accepted (Hongwei, 2026-12-30; amends DG012 and mesh-node-boundary MB008). Its direction is pp-dude's
 [node-on-this-computer](https://github.com/people-post/pp-dude/blob/main/projects/node-on-this-computer/DECISIONS.md)
-NC012, NC013 and NC016. New here: the end of DG012's 5 (in 3), the tag for a release line's fix (in 5) and its
+NC012, NC013 and NC016; new here are the end of DG012's 5 (in 3), the tag for a release line's fix (in 5) and its
 exception (in 8). Not built: DG012 stands as written until 7's step 4 merges  
 **Decision:** Read against the code by the owners of pp-node and pp-dude, whose corrections are in it.
 
