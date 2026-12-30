@@ -59,7 +59,8 @@ for its labs' pp-node binaries.
 
 **Stays as it is:** role presets and the operator snapshot in the mesh (NETWORK_LAYERS decision 5); relay, mailbox and
 the ledger role in pp-node; admission and pricing *policy* outside the mesh, shared by pp-node and pp-dude's node role
-through pp-node's hosting library.
+through pp-node's hosting library (until dependency-graph DG015 is built: the app's node role goes, and that policy
+is pp-node's alone).
 
 ## Order
 

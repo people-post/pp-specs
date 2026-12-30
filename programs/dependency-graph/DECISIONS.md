@@ -555,7 +555,8 @@ there before anything is run again.
 **Date:** 2026-12-25  
 **Status:** Accepted (Hongwei, 2026-12-25). In force since 2026-12-25: 6's two parts are on `main` (pp-node
 33a0ef27 and 17f0c880, the proof workflow; pp-dude 2f250c71, the record, the check and the standalone node on the
-app's set)  
+app's set). Its 2, 3, 5 and 6 end, and its 1 loses the library tag, when DG015's change of the app is built; until
+then it stands as written  
 **Decision:** Read against the code by the owners of pp-node, pp-cpp-comms and pp-dude, whose corrections are in it.
 
 1. **pp-node's library (`lib-vX.Y.Z`) is not released only to move pins.** Its pins move with its next release that
@@ -827,3 +828,73 @@ that sibling, which is why the joins do not stay in pp-cpp-comms.
   frequent kind, takes a step more to reach the app.
 - Waiting for more releases of pp-cpp-media: they would tell of media's pace, not of this cut, which 7's first step
   already holds until the app runs on media's first release.
+
+## DG015 — The app links nothing of pp-node; the node beside it is a pp-node release
+
+**Date:** 2026-12-30  
+**Status:** Accepted (Hongwei, 2026-12-30, in pp-dude's
+[node-on-this-computer](https://github.com/people-post/pp-dude/blob/main/projects/node-on-this-computer/DECISIONS.md)
+NC012, NC013 and NC016; amends DG012 and mesh-node-boundary MB008). Not built: DG012 stands as written until 7's last
+step merges  
+**Decision:** Read against the code by the owners of pp-node and pp-dude, whose corrections are in it.
+
+1. **The app links nothing of pp-node.** The app's node role goes: a desktop no longer relays or lists itself from
+   inside the app. Of pp-node's hosting library the app's client used two things, the setup of the DHT's client and
+   of the directory's client; both move to pp-cpp-mesh, on the mesh's own types. Of what the hosting call set for a
+   client, the mesh reads the limits alone, and the app sets them itself. pp-dude drops the include, the pin and
+   everything it built from pp-node's library.
+2. **The node beside the app is a pp-node release.** Where a person runs a node on their computer, the app starts
+   `pp-node-plus` as a process of its own. The app's build makes that binary from pp-node's source at a pp-node
+   release tag, as pp-node's own top-level project on pp-node's own pins, on each platform the app ships, and signs
+   it with the app. The app's builds between its releases carry a release candidate of pp-node; a final release of
+   the app carries a final release of pp-node, and waits for it.
+3. **DG012's proof ends** (its 2, 3, 5 and 6). No code of pp-node is built on the app's set any more, so pp-dude's
+   record and check and pp-node's proof workflow go. The app and its node meet as two released versions do (DG012's
+   8), like the app and any other node: there is no check of versions between them at run time.
+4. **In its place the app tests the release it carries.** A job in pp-dude's runs takes the carried release through
+   exactly the calls the app makes to its node: the start, the claim, the owner's calls, the status, and the end
+   with the app. The page that shows the node shows the version the node reports. The app's labs build the node and
+   its tools from the same tag; a job that is not required builds them from pp-node's `main`, for an early warning.
+   A lab that needs a lower library newer than pp-node pins runs in that library's repository or in pp-node's.
+5. **pp-node cuts no more library tags (`lib-vX.Y.Z`) on `main`** once no repository's `main` pins one; after 1,
+   none does. DG012's 1 then reads without them: pp-node's pins move with its own changes and when the node needs
+   something from below. A release line of the app that still links pp-node's library keeps its pin, its check and
+   DG012 as written, and a fix it needs in that library is tagged for it as before. Whether pp-node keeps its
+   selector of libraries and the check that builds hosting alone (MB008) is pp-node's to decide: they have no user
+   left outside it.
+6. **A release candidate of pp-node is not offered to people:** it has no public release page and no public
+   packages; a final release publishes them. A candidate's tag still builds its images, as before. How is pp-node's
+   `docs/RELEASE.md`.
+7. **The order.** No step changes the wire.
+   1. pp-cpp-mesh, in minors: the client setup of 1, and the rule for an address on the device itself that the
+      app's link to its own node needs.
+   2. pp-dude: the client's setup onto it, the node role still on pp-node's library, behaviour unchanged and held
+      by tests.
+   3. pp-node: what the app's node needs (pp-dude's node-on-this-computer NC015), 6's rule, and a release candidate
+      with them.
+   4. pp-dude, one change: the node as a process on that candidate, the node role, the include, the pin and the
+      proof removed, and 4's job. With it this decision is in force.
+   5. pp-node: the proof workflow, the library tags and what its documents say of them go.
+8. **Unchanged:** DG012's 4 (pp-cpp-comms' and pp-cpp-realtime's pins equal the app's) and 7 (a released tag never
+   moves); the node as a product builds on pp-node's own pins; a pin names a tag on the dependency's `main`; reviews.
+
+**Rationale:** DG012's proof existed because code of two repositories met in one binary on one set of lower tags:
+the app could move a lower library only if pp-node's code still built and passed on it. On pp-dude's `main` that
+meeting is four functions of pp-node's hosting library, called at five places in one file; two of them serve the
+node role and two set up a client in the mesh's own words, which is the mesh's job to offer. With the node as a
+process of its own the meeting ends: the app pins one repository fewer, a lower change reaches the app without a
+proof run in another repository, and pp-node's `main` needs no tag whose only reader is the app. What the app must
+still know is that the binary it carries answers the calls it makes, and 4's job tests exactly that, on the binary
+itself. The node runs outside the process that holds a person's keys and messages, so a request from a stranger is
+never read beside them, and a fault in either does not end the other. What it costs: a person who wants to help the
+network turns it on, where a desktop did so unasked; the app's installer carries a second binary on every platform;
+and a lower fix a node needs reaches the app's node only with a pp-node release candidate.  
+**Alternatives rejected:**
+- The node inside the app's process, as the node role was: requests from strangers read beside the person's keys, a
+  fault in one ends both, node work shares the lanes a call runs on, and pp-node's services get a second way of
+  being run that every change must hold in.
+- Keeping the pin for the labs alone: a pin no code links, and a proof of a set nothing ships.
+- A check of versions between the app and its node at run time: a rule no other node on the network gets, for a
+  pair fixed when the app is packaged.
+- pp-node's release workflow building the binary for every platform of the app: the app's pipeline signs it in any
+  case, inside its bundle where the system asks for that, and builds pp-node from its own root already for its labs.
