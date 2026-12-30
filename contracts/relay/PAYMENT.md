@@ -27,9 +27,9 @@ The price is the provider's offer for the relay ([NODE_RELAY_RECORDS.md § Offer
 - **What a person reads.** The numbers here and on the wire are integers in the smallest unit. A screen shows and
   takes an amount in the token's units: six decimals for every token today, by convention, not on the ledger
   ([node-services](../../programs/node-services/DECISIONS.md) NS021). `1500000` reads `1.5`, and a typed amount with
-  more digits after the point than the token has is refused, never rounded. The unit has no official name yet:
-  `pp_credit` is the id of the smallest unit, and no screen calls the larger one a credit (a wallet says "PP token"
-  for now).
+  more digits after the point than the token has is refused, never rounded. The unit is called "PP token" for now; the
+  smallest unit is the base unit, also a credit (`pp_credit` is its id) or the native token's symbol (`PPL`). No
+  screen calls the larger unit a credit.
 - The offer's `pay_to` entry names the ledger network and the provider's account on it.
 - A relay with no offer, or an offer whose price is 0, is **free**: nothing here applies, and an invite is enough, as
   before this contract.

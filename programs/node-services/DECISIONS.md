@@ -190,7 +190,7 @@ and watchtowers; they can wait.
 1. **One unit.** `pp_credit` (fixed for good as the currency's protocol id, PB release-compatibility
    [RC017](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1)
    item 2) is what service prices (PN node-relay NR011), offers and the balances users see are in. How an amount reads on a
-   screen is [NS021](#ns021--an-amount-reads-in-its-tokens-units-six-decimals-no-official-name-for-the-unit-yet).
+   screen is [NS021](#ns021--an-amount-reads-in-its-tokens-units-six-decimals-pp-token-for-now).
 2. **Fixed at 1:1 with the ledger token,** minor unit for minor unit: one `pp_credit` minor unit is the ledger token's
    smallest unit, so the peg needs no rounding. A bank's credits are its liability, backed 1:1 by tokens it holds
    (NS008's proof of reserves); the ledger token keeps its own `tokenId` on the ledger.
@@ -567,7 +567,7 @@ relay nothing); a get for holders only (a file's readers and a group's members d
 who reads together).  
 **Where it is built:** nowhere new. Relays and clients as they are keep to it.
 
-## NS021 — An amount reads in its token's units: six decimals, no official name for the unit yet
+## NS021 — An amount reads in its token's units: six decimals, "PP token" for now
 
 **Date:** 2026-12-30  
 **Status:** Accepted (Hongwei, 2026-12-30). Settles the "major unit, decided later" of pp-dude pricing P001 as amended
@@ -593,9 +593,11 @@ read a millionfold apart on the two screens.
 4. **Nothing on the wire changes.** Offers, quotes, payment requests, transfers, configs and metrics stay integers in
    the smallest unit (`amount_minor`, `amount`, `received`, `seen`). None of this is on the ledger or in any format,
    signed or not.
-5. **The unit has no official name yet.** `pp_credit` stays the protocol id of the smallest unit, and no screen calls
-   the larger unit a credit. For now the wallet and the admin apps call the native token's unit "PP token". Any other
-   screen shows the amount as a number until a name is decided.
+5. **Working names, none official yet.** The unit is called "PP token" for now. The smallest unit is the base unit:
+   a screen may call it that, a credit (its protocol id is `pp_credit`), or by the native token's symbol on its
+   network (`PPL` by default). 1 PP token is 1,000,000 base units. No screen calls the larger unit a credit, and none
+   puts a name of the base unit beside an amount in units. The wallet and the admin apps use these names. A screen
+   that names no unit shows the amount as a number.
 
 **Consequences:** a price that read `1000000` on a screen reads `1`; offers already signed keep their numbers. An
 owner who sets a price types it in units, decimals allowed. The id `pp_credit` is shown only where a protocol id is
@@ -603,7 +605,8 @@ meant (a config key, a metric, a log line), never beside an amount in units.
 **Rationale:** Six decimals is the convention for the native token, so whole smallest units read a millionfold too
 large. Asking per token from the start keeps every screen right when a token with other decimals comes. One word for
 both the smallest unit's id and the larger unit would have people a millionfold apart again, in speech. "PP token" is
-a working name where a wallet must say which token it means.  
+a working name for the unit; "credit" and the symbol a network gives its native token stay with the base unit,
+where they have been used so far.  
 **Alternatives rejected:** whole smallest units everywhere (every price in the millions, and the wallet's token
 amounts beside them in another reading); decimals read from the ledger (it has none to give yet; an app that links no
 ledger code would need a call for a constant); naming the larger unit "credit" (the id names the smallest unit).  

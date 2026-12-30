@@ -26,7 +26,7 @@ NS020 the store asks of a relay only what a client can check
 call, answer or signed byte changes (2026-12-25) ·
 NS021 an amount reads in its token's units
 ([contracts/relay/PAYMENT.md § The price](../../contracts/relay/PAYMENT.md#the-price)): six decimals for every token
-today, exact both ways, the wire unchanged, no official name for the unit yet (2026-12-30; accepted, built in no app yet).
+today, exact both ways, the wire unchanged, the unit "PP token" for now, the base unit also a credit or `PPL` (2026-12-30; accepted, built in no app yet).
 
 ## Proposed or open
 
