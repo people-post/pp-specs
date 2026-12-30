@@ -137,7 +137,7 @@ shared, and only a listing would be new.
 **Status:** Direction accepted (Hongwei, 2026-12-12); Built: pp-node lib-v2.7.0; pp-dude's labs move to pp-node's own
 root at its next batch. Amended by dependency-graph DG015 (accepted 2026-12-30, not built): the app then links
 nothing of pp-node and asks for no library; it builds `pp-node-plus` from pp-node's own root at a release tag, as its
-labs do  
+labs do, and pp-node's selector and consumer checks go  
 **Decision:** pp-node's root, added by another project (cpp-source-layout CS013), builds only the libraries the
 consumer asks for, through a selector of pp-node's own (`PP_NODE_CAPABILITIES`, since `PP_CAPABILITIES` is a shared
 name, CS018), with a second consumer check that builds hosting alone. pp-dude's app and libraries ask for hosting only.

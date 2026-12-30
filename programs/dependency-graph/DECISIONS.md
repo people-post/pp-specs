@@ -845,9 +845,11 @@ step merges
    everything it built from pp-node's library.
 2. **The node beside the app is a pp-node release.** Where a person runs a node on their computer, the app starts
    `pp-node-plus` as a process of its own. The app's build makes that binary from pp-node's source at a pp-node
-   release tag, as pp-node's own top-level project on pp-node's own pins, on each platform the app ships, and signs
-   it with the app. The app's builds between its releases carry a release candidate of pp-node; a final release of
-   the app carries a final release of pp-node, and waits for it.
+   release tag, as pp-node's own top-level project on pp-node's own pins, on each desktop platform the app ships
+   (Linux, macOS, and Windows once pp-node builds its binaries there), and signs it with the app. The app's builds
+   between its releases carry a release candidate of pp-node, and move to a newer one only when pp-node has cut it:
+   a candidate is a release step of pp-node (6), not one for each change. A final release of the app carries a
+   final release of pp-node, and waits for it.
 3. **DG012's proof ends** (its 2, 3, 5 and 6). No code of pp-node is built on the app's set any more, so pp-dude's
    record and check and pp-node's proof workflow go. The app and its node meet as two released versions do (DG012's
    8), like the app and any other node: there is no check of versions between them at run time.
@@ -858,25 +860,29 @@ step merges
    A lab that needs a lower library newer than pp-node pins runs in that library's repository or in pp-node's.
 5. **pp-node cuts no more library tags (`lib-vX.Y.Z`) on `main`** once no repository's `main` pins one; after 1,
    none does. DG012's 1 then reads without them: pp-node's pins move with its own changes and when the node needs
-   something from below. A release line of the app that still links pp-node's library keeps its pin, its check and
-   DG012 as written, and a fix it needs in that library is tagged for it as before. Whether pp-node keeps its
-   selector of libraries and the check that builds hosting alone (MB008) is pp-node's to decide: they have no user
-   left outside it.
-6. **A release candidate of pp-node is not offered to people:** it has no public release page and no public
-   packages; a final release publishes them. A candidate's tag still builds its images, as before. How is pp-node's
-   `docs/RELEASE.md`.
+   something from below. A release line of the app that still links pp-node's library keeps its pin and the rules
+   it was cut under. A fix it needs in that library is tagged on a pp-node branch cut from the tag that line pins,
+   on exactly the set that line ships, and lands on `main` untagged if `main` needs it too. pp-node's selector of
+   libraries and its checks that build them alone (MB008) go with the proof workflow: they have no user left. A
+   tag an older line pins keeps its own copy of them.
+6. **A release candidate of pp-node is not offered to people:** it has no public release page, and its tarballs
+   and Debian packages are not public; a final release publishes them. A candidate's tag still builds and pushes
+   its images, as before. How is pp-node's `docs/RELEASE.md`.
 7. **The order.** No step changes the wire.
    1. pp-cpp-mesh, in minors: the client setup of 1, and the rule for an address on the device itself that the
-      app's link to its own node needs.
+      app's link to its own node needs. Only step 4 needs that rule; step 2 does not wait for it.
    2. pp-dude: the client's setup onto it, the node role still on pp-node's library, behaviour unchanged and held
       by tests.
    3. pp-node: what the app's node needs (pp-dude's node-on-this-computer NC015), 6's rule, and a release candidate
       with them.
    4. pp-dude, one change: the node as a process on that candidate, the node role, the include, the pin and the
       proof removed, and 4's job. With it this decision is in force.
-   5. pp-node: the proof workflow, the library tags and what its documents say of them go.
+   5. pp-node: the proof workflow, the library tags on `main`, the selector of libraries and its checks, and what
+      its documents say of them go.
 8. **Unchanged:** DG012's 4 (pp-cpp-comms' and pp-cpp-realtime's pins equal the app's) and 7 (a released tag never
-   moves); the node as a product builds on pp-node's own pins; a pin names a tag on the dependency's `main`; reviews.
+   moves); the node as a product builds on pp-node's own pins; a pin names a tag on the dependency's `main`, with
+   the one exception of 5 (a library fix for a release line, tagged on a branch cut from the tag that line pins);
+   reviews.
 
 **Rationale:** DG012's proof existed because code of two repositories met in one binary on one set of lower tags:
 the app could move a lower library only if pp-node's code still built and passed on it. On pp-dude's `main` that
