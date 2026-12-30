@@ -832,10 +832,11 @@ that sibling, which is why the joins do not stay in pp-cpp-comms.
 ## DG015 — The app links nothing of pp-node; the node beside it is a pp-node release
 
 **Date:** 2026-12-30  
-**Status:** Accepted (Hongwei, 2026-12-30, in pp-dude's
+**Status:** Proposed (2026-12-30; amends DG012 and mesh-node-boundary MB008). Its direction was accepted by Hongwei
+on 2026-12-30 in pp-dude's
 [node-on-this-computer](https://github.com/people-post/pp-dude/blob/main/projects/node-on-this-computer/DECISIONS.md)
-NC012, NC013 and NC016; amends DG012 and mesh-node-boundary MB008). Not built: DG012 stands as written until 7's last
-step merges  
+NC012, NC013 and NC016. New here: the end of DG012's 5 (in 3), the tag for a release line's fix (in 5) and its
+exception (in 8). Not built: DG012 stands as written until 7's step 4 merges  
 **Decision:** Read against the code by the owners of pp-node and pp-dude, whose corrections are in it.
 
 1. **The app links nothing of pp-node.** The app's node role goes: a desktop no longer relays or lists itself from
@@ -867,16 +868,20 @@ step merges
    tag an older line pins keeps its own copy of them.
 6. **A release candidate of pp-node is not offered to people:** it has no public release page, and its tarballs
    and Debian packages are not public; a final release publishes them. A candidate's tag still builds and pushes
-   its images, as before. How is pp-node's `docs/RELEASE.md`.
+   its images, as before. Someone who installed a candidate from its packages installs a final release from then
+   on. How is pp-node's `docs/RELEASE.md`.
 7. **The order.** No step changes the wire.
    1. pp-cpp-mesh, in minors: the client setup of 1, and the rule for an address on the device itself that the
       app's link to its own node needs. Only step 4 needs that rule; step 2 does not wait for it.
    2. pp-dude: the client's setup onto it, the node role still on pp-node's library, behaviour unchanged and held
-      by tests.
+      by tests. It is a move of pins like any other: pp-cpp-comms and pp-cpp-realtime are released on that mesh
+      first (DG012's 4).
    3. pp-node: what the app's node needs (pp-dude's node-on-this-computer NC015), 6's rule, and a release candidate
       with them.
    4. pp-dude, one change: the node as a process on that candidate, the node role, the include, the pin and the
-      proof removed, and 4's job. With it this decision is in force.
+      proof removed, and 4's job. With it this decision is in force. The same release of the app lets a group call
+      use a node its person owns or is registered at (pp-dude's NC017, with a release of pp-cpp-realtime): until
+      then the node role is what carries its owner's group call on a desktop.
    5. pp-node: the proof workflow, the library tags on `main`, the selector of libraries and its checks, and what
       its documents say of them go.
 8. **Unchanged:** DG012's 4 (pp-cpp-comms' and pp-cpp-realtime's pins equal the app's) and 7 (a released tag never
@@ -893,8 +898,10 @@ proof run in another repository, and pp-node's `main` needs no tag whose only re
 still know is that the binary it carries answers the calls it makes, and 4's job tests exactly that, on the binary
 itself. The node runs outside the process that holds a person's keys and messages, so a request from a stranger is
 never read beside them, and a fault in either does not end the other. What it costs: a person who wants to help the
-network turns it on, where a desktop did so unasked; the app's installer carries a second binary on every platform;
-and a lower fix a node needs reaches the app's node only with a pp-node release candidate.  
+network turns it on, where a desktop did so unasked; a desktop no longer carries its owner's group call from inside
+the app, and the person's node does so only once calls learn of it (7's step 4); the app's installer carries a second
+binary on every desktop platform; and a lower fix a node needs reaches the app's node only with a pp-node release
+candidate.  
 **Alternatives rejected:**
 - The node inside the app's process, as the node role was: requests from strangers read beside the person's keys, a
   fault in one ends both, node work shares the lanes a call runs on, and pp-node's services get a second way of
