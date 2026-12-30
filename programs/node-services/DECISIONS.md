@@ -593,20 +593,24 @@ read a millionfold apart on the two screens.
 4. **Nothing on the wire changes.** Offers, quotes, payment requests, transfers, configs and metrics stay integers in
    the smallest unit (`amount_minor`, `amount`, `received`, `seen`). None of this is on the ledger or in any format,
    signed or not.
-5. **Working names, none official yet.** The unit is called "PP token" for now. The smallest unit is the base unit:
-   a screen may call it that, a credit (its protocol id is `pp_credit`), or by the native token's symbol on its
-   network (`PPL` by default). 1 PP token is 1,000,000 base units. No screen calls the larger unit a credit, and none
-   puts a name of the base unit beside an amount in units. The wallet and the admin apps use these names. A screen
-   that names no unit shows the amount as a number.
+5. **Working names, none official yet, each held once.** The unit is called "PP token" for now and its smallest unit
+   the "base unit": 1 PP token is 1,000,000 base units. A screen uses no other name for either. `pp_credit` is a
+   protocol id and is shown only where an id is meant; the symbol a network gives its native token (`PPL` by default)
+   says which token, not which unit, so it does not stand beside an amount as the unit. No screen puts "base unit"
+   beside an amount in units. Each app holds the two names once, one text each that every screen takes, so an
+   official name replaces them in one place per app. The wallet and the admin apps use these names. A screen that
+   names no unit shows the amount as a number.
 
 **Consequences:** a price that read `1000000` on a screen reads `1`; offers already signed keep their numbers. An
 owner who sets a price types it in units, decimals allowed. The id `pp_credit` is shown only where a protocol id is
-meant (a config key, a metric, a log line), never beside an amount in units.  
+meant (a config key, a metric, a log line), never beside an amount in units. Where RC017 says "the minor unit is one
+credit", a screen says base unit; the id and the amounts stand.  
 **Rationale:** Six decimals is the convention for the native token, so whole smallest units read a millionfold too
 large. Asking per token from the start keeps every screen right when a token with other decimals comes. One word for
-both the smallest unit's id and the larger unit would have people a millionfold apart again, in speech. "PP token" is
-a working name for the unit; "credit" and the symbol a network gives its native token stay with the base unit,
-where they have been used so far.  
+both the smallest unit's id and the larger unit would have people a millionfold apart again, in speech. Both names
+are working names. "Base unit" describes the smallest unit instead of naming it: it is this repo's word for it
+already, it stays true whatever the official names become, and it is in no other use here ("credit" is also the id,
+and what happens to an account; the symbol names the token).  
 **Alternatives rejected:** whole smallest units everywhere (every price in the millions, and the wallet's token
 amounts beside them in another reading); decimals read from the ledger (it has none to give yet; an app that links no
 ledger code would need a call for a constant); naming the larger unit "credit" (the id names the smallest unit).  
