@@ -102,7 +102,9 @@ Modules first, repositories after (DG005). No step changes the wire.
    accepted).
 
 Beside the order, **how a lower change reaches the app:** pp-node's library is released for its own changes, and the
-app may pin a lower library ahead of it on a recorded proof (DG012, in force since 2026-12-25).
+app may pin a lower library ahead of it on a recorded proof (DG012, in force since 2026-12-25). That ends when the
+app links nothing of pp-node: the node a person runs beside the app is a pp-node release, built by the app's build
+and started as a process of its own, and the app tests the release it carries (DG015, accepted; not built).
 
 ## Holding the line
 
