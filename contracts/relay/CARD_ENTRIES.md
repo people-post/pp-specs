@@ -56,6 +56,10 @@ only after its person confirmed that the relay is their own, whichever way the r
 nothing in the list. A person who answers no has the relay added nowhere: not to this entry, and not as a relay the
 account registers with.
 
+A relay an app listed before this rule stays listed until its person is asked, once, on the relay's own page. A yes
+keeps it. A no takes it out of the entry and ends the account's registration there, after the person confirms the
+removal.
+
 ## `device_features` (0x0007)
 
 **New** with [STORE.md](STORE.md) (accepted 2026-12-18); not built. What each device of the account can do, so a contact's app knows
