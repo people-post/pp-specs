@@ -23,7 +23,10 @@ same store and the same signed bytes; a chunk put by one request with the open a
 from short-lived URLs the relay gives (2026-12-24; its contract accepted, nothing built) ·
 NS020 the store asks of a relay only what a client can check
 ([contracts/relay/STORE.md § What a client counts on](../../contracts/relay/STORE.md#what-a-client-counts-on)): no
-call, answer or signed byte changes (2026-12-25).
+call, answer or signed byte changes (2026-12-25) ·
+NS021 an amount reads in its token's units
+([contracts/relay/PAYMENT.md § The price](../../contracts/relay/PAYMENT.md#the-price)): six decimals for every token
+today, exact both ways, the wire unchanged, working names "PP token" and, for the smallest unit, "base unit" (2026-12-30; accepted, built in no app yet).
 
 ## Proposed or open
 

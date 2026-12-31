@@ -24,6 +24,12 @@ The price is the provider's offer for the relay ([NODE_RELAY_RECORDS.md § Offer
 - `price.amount_minor` for one `period`, in `pp_credit`. One `pp_credit` minor unit is one smallest unit of the
   ledger's native token ([node-services](../../programs/node-services/DECISIONS.md) NS009), so the amount is paid as
   it is written. `month` is 30 days.
+- **What a person reads.** The numbers here and on the wire are integers in the smallest unit. A screen shows and
+  takes an amount in the token's units: six decimals for every token today, by convention, not on the ledger
+  ([node-services](../../programs/node-services/DECISIONS.md) NS021). `1500000` reads `1.5`, and a typed amount with
+  more digits after the point than the token has is refused, never rounded. The unit is called "PP token" for now and
+  the smallest unit the "base unit"; a screen uses no other name for either (`pp_credit` is the id, shown only where
+  an id is meant).
 - The offer's `pay_to` entry names the ledger network and the provider's account on it.
 - A relay with no offer, or an offer whose price is 0, is **free**: nothing here applies, and an invite is enough, as
   before this contract.
@@ -146,6 +152,9 @@ pp-pay-v1:<base64url, unpadded, of the JSON below>
 ([LINK.md § Writing it](LINK.md#writing-it)) and of a card, so the text fits a QR code a phone reads easily. A writer
 never writes a longer one. A reader refuses a longer one as malformed, and it can do so before it decodes: 1536 bytes
 make at most 2048 characters after the prefix.
+
+The `amount` is in the smallest unit, as every amount on the wire; a wallet shows it in the token's units, the
+same reading as the app that made the request ([§ The price](#the-price)).
 
 Unknown keys are ignored. The request's `amount` is the quote's `amount` less its `received` and less its `seen`: the
 app makes no request once those two together have reached `amount`, so a person who has paid is not asked again

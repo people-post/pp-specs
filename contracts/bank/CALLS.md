@@ -17,6 +17,10 @@ the relay's JSON forms ([relay PROTOCOL § Signed calls](../relay/PROTOCOL.md#si
 helper serves every service. A reader refuses a field missing, of the wrong form or out of its stated range
 (`invalid_request`), and ignores fields it doesn't know.
 
+Every amount in a call or an answer (`balance`, `fees`, `least_deposit` and the rest) is an integer in the smallest
+unit. A client that shows one to a person, or takes one typed, writes it in the token's units
+([node-services](../../programs/node-services/DECISIONS.md) NS021).
+
 ## Signed calls
 
 Every signed call's signature covers:
