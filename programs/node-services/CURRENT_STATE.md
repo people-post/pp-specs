@@ -26,7 +26,9 @@ NS020 the store asks of a relay only what a client can check
 call, answer or signed byte changes (2026-12-25) ·
 NS021 an amount reads in its token's units
 ([contracts/relay/PAYMENT.md § The price](../../contracts/relay/PAYMENT.md#the-price)): six decimals for every token
-today, exact both ways, the wire unchanged, working names "PP token" and, for the smallest unit, "base unit" (2026-12-30; accepted, built in no app yet).
+today, exact both ways, the wire unchanged, working names "PP token" and, for the smallest unit, "base unit", in
+Simplified Chinese "PP 代币" and "基本单位" (2026-12-30, amended 2026-12-31; built in pp-ledger-apps and pp-node,
+pp-dude's screens follow).
 
 ## Proposed or open
 
