@@ -522,18 +522,21 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
   native token's, as today. Per token, then: its own sum tree and total, the ledger's cover check (reserves ≥
   liabilities, § 6.2), its own bond, slashed and paying its prover's share and late fee in that token. No amount is
   ever priced in another token, so nothing needs a price.
-- **Each set has its own receipt keys,** never shared with another set. A statement doesn't name its series (FORMATS
-  § 5), so a key two bonds answer for would let a statement made for one token be opened as an `included` challenge
-  against the other set, whose tree has no leaf for it: an honest bank slashed. With its own keys, a statement can be
-  challenged only where it was made.
+- **Each token's series has a statement domain of its own:** `pp-bank:balance` for `pp_credit`, as today, and
+  `pp-bank:balance:<tokenId>` (the id in decimal) for another token. A statement names its domain but not its series
+  (FORMATS § 5), and the ledger takes a challenge's statement, and an equivocation's, only in the series' own domain
+  (pp-ledger PROGRAMS § 9.3, § 9.4). With one domain for two tokens and a receipt key both bonds answer for, a
+  statement made for one token could be opened as an `included` challenge against the other set, whose tree has no
+  leaf for it: an honest bank slashed. The ledger checks neither that an owner's domains differ nor that its bonds'
+  keys do, so the bank keeps the domains apart. Receipt keys of its own per set are advised besides, not required.
 - **An account in each token.** An account's key and its leaves' chain states already come from the identity seed and
   the series (FORMATS § 1), so a person has a key, an Account ID and a salt chain per token at one bank. `open` names
   the token; every other call acts in the token of the account that signs it. A `transfer` whose payee is in another
   token is refused. No leaf links a person's accounts across tokens.
 - **Rent and fees stay native** (PG052): each set's three accounts pay native rent, and the bank commits each series
   from its own ledger account, in native. The bank's creates and calls carry their amounts as PG052's map; `pp-bank`'s
-  setup and commitments follow in their own change, once a pp-ledger library tag has the new forms. A bank listing a token so pays three accounts' rent and a bond
-  in it: the operator's price for each token it offers.
+  setup and commitments follow in their own change, once a pp-ledger library tag has the new forms. A bank listing a
+  token so pays three accounts' rent and a bond in it: the operator's price for each token it offers.
 - **Standing:** each series has its own. A client counts the bank `current` for new money (§ 6.6) only while every
   series it uses is: a `movement` needs all of its tokens current. Withdrawals go on in every standing, per token. A
   fault slashes its own set only: the other vaults keep their customers' money, and those customers check their own
@@ -542,8 +545,8 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
 ### 11.2 One journal, one schedule
 
 - **One journal for every token** (§ 3.1). An entry's legs may fall in several tokens; each leg is a leaf of one set.
-  A leg's statement is signed by its own set's receipt key, numbered `seq · 16 + i` as today (FORMATS § 5), so the
-  statements of one entry share its `seq` whatever their token.
+  A leg's statement is in its own set's domain, signed by a key that set's bond answers for, numbered `seq · 16 + i`
+  as today (FORMATS § 5), so the statements of one entry share its `seq` whatever their token.
 - **Every series of a bank has the same schedule:** the same period, deadline and grace, and first starts on one grid,
   so an entry falls in the same period in every series it touches, and an authorization signed for that period counts
   in each.
