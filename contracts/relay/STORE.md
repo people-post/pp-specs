@@ -262,7 +262,7 @@ it puts those and asks again.
 
 - **`X-PP-Store-Open`** is the put open's `body` (the signed object of
   [§ The bytes](#the-bytes-pprelay-store100)): its UTF-8 JSON in base64url without padding. At sign version 4 that
-  is about 6 KB. A relay takes request headers of at least 16 KiB in all.
+  is about 6 KB. A relay takes request headers of at least 8 KiB in all, as the client sends them.
 - **The open's blob id must be the one in the path.** A put whose open names another blob is refused
   `invalid_request`.
 - **`X-PP-Store-Proof`** is the chunk's audit path: each hash in base64url without padding, joined by `.`. It is
