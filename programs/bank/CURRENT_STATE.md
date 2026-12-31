@@ -1,6 +1,6 @@
 # Bank — current state
 
-**As of:** 2026-12-22
+**As of:** 2026-12-31
 
 The design is accepted (2026-12-13, the vault and credit lists 2026-12-14). The build started on 2026-12-22, when
 Hongwei lifted the hold of 2026-12-15: [pp-bank](https://github.com/people-post/pp-bank) exists, and its first step is
@@ -48,6 +48,10 @@ leaves) follow with pp-bank's build of the leaves (Hongwei, 2026-12-22, pp-specs
 
 ## Open
 
+- **Several tokens and `movement` in the small profile** (BA020, Proposed, 2026-12-31; DESIGN § 11): one series,
+  vault and bond per token, each with its own receipt keys, on pp-ledger's PG052 (proposed); one journal and one
+  schedule; a trade is a `movement`. Amends BA007. Open within it: the ledger checks a movement's legs one by one, not
+  their tie; BA007's legal reason; the order log, designed next.
 - **A watcher for absent customers** (BA016), the next design, in the bank contract and the app (Hongwei, 2026-12-14);
   the ledger adds only the standing consent (PG039). The app hands a watcher the account's latest signed statement, its
   salt chain state (PG041) and the ids that rebuild its leaf key, never the seed or a key, and sends it each newer

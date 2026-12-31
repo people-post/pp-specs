@@ -90,7 +90,8 @@ custodial bank no one can check).
 **Date:** 2026-12-10  
 **Status:** Accepted (Hongwei, 2026-12-11); the daily withdrawal limit dropped by
 [BA018](#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit); the cap counts only deposits
-by [BA019](#ba019--the-cap-counts-only-deposits)  
+by [BA019](#ba019--the-cap-counts-only-deposits); several tokens proposed by
+[BA020](#ba020--a-small-bank-may-hold-several-tokens-and-offer-movement)  
 **Decision:** A small bank holds `pp_credit` only, 1:1 with the ledger token (NS009). Each account has a balance cap and
 a daily withdrawal limit, stated in `describe`. A deposit on the ledger cannot be refused: one that would pass the cap is
 credited up to it and the rest returned to the sender (`return_excess`, the ledger's fee taken from it).  
@@ -418,3 +419,44 @@ is the cap on payments in with the probe blunted, decided with that advice in ha
 **Alternatives rejected:** keeping the cap on payments in and blunting the probe (a coarse refusal, a delay or a
 fee for a refused call: each leaks less but still leaks, and the busy payee stays unpayable); keeping it and stating the
 leak (a payee's balance found by anyone who can pay it); a cap per payment in (bounds nothing a balance does).
+
+## BA020 — A small bank may hold several tokens and offer `movement`
+
+**Date:** 2026-12-31  
+**Status:** Proposed; design only ([DESIGN § 11](DESIGN.md#11-several-tokens-and-movement-proposed)). Amends BA007's
+"a small bank holds `pp_credit` only". Rests on pp-ledger's
+[PG052](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg052--a-program-instance-names-its-token-held-money-and-a-calls-payment-are-maps)
+(proposed).  
+**Decision:**
+1. **A small bank may hold the tokens its operator lists** in `describe`, `pp_credit` among them, and may offer
+   `movement`. These are the full profile's (§ 2.4), so the small profile stays a subset of it (BA001). A bank that
+   offers neither answers them `unsupported`.
+2. **One set per token:** its own series, vault and bond, each naming the token (PG052), with **receipt keys of its
+   own**, which no other set's bond answers for. The cap (BA007, BA019) is per token.
+3. **An account per token:** the key and chain states already derived per series (FORMATS § 1). `open` names the token;
+   every other call acts in the token of the account that signs it.
+4. **One journal and one schedule:** every series of a bank has the same period, deadline, grace and grid, and every
+   commitment of a period covers the same journal cut.
+5. **A trade is a `movement`,** one entry with legs in several tokens, all or nothing, every debit by its owner's
+   authorization in its own series. Each authorization's credit nonce is the hash of the movement's legs.
+6. **Services still price only in `pp_credit`** (NS009): promises, `settle` and metering holds stay native.
+
+**Rationale:** A bank and the light exchange share one engine, and an exchange needs wallets in several tokens and one
+entry that moves two of them. § 2.4 already names both for the full profile; offering them in the small one adds no
+call kind. One set per token keeps every frozen format and needs no price for the bond (PG052). Separate receipt keys
+are needed because a statement doesn't name its series: with a shared key, a statement made for one token could be
+opened as a challenge against another token's set, which has no leaf to answer it, and an honest bank would be
+slashed.  
+**Costs accepted:** Three program accounts' native rent, and a bond in the token, for each token a bank lists. A
+person has a key per token at one bank.  
+**Open:**
+- **The tie between a movement's legs is not checked by the ledger.** It checks each leg alone, so a bank could apply
+  one party's debit and not the other's: provable off the ledger by the nonce, not slashable. A generic rule, a debit
+  that counts only with the other legs it names, checked across two series' trees, is pp-ledger's to design. It is
+  needed before a bank may be a party to the movements it applies.
+- **BA007's third reason** (everyday amounts; legal advice before mainnet) stays open, and trading makes it weigh more.
+- **The order log** is the next design (DESIGN § 11.5).
+
+**Alternatives rejected:** a trade call of its own (a one-off where a generic call serves); several tokens in one
+series (a root per token in one commitment, against frozen formats); one account key across tokens (it would link a
+person's leaves across tokens' trees, and the derivation already gives one per series).
