@@ -598,13 +598,13 @@ read a millionfold apart on the two screens.
    the "base unit": 1 PP token is 1,000,000 base units. A screen uses no other name for either. `pp_credit` is a
    protocol id and is shown only where an id is meant; the symbol a network gives its native token (`PPL` by default)
    says which token, not which unit, so it does not stand beside an amount as the unit. No screen puts "base unit"
-   beside an amount in units. Each app holds the two names once, one text each that every screen takes, so an
-   official name replaces them in one place per app. The wallet and the admin apps use these names. A screen that
-   names no unit shows the amount as a number. **One and many:** in English the singular stands beside exactly one
-   ("1 PP token", "1 base unit") and every other amount takes the plural, 0 and fractions included ("0.5 PP tokens",
-   "0 base units"). **Another language** has its own working names, held in the same one place per app, and a
-   language with no plural holds one form. In Simplified Chinese they are "PP 代币" (PP token) and "基本单位" (base
-   unit); neither is a word for credit.
+   beside an amount in units. Each app holds the two names once, one text each (with its plural) that every screen
+   takes, so an official name replaces them in one place per app. The wallet and the admin apps use these names. A
+   screen that names no unit shows the amount as a number. **One and many:** in English the singular stands beside
+   exactly one ("1 PP token", "1 base unit") and every other amount takes the plural, 0 and fractions included
+   ("0.5 PP tokens", "0 base units"). **Another language** has its own working names, held in the same one place
+   per app, and a language with no plural holds one form. In Simplified Chinese they are "PP 代币" (PP token) and
+   "基本单位" (base unit); neither is a word for credit.
 
 **Consequences:** a price that read `1000000` on a screen reads `1`; offers already signed keep their numbers. An
 owner who sets a price types it in units, decimals allowed. The id `pp_credit` is shown only where a protocol id is
