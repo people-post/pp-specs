@@ -570,7 +570,8 @@ who reads together).
 ## NS021 — An amount reads in its token's units: six decimals, "PP token" for now
 
 **Date:** 2026-12-30  
-**Status:** Accepted (Hongwei, 2026-12-30). Settles the "major unit, decided later" of pp-dude pricing P001 as amended
+**Status:** Accepted (Hongwei, 2026-12-30); amended 2026-12-31 (item 5: one and many, the names in Simplified
+Chinese). Settles the "major unit, decided later" of pp-dude pricing P001 as amended
 by release-compatibility
 [RC017](https://github.com/people-post/pp-dude/blob/main/projects/release-compatibility/DECISIONS.md#rc017--p0s-decisions-a-clean-local-start-the-currency-id-fixed-two-features-after-release-1);
 the text is [contracts/relay/PAYMENT.md § The price](../../contracts/relay/PAYMENT.md#the-price)  
@@ -599,7 +600,11 @@ read a millionfold apart on the two screens.
    says which token, not which unit, so it does not stand beside an amount as the unit. No screen puts "base unit"
    beside an amount in units. Each app holds the two names once, one text each that every screen takes, so an
    official name replaces them in one place per app. The wallet and the admin apps use these names. A screen that
-   names no unit shows the amount as a number.
+   names no unit shows the amount as a number. **One and many:** in English the singular stands beside exactly one
+   ("1 PP token", "1 base unit") and every other amount takes the plural, 0 and fractions included ("0.5 PP tokens",
+   "0 base units"). **Another language** has its own working names, held in the same one place per app, and a
+   language with no plural holds one form. In Simplified Chinese they are "PP 代币" (PP token) and "基本单位" (base
+   unit); neither is a word for credit.
 
 **Consequences:** a price that read `1000000` on a screen reads `1`; offers already signed keep their numbers. An
 owner who sets a price types it in units, decimals allowed. The id `pp_credit` is shown only where a protocol id is
