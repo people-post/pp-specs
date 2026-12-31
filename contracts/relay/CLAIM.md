@@ -9,8 +9,11 @@ node's side in pp-node reads them).
 How a person's app becomes the operator and owner of a new `pp-node-plus` without a shell. The node, in its first run,
 shows a **claim code**. The app reads it, gets the node's request card, makes an operator key the first time, signs a
 certificate naming its account as owner, and sends it with the code's one-time secret in a **`claim`** call. A node is
-claimed once. It builds on [OPERATOR_FILES.md](OPERATOR_FILES.md) (the request, the certificate, the operator key off
-the machine) and [NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership) (ownership proven both ways).
+claimed once. The app asks its person whether the node is their own before it sends `claim`, and sends nothing on a
+no: the call makes the account the node's owner, and the card's `owned_relays` entry is the person's word
+([CARD_ENTRIES.md](CARD_ENTRIES.md); accepted, Hongwei, 2026-12-31). It builds on
+[OPERATOR_FILES.md](OPERATOR_FILES.md) (the request, the certificate, the operator key off the machine) and
+[NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership) (ownership proven both ways).
 
 ## The claim code
 

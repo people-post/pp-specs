@@ -50,6 +50,12 @@ value = u8 n ‖ n × 32 bytes relay id         1 ≤ n ≤ 8, distinct
 
 The account's half of ownership: the relay's certificate names the account in its `owner` entry, and both must agree.
 
+The entry is the account's own word, given by its person (accepted, Hongwei, 2026-12-31). An app lists a relay here
+only after its person confirmed that the relay is their own, whichever way the relay came to the app: a
+[link](LINK.md) or a [claim code](CLAIM.md). A certificate that names the account is the relay's half alone and puts
+nothing in the list. A person who answers no has the relay added nowhere: not to this entry, and not as a relay the
+account registers with.
+
 ## `device_features` (0x0007)
 
 **New** with [STORE.md](STORE.md) (accepted 2026-12-18); not built. What each device of the account can do, so a contact's app knows
