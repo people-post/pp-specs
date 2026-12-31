@@ -431,15 +431,15 @@ leak (a payee's balance found by anyone who can pay it); a cap per payment in (b
 1. **A small bank may hold the tokens its operator lists** in `describe`, `pp_credit` among them, and may offer
    `movement`. These are the full profile's (§ 2.4), so the small profile stays a subset of it (BA001). A bank that
    offers neither answers them `unsupported`.
-2. **One set per token:** its own series, vault and bond, each naming the token (PG052), its series with a
-   **statement domain of its own**: `pp-bank:balance` for `pp_credit`, `pp-bank:balance:<tokenId>` for another token.
-   Receipt keys of its own per set are advised, not required. The cap (BA007, BA019) is per token.
+2. **One set per token:** its own series, vault and bond, each naming the token (PG052), its series with a **statement
+   domain of its own**: `pp-bank:balance` for `pp_credit`, `pp-bank:balance:<tokenId>` for another token, its id in
+   plain decimal with no leading zero (`pp-bank:balance:0` is never used). The cap (BA007, BA019) is per token.
 3. **An account per token:** the key and chain states already derived per series (FORMATS § 1). `open` names the token;
    every other call acts in the token of the account that signs it.
 4. **One journal and one schedule:** every series of a bank has the same period, deadline, grace and grid, and every
    commitment of a period covers the same journal cut.
 5. **A trade is a `movement`,** one entry with legs in several tokens, all or nothing, every debit by its owner's
-   authorization in its own series. Each authorization's credit nonce is the hash of the movement's legs.
+   authorization in its own series.
 6. **Services still price only in `pp_credit`** (NS009): promises, `settle` and metering holds stay native.
 
 **Rationale:** A bank and the light exchange share one engine, and an exchange needs wallets in several tokens and one
@@ -453,12 +453,13 @@ checks neither that an owner's domains differ nor its bonds' keys, so the rule i
 **Costs accepted:** Three program accounts' native rent, and a bond in the token, for each token a bank lists. A
 person has a key per token at one bank.  
 **Open:**
-- **The tie between a movement's legs is not checked by the ledger.** It checks each leg alone, so a bank could apply
-  one party's debit and not the other's: provable off the ledger by the nonce, not slashable. A generic rule, a debit
-  that counts only with the other legs it names, checked across two series' trees, is pp-ledger's to design. It is
-  needed before a bank may be a party to the movements it applies.
+- **The tie between a movement's legs is not checked by the ledger,** the most important open point here. It checks
+  each leg alone, so a bank could apply one party's debit and not the other's, and a bank and one party together could
+  take the other party's side of a trade, with evidence but no slash. Its design comes next, with pp-ledger, before
+  the order log; the lead is an authorization that also names the credit its owner must get for it (DESIGN § 11.3).
+  Offering `movement` for real money before the ledger checks the tie is the release owner's choice, not a default.
 - **BA007's third reason** (everyday amounts; legal advice before mainnet) stays open, and trading makes it weigh more.
-- **The order log** is the next design (DESIGN § 11.5).
+- **The order log** is designed after the tie (DESIGN § 11.5).
 
 **Alternatives rejected:** a trade call of its own (a one-off where a generic call serves); several tokens in one
 series (a root per token in one commitment, against frozen formats); one account key across tokens (it would link a

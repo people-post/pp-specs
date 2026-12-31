@@ -523,12 +523,13 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
   liabilities, § 6.2), its own bond, slashed and paying its prover's share and late fee in that token. No amount is
   ever priced in another token, so nothing needs a price.
 - **Each token's series has a statement domain of its own:** `pp-bank:balance` for `pp_credit`, as today, and
-  `pp-bank:balance:<tokenId>` (the id in decimal) for another token. A statement names its domain but not its series
-  (FORMATS § 5), and the ledger takes a challenge's statement, and an equivocation's, only in the series' own domain
-  (pp-ledger PROGRAMS § 9.3, § 9.4). With one domain for two tokens and a receipt key both bonds answer for, a
-  statement made for one token could be opened as an `included` challenge against the other set, whose tree has no
-  leaf for it: an honest bank slashed. The ledger checks neither that an owner's domains differ nor that its bonds'
-  keys do, so the bank keeps the domains apart. Receipt keys of its own per set are advised besides, not required.
+  `pp-bank:balance:<tokenId>` for another token, its id in plain decimal with no leading zero (`pp-bank:balance:0` is
+  never used). A statement names its domain but not its series (FORMATS § 5), and the ledger takes a challenge's
+  statement, and an equivocation's, only in the series' own domain (pp-ledger PROGRAMS § 9.3, § 9.4). With one domain
+  for two tokens and a receipt key both bonds answer for, a statement made for one token could be opened as an
+  `included` challenge against the other set, whose tree has no leaf for it: an honest bank slashed. The ledger checks
+  neither that an owner's domains differ nor that its bonds' keys do, so the bank keeps the domains apart. A bank may
+  still give each set receipt keys of its own.
 - **An account in each token.** An account's key and its leaves' chain states already come from the identity seed and
   the series (FORMATS § 1), so a person has a key, an Account ID and a salt chain per token at one bank. `open` names
   the token; every other call acts in the token of the account that signs it. A `transfer` whose payee is in another
@@ -537,6 +538,9 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
   from its own ledger account, in native. The bank's creates and calls carry their amounts as PG052's map; `pp-bank`'s
   setup and commitments follow in their own change, once a pp-ledger library tag has the new forms. A bank listing a
   token so pays three accounts' rent and a bond in it: the operator's price for each token it offers.
+- **The client checks the set belongs together:** the ledger ties no two series, so a client counts a bank's tokens
+  as one bank (FORMATS § 7) only when every series it uses is owned by the bank's one ledger account and has the same
+  period, deadline, grace and grid, read at `describe` and on each read.
 - **Standing:** each series has its own. A client counts the bank `current` for new money (§ 6.6) only while every
   series it uses is: a `movement` needs all of its tokens current. Withdrawals go on in every standing, per token. A
   fault slashes its own set only: the other vaults keep their customers' money, and those customers check their own
@@ -562,33 +566,39 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
   own leaf. Either every leg is applied or none is.
 - **Every debit carries its owner's authorization,** in its own series, as every other debit does (§ 6.7). Anyone may
   call `movement` with them all, and the bank checks every one. A stale or refused one refuses the whole movement.
-- **Every credit is listed by its authorization's id** (BA017), per token. Each authorization's credit purpose takes,
-  as its nonce, the hash of the movement's legs. Each party's receipt carries the payment notes of the credits it is
-  owed.
+- **Every credit is listed by its authorization's id** (BA017), per token. Each party's receipt carries the payment
+  notes of the credits it is owed.
 - **What the ledger checks, and what it doesn't.** It checks each leg alone, never the tie between legs in two series.
-  A bank could apply one party's debit and not the other's. The party then holds its own authorization, whose nonce
-  names a movement the bank didn't complete: evidence off the ledger, not a slash. A debit that counts only with the
-  other legs it names would be a generic ledger rule, checked across two series' trees. It is open (BA020), and needed
-  before a bank may itself be a party to the movements it applies.
+  A bank could apply one party's debit and not the other's, and a bank and one party together could take the other
+  party's side of a trade: with evidence, but no slash. This is the most important open point of § 11 (BA020), and its
+  design comes next, with pp-ledger, before the order log.
+- **The tie's form is open.** The lead, to test with pp-ledger: the owner's authorization also names what its owner
+  must be credited for it: which series of the same bank, which of its own leaves, at least how much, in the same
+  period. A debit then counts only with that credit shown in the other series' tree, one generic rule. Each party is
+  protected by its own authorization whatever the other legs are, and an order can be signed before its counterparty
+  is known.
 
 ### 11.4 What stays as it is
 
 - **Services price only in `pp_credit`** (NS009 item 4). A payment promise keeps its amount in `pp_credit`, `settle`
   stays native, and holds for metering are native holds.
 - **Amounts are integers in the token's base unit** on the wire; a screen reads them by the token's decimals (NS021).
-- **Credited once final, for every token** (BA018), with the open finality item (BA013) carried over, since deposits
-  in a token can be spent at once in a `movement`.
+- **Credited once final, for every token** (BA018), with the open finality item (BA013) carried over: a trade on a
+  deposit rests on the bank knowing that deposit is final.
 - **The cap is per token,** on what an account loads from the ledger (BA019), stated in `describe` with each token.
+  `describe` names one `token` today (CALLS); its list of tokens is an addition to the contract, made with the build.
 
 ### 11.5 An exchange on this engine
 
 The light exchange (anyone runs it, a few pairs its operator picks, deposits and withdrawals like a bank's) is this
 engine with several tokens and `movement`, under its own binary. The order book and matching are a library above the
 engine, linked only by that binary: a bank's binary carries none of it. Same repository until code shows a need for
-another. The client stays in pp-cpp-core's payment capability (BA013). The institutional exchange is the backend's.
+another. The client stays in pp-cpp-core's payment capability (BA013). The institutional exchange implements the full
+profile and is not designed here.
 
-The order log is designed next, after this. As a direction, orders are entries of the one journal: a signed order,
-answered by the bank's receipt with its `seq`. Its limits are stated now:
+The order log is designed after the tie (§ 11.3), whose form decides how a resting order is signed. As a direction,
+orders are entries of the one journal: a signed order, answered by the bank's receipt with its `seq`. Its limits are
+stated now:
 
 - **It proves a fill out of turn** against the log, to whoever holds the log: an auditor, or a party with the entries
   it needs.
