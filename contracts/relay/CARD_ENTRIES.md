@@ -52,13 +52,12 @@ The account's half of ownership: the relay's certificate names the account in it
 
 The entry is the account's own word, given by its person (accepted, Hongwei, 2026-12-31). An app lists a relay here
 only after its person confirmed that the relay is their own, whichever way the relay came to the app: a
-[link](LINK.md) or a [claim code](CLAIM.md). A certificate that names the account is the relay's half alone and puts
-nothing in the list. A person who answers no has the relay added nowhere: not to this entry, and not as a relay the
-account registers with.
+[link](LINK.md) or a [claim code](CLAIM.md). An invite is no such word and lists nothing here. A certificate that
+names the account is the relay's half alone and puts nothing in the list. A person who answers no has the relay added
+nowhere: not to this entry, and not as a relay the account registers with.
 
-A relay an app listed before this rule stays listed until its person is asked, once, on the relay's own page. A yes
-keeps it. A no takes it out of the entry and ends the account's registration there, after the person confirms the
-removal.
+A relay an app listed before this rule stays listed until its person answers on the relay's own page. A yes keeps it.
+A no takes it out of the entry and ends the account's registration there, after the person confirms the removal.
 
 ## `device_features` (0x0007)
 
