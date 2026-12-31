@@ -6,7 +6,7 @@
 blob id and its chunk check, the card entry, the end notice and the client's calls (put and get included) are built
 in pp-cpp-core; pp-node serves it on Amp. New: five signed calls at sign version 4, one Amp protocol for the
 bytes, the blob id, and a provider's end notice. The HTTPS binding ([§ Over HTTPS](#over-https)) is accepted
-(2026-12-24, node-services NS019); no relay serves it yet. It adds no signed bytes. Accepted (2026-12-25,
+(2026-12-24, node-services NS019). It adds no signed bytes. Accepted (2026-12-25,
 node-services NS020): the lines that say which of this a client counts on
 ([§ What a client counts on](#what-a-client-counts-on)); they change no call and no bytes.
 
@@ -262,7 +262,7 @@ it puts those and asks again.
 
 - **`X-PP-Store-Open`** is the put open's `body` (the signed object of
   [§ The bytes](#the-bytes-pprelay-store100)): its UTF-8 JSON in base64url without padding. At sign version 4 that
-  is about 6 KB. A relay takes request headers of at least 16 KiB in all.
+  is about 6 KB. A relay takes request headers of at least 8 KiB in all, as the client sends them.
 - **The open's blob id must be the one in the path.** A put whose open names another blob is refused
   `invalid_request`.
 - **`X-PP-Store-Proof`** is the chunk's audit path: each hash in base64url without padding, joined by `.`. It is
