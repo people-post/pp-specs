@@ -111,7 +111,9 @@ throughout.
 `claim` and got no answer may find, on retrying, `already_claimed`. It then calls `relay_identity`: when the
 certificate there is the one it signed (its relay id, its account as `owner`), the claim took. The app builds the link
 itself, from the claim code's `peer_id`, `addrs` and `relays` with that relay id, and carries on as above. Any other
-certificate means another account claimed the node first.
+certificate means another account claimed the node first. The retry asks the person again, as any reading of the code
+does: on a no, a node an earlier claim of theirs took stays claimed and is listed nowhere, until the code is read again
+and the answer is yes.
 
 - **One operator key, one node.** A relay id is its founding operator set's hash, so a key that claimed a second node
   would found the same relay twice: two certificates at the same sequence for one relay id, which readers refuse. A
