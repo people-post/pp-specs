@@ -540,7 +540,7 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
   token so pays three accounts' rent and a bond in it: the operator's price for each token it offers.
 - **The client checks the set belongs together:** the ledger ties no two series, so a client counts a bank's tokens
   as one bank (FORMATS § 7) only when every series it uses is owned by the bank's one ledger account and has the same
-  period, deadline, grace and grid, read at `describe` and on each read.
+  period, deadline, grace, grid and number of commitments kept, read at `describe` and on each read.
 - **Standing:** each series has its own. A client counts the bank `current` for new money (§ 6.6) only while every
   series it uses is: a `movement` needs all of its tokens current. Withdrawals go on in every standing, per token. A
   fault slashes its own set only: the other vaults keep their customers' money, and those customers check their own
@@ -551,32 +551,63 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
 - **One journal for every token** (§ 3.1). An entry's legs may fall in several tokens; each leg is a leaf of one set.
   A leg's statement is in its own set's domain, signed by a key that set's bond answers for, numbered `seq · 16 + i`
   as today (FORMATS § 5), so the statements of one entry share its `seq` whatever their token.
-- **Every series of a bank has the same schedule:** the same period, deadline and grace, and first starts on one grid,
-  so an entry falls in the same period in every series it touches, and an authorization signed for that period counts
-  in each.
+- **Every series of a bank has the same schedule:** the same period, deadline and grace, the same number of
+  commitments kept (*K*, FORMATS § 10), and first starts on one grid, so an entry falls in the same period in every
+  series it touches, an authorization signed for that period counts in each, and no token's ring is shorter than
+  another's for a challenge that reads both (pp-ledger PG053's `kept`).
 - **Every commitment of a period covers the same journal cut:** its `lastSequence` is the period's last entry, `seq ·
   16 + 15`, in every series. A trade's legs are then in one period of each token's tree, and an auditor's journal
   shows the entry that ties them.
 - **Balances per token:** `balance` answers available, held and pending in the account's own token.
 
-### 11.3 `movement`
+### 11.3 `movement`, and orders
 
-- **One entry, all or nothing:** up to 16 legs (FORMATS § 4), each debiting an account's leaf or a hold's and crediting
-  another, in any of the bank's tokens. Legs in one token sum to zero, the bank's fee in that token being a leg on its
-  own leaf. Either every leg is applied or none is.
-- **Every debit carries its owner's authorization,** in its own series, as every other debit does (§ 6.7). Anyone may
-  call `movement` with them all, and the bank checks every one. A stale or refused one refuses the whole movement.
-- **Every credit is listed by its authorization's id** (BA017), per token. Each party's receipt carries the payment
-  notes of the credits it is owed.
-- **What the ledger checks, and what it doesn't.** It checks each leg alone, never the tie between legs in two series.
-  A bank could apply one party's debit and not the other's, and a bank and one party together could take the other
-  party's side of a trade: with evidence, but no slash. This is the most important open point of § 11 (BA020), and its
-  design comes next, with pp-ledger, before the order log.
-- **The tie's form is open.** The lead, to test with pp-ledger: the owner's authorization also names what its owner
-  must be credited for it: which series of the same bank, which of its own leaves, at least how much, in the same
-  period. A debit then counts only with that credit shown in the other series' tree, one generic rule. Each party is
-  protected by its own authorization whatever the other legs are, and an order can be signed before its counterparty
-  is known.
+Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger's
+[PG053](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg053--an-order-leaf-is-lowered-only-with-a-credit-in-another-series-period-by-period).
+
+- **One entry, all or nothing:** up to 16 legs (FORMATS § 4), each lowering a leaf and crediting another, in any of the
+  bank's tokens. Legs in one token sum to zero, the bank's fee in that token being a leg on its own leaf. Either every
+  leg is applied or none is.
+- **A leaf is lowered in one of two ways.** An account's leaf or a hold's, by its owner's authorization in its own
+  series (§ 6.7), as every other debit is: paying in several tokens at once is such a `movement`, with no order. An
+  **order leaf** (PG053), by a fill, with no signature: the ledger holds each fill to the order's own terms.
+- **Every credit is listed by its id** (BA017), per token: an authorization's, or an order's fill credit. Each party's
+  receipt carries the payment notes of the credits it is owed.
+
+**Orders.** A trade is fills of orders, one order per party, each in the token its owner gives:
+
+- **An order is an order leaf** in the series of the token it gives. Its key carries the owner, the account to credit
+  in the other token (the owner's own account there, BA020 item 3), a rate and an expiry. The rate is a least credit
+  per unit filled, `rateNum / rateDen`, in base units of the two tokens: the app converts a price by each token's
+  decimals (NS021) before the owner signs.
+- **Placed by paying in:** the owner's authorization lowers its account's leaf with a credit purpose naming the order
+  (PG053's kind 4). That pay-in is one journal entry with its `seq`: the order's place in the order log (§ 11.5),
+  bound to the order key of its first pay-in period. The order leaf's chain state is derived as a hold's is (FORMATS
+  § 1), from the owner's identity seed, the series and the pay-in's `key`, under a tag of its own given with the build;
+  only the owner holds it.
+- **Refused at placing:** an order whose other token is not one of the bank's, whose account to credit is not open
+  there, whose rate has a zero, or whose expiry is missing or past the bank's largest (`describe`). PG053 makes any
+  fill of such an order a fault, so the bank never takes one.
+- **Filled by the bank,** in any period up to the one that holds its expiry. In each period, the owner's account in
+  the other token gets one fill credit for that order, at least the period's fills at its rate, rounded up
+  (`⌈filled × rateNum / rateDen⌉`). The bank never fills an order after its exact expiry slot. The ledger holds the
+  expiry only to the end of that period, so that promise is provable from the journal, not slashable.
+- **Taken back by its owner** with an authorization, at any time. The ledger takes one owner's lowering of an order a
+  period, so a second take-back waits for the next period. The bank applies a take-back as soon as it arrives, in
+  arrival order, and the journal shows on which side each fill fell. Until the take-back is applied, fills at the
+  owner's rate stand: the same limit as PG053 states.
+- **Kept until it ends:** the bank keeps an order leaf in every period's tree, even at 0, until a period that starts
+  after its expiry (PG053). That is why `describe` states the largest expiry it takes.
+- **Checked by its owner, or a watcher it trusts:** a `filled` challenge on any period needs only the order's ids and
+  its chain state, no signature or consent. The app gives them to its watcher with its other leaves' (CURRENT_STATE).
+  After a slash or a close, the owner claims the order leaf's share as a hold's payer does.
+- **What the ledger checks:** each order's terms, period by period, whatever the other legs are. A bank and one party
+  together cannot take the other party's side of a trade: that other party's own order is held to its rate.
+- **What it doesn't:** which orders were matched with which, in what order, or at what price beyond each order's
+  limit. An order filled at its limit while a better one waited is the order log's to show (§ 11.5), and an order
+  never filled is taken back.
+- **Real money:** until PG053 is built and switched on in a network, the ledger checks no trade there. Offering
+  trades for real money before then is the release owner's choice, not a default (BA020).
 
 ### 11.4 What stays as it is
 
@@ -591,14 +622,13 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
 ### 11.5 An exchange on this engine
 
 The light exchange (anyone runs it, a few pairs its operator picks, deposits and withdrawals like a bank's) is this
-engine with several tokens and `movement`, under its own binary. The order book and matching are a library above the
-engine, linked only by that binary: a bank's binary carries none of it. Same repository until code shows a need for
+engine with several tokens, `movement` and orders, under its own binary. The order book and matching are a library above
+the engine, linked only by that binary: a bank's binary carries none of it. Same repository until code shows a need for
 another. The client stays in pp-cpp-core's payment capability (BA013). The institutional exchange implements the full
 profile and is not designed here.
 
-The order log is designed after the tie (§ 11.3), whose form decides how a resting order is signed. As a direction,
-orders are entries of the one journal: a signed order, answered by the bank's receipt with its `seq`. Its limits are
-stated now:
+The order log is designed next. An order is already an entry of the one journal: its pay-in, signed by its owner and
+answered by the bank's receipt with its `seq` (§ 11.3). Its limits are stated now:
 
 - **It proves a fill out of turn** against the log, to whoever holds the log: an auditor, or a party with the entries
   it needs.
