@@ -48,10 +48,11 @@ leaves) follow with pp-bank's build of the leaves (Hongwei, 2026-12-22, pp-specs
 
 ## Open
 
-- **Several tokens and `movement` in the small profile** (BA020, Proposed, 2026-12-31; DESIGN § 11): one series, vault
-  and bond per token, each series with a statement domain of its own, on pp-ledger's PG052 (proposed); one journal and
-  one schedule; a trade is a `movement`. Amends BA007. Open within it, first: the ledger checks a movement's legs one by
-  one, not their tie, designed next with pp-ledger; then BA007's legal reason, and the order log after the tie.
+- **Several tokens and `movement` in the small profile** (BA020, Accepted, Hongwei, 2026-12-31; DESIGN § 11): one
+  series, vault and bond per token, each series with a statement domain of its own, on pp-ledger's PG052 (accepted); one
+  journal and one schedule; a trade is a `movement`. Amends BA007. Open within it, first: the ledger checks a movement's
+  legs one by one, not their tie, designed next with pp-ledger; then BA007's legal reason, and the order log after the
+  tie.
 - **A watcher for absent customers** (BA016), the next design, in the bank contract and the app (Hongwei, 2026-12-14);
   the ledger adds only the standing consent (PG039). The app hands a watcher the account's latest signed statement, its
   salt chain state (PG041) and the ids that rebuild its leaf key, never the seed or a key, and sends it each newer

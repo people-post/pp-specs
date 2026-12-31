@@ -501,14 +501,13 @@ and identity, even on a node's machine.
 
 The full profile follows in the full bank when it is taken up.
 
-## 11. Several tokens, and `movement` (Proposed)
+## 11. Several tokens, and `movement`
 
-**Status:** Proposed ([BA020](DECISIONS.md#ba020--a-small-bank-may-hold-several-tokens-and-offer-movement)); it amends
-BA007. It rests on pp-ledger's
+**Status:** Accepted ([BA020](DECISIONS.md#ba020--a-small-bank-may-hold-several-tokens-and-offer-movement), Hongwei,
+2026-12-31); design only, not built; it amends BA007. It rests on pp-ledger's
 [PG052](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg052--a-program-instance-names-its-token-held-money-and-a-calls-payment-are-maps)
-(proposed, amending its PG008): each series, vault, bond and distribution names one token in its terms, and a program
-account's `held` and the amount a create or a call pays in are maps by token. Nothing here is built before both are
-accepted.
+(accepted, amending its PG008): each series, vault, bond and distribution names one token in its terms, and a program
+account's `held` and the amount a create or a call pays in are maps by token.
 
 § 2.4 names two things for the full profile only: wallets in tokens other than `pp_credit`, and `movement`, one
 movement of several legs. A small bank may offer both, saying so in `describe`; one that doesn't answers them
@@ -518,10 +517,11 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
 
 ### 11.1 One set per token
 
-- **Each token the bank holds has its own series, vault and bond,** each naming that token. `pp_credit`'s set is the
-  native token's, as today. Per token, then: its own sum tree and total, the ledger's cover check (reserves ≥
-  liabilities, § 6.2), its own bond, slashed and paying its prover's share and late fee in that token. No amount is
-  ever priced in another token, so nothing needs a price.
+- **Each token the bank holds has its own series, vault and bond,** each naming that token. The ledger holds a set to
+  one token (PG052): a vault or a bond linked to an instance of another token is refused at creation, and a call pays an
+  instance only in its token. `pp_credit`'s set is the native token's, as today. Per token, then: its own sum tree and
+  total, the ledger's cover check (reserves ≥ liabilities, § 6.2), its own bond, slashed and paying its prover's share
+  and late fee in that token. No amount is ever priced in another token, so nothing needs a price.
 - **Each token's series has a statement domain of its own:** `pp-bank:balance` for `pp_credit`, as today, and
   `pp-bank:balance:<tokenId>` for another token, its id in plain decimal with no leading zero (`pp-bank:balance:0` is
   never used). A statement names its domain but not its series (FORMATS § 5), and the ledger takes a challenge's

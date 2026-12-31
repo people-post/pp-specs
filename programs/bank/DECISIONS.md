@@ -90,7 +90,7 @@ custodial bank no one can check).
 **Date:** 2026-12-10  
 **Status:** Accepted (Hongwei, 2026-12-11); the daily withdrawal limit dropped by
 [BA018](#ba018--deposits-are-credited-once-final-and-withdrawals-have-no-daily-limit); the cap counts only deposits
-by [BA019](#ba019--the-cap-counts-only-deposits); several tokens proposed by
+by [BA019](#ba019--the-cap-counts-only-deposits); several tokens by
 [BA020](#ba020--a-small-bank-may-hold-several-tokens-and-offer-movement)  
 **Decision:** A small bank holds `pp_credit` only, 1:1 with the ledger token (NS009). Each account has a balance cap and
 a daily withdrawal limit, stated in `describe`. A deposit on the ledger cannot be refused: one that would pass the cap is
@@ -423,17 +423,19 @@ leak (a payee's balance found by anyone who can pay it); a cap per payment in (b
 ## BA020 — A small bank may hold several tokens and offer `movement`
 
 **Date:** 2026-12-31  
-**Status:** Proposed; design only ([DESIGN § 11](DESIGN.md#11-several-tokens-and-movement-proposed)). Amends BA007's
-"a small bank holds `pp_credit` only". Rests on pp-ledger's
+**Status:** Accepted (Hongwei, 2026-12-31); design only ([DESIGN § 11](DESIGN.md#11-several-tokens-and-movement)).
+Amends BA007's "a small bank holds `pp_credit` only". Rests on pp-ledger's
 [PG052](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg052--a-program-instance-names-its-token-held-money-and-a-calls-payment-are-maps)
-(proposed).  
+(accepted).  
 **Decision:**
 1. **A small bank may hold the tokens its operator lists** in `describe`, `pp_credit` among them, and may offer
    `movement`. These are the full profile's (§ 2.4), so the small profile stays a subset of it (BA001). A bank that
    offers neither answers them `unsupported`.
-2. **One set per token:** its own series, vault and bond, each naming the token (PG052), its series with a **statement
-   domain of its own**: `pp-bank:balance` for `pp_credit`, `pp-bank:balance:<tokenId>` for another token, its id in
-   plain decimal with no leading zero (`pp-bank:balance:0` is never used). The cap (BA007, BA019) is per token.
+2. **One set per token:** its own series, vault and bond, each naming the token, held to it by the ledger (PG052: linked
+   instances of two tokens refused at creation, a call paying an instance only in its token), its series with a
+   **statement domain of its own**: `pp-bank:balance` for `pp_credit`, `pp-bank:balance:<tokenId>` for another token,
+   its id in plain decimal with no leading zero (`pp-bank:balance:0` is never used). The cap (BA007, BA019) is per
+   token.
 3. **An account per token:** the key and chain states already derived per series (FORMATS § 1). `open` names the token;
    every other call acts in the token of the account that signs it.
 4. **One journal and one schedule:** every series of a bank has the same period, deadline, grace and grid, and every
