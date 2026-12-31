@@ -9,8 +9,11 @@ node's side in pp-node reads them).
 How a person's app becomes the operator and owner of a new `pp-node-plus` without a shell. The node, in its first run,
 shows a **claim code**. The app reads it, gets the node's request card, makes an operator key the first time, signs a
 certificate naming its account as owner, and sends it with the code's one-time secret in a **`claim`** call. A node is
-claimed once. It builds on [OPERATOR_FILES.md](OPERATOR_FILES.md) (the request, the certificate, the operator key off
-the machine) and [NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership) (ownership proven both ways).
+claimed once. The app asks its person whether the node is their own before it sends `claim`, and sends nothing on a
+no: the call makes the account the node's owner, and the card's `owned_relays` entry is the person's word
+([CARD_ENTRIES.md](CARD_ENTRIES.md); accepted, Hongwei, 2026-12-31). It builds on
+[OPERATOR_FILES.md](OPERATOR_FILES.md) (the request, the certificate, the operator key off the machine) and
+[NODE_RELAY_RECORDS.md § Ownership](NODE_RELAY_RECORDS.md#ownership) (ownership proven both ways).
 
 ## The claim code
 
@@ -108,7 +111,9 @@ throughout.
 `claim` and got no answer may find, on retrying, `already_claimed`. It then calls `relay_identity`: when the
 certificate there is the one it signed (its relay id, its account as `owner`), the claim took. The app builds the link
 itself, from the claim code's `peer_id`, `addrs` and `relays` with that relay id, and carries on as above. Any other
-certificate means another account claimed the node first.
+certificate means another account claimed the node first. The retry asks the person again, as any reading of the code
+does: on a no, a node an earlier claim of theirs took stays claimed and is listed nowhere, until the person says yes
+when the code is read again or the node's link is added.
 
 - **One operator key, one node.** A relay id is its founding operator set's hash, so a key that claimed a second node
   would found the same relay twice: two certificates at the same sequence for one relay id, which readers refuse. A
