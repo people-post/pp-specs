@@ -476,7 +476,7 @@ and identity, even on a node's machine.
   places its own clock on slots by the genesis time and slot length in its config, and checks both against the chain's
   config as a checked tip proves it, before its setup makes anything on the ledger and each time it reads the ledger.
   A scale that is not the chain's would place every period wrong, so the bank stops its work with the ledger and says
-  why. Nothing from the chain moves the bank's clock.
+  why; a config it could not read is read again before anything else is. Nothing from the chain moves the bank's clock.
 
 ## 9. What changes elsewhere
 
