@@ -49,7 +49,8 @@ signed = "pp-browser:relay-invite" 00 ‖ u8 1 ‖ 32 bytes relay id ‖ LenUtf8
 - The relay accepts a registration with an invite whose relay id is its own, whose provider is its `owner`, for the
   registering account, signed by the provider's key, with `issued_at` at most 5 minutes ahead of the relay's clock
   (the clock skew allowed, as for [provider receipts](PROVIDER_RECEIPT.md#how-a-service-verifies-a-receipt)), not
-  expired (`now < expires_at`) and not revoked (`issued_at` after the revoke). The owner's own account needs no invite,
+  expired (`now < expires_at`) and not revoked (`issued_at` after the revoke's time, [§ Revoke](#revoke)). The owner's
+  own account needs no invite,
   nor does an account whose registration is held ([§ Membership](#membership)).
 - A newer `invite_version`, an unknown signature algorithm or an unknown critical extension entry →
   `relay_upgrade_required` (the receiver's order, SIGNED_FORMATS § 1.1). pp-node answers `invite_required` for these
@@ -69,6 +70,22 @@ Over Amp `op: "invite-revoke"`. The HTTPS form, `POST /v1/invites/revoke`, has n
 reached over Amp. After it the relay takes no new mail for the
 invitee; with `delete_mail` 0, mail already waiting stays fetchable until it expires (collect-only); with 1, it is
 deleted at once ("remove and delete their mail now"). Revoking the owner's own account is refused.
+
+**The revoke's time** is the call's signed `timestamp`: the owner's own, as an invite's `issued_at` is, and compared
+only with those ([outside-time](../../programs/outside-time/README.md#2-the-rule) rule 2c). The relay's clock judges
+the call fresh, as it does every signed call, and plays no other part:
+
+- An invite for the invitee whose `issued_at` is at or before the revoke's time no longer admits; one issued after
+  it admits. A device that runs ahead of the relay, or behind it, gets the same answers.
+- The relay keeps the latest time it recorded for an invitee. A revoke signed earlier than one it holds leaves that
+  one in place.
+- A revoke ends the registration the relay holds when the invite that admitted it was issued at or before the
+  revoke's time. A registration admitted by a later invite is not ended: its mail stays and no receipt revoke is
+  issued for it, and the call is answered as any revoke is.
+- **A limit:** an owner with two devices whose clocks differ. An invite signed on one and a revoke signed on the
+  other are compared each at its own device's time, so a revoke can leave standing a registration admitted by an
+  invite the other device dated after it. [`owner-members`](OWNER_STATUS.md#owner-members) shows the owner whether
+  the account still stands as a member.
 
 **New with the store** ([STORE.md](STORE.md)): on a relay with a store, `delete_mail` 1 also ends the invitee's holds at
 once, and with 0 the invitee has the store's grace period
@@ -102,8 +119,8 @@ apps exchange nothing more about it.
   stops using the relay at once, as for `receipt_revoked`; an app from before the field ignores it and learns at its
   next renewal. The field speaks of the registration the relay holds, not of an invite. An invite the app holds and
   has not registered with stays open, and `register` decides it: admitted when issued after the revoke, else
-  `invite_required`. The invite's `issued_at` is the owner's device clock and the revoke's time is the relay's, so an
-  invite made within seconds of a revoke on a device that runs behind can be refused; a later one admits.
+  `invite_required`. Both times are the owner's ([§ Revoke](#revoke)), so on one device the order it signed them in
+  decides.
 - **A new owner keeps no member it did not admit.** When the relay's certificate comes to name another owner
   ([CLAIM.md](CLAIM.md)), every account the relay admitted before the change stands as one revoked with `delete_mail`
   0 does: it collects what waits for it, its answers carry `"membership": "revoked"`, its receipt's renewal answers
@@ -114,7 +131,11 @@ apps exchange nothing more about it.
   when it is built: one call, the same on every device of the owner, and it shows a revoke, which `account_card`
   cannot.
 - **The operator has the same two powers at the node**, without the owner's account: to list the relay's members,
-  and to remove one. A removal does at the relay what the revoke with `delete_mail` 0 does. The node issues no
+  and to remove one. A removal does at the relay what the revoke with `delete_mail` 0 does. Its time is the relay's
+  own: its clock at the removal plus the five minutes an invite may run ahead ([§ Invite](#invite)), so it ends every
+  invite the relay could have taken until then
+  ([outside-time](../../programs/outside-time/README.md#2-the-rule) rule 2b). An invite the owner issues in about
+  the five minutes after a removal is refused; a later one admits. The node issues no
   receipt revoke for it ([PROVIDER_RECEIPT.md § Revoke](PROVIDER_RECEIPT.md#revoke)), so a receipt the account
   already has runs to its end; to delete an account's mail and files at once, the owner's revoke is the way. An
   owner who lost its account is not left with members it cannot end.
