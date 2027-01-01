@@ -41,12 +41,18 @@ the upstream's clock).
 **Rationale:** With its own clock and a bound, what an upstream can move is the bound: 15 seconds against an hour or
 more to finality. The bound is the chain's least slack for a block from the future, so it adds no new number; a
 correction inside it still does the fine work of meeting a slot.  
-**What an operator will notice:** a machine whose clock is more than 15 seconds away from its upstream's does not
-mine, and says so; a relay past the bound reports no final height, so its clients wait. A machine kept on network
-time is not affected while its upstream is kept on it too.  
+**What an operator will notice:** a machine whose clock is more than 15 seconds away from every upstream of its
+that answers does not mine, and says so; a relay past the bound reports no final height, so its clients wait. A
+machine kept on network time is not affected while one of its upstreams is kept on it too.  
 **Alternatives rejected:** a tighter bound, half the delivery window (it would stop every machine a second or two
 off, for no gain to the chain); the middle of several upstreams' times without a bound (most miners have one
-upstream); keeping I5 (a node's time would have no bound of its own).
+upstream); keeping I5 (a node's time would have no bound of its own).  
+**Amended:** 2027-01-01 (accepted, Hongwei, 2027-01-01): several upstreams. A node asks the one it follows first, then
+the others in turn, and takes the first answer within the bound; it is past the bound when at least one answers and none
+of those is within it. One upstream with a wrong clock does not stop a node that can reach a right one. A node whose own
+clock is wrong goes on while any one of its upstreams agrees with it, so its upstreams are the ones it trusts for time:
+those its operator lists, and the addresses a beacon certificate it has verified names for reaching the beacon. What any
+one upstream can move stays the bound.
 
 ## OT003 — Chats and calls are ordered by when this device got them
 
