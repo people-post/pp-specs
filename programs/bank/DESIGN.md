@@ -585,9 +585,31 @@ Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger
   bound to the order key of its first pay-in period. The order leaf's chain state is derived as a hold's is (FORMATS
   § 1), from the owner's identity seed, the series and the pay-in's `key`, under a tag of its own given with the build;
   only the owner holds it.
-- **Refused at placing:** an order whose other token is not one of the bank's, whose account to credit is not open
-  there, whose rate has a zero, or whose expiry is missing or past the bank's largest (`describe`). PG053 makes any
-  fill of such an order a fault, so the bank never takes one.
+- **The account to credit is the owner's own.** The ledger takes any Account ID the owner signs (PG053), and a
+  person's accounts in two tokens share no key (BA020 item 3), so the bank can't tell them apart by the id. The pay-in
+  call is therefore signed by the account to credit as well as by the paying account. The bank refuses a pay-in
+  without that second signature, which keeps a slip from handing the fills to someone else.
+- **Refused at placing, one to one with PG053's edges.** The ledger reads an order's terms only when a `filled`
+  challenge opens them. So the bank checks them at every pay-in and refuses any order it could never fill without a
+  fault:
+
+  | PG053's edge | The bank |
+  |---|---|
+  | `creditSeries` no series of this bank's, the order's own, one of the same token | refused at placing: it is always one of the bank's other tokens' series, which have a bond, the bank's owner and its one schedule (§ 11.1, § 11.2) |
+  | `creditSeries` ended or missed for good | never met while the bank runs: a fill of that period is a fault, as any missed commitment is |
+  | `rateNum` or `rateDen` 0 | refused at placing |
+  | `⌈filled × rateNum / rateDen⌉` above 2⁶³ − 1 | refused at each pay-in when everything ever paid into the order (`amount + debited` after it), at the rate, would pass that bound |
+  | `expirySlot` before the period, or at its largest (no expiry) | refused at placing, as is any expiry past the largest `describe` states |
+  | `creditAccountId` all zeros, or not an account open in that token | refused at placing |
+  | `creditAccountId` another's | refused at placing: the second signature above |
+- **Orders one account keeps open are bounded.** Each order leaf stays in every period's tree until after its expiry,
+  even at 0. So `describe` states the most open orders per account and the least pay-in, besides the largest expiry.
+  A pay-in past any of them is refused, its code given with the build. An order counts as open until a period starts
+  after its expiry, whether or not its owner took back what was left.
+- **The bank's fee on a trade.** It comes from one of two places. One is the difference between what two orders' fills
+  give and what their fill credits need, up to the share `describe` states, with what is above it credited to the
+  orders' owners. The other is a fee leg on an owner's own account, by its own authorization. A fill credit is never
+  below the order's least, `⌈filled × rateNum / rateDen⌉`, fee or not.
 - **Filled by the bank,** in any period up to the one that holds its expiry. In each period, the owner's account in
   the other token gets one fill credit for that order, at least the period's fills at its rate, rounded up
   (`⌈filled × rateNum / rateDen⌉`). The bank never fills an order after its exact expiry slot. The ledger holds the
@@ -605,7 +627,8 @@ Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger
   together cannot take the other party's side of a trade: that other party's own order is held to its rate.
 - **What it doesn't:** which orders were matched with which, in what order, or at what price beyond each order's
   limit. An order filled at its limit while a better one waited is the order log's to show (§ 11.5), and an order
-  never filled is taken back.
+  never filled is taken back. An order gives one token for one other: several tokens against one in a single order (a
+  basket) is not covered, and two orders for it can fill one without the other (PG053).
 - **Real money:** until PG053 is built and switched on in a network, the ledger checks no trade there. Offering
   trades for real money before then is the release owner's choice, not a default (BA020).
 

@@ -478,22 +478,32 @@ Rests on pp-ledger's
 2. **The bank fills it without a signature,** crediting the owner's account in the other token, in each period, one
    fill credit of at least that period's fills at the rate, rounded up. A trade is one `movement` filling one order per
    party.
-3. **Refused at placing:** an order whose other token isn't the bank's, whose account to credit isn't open, whose rate
-   has a zero, or whose expiry is missing or past the largest `describe` states. The bank keeps every order leaf it
+3. **Refused at placing, one to one with PG053's edges** (DESIGN § 11.3):
+   - an order whose other token isn't the bank's;
+   - one whose account to credit isn't open there, or isn't the owner's own (the pay-in call is signed by that
+     account as well);
+   - one whose rate has a zero, or whose total ever paid in, at the rate, would pass 2⁶³ − 1;
+   - one whose expiry is missing, or past the largest `describe` states.
+
+   `describe` also states the most open orders per account and the least pay-in. The bank keeps every order leaf it
    took until a period after its expiry.
 4. **A take-back is applied as soon as it arrives,** in arrival order; the ledger takes one a period, so a second waits
    for the next.
 5. **Every series of a bank keeps the same number of commitments** (BA020 item 4), so a challenge reading two tokens'
    series has the same ring in both.
 6. **An order's pay-in is its entry in the order log,** bound to the order key of its first pay-in period.
+7. **The bank's fee on a trade:** either the difference between two orders' fills and their fill credits, up to the
+   share `describe` states, or a fee leg its owner signs. A fill credit is never below the order's least.
 
 **Rationale:** PG053 holds each party to its own order's terms, period by period, whatever the other legs are, so a
 bank and one party can no longer take the other party's side of a trade. An order signed once rests before its
 counterparty is known and fills in parts with no further signature. The bank's part is what PG053 leaves to the
 holder: the orders it takes, how long it keeps them, and when it applies a take-back.  
-**Costs accepted:** an order leaf in every period's tree until its expiry, even at 0, bounded by the expiry `describe`
-caps; the expiry held by the ledger only to the end of its period, the exact slot being the bank's promise, provable
-from its journal; fills at the owner's rate standing until a take-back is applied.  
+**Costs accepted:** an order leaf in every period's tree until its expiry, even at 0, bounded by what `describe` caps
+(the expiry, open orders per account, the least pay-in); a second signature on each pay-in, by the account to credit;
+one token for one other per order, with no basket; the expiry held by the ledger only to the end of its period, the
+exact slot being the bank's promise, provable from its journal; fills at the owner's rate standing until a take-back is
+applied.  
 **Alternatives rejected:** an authorization naming its credit for each fill (one signature per fill, the trader online
 at every match; pp-ledger rejected it in PG053); orders as holds (a hold's key has no room for a rate, and its capture
 is signed by the payee, not the trader).
