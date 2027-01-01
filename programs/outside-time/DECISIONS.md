@@ -27,11 +27,11 @@ affected.
 without it cannot start); fixing each comparison where it is found (the same question answered differently in each
 repository); refusing every time from outside (an invite could not end, and a record could not be told from its
 older copy).  
-**Amended:** 2027-01-01 (proposed): use c, a writer's keeping of its last version across restarts. A contract may
-leave it out where the version is the writer's clock time alone and it states the cost.
-A version that is the clock's time is above every earlier one after a restart by itself, on a clock that was not set
-back; and a kept one more than the skew ahead is dropped by the rule anyway. So keeping it buys only a set-back of
-less than the skew, and a store of its own on every host is not worth that. The DHT record's `seq` is the case.
+**Amended:** 2027-01-01 (accepted, Hongwei, 2027-01-01): use c, a writer's keeping of its last version across restarts.
+A contract may leave it out where the version is the writer's clock time alone and it states the cost. A version that is
+the clock's time is above every earlier one after a restart by itself, on a clock that was not set back; and a kept one
+more than the skew ahead is dropped by the rule anyway. So keeping it buys only a set-back of less than the skew, and a
+store of its own on every host is not worth that. The DHT record's `seq` is the case.
 
 ## OT002 — A ledger node's clock is its own
 
