@@ -80,8 +80,8 @@ the call fresh, as it does every signed call, and plays no other part:
 - The relay keeps the latest time it recorded for an invitee. A revoke signed earlier than one it holds leaves that
   one in place.
 - A revoke ends the registration the relay holds when what admitted it (its invite, or a provider receipt) was
-  issued at or before the revoke's time. A registration admitted by a later one is not ended: its mail stays and no
-  receipt revoke is issued for it, and the call is answered as any revoke is.
+  issued at or before the revoke's time. A registration admitted by a later one is not ended: its mail stays, also
+  when the call asked to delete it, and no receipt revoke is issued for it. The call is still answered as taken.
 - On a relay that signs receipts, a revoke that ends a registration also issues the relay's own
   [receipt revoke](PROVIDER_RECEIPT.md#revoke), at the relay's clock. At receipt checks it does what every receipt
   revoke does: the account's receipts issued until then are refused. At the relay's registrations it meets only the
