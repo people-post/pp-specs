@@ -113,10 +113,11 @@ What a person sees follows rule 2d (OT003):
 2. The chat list shows, for each chat, when this device got its last message. A message shows its sender's time,
    never later than when this device got it. Day headings inside a chat go by the time shown.
 3. What fills a gap in a numbered sequence goes to its number's place only when every message after that place
-   reached this device within ten minutes of it, by this device's clock, and those are few (an implementation states
-   how many). It is then not news: its chat keeps its place in the list, and the message is still unread. Older
-   history the device asked for goes to its place too. Any other message is the chat's newest and is news: no writer
-   has a place among messages of another day.
+   has a time of receipt within ten minutes of its own, and those are few (an implementation states how many). What
+   one catch-up brings has one time of receipt, the catch-up's start. It is then not news: its chat keeps its place
+   in the list, and the message is still unread. Older history the device asked for goes to its place too. Any other
+   message is the chat's newest and is news: no writer can place a message, unasked, among messages that came longer
+   ago than that.
 4. In those lists, older things taken in one catch-up (history on a new device) are ordered among themselves by
    their writers' times, none later than the catch-up, and below whatever arrives after it. That order is for show
    only and decides nothing else: the one place where several writers' times stand side by side (rule 3). Inside a
