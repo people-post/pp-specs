@@ -100,7 +100,10 @@ apps exchange nothing more about it.
   ([STORE.md § Gates](STORE.md#gates)), in which a removed account is in grace. No other answer changes: mail still waiting is served, `receipt`
   answers `receipt_revoked`, and a `register` needs an invite issued after the revoke. An app that reads the field
   stops using the relay at once, as for `receipt_revoked`; an app from before the field ignores it and learns at its
-  next renewal.
+  next renewal. The field speaks of the registration the relay holds, not of an invite. An invite the app holds and
+  has not registered with stays open, and `register` decides it: admitted when issued after the revoke, else
+  `invite_required`. The invite's `issued_at` is the owner's device clock and the revoke's time is the relay's, so an
+  invite made within seconds of a revoke on a device that runs behind can be refused; a later one admits.
 - **A new owner keeps no member it did not admit.** When the relay's certificate comes to name another owner
   ([CLAIM.md](CLAIM.md)), every account the relay admitted before the change stands as one revoked with `delete_mail`
   0 does: it collects what waits for it, its answers carry `"membership": "revoked"`, its receipt's renewal answers
