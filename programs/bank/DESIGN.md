@@ -469,7 +469,14 @@ and identity, even on a node's machine.
   and depositing into the new.
 - **The operator's command line** (every operator task has one): start, limits and caps, the anchor period, an anchor
   now, the vault's cover and owed payouts, answer a challenge, export the journal for an auditor, rotate keys, close.
-- **Limits are policy, not API:** `describe` states them; the calls are the same whatever they are.
+- **Limits are policy, not API:** `describe` states them; the calls are the same whatever they are. The longest a
+  hold lives is one: the payer sets a hold's end, and the bank's clock judges it when the hold is placed
+  ([outside-time](../outside-time/README.md#2-the-rule) rule 2b).
+- **The slot scale is the chain's** ([outside-time § 3](../outside-time/README.md#3-a-chains-times)): the bank
+  places its own clock on slots by the genesis time and slot length in its config, and checks both against the chain's
+  config as a checked tip proves it, before its setup makes anything on the ledger and each time it reads the ledger.
+  A scale that is not the chain's would place every period wrong, so the bank stops its work with the ledger and says
+  why; a config it could not read is read again before anything else is. Nothing from the chain moves the bank's clock.
 
 ## 9. What changes elsewhere
 
