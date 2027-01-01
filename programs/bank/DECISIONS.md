@@ -467,7 +467,8 @@ person's leaves across tokens' trees, and the derivation already gives one per s
 ## BA021 — A trade fills order leaves
 
 **Date:** 2026-12-31  
-**Status:** Proposed; design only ([DESIGN § 11.3](DESIGN.md#113-movement-and-orders)). Amends BA020 items 4 and 5.
+**Status:** Accepted (Hongwei, 2027-01-01); design only ([DESIGN § 11.3](DESIGN.md#113-movement-and-orders)).
+Amends BA020 items 4 and 5.
 Rests on pp-ledger's
 [PG053](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg053--an-order-leaf-is-lowered-only-with-a-credit-in-another-series-period-by-period)
 (accepted).  

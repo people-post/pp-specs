@@ -562,7 +562,8 @@ movement of several legs. A small bank may offer both, saying so in `describe`; 
 
 ### 11.3 `movement`, and orders
 
-Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger's
+Accepted ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves), Hongwei, 2027-01-01); design only, not built; on
+pp-ledger's
 [PG053](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg053--an-order-leaf-is-lowered-only-with-a-credit-in-another-series-period-by-period).
 
 - **One entry, all or nothing:** up to 16 legs (FORMATS § 4), each lowering a leaf and crediting another, in any of the
