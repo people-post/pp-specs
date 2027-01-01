@@ -585,10 +585,11 @@ Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger
   bound to the order key of its first pay-in period. The order leaf's chain state is derived as a hold's is (FORMATS
   § 1), from the owner's identity seed, the series and the pay-in's `key`, under a tag of its own given with the build;
   only the owner holds it.
-- **The account to credit is the owner's own.** The ledger takes any Account ID the owner signs (PG053), and a
-  person's accounts in two tokens share no key (BA020 item 3), so the bank can't tell them apart by the id. The pay-in
-  call is therefore signed by the account to credit as well as by the paying account. The bank refuses a pay-in
-  without that second signature, which keeps a slip from handing the fills to someone else.
+- **The account to credit is the owner's own.** The ledger takes any Account ID the owner signs (PG053), and a person's
+  accounts in two tokens share no key (BA020 item 3), so the bank can't tell them apart by the id. The pay-in call is
+  therefore signed by the account to credit as well as by the paying account. The bank refuses a pay-in without that
+  second signature. It keeps a slip from handing the fills to someone else. And only with the credit account its own can
+  the order's owner read that leaf's proof and check its fill credits, the check a `filled` challenge rests on.
 - **Refused at placing, one to one with PG053's edges.** The ledger reads an order's terms only when a `filled`
   challenge opens them. So the bank checks them at every pay-in and refuses any order it could never fill without a
   fault:
