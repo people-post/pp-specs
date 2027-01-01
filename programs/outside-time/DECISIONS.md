@@ -20,8 +20,9 @@ writer's clock and only as honest as its writer, so a decision that rests on one
 such times from two writers share no clock at all: which came first cannot be read from them. Giving each time one
 stated job keeps every decision with the party that should make it, and makes the answer to "what if this clock is
 wrong" the same everywhere: a width, a cap, a skew.  
-**What a person will notice:** a device whose clock is more than five minutes ahead is not found through the DHT
-until its clock is right.  
+**What a person will notice:** a device whose clock is more than five minutes ahead of the one looking for it, or of
+the node that would hold its record, is not found through the DHT until the two agree. Links it already has are not
+affected.  
 **Alternatives rejected:** a shared network time every program follows (one more party to trust, and a program
 without it cannot start); fixing each comparison where it is found (the same question answered differently in each
 repository); refusing every time from outside (an invite could not end, and a record could not be told from its
@@ -32,20 +33,20 @@ older copy).
 **Date:** 2027-01-01  
 **Status:** Accepted (Hongwei, 2027-01-01)  
 **Decision:** A ledger node reads its slot time from its own clock, corrected by what its upstream says the time is
-by no more than 15 seconds. Past that bound it does not mine, does not say what is final and answers no time to
-others, and it says why. It checks again at a stated interval. [README § 4](README.md#4-a-ledger-nodes-clock).  
+by no more than 15 seconds. Past that bound it does not mine, does not say what is final and gives others no time
+to correct by, and it says why. It checks again at a stated interval. [README § 4](README.md#4-a-ledger-nodes-clock).  
 **Replaces:** invariant I5 of pp-ledger's
-[topology](https://github.com/people-post/pp-ledger/blob/main/docs/architecture/LEDGER_TOPOLOGY.md), which gave a
-node its upstream's clock whole.  
-**Rationale:** A node that takes its clock from the node above it can be no more right than that node, and everything
-it then says about time is that node's word. With its own clock and a bound, what an upstream can move is the bound:
-15 seconds against an hour or more to finality. The bound is the slack the chain already allows a block from the
-future, so it adds no new number; a correction inside it still does the fine work of meeting a slot.  
+[topology](https://github.com/people-post/pp-ledger/blob/main/docs/architecture/LEDGER_TOPOLOGY.md) (slot time from
+the upstream's clock).  
+**Rationale:** With its own clock and a bound, what an upstream can move is the bound: 15 seconds against an hour or
+more to finality. The bound is the chain's least slack for a block from the future, so it adds no new number; a
+correction inside it still does the fine work of meeting a slot.  
 **What an operator will notice:** a machine whose clock is more than 15 seconds away from its upstream's does not
-mine, and says so. A machine kept on network time is not affected.  
+mine, and says so; a relay past the bound reports no final height, so its clients wait. A machine kept on network
+time is not affected while its upstream is kept on it too.  
 **Alternatives rejected:** a tighter bound, half the delivery window (it would stop every machine a second or two
 off, for no gain to the chain); the middle of several upstreams' times without a bound (most miners have one
-upstream); keeping I5 (a node's finality and its refusals would stay its upstream's to move).
+upstream); keeping I5 (a node's time would have no bound of its own).
 
 ## OT003 — Chats and calls are ordered by when this device got them
 
@@ -56,8 +57,8 @@ then. The chat list shows when this device got a chat's last message; a message 
 than when this device got it. [README § 5](README.md#5-chats-and-calls).  
 **Rationale:** The order of a person's lists is a decision made on their device, so it rests on their device's clock
 (OT001, use d). The sender's time is what the sender says, and is shown as that.  
-**What a person will notice:** a message delivered late moves its chat to the top when it arrives, and shows the time
-it was sent.  
+**What a person will notice:** a message delivered late moves its chat to the top when it arrives: the chat's row
+shows when it came, and the message shows the time it was sent.  
 **Alternatives rejected:** ordering by the sender's time held to no later than receipt (a list would still move by
 what senders write); showing the sender's time in the chat list (a chat on top could show an older time than the
 chats below it).
