@@ -56,6 +56,9 @@ peer's message, a relay's or node's answer, a signed record, a block, a file ano
      devices share, so none is lost). A version a reader already holds further ahead than that gives way to the
      next one it takes. A contract may leave out the reader's bound where a version can block nothing but its own
      row (an edit of one message), or for a record of our own account where it says why (a device being linked).
+     It may leave out the writer's keeping across restarts where the version is the writer's clock time alone and
+     it states what a clock set back across a restart then costs (a DHT record: those who hold the older record
+     keep to it until the writer's clock passes it, or it ends).
    - **(d) Shown.** A time kept to show to a person is kept as its writer wrote it, and shown never later than
      when we got it. What puts a person's rows in order on our device (chats, calls, mentions), and what counts as
      recent, rests on when we got the thing (our clock, or the order of arrival), not on the writer's time
