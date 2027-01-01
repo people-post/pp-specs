@@ -47,13 +47,12 @@ machine kept on network time is not affected while one of its upstreams is kept 
 **Alternatives rejected:** a tighter bound, half the delivery window (it would stop every machine a second or two
 off, for no gain to the chain); the middle of several upstreams' times without a bound (most miners have one
 upstream); keeping I5 (a node's time would have no bound of its own).  
-**Amended:** 2027-01-01 (proposed): several upstreams. A node asks the one it follows first, then the others in
-turn, and takes the first answer within the bound; it is past the bound when at least one answers and none of those
-is within it.
-One upstream with a wrong clock does not stop a node that can reach a right one. A node whose own clock is wrong goes
-on while any one of its upstreams agrees with it, so its upstreams are the ones it trusts for time: those its
-operator lists, and the addresses a beacon certificate it has verified names for reaching the beacon. What any one
-upstream can move stays the bound.
+**Amended:** 2027-01-01 (accepted, Hongwei, 2027-01-01): several upstreams. A node asks the one it follows first, then
+the others in turn, and takes the first answer within the bound; it is past the bound when at least one answers and none
+of those is within it. One upstream with a wrong clock does not stop a node that can reach a right one. A node whose own
+clock is wrong goes on while any one of its upstreams agrees with it, so its upstreams are the ones it trusts for time:
+those its operator lists, and the addresses a beacon certificate it has verified names for reaching the beacon. What any
+one upstream can move stays the bound.
 
 ## OT003 — Chats and calls are ordered by when this device got them
 
