@@ -438,10 +438,10 @@ Amends BA007's "a small bank holds `pp_credit` only". Rests on pp-ledger's
    token.
 3. **An account per token:** the key and chain states already derived per series (FORMATS § 1). `open` names the token;
    every other call acts in the token of the account that signs it.
-4. **One journal and one schedule:** every series of a bank has the same period, deadline, grace and grid, and every
-   commitment of a period covers the same journal cut.
-5. **A trade is a `movement`,** one entry with legs in several tokens, all or nothing, every debit by its owner's
-   authorization in its own series.
+4. **One journal and one schedule:** every series of a bank has the same period, deadline, grace, grid and number of
+   commitments kept (the last by BA021), and every commitment of a period covers the same journal cut.
+5. **A trade is a `movement`,** one entry with legs in several tokens, all or nothing. How a trade's legs are held
+   together is BA021: fills of order leaves.
 6. **Services still price only in `pp_credit`** (NS009): promises, `settle` and metering holds stay native.
 
 **Rationale:** A bank and the light exchange share one engine, and an exchange needs wallets in several tokens and one
@@ -455,14 +455,56 @@ checks neither that an owner's domains differ nor its bonds' keys, so the rule i
 **Costs accepted:** Three program accounts' native rent, and a bond in the token, for each token a bank lists. A
 person has a key per token at one bank.  
 **Open:**
-- **The tie between a movement's legs is not checked by the ledger,** the most important open point here. It checks
-  each leg alone, so a bank could apply one party's debit and not the other's, and a bank and one party together could
-  take the other party's side of a trade, with evidence but no slash. Its design comes next, with pp-ledger, before
-  the order log; the lead is an authorization that also names the credit its owner must get for it (DESIGN § 11.3).
-  Offering `movement` for real money before the ledger checks the tie is the release owner's choice, not a default.
+- **The tie between a movement's legs:** designed as BA021, on pp-ledger's PG053 (order leaves). Offering trades for
+  real money before PG053 is built and switched on is the release owner's choice, not a default.
 - **BA007's third reason** (everyday amounts; legal advice before mainnet) stays open, and trading makes it weigh more.
 - **The order log** is designed after the tie (DESIGN § 11.5).
 
 **Alternatives rejected:** a trade call of its own (a one-off where a generic call serves); several tokens in one
 series (a root per token in one commitment, against frozen formats); one account key across tokens (it would link a
 person's leaves across tokens' trees, and the derivation already gives one per series).
+
+## BA021 — A trade fills order leaves
+
+**Date:** 2026-12-31  
+**Status:** Accepted (Hongwei, 2027-01-01); design only ([DESIGN § 11.3](DESIGN.md#113-movement-and-orders)).
+Amends BA020 items 4 and 5.
+Rests on pp-ledger's
+[PG053](https://github.com/people-post/pp-ledger/blob/main/projects/programs/DECISIONS.md#pg053--an-order-leaf-is-lowered-only-with-a-credit-in-another-series-period-by-period)
+(accepted).  
+**Decision:**
+1. **An order is an order leaf** (PG053) in the series of the token its owner gives, placed by the owner's
+   authorization paying into it. Its key carries the owner's account to credit in the other token, a rate in base
+   units and an expiry.
+2. **The bank fills it without a signature,** crediting the owner's account in the other token, in each period, one
+   fill credit of at least that period's fills at the rate, rounded up. A trade is one `movement` filling one order per
+   party.
+3. **Refused at placing, one to one with PG053's edges** (DESIGN § 11.3):
+   - an order whose other token isn't the bank's;
+   - one whose account to credit isn't open there, or isn't the owner's own (the pay-in call is signed by that
+     account as well);
+   - one whose rate has a zero, or whose total ever paid in, at the rate, would pass 2⁶³ − 1;
+   - one whose expiry is missing, or past the largest `describe` states.
+
+   `describe` also states the most open orders per account and the least pay-in. The bank keeps every order leaf it
+   took until a period after its expiry.
+4. **A take-back is applied as soon as it arrives,** in arrival order; the ledger takes one a period, so a second waits
+   for the next.
+5. **Every series of a bank keeps the same number of commitments** (BA020 item 4), so a challenge reading two tokens'
+   series has the same ring in both.
+6. **An order's pay-in is its entry in the order log,** bound to the order key of its first pay-in period.
+7. **The bank's fee on a trade:** either the difference between two orders' fills and their fill credits, up to the
+   share `describe` states, or a fee leg its owner signs. A fill credit is never below the order's least.
+
+**Rationale:** PG053 holds each party to its own order's terms, period by period, whatever the other legs are, so a
+bank and one party can no longer take the other party's side of a trade. An order signed once rests before its
+counterparty is known and fills in parts with no further signature. The bank's part is what PG053 leaves to the
+holder: the orders it takes, how long it keeps them, and when it applies a take-back.  
+**Costs accepted:** an order leaf in every period's tree until its expiry, even at 0, bounded by what `describe` caps
+(the expiry, open orders per account, the least pay-in); a second signature on each pay-in, by the account to credit;
+one token for one other per order, with no basket; the expiry held by the ledger only to the end of its period, the
+exact slot being the bank's promise, provable from its journal; fills at the owner's rate standing until a take-back is
+applied.  
+**Alternatives rejected:** an authorization naming its credit for each fill (one signature per fill, the trader online
+at every match; pp-ledger rejected it in PG053); orders as holds (a hold's key has no room for a rate, and its capture
+is signed by the payee, not the trader).
