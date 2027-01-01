@@ -99,9 +99,13 @@ is final and gives others no time to correct by, and it says why. It checks agai
 its start. Such a correction is a calibration within a bound, not a decision between parties.
 
 A node with several upstreams asks the one it follows first, then the others in turn, and takes the first answer
-within the bound: it is past the bound only when none that answers is within it. So one upstream with a wrong clock
-does not stop a node that can reach a right one; and a node whose own clock is wrong goes on while any one of its
-upstreams agrees with it, so the upstreams an operator lists are the ones the node trusts for time.
+within the bound: it is past the bound when at least one answers and none of those is within it. So one upstream with
+a wrong clock does not stop a node that can reach a right one; and a node whose own clock is wrong goes on while any
+one of its upstreams agrees with it, so the upstreams an operator lists are the ones the node trusts for time.
+
+An upstream that is itself past the bound gives no time, so it counts as not answering. While none answers, a node
+keeps what it had, its correction and whether it is past the bound, and asks again. At its start with none answering,
+a relay runs on its own clock and a miner does not start.
 
 The bound is 15 seconds: the chain's least slack for a block from the future. The correction inside it does the fine
 work of meeting a slot; the bound is what an upstream's wrong time can move.
