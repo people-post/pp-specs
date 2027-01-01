@@ -101,7 +101,8 @@ its start. Such a correction is a calibration within a bound, not a decision bet
 A node with several upstreams asks the one it follows first, then the others in turn, and takes the first answer
 within the bound: it is past the bound when at least one answers and none of those is within it. So one upstream with
 a wrong clock does not stop a node that can reach a right one; and a node whose own clock is wrong goes on while any
-one of its upstreams agrees with it, so the upstreams an operator lists are the ones the node trusts for time.
+one of its upstreams agrees with it, so its upstreams are the ones the node trusts for time: those its operator lists,
+and the addresses a beacon certificate names for reaching the beacon.
 
 An upstream that is itself past the bound gives no time, so it counts as not answering. While none answers, a node
 keeps what it had, its correction and whether it is past the bound, and asks again. At its start with none answering,

@@ -51,8 +51,9 @@ upstream); keeping I5 (a node's time would have no bound of its own).
 turn, and takes the first answer within the bound; it is past the bound when at least one answers and none of those
 is within it.
 One upstream with a wrong clock does not stop a node that can reach a right one. A node whose own clock is wrong goes
-on while any one of its upstreams agrees with it, so the upstreams an operator lists are the ones it trusts for
-time. What any one upstream can move stays the bound.
+on while any one of its upstreams agrees with it, so its upstreams are the ones it trusts for time: those its
+operator lists, and the addresses a beacon certificate names for reaching the beacon. What any one upstream can move
+stays the bound.
 
 ## OT003 — Chats and calls are ordered by when this device got them
 
