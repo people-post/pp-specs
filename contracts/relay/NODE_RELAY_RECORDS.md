@@ -79,13 +79,20 @@ the call fresh, as it does every signed call, and plays no other part:
   it admits. A device that runs ahead of the relay, or behind it, gets the same answers.
 - The relay keeps the latest time it recorded for an invitee. A revoke signed earlier than one it holds leaves that
   one in place.
-- A revoke ends the registration the relay holds when the invite that admitted it was issued at or before the
-  revoke's time. A registration admitted by a later invite is not ended: its mail stays and no receipt revoke is
-  issued for it, and the call is answered as any revoke is.
+- A revoke ends the registration the relay holds when what admitted it (its invite, or a provider receipt) was
+  issued at or before the revoke's time. A registration admitted by a later one is not ended: its mail stays and no
+  receipt revoke is issued for it, and the call is answered as any revoke is.
+- On a relay that signs receipts, a revoke that ends a registration also issues the relay's own
+  [receipt revoke](PROVIDER_RECEIPT.md#revoke), at the relay's clock. That one is compared only with the relay's own
+  times: it ends the receipts the relay signed until then. It does not reach an account the relay admitted again
+  after it, and it does not decide which invites admit, whoever sends it back to the relay.
 - **A limit:** an owner with two devices whose clocks differ. An invite signed on one and a revoke signed on the
   other are compared each at its own device's time, so a revoke can leave standing a registration admitted by an
   invite the other device dated after it. [`owner-members`](OWNER_STATUS.md#owner-members) shows the owner whether
   the account still stands as a member.
+- **A limit:** an account a provider receipt admitted. The receipt's `issued_at` is what the revoke's time is compared
+  with, and for a receipt a relay signed that is the relay's clock, not the owner's. No app registers with a receipt
+  yet ([PROVIDER_RECEIPT.md § Calls](PROVIDER_RECEIPT.md#calls)).
 
 **New with the store** ([STORE.md](STORE.md)): on a relay with a store, `delete_mail` 1 also ends the invitee's holds at
 once, and with 0 the invitee has the store's grace period
