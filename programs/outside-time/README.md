@@ -98,6 +98,11 @@ upstream says the time is by no more than a stated bound. Past that bound the no
 is final and gives others no time to correct by, and it says why. It checks again at a stated interval, not only at
 its start. Such a correction is a calibration within a bound, not a decision between parties.
 
+A node with several upstreams asks the one it follows first, then the others in turn, and takes the first answer
+within the bound: it is past the bound only when none that answers is within it. So one upstream with a wrong clock
+does not stop a node that can reach a right one; and a node whose own clock is wrong goes on while any one of its
+upstreams agrees with it, so the upstreams an operator lists are the ones the node trusts for time.
+
 The bound is 15 seconds: the chain's least slack for a block from the future. The correction inside it does the fine
 work of meeting a slot; the bound is what an upstream's wrong time can move.
 
@@ -125,9 +130,9 @@ What a person sees follows rule 2d (OT003):
 - A device whose clock is more than five minutes ahead of the one looking for it, or of the node that would hold its
   record, is not found through the DHT until the two agree, as its cards are not taken either. Links it already has
   are not affected.
-- A ledger machine whose clock is more than the bound away from its upstream's does not mine, and says why; a relay
-  past the bound reports no final height, so its clients wait. A machine kept on network time is not affected while
-  its upstream is kept on it too.
+- A ledger machine whose clock is more than the bound away from every upstream of its that answers does not mine,
+  and says why; a relay past the bound reports no final height, so its clients wait. A machine kept on network time
+  is not affected while one of its upstreams is kept on it too.
 - A message delivered late moves its chat to the top when it arrives: the chat's row shows when it came, and the
   message shows the time it was sent.
 
