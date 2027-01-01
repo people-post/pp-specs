@@ -221,6 +221,10 @@ go in the same major.
 **Status:** Accepted (Hongwei, 2026-12-24). Code starts after this merges, in the order below. It runs beside step 4
 (DG008) and does not displace the pricing work for the app, which comes first. The ledger's node roles reaching Amp
 through a port are a later step, judged after this one and not part of it  
+**Amended:** 2027-01-01 (accepted, Hongwei, 2027-01-01): the release numbers only. pp-ledger's `lib-v8.0.0` went to a
+format major settled first, the program formats (pp-ledger `projects/programs` PG052, step 1), tagged before steps 1
+to 4 here began. So step 1 here is a `lib-v8` minor, step 5 is `lib-v9.0.0`, and the two generations named below are
+`lib-v8` and `lib-v9`. Nothing else changes  
 **Decision:** The money row (formats and rules, on the ground, a transport through a port) is met by pp-ledger's
 libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test files left out:
 
@@ -273,31 +277,32 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
 
    | # | Release | What | Pins |
    |---|---------|------|------|
-   | 1 | pp-ledger `lib-v7.N.0`, a minor | 1.1, 1.2, 1.4 and 1.5; `network::attachAmp` added. `Client`'s two Amp calls are kept and deprecated by doc comment | — |
-   | 2 | pp-node | `LedgerSource.h` includes the wire header; `CheckedLedger.cpp` calls `network::attachAmp` (1 + 1 files; `LedgerRole.cpp` stays on `RoleRunner`) | `lib-v7.N.0` |
-   | 3 | pp-ledger-apps | `RecoveryParts.h` includes the wire header; `ChainLink`'s Amp connect moves into a binding target of its own (2 files) | `lib-v7.N.0` |
-   | 4 | pp-bank | `ClientChainView.h` includes the wire header and `pp_bank_chain` links `pp::ledger_wire` instead of `pp_client`; `LedgerClient.cpp` calls `network::attachAmp` | `lib-v7.N.0` |
-   | 5 | pp-ledger `lib-v8.0.0`, a major | 1.3: `Client`'s two Amp calls and its Amp includes go; `pp_client` no longer links `pp_ledger_amp` | — |
-   | 6 | pp-node, then pp-ledger-apps and pp-bank | each moves its pin, with its own release | `lib-v8.0.0` |
+   | 1 | pp-ledger `lib-v8.N.0`, a minor | 1.1, 1.2, 1.4 and 1.5; `network::attachAmp` added. `Client`'s two Amp calls are kept and deprecated by doc comment | — |
+   | 2 | pp-node | `LedgerSource.h` includes the wire header; `CheckedLedger.cpp` calls `network::attachAmp` (1 + 1 files; `LedgerRole.cpp` stays on `RoleRunner`) | `lib-v8.N.0` |
+   | 3 | pp-ledger-apps | `RecoveryParts.h` includes the wire header; `ChainLink`'s Amp connect moves into a binding target of its own (2 files) | `lib-v8.N.0` |
+   | 4 | pp-bank | `ClientChainView.h` includes the wire header and `pp_bank_chain` links `pp::ledger_wire` instead of `pp_client`; `LedgerClient.cpp` calls `network::attachAmp` | `lib-v8.N.0` |
+   | 5 | pp-ledger `lib-v9.0.0`, a major | 1.3: `Client`'s two Amp calls and its Amp includes go; `pp_client` no longer links `pp_ledger_amp` | — |
+   | 6 | pp-node, then pp-ledger-apps and pp-bank | each moves its pin, with its own release | `lib-v9.0.0` |
 
    It takes a major because 5 removes calls that consumers use until 2–4 are released; 1 moves nothing a consumer
    must change.
 
-   **`lib-v8.0.0` changes no wire and no stored byte.** Earlier pp-ledger majors broke formats, and an operator must
-   not read this one as such. Its release notes and `docs/ops/RELEASE.md` say so. A `lib-v7` node and a `lib-v8`
-   node run in one network only once the `mixed` run on the commit tagged `lib-v8.0.0` has passed, as for every
+   **`lib-v9.0.0` changes no wire and no stored byte.** Earlier pp-ledger majors broke formats, and an operator must
+   not read this one as such. Its release notes and `docs/ops/RELEASE.md` say so. A `lib-v8` node and a `lib-v9`
+   node run in one network only once the `mixed` run on the commit tagged `lib-v9.0.0` has passed, as for every
    pair.
 
    **The programs rule.** `docs/ops/RELEASE.md` asks that "every node runs the same library major as the release
-   that switches them on". It means the same formats, but by its letter a v8 node in a network whose programs a v7
-   release switched on breaks it. Step 5 rewords it, in the same change as `lib-v8.0.0`, to name what it means:
-   every node runs a library of the same format generation, with `lib-v7` and `lib-v8` one generation. The rewording
+   that switches them on". It means the same formats, but by its letter a v9 node in a network whose programs a v8
+   release switched on breaks it. Step 5 rewords it, in the same change as `lib-v9.0.0`, to name what it means:
+   every node runs a library of the same format generation, with `lib-v8` and `lib-v9` one generation. The rewording
    is a rule for running networks, so it is put to Hongwei before the tag. Until he accepts it, the rule stands by
-   its letter: no v8 node joins a network with programs on.
+   its letter: no v9 node joins a network with programs on.
 
    It is a major of its own. As of pp-ledger's `main` 79b8239 none is planned for another reason: no pull request is
    open, pg8 switches programs on, and finality's cheaper proof is a later decision. If a format major is settled
-   before step 5 is ready, step 5 rides it and saves a round of pins.
+   before step 5 is ready, step 5 rides it and saves a round of pins. (One was, before steps 1 to 4 began, so step 5
+   could not ride it: `lib-v8.0.0`, the program formats. Step 5 is the next major, as the amendment above says.)
 3. **Done,** checked at 5 and on each consumer's release in 6:
    - `pp_chain`, `pp_client`, `pp_operation` and `pp_ledger_wire` configure and link with no Amp target. A CI job
      builds them alone and fails on an include under `amp/` or `ledger/network/` in their files.
@@ -310,7 +315,7 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
    - A `mixed` run (`mixed.yml`, nodes of an older library tag beside the tagged commit's, in both topologies) passes
      on the commits tagged at 1 and at 5.
    - At 5: `RELEASE.md`'s programs rule is reworded to the format generation, and Hongwei has accepted the wording
-     before the tag. Until then, no v8 node runs in a network with programs on.
+     before the tag. Until then, no v9 node runs in a network with programs on.
 4. **No other consumer.** These three are every repository that includes `Client.h` or a header under
    `ledger/network/`. pp-node's ledger test also includes `AmpLedgerServer`, which belongs to the node roles and
    stays.  
