@@ -224,7 +224,8 @@ through a port are a later step, judged after this one and not part of it
 **Amended:** 2027-01-01 (accepted, Hongwei, 2027-01-01): the release numbers only. pp-ledger's `lib-v8.0.0` went to a
 format major settled first, the program formats (pp-ledger `projects/programs` PG052, step 1), tagged before steps 1
 to 4 here began. So step 1 here is a `lib-v8` minor, step 5 is `lib-v9.0.0`, and the two generations named below are
-`lib-v8` and `lib-v9`. Nothing else changes  
+`lib-v8` and `lib-v9`. The golden test of the done checks is written against the latest `lib-v8` tag before the move,
+not `lib-v7.10.0`: the moved types' encodings have changed since that tag. Nothing else changes  
 **Decision:** The money row (formats and rules, on the ground, a transport through a port) is met by pp-ledger's
 libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test files left out:
 
@@ -309,7 +310,7 @@ libraries below its node roles. Counted on pp-ledger's `main` (79b8239), test fi
    - pp-ledger-apps and pp-bank configure and link every target but their binding with no Amp: Amp appears only in
      pp-bank's host binding and in pp-ledger-apps' link target.
    - Every byte equal. The moved types' encodings (`binaryPack` and the `lts` strings) are pinned by a golden test
-     written against `lib-v7.10.0` before the move and kept after it. The client's fuzz seeds and every pp-specs
+     written against the latest `lib-v8` tag before the move and kept after it. The client's fuzz seeds and every pp-specs
      vector pp-ledger reads pass unchanged. Nothing stored and nothing on the wire changes.
    - `"ampBudgets"` is still read from a node's config (`NodeConfig` is not touched), with a test that reads it.
    - A `mixed` run (`mixed.yml`, nodes of an older library tag beside the tagged commit's, in both topologies) passes
