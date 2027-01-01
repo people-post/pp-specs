@@ -112,11 +112,15 @@ What a person sees follows rule 2d (OT003):
 1. Chats, calls and mentions are ordered by when this device got the thing, and "recent" is counted from then.
 2. The chat list shows, for each chat, when this device got its last message. A message shows its sender's time,
    never later than when this device got it. Day headings inside a chat go by the time shown.
-3. What fills a gap in a numbered sequence goes to its number's place and is not news.
+3. What fills a gap in a numbered sequence goes to its number's place only when every message after that place
+   reached this device within ten minutes of it, by this device's clock, and those are few (an implementation states
+   how many). It is then not news: its chat keeps its place in the list, and the message is still unread. Older
+   history the device asked for goes to its place too. Any other message is the chat's newest and is news: no writer
+   has a place among messages of another day.
 4. In those lists, older things taken in one catch-up (history on a new device) are ordered among themselves by
    their writers' times, none later than the catch-up, and below whatever arrives after it. That order is for show
    only and decides nothing else: the one place where several writers' times stand side by side (rule 3). Inside a
-   chat, messages keep the order of their sequence.
+   chat, messages are in the order they reached this device, but for what item 3 places.
 5. Rows kept before this rule have no time of receipt. They keep the order they have, a time ahead of now held to
    now, until something new arrives.
 
@@ -129,7 +133,8 @@ What a person sees follows rule 2d (OT003):
   past the bound reports no final height, so its clients wait. A machine kept on network time is not affected while
   its upstream is kept on it too.
 - A message delivered late moves its chat to the top when it arrives: the chat's row shows when it came, and the
-  message shows the time it was sent.
+  message shows the time it was sent. It is the chat's newest message, also when it was written before others the
+  chat shows.
 
 ## 7. Not in this rule
 
