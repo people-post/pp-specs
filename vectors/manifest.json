@@ -36,7 +36,7 @@
     },
     {
       "file": "envelope_vectors.json",
-      "sha256": "33a4eb29faab853b262de11b9a5cbd8ff47cbf68f771105c02a53d96f2268d3f",
+      "sha256": "7ffd62a00e62f416e9321cdb569f2b01c05f2bcd295c58114184034be56f2967",
       "imported_from": "pp-browser:capabilities/delivery/src/lib/delivery/tests/data/envelope_vectors.json"
     },
     {
