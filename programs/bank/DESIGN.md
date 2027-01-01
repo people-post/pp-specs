@@ -570,7 +570,8 @@ Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger
   leg is applied or none is.
 - **A leaf is lowered in one of two ways.** An account's leaf or a hold's, by its owner's authorization in its own
   series (§ 6.7), as every other debit is: paying in several tokens at once is such a `movement`, with no order. An
-  **order leaf** (PG053), by a fill, with no signature: the ledger holds each fill to the order's own terms.
+  **order leaf** (PG053), by a fill, with no signature, the ledger holding each fill to the order's own terms; or by
+  its owner's take-back, an authorization, at most one a period.
 - **Every credit is listed by its id** (BA017), per token: an authorization's, or an order's fill credit. Each party's
   receipt carries the payment notes of the credits it is owed.
 
@@ -621,8 +622,9 @@ Proposed ([BA021](DECISIONS.md#ba021--a-trade-fills-order-leaves)), on pp-ledger
   owner's rate stand: the same limit as PG053 states.
 - **Kept until it ends:** the bank keeps an order leaf in every period's tree, even at 0, until a period that starts
   after its expiry (PG053). That is why `describe` states the largest expiry it takes.
-- **Checked by its owner, or a watcher it trusts:** a `filled` challenge on any period needs only the order's ids and
-  its chain state, no signature or consent. The app gives them to its watcher with its other leaves' (CURRENT_STATE).
+- **Checked by its owner, or a watcher it trusts:** a `filled` challenge on a period both series still keep (*K*
+  periods, FORMATS § 10) needs only the order's ids and its chain state, no signature or consent. The app gives them
+  to its watcher with its other leaves' (CURRENT_STATE).
   After a slash or a close, the owner claims the order leaf's share as a hold's payer does.
 - **What the ledger checks:** each order's terms, period by period, whatever the other legs are. A bank and one party
   together cannot take the other party's side of a trade: that other party's own order is held to its rate.
