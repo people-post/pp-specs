@@ -83,9 +83,10 @@ the call fresh, as it does every signed call, and plays no other part:
   issued at or before the revoke's time. A registration admitted by a later one is not ended: its mail stays and no
   receipt revoke is issued for it, and the call is answered as any revoke is.
 - On a relay that signs receipts, a revoke that ends a registration also issues the relay's own
-  [receipt revoke](PROVIDER_RECEIPT.md#revoke), at the relay's clock. That one is compared only with the relay's own
-  times: it ends the receipts the relay signed until then. It does not reach an account the relay admitted again
-  after it, and it does not decide which invites admit, whoever sends it back to the relay.
+  [receipt revoke](PROVIDER_RECEIPT.md#revoke), at the relay's clock. At receipt checks it does what every receipt
+  revoke does: the account's receipts issued until then are refused. At the relay's registrations it meets only the
+  relay's own times: it does not reach an account the relay admitted again after it, and it does not decide which
+  invites admit, whoever sends it back to the relay.
 - **A limit:** an owner with two devices whose clocks differ. An invite signed on one and a revoke signed on the
   other are compared each at its own device's time, so a revoke can leave standing a registration admitted by an
   invite the other device dated after it. [`owner-members`](OWNER_STATUS.md#owner-members) shows the owner whether
