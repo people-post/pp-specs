@@ -83,12 +83,14 @@ A bank is a provider: a client goes by what it can check, and takes the rest as 
 
 What a client needs before its first call; cacheable. `{ "profile": "small", "token": "pp_credit", "network",
 "audience", "series", "vault", "bond", "receipt_keys": [typed keys], "period_s", "deadline_s", "grace_s", "cap",
-"fees": { "<call>": minor units, … }, "least_deposit", "open_refs", "provider" }`. `series`, `vault` and `bond` are
-ledger account numbers (the client checks them as
+"fees": { "<call>": minor units, … }, "least_deposit", "open_refs", "hold_max_slots", "provider" }`. `series`, `vault`
+and `bond` are ledger account numbers (the client checks them as
 [FORMATS § 7](FORMATS.md#7-on-the-ledger-a-series-a-vault-a-bond) says); `cap` is what an account's deposits may bring
 its balance to (a deposit past it is credited up to it, the rest returned);
 `fees` names the fee each call that lowers a leaf takes, 0 when it takes none; `open_refs` is how many deposit
-references an account may hold open and unused (`deposit_ref`).
+references an account may hold open and unused (`deposit_ref`); `hold_max_slots` is the longest a hold lives, in whole
+slots counted from the slot the bank's clock is in (`hold`). A `describe` without `hold_max_slots` is from a bank
+built before the field, which bounds no hold's end.
 
 Nothing on the ledger bounds a fee. A bank takes at most the fee an authorization names, so the fee a person agreed
 to is the one their app signs: an app shows a fee as the bank's word, and asks the person before it signs a higher
@@ -171,8 +173,11 @@ in and money coming back (a `release`, a `refund`, the release signed ahead) may
 
 - **`hold`** opens the hold's leaf in the current period under `hold_state`, the payer's hold state for this call's
   `key` (FORMATS § 1); `reference` (at most 256 bytes) is the payer's. An `expiry_slot` before the current period's
-  start is refused (`invalid_request`): the release signed ahead is for a period still to come. The hold is named by
-  its entry's `seq` from then on (`hold` in `capture` and `release`). The payee learns `hold_state` from its receipt.
+  start is refused (`invalid_request`): the release signed ahead is for a period still to come. So is one more than
+  `describe`'s `hold_max_slots` past the slot the bank's clock is in: the payer sets a hold's end and the bank's clock
+  judges it when the hold is placed ([outside-time](../../programs/outside-time/README.md#2-the-rule) rule 2b), so a
+  payer's app that asks for the longest hold leaves room for its own clock. The hold is named by its entry's `seq`
+  from then on (`hold` in `capture` and `release`). The payee learns `hold_state` from its receipt.
 - **The release signed ahead.** `release` is the payer's release of what is left, signed now for later: an
   authorization lowering the hold's leaf in the first period that starts after `expiry_slot` (its key from
   `hold_state`'s chain), `prevDebited` 0, `decrease` the hold's `credited`, crediting the payer that less the `release`
