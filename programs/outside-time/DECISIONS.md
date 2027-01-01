@@ -62,9 +62,9 @@ shows when it came, and the message shows the time it was sent.
 **Alternatives rejected:** ordering by the sender's time held to no later than receipt (a list would still move by
 what senders write); showing the sender's time in the chat list (a chat on top could show an older time than the
 chats below it).  
-**Amended:** 2027-01-01 (proposed): the place of a message that fills a gap. It takes its number's place only when
-every message after that place has a time of receipt within ten minutes of its own, and those are few; older
-history the device asked for goes to its place; any other message is the chat's newest and is news.
-Where a message stands in a chat is a decision made on the person's device too, so it rests on that device's clock:
-a writer's number and time place no message, unasked, among messages that came longer ago than that. Messages that
-two paths bring a moment apart still stand in the order they were written.
+**Amended:** 2027-01-01 (accepted, Hongwei, 2027-01-01): the place of a message that fills a gap. It takes its number's
+place only when every message after that place has a time of receipt within ten minutes of its own, and those are few;
+older history the device asked for goes to its place; any other message is the chat's newest and is news. Where a
+message stands in a chat is a decision made on the person's device too, so it rests on that device's clock: a writer's
+number and time place no message, unasked, among messages that came longer ago than that. Messages that two paths bring
+a moment apart still stand in the order they were written.
